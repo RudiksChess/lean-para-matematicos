@@ -1,0 +1,135 @@
+---
+titulo: 'Sustitución y α-conversión'
+descripcion: 'Renombramiento, α-equivalencia, captura de variables y la definición precisa de M[x := N], con el reductor interactivo.'
+nivel: 1
+orden: 2
+capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda no tipado'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Lema from '../../../components/matematica/Lema.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import ReductorBeta from '../../../components/widgets/ReductorBeta.tsx';
+
+# Sustitución y α-conversión
+
+La operación central del <Glosa termino="Cálculo lambda">cálculo lambda</Glosa> — aplicar una
+función a un argumento — se reducirá en la página siguiente a *sustituir* un término en otro.
+Esta página define esa operación con total precisión, porque es exactamente el punto donde la
+intuición «reemplaza $x$ por $N$» falla si no se tiene cuidado: una variable libre puede quedar
+**capturada** por un ligador. Todo el material sigue a <Cita clave="nederpelt2014type" narrativa />.
+
+## El nombre de una variable ligada no importa
+
+Las funciones $\lambda x.\, x$ y $\lambda y.\, y$ son *la misma* función identidad escrita con
+distinto nombre de variable. La relación que lo formaliza se construye en dos pasos: primero el
+renombramiento de una sola variable de enlace, después su clausura.
+
+<Definicion num="7.15" titulo="Renombramiento; M^{x→y}" id="def-renombramiento">
+Sea $M^{x \to y}$ el resultado de reemplazar **toda ocurrencia libre** de $x$ en $M$ por $y$.
+El **renombramiento** de la variable de enlace $x$,
+$$\lambda x.\, M =_\alpha \lambda y.\, M^{x \to y},$$
+está permitido bajo dos condiciones:
+1. $y \notin FV(M)$ — la nueva variable no aparece libre en $M$, y
+2. $y$ no es variable de enlace en $M$.
+</Definicion>
+
+Las dos condiciones no son pedantería. Si $y \in FV(M)$, el renombre *capturaría* esa $y$ libre
+(pasaría a estar ligada, cambiando el significado). Si $y$ ya liga dentro de $M$, se produce un
+conflicto de sombreado (*shadowing*): el nuevo ligador externo chocaría con el interno.
+
+<Definicion num="7.16" titulo="α-equivalencia" id="def-alfa-equivalencia">
+La relación $=_\alpha$ es la menor relación que contiene el renombramiento de la
+<Ref a="def-renombramiento" texto="Definición 7.15" /> y es:
+1. **compatible**: si $M =_\alpha N$, entonces $ML =_\alpha NL$, $LM =_\alpha LN$ y
+   $\lambda z.\, M =_\alpha \lambda z.\, N$;
+2. **reflexiva, simétrica y transitiva** (una relación de equivalencia).
+</Definicion>
+
+<Ejemplo num="7.18" titulo="Un renombre válido y dos inválidos">
+Sea $M \equiv \lambda x.\, x(\lambda z.\, x\,y)$, aplicado a $z$.
+
+1. $(\lambda x.\, x(\lambda z.\, x\,y))\,z =_\alpha (\lambda u.\, u(\lambda z.\, u\,y))\,z$
+   — **válido**: $u \notin FV$ del cuerpo y $u$ no es enlace.
+2. Renombrar $x \mapsto y$ es **inválido**: $y$ está libre en el cuerpo y quedaría capturada.
+3. Renombrar $x \mapsto z$ *en un solo paso* es **inválido**: $z$ ya es variable de enlace en el
+   cuerpo (el $\lambda z$ interior). La conversión a $(\lambda z.\, z(\lambda x.\, z\,y))\,z$
+   es verdadera, pero exige pasos intermedios que primero liberen el nombre $z$.
+</Ejemplo>
+
+<Definicion num="7.17" titulo="Captura de variables" id="def-captura">
+Una variable libre queda **capturada** cuando una operación textual la coloca bajo un ligador
+$\lambda$ que la ata. Una operación correcta sobre términos lambda debe *evitar la captura*.
+</Definicion>
+
+## La sustitución, cláusula por cláusula
+
+<Definicion num="7.20" titulo="Sustitución" id="def-sustitucion">
+Sea $M[x := N]$ el término que resulta de sustituir $N$ por todas las ocurrencias **libres** de
+$x$ en $M$. Se define por recursión sobre $M$:
+
+1. **Variables:**
+   - (1a) $x[x := N] \equiv N$;
+   - (1b) $y[x := N] \equiv y$, si $x \not\equiv y$.
+2. **Aplicación:** $(P\, Q)[x := N] \equiv (P[x := N])\,(Q[x := N])$.
+3. **Abstracción:** $(\lambda y.\, P)[x := N] \equiv \lambda z.\, (P^{y \to z}[x := N])$,
+   donde $\lambda z.\, P^{y \to z}$ es una variante $\alpha$ de $\lambda y.\, P$ tal que
+   $z \notin FV(N) \cup \{x\}$.
+</Definicion>
+
+<Nota num="7.21" titulo="Observaciones sobre la cláusula (3)">
+- La condición $z \notin FV(N)$ impide la captura: las variables libres de $N$ no deben quedar
+  atadas por el ligador. La condición $z \not\equiv x$ impide que el renombre convierta
+  ocurrencias ligadas en objetivos de la sustitución.
+- Cuando $y \not\equiv x$ y $y \notin FV(N)$, no hace falta renombrar:
+  $(\lambda y.\, P)[x := N] \equiv \lambda y.\, (P[x := N])$.
+- Cuando $y \equiv x$, la $x$ no ocurre libre en el cuerpo y la sustitución no hace nada:
+  $(\lambda x.\, P)[x := N] \equiv \lambda x.\, P$.
+</Nota>
+
+<Ejemplo num="7.22" titulo="Dónde muerde la captura">
+Compárense:
+$$(\lambda y.\, x)[x := y] \quad\text{y}\quad (\lambda w.\, x)[x := y].$$
+En la segunda, la cláusula (3) sin renombre da $\lambda w.\, y$: una función constante que
+devuelve la $y$ **libre**. En la primera, aplicar la cláusula (3) *sin* renombrar daría
+$\lambda y.\, y$ — ¡la identidad! — capturando la $y$. La cláusula obliga a elegir $z$ fresco:
+$$(\lambda y.\, x)[x := y] \equiv \lambda z.\, y,$$
+que es $\alpha$-equivalente a $\lambda w.\, y$, como debe ser: los dos términos de partida eran
+$\alpha$-equivalentes.
+</Ejemplo>
+
+## Pruébalo tú mismo
+
+El reductor aplica la <Ref a="def-sustitucion" texto="Definición 7.20" /> tal cual: cuando la
+cláusula (3) exige renombrar, la advertencia α aparece con su justificación. Carga el segundo
+preset — $(\lambda x.\, \lambda y.\, x\,y)\,y$ — y observa el renombre forzado.
+
+<ReductorBeta client:visible />
+
+## El lema que hace todo componible
+
+<Lema num="7.23" titulo="Lema de Sustitución" id="lem-sustitucion">
+Sean $x \not\equiv y$ y $x \notin FV(L)$. Entonces:
+$$M[x := N][y := L] \equiv M[y := L][x := N[y := L]].$$
+</Lema>
+
+<Demostracion>
+Por inducción sobre la estructura de $M$; los casos de variable y aplicación son directos, y el
+caso de abstracción usa que los renombres de la cláusula (3) pueden elegirse frescos para ambos
+lados. Los detalles están en <Cita clave="nederpelt2014type" narrativa />, Lema 1.6.5. Las dos
+hipótesis son esenciales: sin $x \notin FV(L)$, el lado derecho re-sustituiría dentro de $L$
+ocurrencias de $x$ que el izquierdo jamás toca.
+</Demostracion>
+
+<Nota titulo="Convención de identificación módulo α">
+De aquí en adelante los términos $\alpha$-equivalentes se **identifican**: se escribe $\equiv$
+también para la identidad módulo $\alpha$, como $\lambda x.\, x \equiv \lambda y.\, y$. Esta
+convención es distinta de la *convención de Barendregt* (elegir nombres de variables ligadas
+distintos entre sí y distintos de las libres); juntas hacen que la cláusula (3) casi nunca
+necesite renombrar en la práctica.
+</Nota>

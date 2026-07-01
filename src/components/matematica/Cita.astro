@@ -1,0 +1,26 @@
+---
+import { referenciaPorClave } from '../../data/referencias';
+
+interface Props {
+  clave: string;
+  /** true → «Autor (año)» en lugar de «(Autor, año)» */
+  narrativa?: boolean;
+}
+const { clave, narrativa = false } = Astro.props;
+const ref = referenciaPorClave(clave); // lanza en build si la clave no existe
+const idx = ref.enTexto.lastIndexOf(', ');
+const autor = idx === -1 ? ref.enTexto : ref.enTexto.slice(0, idx);
+const anio = idx === -1 ? '' : ref.enTexto.slice(idx + 2);
+---
+
+{
+  narrativa ? (
+    <a href={`/referencias#${clave}`} class="no-underline hover:underline">
+      {autor} (<span>{anio}</span>)
+    </a>
+  ) : (
+    <a href={`/referencias#${clave}`} class="no-underline hover:underline">
+      ({ref.enTexto})
+    </a>
+  )
+}

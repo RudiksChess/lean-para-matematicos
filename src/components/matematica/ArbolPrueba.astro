@@ -1,0 +1,49 @@
+---
+/**
+ * Árbol de derivación al estilo bussproofs, renderizado estáticamente.
+ * `nodo` es JSON anidado: { concl: '…LaTeX…', regla?: '→I', hijos?: [...] }.
+ * La conclusión del árbol es la raíz; las premisas son los hijos.
+ */
+import katex from 'katex';
+
+export interface NodoPrueba {
+  concl: string;
+  regla?: string;
+  hijos?: NodoPrueba[];
+}
+
+interface Props {
+  nodo: NodoPrueba;
+  /** true solo en la raíz: envuelve con el contenedor desplazable */
+  raiz?: boolean;
+}
+
+const { nodo, raiz = true } = Astro.props;
+const html = katex.renderToString(nodo.concl, { throwOnError: true, strict: false });
+const tieneHijos = (nodo.hijos?.length ?? 0) > 0;
+---
+
+{
+  raiz ? (
+    <div class="arbol-prueba" role="img" aria-label={`Derivación de ${nodo.concl}`}>
+      <Astro.self nodo={nodo} raiz={false} />
+    </div>
+  ) : (
+    <span class="ap-nodo">
+      {tieneHijos && (
+        <span class="ap-premisas">
+          {nodo.hijos!.map((h) => (
+            <Astro.self nodo={h} raiz={false} />
+          ))}
+        </span>
+      )}
+      {(tieneHijos || nodo.regla) && (
+        <span class="ap-inferencia">
+          <span class="ap-linea" />
+          {nodo.regla && <span class="ap-regla">{nodo.regla}</span>}
+        </span>
+      )}
+      <span class="ap-conclusion" set:html={html} />
+    </span>
+  )
+}

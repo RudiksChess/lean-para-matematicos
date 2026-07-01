@@ -1,0 +1,7 @@
+---
+import BloqueMat from './BloqueMat.astro';
+interface Props { num?: string; titulo?: string; id?: string }
+const { num, titulo, id } = Astro.props;
+---
+
+<BloqueMat clase="bloque-teorema" etiqueta="Corolario" num={num} titulo={titulo} id={id}><slot /></BloqueMat>

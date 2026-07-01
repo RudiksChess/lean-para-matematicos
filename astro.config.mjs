@@ -1,0 +1,35 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import expressiveCode from 'astro-expressive-code';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  site: 'https://lean-para-matematicos.vercel.app',
+  output: 'static',
+  integrations: [
+    react(),
+    // expressiveCode DEBE ir antes de mdx()
+    expressiveCode({
+      themes: ['github-light', 'github-dark'],
+      styleOverrides: {
+        codeFontFamily: "'JuliaMono', ui-monospace, monospace",
+        codeFontSize: '0.875rem',
+      },
+      useDarkModeMediaQuery: true,
+    }),
+    mdx(),
+    sitemap(),
+  ],
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [[rehypeKatex, { strict: false, trust: true, macros: { '\\Provnd': '\\vdash_{\\mathrm{ND}}' } }]],
+  },
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

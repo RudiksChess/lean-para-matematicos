@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { RUTA } from '../data/ruta';
+---
+
+<Base
+  titulo="De cero a experto"
+  descripcion="Guía interactiva en español para matemáticos: la teoría detrás del asistente de pruebas Lean 4, del cálculo lambda al teorema de completitud verificado."
+>
+  <div class="mx-auto max-w-3xl">
+    <section class="py-10 text-center">
+      <h1 class="text-4xl font-bold tracking-tight">
+        La matemática detrás de <span class="text-blue-700 dark:text-blue-400">Lean</span>,
+        explicada para matemáticos
+      </h1>
+      <p class="prosa mx-auto mt-5 text-lg">
+        Una guía interactiva, de cero a experto, sobre cómo un <em>asistente de pruebas</em>
+        convierte una demostración en un objeto que una máquina puede comprobar — y por qué eso
+        funciona. Adaptada de una tesis de licenciatura en matemática que formalizó el teorema de
+        completitud y la corrección de quicksort en Lean&nbsp;4, sin una sola laguna.
+      </p>
+      <div class="mt-7 flex justify-center gap-4 font-sans">
+        <a
+          href="/modulos/00-por-que-verificar/01-el-problema"
+          class="rounded-md bg-blue-700 px-5 py-2.5 font-bold text-white no-underline hover:bg-blue-800"
+        >
+          Empieza aquí
+        </a>
+        <a
+          href="/ruta"
+          class="rounded-md border border-gray-300 px-5 py-2.5 font-bold no-underline hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-900"
+        >
+          Ver la ruta completa
+        </a>
+      </div>
+    </section>
+
+    <section class="prosa">
+      <h2>El contrato con el lector</h2>
+      <ul>
+        <li>
+          <strong>Se asume</strong> madurez matemática: sabes leer definiciones, teoremas y
+          demostraciones.
+        </li>
+        <li>
+          <strong>No se asume</strong> nada de Lean, de teoría de tipos ni de ciencias de la
+          computación.
+        </li>
+        <li>
+          <strong>No tendrás que adivinar</strong>: cada paso lleva su justificación, cada
+          resultado su demostración (o una referencia explícita), como en la tesis de la que nace
+          esta guía.
+        </li>
+      </ul>
+
+      <h2>La ruta</h2>
+      <ol class="!list-none !ml-0 space-y-3 font-sans text-sm">
+        {
+          RUTA.map((m) => (
+            <li class="flex items-baseline gap-3">
+              <span class="w-14 shrink-0 text-xs font-bold text-gray-400">NIVEL {m.nivel}</span>
+              {m.disponible ? (
+                <a href={`/modulos/${m.slug}`} class="font-bold">
+                  {m.titulo}
+                </a>
+              ) : (
+                <span class="font-bold text-gray-400">
+                  {m.titulo} <span class="text-xs font-normal">(próximamente)</span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</Base>

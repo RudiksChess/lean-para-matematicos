@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { GLOSARIO } from '../data/glosario';
+
+const ancla = (t: string) =>
+  t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+---
+
+<Base titulo="Glosario" descripcion="Los términos técnicos de la guía, definidos en una línea.">
+  <div class="prosa">
+    <h1>Glosario</h1>
+    <dl>
+      {
+        GLOSARIO.map((e) => (
+          <>
+            <dt id={ancla(e.termino)} class="mt-4 font-bold">
+              {e.termino}
+            </dt>
+            <dd class="ml-0">{e.definicion}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </div>
+</Base>

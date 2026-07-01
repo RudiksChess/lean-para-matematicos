@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import Modulo from '../../../layouts/Modulo.astro';
+
+export async function getStaticPaths() {
+  const paginas = await getCollection('modulos');
+  return paginas.map((entrada) => {
+    const [moduloSlug, paginaSlug] = entrada.id.split('/');
+    return {
+      params: { modulo: moduloSlug, pagina: paginaSlug },
+      props: { entrada },
+    };
+  });
+}
+
+const { entrada } = Astro.props;
+const { Content } = await render(entrada);
+const [moduloSlug, paginaSlug] = entrada.id.split('/');
+---
+
+<Modulo
+  moduloSlug={moduloSlug}
+  paginaSlug={paginaSlug}
+  titulo={entrada.data.titulo}
+  descripcion={entrada.data.descripcion}
+>
+  <Content />
+</Modulo>

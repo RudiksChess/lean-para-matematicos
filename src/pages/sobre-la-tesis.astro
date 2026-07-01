@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  titulo="Sobre la tesis"
+  descripcion="El origen de esta guía: una tesis de licenciatura que formalizó el teorema de completitud y quicksort en Lean 4."
+>
+  <div class="prosa">
+    <h1>Sobre la tesis</h1>
+    <p>
+      Esta guía es la adaptación interactiva de la tesis de licenciatura en matemática aplicada
+      <em>«Aplicación de Lean en el desarrollo de pruebas matemáticas»</em> (Universidad del Valle
+      de Guatemala), que estudia los fundamentos del asistente de pruebas Lean&nbsp;4 y los pone a
+      prueba con dos formalizaciones completas:
+    </p>
+    <ul>
+      <li>
+        el <strong>teorema de completitud</strong> de la deducción natural clásica proposicional,
+        demostrado de manera interna mediante una realización constructiva del lema de Kalmár, y
+      </li>
+      <li>
+        la <strong>corrección del algoritmo quicksort</strong>: la salida es una permutación
+        ordenada de la entrada.
+      </li>
+    </ul>
+    <p>
+      Ninguna de las dos usa <code>sorry</code> ni lemas postulados, y ambas pasan una auditoría de
+      axiomas (<code>#print axioms</code>) que certifica exactamente en qué supuestos descansan.
+    </p>
+
+    <h2>El código verificado</h2>
+    <p>
+      Todo el desarrollo Lean es público y compila de principio a fin, con la versión del
+      compilador fijada (<code>leanprover/lean4:v4.29.0</code>) y comprobado en integración
+      continua:
+    </p>
+    <p>
+      <a href="https://github.com/RudiksChess/lean_execution"
+        >github.com/RudiksChess/lean_execution</a
+      >
+    </p>
+    <p>
+      Los listados que aparecerán en los módulos experto (completitud y quicksort) son extractos
+      textuales de ese repositorio, con enlace al archivo exacto.
+    </p>
+
+    <h2>Validación cruzada</h2>
+    <p>
+      Además de la auditoría de axiomas, la tesis valida sus resultados por dos vías
+      independientes: la biblioteca <em>Foundation</em> (FormalizedFormalLogic) para contrastar la
+      noción de tautología, y una reconstrucción independiente de ambas pruebas realizada con
+      Harmonic Aristotle, que converge a los mismos teoremas con la misma auditoría.
+    </p>
+
+    <h2>Esta guía</h2>
+    <p>
+      La guía reordena el material de la tesis en una ruta pedagógica de nueve niveles y añade
+      componentes interactivos (reducción β paso a paso, tablas de verdad, derivaciones
+      desplegables) cuyos motores están programados siguiendo las definiciones exactas del texto y
+      verificados con pruebas automatizadas. La numeración de definiciones y teoremas se conserva
+      para que cada afirmación pueda contrastarse con el documento original.
+    </p>
+  </div>
+</Base>

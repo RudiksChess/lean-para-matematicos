@@ -1,0 +1,15 @@
+---
+interface Props {
+  titulo?: string;
+  /** '■' (demostración, por defecto) o '□' (solución/esbozo) */
+  qed?: 'negro' | 'blanco';
+}
+const { titulo = 'Demostración', qed = 'negro' } = Astro.props;
+---
+
+<div class:list={['bloque-mat', 'bloque-demostracion', qed === 'blanco' && 'qed-cuadro-blanco']}>
+  <div class="bloque-encabezado">{titulo}.</div>
+  <div class="bloque-cuerpo">
+    <slot />
+  </div>
+</div>

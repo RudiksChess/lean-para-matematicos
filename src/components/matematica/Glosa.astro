@@ -1,0 +1,28 @@
+---
+/**
+ * Término del glosario con tooltip nativo y enlace a /glosario.
+ *   <Glosa termino="Tautología" /> o <Glosa termino="Tautología">tautologías</Glosa>
+ */
+import { glosaPorTermino } from '../../data/glosario';
+
+interface Props {
+  termino: string;
+}
+const { termino } = Astro.props;
+const entrada = glosaPorTermino(termino); // lanza en build si el término no existe
+const ancla = termino
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+---
+
+<a
+  href={`/glosario#${ancla}`}
+  title={entrada.definicion}
+  class="no-underline decoration-dotted underline-offset-2 hover:underline"
+  style="border-bottom: 1px dotted currentColor;"
+>
+  <slot>{termino}</slot>
+</a>

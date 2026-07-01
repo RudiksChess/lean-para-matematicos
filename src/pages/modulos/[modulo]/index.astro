@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { RUTA } from '../../../data/ruta';
+
+export function getStaticPaths() {
+  return RUTA.filter((m) => m.disponible).map((m) => ({
+    params: { modulo: m.slug },
+    props: { modulo: m },
+  }));
+}
+
+const { modulo } = Astro.props;
+---
+
+<Base titulo={modulo.titulo} descripcion={modulo.descripcion}>
+  <div class="prosa">
+    <p class="font-sans text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
+      Nivel {modulo.nivel}
+    </p>
+    <h1>{modulo.titulo}</h1>
+    <p>{modulo.descripcion}</p>
+    <p class="font-sans text-sm text-gray-500 italic">Adaptado de: {modulo.capituloTesis}.</p>
+    <h2>Contenido</h2>
+    <ol>
+      {
+        modulo.paginas.map((p) => (
+          <li>
+            <a href={`/modulos/${modulo.slug}/${p.slug}`}>{p.titulo}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>

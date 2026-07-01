@@ -1,0 +1,26 @@
+---
+/**
+ * Base compartida de los bloques de rigor (Definición, Teorema, …).
+ * La numeración se hereda EXPLÍCITAMENTE de la tesis (prop `num`)
+ * para conservar la trazabilidad 1:1 con el PDF.
+ */
+interface Props {
+  clase: string;
+  etiqueta: string;
+  num?: string;
+  titulo?: string;
+  id?: string;
+}
+
+const { clase, etiqueta, num, titulo, id } = Astro.props;
+---
+
+<div class:list={['bloque-mat', clase]} id={id}>
+  <div class="bloque-encabezado">
+    <span>{etiqueta}{num && ` ${num}`}</span>
+    {titulo && <span class="bloque-titulo">({titulo})</span>}
+  </div>
+  <div class="bloque-cuerpo">
+    <slot />
+  </div>
+</div>

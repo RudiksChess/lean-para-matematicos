@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { RUTA } from '../data/ruta';
+---
+
+<Base
+  titulo="La ruta de aprendizaje"
+  descripcion="Nueve módulos progresivos: del problema de la confianza en las demostraciones hasta leer pruebas verificadas reales en Lean 4."
+>
+  <div class="prosa">
+    <h1>La ruta de aprendizaje</h1>
+    <p>
+      Nueve módulos en orden de dependencia. La numeración de definiciones y teoremas coincide con
+      la de la tesis, de modo que siempre puedes contrastar la guía con el documento original.
+    </p>
+    {
+      RUTA.map((m) => (
+        <section class:list={['mt-8', !m.disponible && 'opacity-50']}>
+          <h2 class="!mb-1">
+            <span class="mr-2 font-sans text-xs font-bold tracking-wide text-gray-400 uppercase">
+              Nivel {m.nivel}
+            </span>
+            {m.disponible ? <a href={`/modulos/${m.slug}`}>{m.titulo}</a> : m.titulo}
+            {!m.disponible && <span class="ml-2 font-sans text-sm font-normal">(próximamente)</span>}
+          </h2>
+          <p class="!mt-1">{m.descripcion}</p>
+          {m.disponible && (
+            <ol class="font-sans text-sm">
+              {m.paginas.map((p) => (
+                <li>
+                  <a href={`/modulos/${m.slug}/${p.slug}`}>{p.titulo}</a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</Base>

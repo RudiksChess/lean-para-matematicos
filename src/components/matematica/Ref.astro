@@ -1,0 +1,17 @@
+---
+/**
+ * Referencia cruzada a un bloque numerado.
+ *   <Ref a="def-sustitucion" texto="Definición 2.14" />          (misma página)
+ *   <Ref a="def-sustitucion" texto="Definición 2.14" pagina="/modulos/01-calculo-lambda/02-sustitucion" />
+ * `scripts/verificar-refs.mjs` valida en el build que el id exista.
+ */
+interface Props {
+  a: string;
+  texto: string;
+  pagina?: string;
+}
+const { a, texto, pagina } = Astro.props;
+const href = pagina ? `${pagina}#${a}` : `#${a}`;
+---
+
+<a href={href} class="ref-cruzada">{texto}</a>

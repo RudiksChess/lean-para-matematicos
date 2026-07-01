@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import '../styles/matematica.css';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+}
+
+const { titulo, descripcion } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo} · Lean para matemáticos</title>
+    <meta name="description" content={descripcion} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <header class="border-b border-gray-200 dark:border-gray-800">
+      <nav
+        class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 font-sans text-sm"
+      >
+        <a href="/" class="font-bold tracking-tight text-base no-underline">
+          λ Lean para matemáticos
+        </a>
+        <div class="ml-auto flex flex-wrap gap-x-4 gap-y-1">
+          <a href="/ruta" class="hover:underline">Ruta</a>
+          <a href="/glosario" class="hover:underline">Glosario</a>
+          <a href="/simbolos" class="hover:underline">Símbolos</a>
+          <a href="/referencias" class="hover:underline">Referencias</a>
+          <a href="/sobre-la-tesis" class="hover:underline">Sobre la tesis</a>
+        </div>
+      </nav>
+    </header>
+    <main class="px-4 py-8">
+      <slot />
+    </main>
+    <footer
+      class="mt-16 border-t border-gray-200 py-8 text-center font-sans text-xs text-gray-500 dark:border-gray-800"
+    >
+      <p>
+        Adaptación interactiva de la tesis «Aplicación de Lean en el desarrollo de pruebas
+        matemáticas» (UVG). ·
+        <a href="https://github.com/RudiksChess/lean_execution" class="underline"
+          >Código Lean verificado</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

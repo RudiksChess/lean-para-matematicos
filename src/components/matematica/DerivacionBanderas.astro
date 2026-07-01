@@ -1,0 +1,46 @@
+---
+/**
+ * Derivación en notación de banderas (estilo flagderiv de la tesis).
+ * `pasos` es una lista plana; `nivel` = profundidad de banderas abiertas
+ * en ese paso (0 = fuera de toda bandera); `bandera: true` marca el paso
+ * que ABRE una bandera (equivale a \introduce: fórmula subrayada).
+ */
+import katex from 'katex';
+
+export interface PasoBandera {
+  num: string;
+  formula: string;
+  razon?: string;
+  nivel: number;
+  bandera?: boolean;
+}
+
+interface Props {
+  pasos: PasoBandera[];
+}
+
+const { pasos } = Astro.props;
+
+function celda(p: PasoBandera): string {
+  let html = katex.renderToString(p.formula, { throwOnError: true, strict: false });
+  if (p.bandera) html = `<span class="bandera-intro">${html}</span>`;
+  for (let i = 0; i < p.nivel; i++) html = `<span class="bandera-caja">${html}</span>`;
+  return html;
+}
+---
+
+<div class="banderas">
+  <table>
+    <tbody>
+      {
+        pasos.map((p) => (
+          <tr>
+            <td class="bandera-num">{p.num}</td>
+            <td set:html={celda(p)} />
+            <td class="bandera-razon">{p.razon}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

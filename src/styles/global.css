@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JuliaMono', ui-monospace, 'SF Mono', monospace;
+
+  --color-tinta: #1a1a2e;
+  --color-acento: #1d4ed8;
+  --color-acento-suave: #dbeafe;
+  --color-marfil: #fdfdfc;
+}
+
+@font-face {
+  font-family: 'JuliaMono';
+  src: url('/fonts/JuliaMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-serif);
+  color: var(--color-tinta);
+  background: var(--color-marfil);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    color: #e8e8ea;
+    background: #15151f;
+  }
+}
+
+/* Prosa principal */
+.prosa {
+  max-width: 46rem;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.prosa h1 { font-size: 2rem; font-weight: 700; margin: 2rem 0 1rem; line-height: 1.2; }
+.prosa h2 { font-size: 1.5rem; font-weight: 700; margin: 2.25rem 0 0.75rem; }
+.prosa h3 { font-size: 1.2rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
+.prosa p  { margin: 0.9rem 0; }
+.prosa ul, .prosa ol { margin: 0.9rem 0 0.9rem 1.5rem; }
+.prosa ul { list-style: disc; }
+.prosa ol { list-style: decimal; }
+.prosa li { margin: 0.35rem 0; }
+.prosa a  { color: var(--color-acento); text-decoration: underline; text-underline-offset: 2px; }
+.prosa strong { font-weight: 700; }
+.prosa blockquote {
+  border-left: 3px solid var(--color-acento);
+  padding-left: 1rem;
+  font-style: italic;
+  margin: 1.25rem 0;
+  opacity: 0.9;
+}
+.prosa table { border-collapse: collapse; margin: 1.25rem auto; font-size: 0.95rem; }
+.prosa th, .prosa td { border: 1px solid #d1d5db; padding: 0.4rem 0.8rem; }
+.prosa th { background: var(--color-acento-suave); font-family: var(--font-sans); font-size: 0.85rem; }
+@media (prefers-color-scheme: dark) {
+  .prosa th { background: #1e2a4a; }
+  .prosa th, .prosa td { border-color: #3a3a4a; }
+}
+
+/* KaTeX display: permitir scroll horizontal en pantallas angostas */
+.prosa .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
