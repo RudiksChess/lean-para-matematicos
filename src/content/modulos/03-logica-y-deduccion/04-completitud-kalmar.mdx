@@ -1,0 +1,123 @@
+---
+titulo: 'Completitud: el argumento de Kalmár'
+descripcion: 'Toda verdad semántica es demostrable: el esbozo en tres pasos con el lema bilateral de Kalmár, y el ejemplo completo de ⊢ p → p construido desde su tabla de verdad.'
+nivel: 3
+orden: 4
+capituloTesis: 'Capítulo 9 de la tesis, §Los puentes entre sintaxis y semántica'
+---
+
+import Teorema from '../../../components/matematica/Teorema.astro';
+import Corolario from '../../../components/matematica/Corolario.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Completitud: el argumento de Kalmár
+
+La recíproca de la solidez es el resultado más profundo de este nivel y el que se formaliza
+en Lean: el sistema es lo bastante expresivo para demostrar *todas* las verdades semánticas.
+Esta propiedad es la <Glosa termino="Completitud">completitud</Glosa>, y el argumento que la
+demuestra, debido a Kalmár <Cita clave="Kalmar1935" />, tiene la virtud de ser
+completamente explícito.
+
+<Teorema num="9.12" titulo="Completitud de la lógica proposicional" id="teo-completitud">
+Si $\Gamma \vDash \psi$ (con $\Gamma = \{\phi_1, \ldots, \phi_n\}$), entonces
+$\Gamma \vdash \psi$. En resumen: **si $\Gamma \vDash \psi$, entonces $\Gamma \vdash \psi$**.
+</Teorema>
+
+<Demostracion titulo="Esbozo de demostración" qed="blanco">
+La prueba completa está en la sección 1.4.4 de <Cita clave="huth2004logic" /> y sigue el
+**argumento clásico de Kalmár** <Cita clave="Kalmar1935" />. Consta de tres pasos.
+
+- **Paso 1: reducir la consecuencia a una tautología.** De $\Gamma \vDash \psi$ se sigue que
+  $\eta \equiv \phi_1 \rightarrow (\cdots \rightarrow (\phi_n \rightarrow \psi)\cdots)$ es
+  una tautología ($\vDash \eta$), pues el único modo de falsarla sería con todas las
+  $\phi_i$ verdaderas y $\psi$ falsa, lo que $\Gamma \vDash \psi$ prohíbe.
+- **Paso 2 (lema de Kalmár): toda tautología es un teorema.** Es el núcleo: si
+  $\vDash \eta$ entonces $\vdash \eta$. La derivación se construye a partir de la tabla de
+  verdad de $\eta$:
+  1. por inducción sobre la estructura de $\eta$ se demuestra un enunciado *bilateral*: para
+     cada fila (valuación $v$), los literales de la fila derivan $\eta$ si $v(\eta)=T$ y
+     derivan $\neg\eta$ si $v(\eta)=F$ (si la fila es $v(p)=T$, $v(q)=F$ y $v(\eta)=T$, se
+     prueba $p, \neg q \vdash \eta$). La forma bilateral es imprescindible: en los casos de
+     la negación y de la implicación, la hipótesis de inducción debe cubrir también a las
+     subfórmulas que resultan *falsas* en la fila;
+  2. como $\eta$ es tautología, en toda fila ocurre el primer caso, y esto da una derivación
+     de $\eta$ por cada una de las $2^k$ filas, donde $k$ es el número de átomos distintos
+     de $\eta$;
+  3. las $2^k$ derivaciones se ensamblan en una sola prueba de $\vdash \eta$ descargando los
+     átomos uno a uno mediante la ley del medio excluido y la eliminación de la disyunción.
+- **Paso 3: reconstruir la derivación.** A partir de
+  $\vdash \phi_1 \rightarrow (\cdots \rightarrow \psi)$ y las premisas originales, $n$
+  aplicaciones de modus ponens producen $\Gamma \vdash \psi$.
+</Demostracion>
+
+<Nota num="9.13" titulo="La completitud como programa" id="nota-completitud-programa">
+El <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa> es *constructivo*: no solo afirma
+que la derivación existe, sino que la *produce* a partir de la tabla de verdad de $\eta$.
+Leída así, la completitud es un programa que toma una tautología y devuelve su prueba, una
+perspectiva que la formalización en Lean (nivel 7, próximamente) lleva al extremo realizando
+este argumento sobre el fragmento $\{\neg,\rightarrow\}$, con la reducción al absurdo en
+lugar de la disyunción para descargar los átomos. El caso $\Gamma=\emptyset$ del teorema
+(toda tautología es derivable a partir del contexto vacío) es exactamente el enunciado que
+allí se demuestra y verifica por máquina.
+</Nota>
+
+<Corolario num="9.14" titulo="Equivalencia de sintaxis y semántica" id="cor-equivalencia">
+La <Ref a="teo-solidez" texto="solidez" pagina="/modulos/03-logica-y-deduccion/03-solidez" />
+y la completitud establecen conjuntamente
+$$\Gamma \vdash \psi \quad \text{si y solo si} \quad \Gamma \vDash \psi,$$
+es decir, la demostrabilidad sintáctica captura exactamente la consecuencia semántica.
+</Corolario>
+
+## El lema de Kalmár en acción
+
+<Ejemplo num="9.15" titulo="La completitud como construcción: p → p" id="ej-kalmar-pp">
+Para ver el lema de Kalmár *en acción*, y no solo enunciado, se aplica a la tautología más
+simple, $\varphi \equiv p\rightarrow p$, en el fragmento $\{\neg,\rightarrow\}$. Tiene un
+solo átomo, así que su tabla de verdad consta de dos filas, y en ambas $\varphi$ es
+verdadera:
+
+$$
+\begin{array}{c|c}
+v(p) & v(p\rightarrow p) \\ \hline
+T & T \\
+F & T
+\end{array}
+$$
+
+**Paso 1: una derivación por fila.** Para cada fila se deriva $\varphi$ a partir de los
+*literales* de esa fila (el literal de $p$ es $p$ si $v(p)=T$ y $\neg p$ si $v(p)=F$). Como
+$\varphi$ es verdadera en ambas filas, en los dos casos la meta es $p\rightarrow p$:
+
+$$
+\dfrac{\dfrac{p\in\{p\}}{p \;\vdash\; p}\;\text{hipótesis}}{p \;\vdash\; p\rightarrow p}\;\rightarrow\text{i}
+\qquad\qquad
+\dfrac{\dfrac{p\in\{\neg p,\; p\}}{\neg p,\; p \;\vdash\; p}\;\text{hipótesis}}{\neg p \;\vdash\; p\rightarrow p}\;\rightarrow\text{i}
+$$
+
+(En la fila $v(p)=F$ el literal $\neg p$ queda disponible como hipótesis, pero no hace falta
+usarlo.)
+
+**Paso 2: descargar el átomo.** Quedan dos derivaciones, $p\vdash p\rightarrow p$ y
+$\neg p\vdash p\rightarrow p$, que difieren solo en el literal de $p$. El **análisis por
+casos clásico** las ensambla en una sola prueba sin hipótesis,
+$$\vdash p\rightarrow p,$$
+con el razonamiento «si vale $p$, uso la primera; si vale $\neg p$, uso la segunda; y como
+$p\vee\neg p$ es un teorema, $\varphi$ se sigue en cualquier caso». En el fragmento
+$\{\neg,\rightarrow\}$, sin disyunción, este ensamblaje se realiza mediante la reducción al
+absurdo; se formaliza como la regla derivada `byCases` en el nivel 7 (próximamente).
+
+Lo esencial: partiendo *únicamente* de la tabla de verdad, el procedimiento *fabrica* el
+árbol de derivación de $\vdash p\rightarrow p$. Esto es la «completitud como programa» de
+forma literal; en el nivel 7 este mismo cómputo lo ejecuta Lean sobre $p\rightarrow p$ y
+devuelve el término de prueba resultante.
+</Ejemplo>
+
+El medio excluido aparece dos veces en este nivel: como regla que hace clásico al cálculo
+(<Ref a="nota-regla-clasica" texto="Nota 9.5" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />)
+y ahora como la pieza que ensambla las $2^k$ derivaciones del lema de Kalmár. La página
+siguiente examina qué ocurre cuando se renuncia a él: la perspectiva constructiva.

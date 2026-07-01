@@ -1,0 +1,73 @@
+---
+titulo: 'Solidez: ⊢ implica ⊨'
+descripcion: 'El primer puente entre sintaxis y semántica: todo secuente demostrable es semánticamente válido, por inducción sobre la longitud de la prueba.'
+nivel: 3
+orden: 3
+capituloTesis: 'Capítulo 9 de la tesis, §Los puentes entre sintaxis y semántica'
+---
+
+import Teorema from '../../../components/matematica/Teorema.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Solidez: ⊢ implica ⊨
+
+Las dos páginas anteriores construyeron nociones independientes: la demostrabilidad
+$\Gamma \vdash \psi$, que exige una derivación en deducción natural
+(<Ref a="def-secuente" texto="Definición 9.3" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />),
+y la consecuencia semántica $\Gamma \vDash \psi$, que exige preservación de la verdad bajo
+toda <Glosa termino="Valuación">valuación</Glosa>
+(<Ref a="def-consecuencia-semantica" texto="Definición 9.9" pagina="/modulos/03-logica-y-deduccion/02-verdad" />).
+El primer puente entre ambas es la <Glosa termino="Solidez">solidez</Glosa>: el sistema de
+prueba es fiable, no demuestra falsedades.
+
+<Teorema num="9.11" titulo="Solidez" id="teo-solidez">
+Si $\Gamma \vdash \psi$ es demostrable en deducción natural, entonces $\Gamma \vDash \psi$.
+En resumen: **si $\Gamma \vdash \psi$, entonces $\Gamma \vDash \psi$**.
+</Teorema>
+
+<Demostracion titulo="Esbozo de demostración" qed="blanco">
+Es el Teorema 1.35 de <Cita clave="huth2004logic" />, donde están todos los detalles. Se
+procede por inducción sobre la longitud $k$ de una prueba de $\Gamma \vdash \psi$.
+
+- **Base ($k=1$):** una prueba de longitud $1$ es una premisa, $\phi \vdash \phi$, cuya
+  validez semántica $\phi \vDash \phi$ es inmediata, o una instancia de LEM,
+  $\vdash \phi\vee\neg\phi$, verdadera bajo toda valuación por bivalencia.
+- **Paso inductivo:** suponiendo el teorema para pruebas más cortas (hipótesis de
+  inducción), se analiza la última regla usada. Por ejemplo, si es $\rightarrow\mathrm{i}$
+  para derivar $\phi \rightarrow \chi$, hay una subprueba de $\Gamma, \phi \vdash \chi$,
+  luego $\Gamma, \phi \vDash \chi$. Para una valuación $v$ que hace verdadera a $\Gamma$: si
+  $v(\phi)=F$, entonces $v(\phi \rightarrow \chi)=T$; si $v(\phi)=T$, la hipótesis da
+  $v(\chi)=T$, de nuevo $v(\phi \rightarrow \chi)=T$. En ambos casos
+  $\Gamma \vDash \phi\rightarrow\chi$.
+- **Regla clásica (RAA):** si la última regla es la reducción al absurdo (de una subprueba
+  de $\Gamma,\neg\phi \vdash \bot$ se concluye $\Gamma \vdash \phi$), la hipótesis de
+  inducción da $\Gamma,\neg\phi \vDash \bot$. Sea $v$ una valuación que satisface $\Gamma$;
+  si fuera $v(\phi)=F$ se tendría $v(\neg\phi)=T$, con lo que $v$ satisfaría
+  $\Gamma\cup\{\neg\phi\}$ y, por la hipótesis, $v(\bot)=T$, imposible. Luego $v(\phi)=T$ y
+  $\Gamma\vDash\phi$. RAA es, junto con LEM, la única regla cuya validez depende
+  esencialmente de que la semántica sea bivalente: para semánticas no clásicas (como la de
+  Kripke de la lógica intuicionista) ambas dejan de ser sólidas, mientras que las reglas del
+  núcleo intuicionista siguen siéndolo.
+
+Los demás casos ($\wedge\mathrm{i}$, $\wedge\mathrm{e}$, $\vee\mathrm{i}$,
+$\vee\mathrm{e}$, $\rightarrow\mathrm{e}$, $\neg\mathrm{i}$, $\neg\mathrm{e}$,
+$\bot\mathrm{e}$) son análogos y rutinarios (cada regla preserva la verdad semántica); los
+detalles están en <Cita clave="huth2004logic" />. Por inducción, el teorema vale para toda
+prueba.
+</Demostracion>
+
+## Dónde entra la bivalencia
+
+Vale la pena releer el caso base y el caso RAA juntos. Las reglas del núcleo intuicionista
+preservan la verdad en cualquier semántica razonable; en cambio, tanto la instancia de LEM
+del caso base como el argumento del caso RAA apelan a que toda fórmula vale $T$ o vale $F$,
+sin tercera opción. La solidez de las reglas clásicas es, por tanto, un hecho *semántico*
+sobre la bivalencia de $\{T, F\}$, no una propiedad estructural de las reglas. Este punto
+reaparece en la última página del nivel, al presentar la perspectiva constructiva, donde la
+semántica deja de ser bivalente y RAA y LEM pierden su justificación.
+
+La recíproca de la solidez, que toda verdad semántica es demostrable, es el resultado más
+profundo de este nivel y el que se formaliza en Lean: es el tema de la página siguiente.

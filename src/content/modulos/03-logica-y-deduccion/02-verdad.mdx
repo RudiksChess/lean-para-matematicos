@@ -1,0 +1,130 @@
+---
+titulo: 'Verdad: semántica de tablas'
+descripcion: 'Valuaciones, las tablas de verdad de los conectivos, consecuencia semántica, tautologías y contradicciones, con el constructor interactivo de tablas.'
+nivel: 3
+orden: 2
+capituloTesis: 'Capítulo 9 de la tesis, §El mundo semántico'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import TablaDeVerdad from '../../../components/widgets/TablaDeVerdad.tsx';
+
+# Verdad: semántica de tablas
+
+Frente al enfoque sintáctico de la página anterior, la semántica se ocupa del significado de
+las fórmulas, es decir, de sus valores de verdad. La noción básica es la
+<Glosa termino="Valuación">valuación</Glosa>, y sobre ella se definen la consecuencia
+semántica $\vDash$ y la <Glosa termino="Tautología">tautología</Glosa>. La presentación
+sigue a <Cita clave="huth2004logic" narrativa />.
+
+<Definicion num="9.8" titulo="Verdad y valuación" id="def-valuacion">
+El conjunto de valores de verdad es $\{T, F\}$. Una **valuación** (o modelo) es una función
+$v$ que asigna un valor de verdad a cada átomo. Por ejemplo, para $p \land \neg q$ una
+valuación posible es $v(p) = T$, $v(q) = F$.
+</Definicion>
+
+## Las tablas de los conectivos
+
+El valor de una fórmula compleja se determina *composicionalmente* a partir de sus átomos y
+del significado de los conectivos, fijado por las **tablas de verdad**.
+
+$$
+\begin{array}{c|c}
+\phi & \neg\phi \\ \hline
+T & F \\
+F & T
+\end{array}
+\qquad
+\begin{array}{cc|c}
+\phi & \psi & \phi \land \psi \\ \hline
+T & T & T \\
+T & F & F \\
+F & T & F \\
+F & F & F
+\end{array}
+\qquad
+\begin{array}{cc|c}
+\phi & \psi & \phi \lor \psi \\ \hline
+T & T & T \\
+T & F & T \\
+F & T & T \\
+F & F & F
+\end{array}
+$$
+
+$$
+\begin{array}{cc|c}
+\phi & \psi & \phi \rightarrow \psi \\ \hline
+T & T & T \\
+T & F & F \\
+F & T & T \\
+F & F & T
+\end{array}
+$$
+
+La implicación solo es falsa cuando el antecedente es verdadero ($v(\phi)=T$) y el
+consecuente falso ($v(\psi)=F$); partir de una falsedad nunca invalida la implicación. Esta
+es la lectura que se traslada literalmente a la evaluación recursiva de fórmulas en la
+formalización en Lean (nivel 7, próximamente).
+
+## Evaluar una fórmula completa
+
+Con estas tablas se evalúa cualquier fórmula. Por ejemplo,
+$(p \rightarrow \neg q) \rightarrow (q \lor \neg p)$:
+
+$$
+\begin{array}{c|c||c|c|c|c||c}
+p & q & \neg p & \neg q & p \rightarrow \neg q & q \lor \neg p & (p \rightarrow \neg q) \rightarrow (q \lor \neg p) \\ \hline
+T & T & F & F & F & T & T \\
+T & F & F & T & T & F & F \\
+F & T & T & F & T & T & T \\
+F & F & T & T & T & T & T
+\end{array}
+$$
+
+La columna final da el valor de la fórmula para cada valuación de sus átomos. Esta
+maquinaria permite definir con precisión la consecuencia lógica.
+
+<Definicion num="9.9" titulo="Consecuencia semántica" id="def-consecuencia-semantica">
+$\psi$ es **consecuencia semántica** de $\{\phi_1, \ldots, \phi_n\}$, escrito
+$\phi_1, \ldots, \phi_n \vDash \psi$, si ninguna valuación hace verdaderas a todas las
+premisas y falsa a la conclusión. Intuitivamente: en todo mundo donde las premisas son
+ciertas, la conclusión también lo es.
+</Definicion>
+
+<Definicion num="9.10" titulo="Tautología, contradicción y satisfacibilidad" id="def-tautologia">
+- $\phi$ es una **tautología**, escrito $\vDash \phi$, si es verdadera para toda valuación
+  (por ejemplo $p \lor \neg p$).
+- $\phi$ es una **contradicción** si es falsa para toda valuación (por ejemplo
+  $p \land \neg p$).
+- $\phi$ es **satisfacible** si alguna valuación la hace verdadera. La fórmula anterior,
+  $(p \rightarrow \neg q) \rightarrow (q \lor \neg p)$, es satisfacible pero no tautología.
+</Definicion>
+
+## Compruébalo tú mismo
+
+El constructor de abajo genera una columna por subfórmula, con la semántica composicional a
+la vista: al pasar el cursor por una columna aparece la cláusula que la justifica, y el
+veredicto final clasifica la fórmula como tautología, contradicción o contingencia.
+
+**Ejercicio: la definibilidad del fragmento mínimo.** La
+<Ref a="nota-fragmento" texto="Nota 9.2" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />
+afirma que $\vee$, $\wedge$ y $\bot$ son definibles a partir de $\neg$ y $\rightarrow$ «como
+se verifica con tablas de verdad». Esa verificación es exactamente lo que el constructor
+hace. Compruébese que las dos bicondicionales
+$$
+(p \vee q) \leftrightarrow (\neg p \rightarrow q), \qquad
+(p \wedge q) \leftrightarrow \neg(p \rightarrow \neg q)
+$$
+son tautologías (en la notación ASCII del constructor: `(p | q) <-> (~p -> q)` y
+`(p & q) <-> ~(p -> ~q)`), y que $\neg(p \rightarrow p)$ (en ASCII: `~(p -> p)`) es una
+contradicción, es decir, se comporta exactamente como $\bot$.
+
+<TablaDeVerdad client:visible />
+
+Con los dos planos construidos, el sintáctico ($\vdash$) y el semántico ($\vDash$), las dos
+páginas siguientes demuestran que coinciden: primero la solidez, después la completitud.

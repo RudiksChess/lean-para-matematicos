@@ -1,0 +1,136 @@
+---
+titulo: 'Qué es Lean y qué promete'
+descripcion: 'Lean 4 como implementación del CIC: pruebas como términos, qué significa «verificado por máquina» y la auditoría de axiomas como mecanismo de honestidad.'
+nivel: 0
+orden: 3
+capituloTesis: 'Introducción de la tesis (§Metodología, §¿Por qué Lean?) y capítulo de alcance'
+---
+
+import Nota from '../../../components/matematica/Nota.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Qué es Lean y qué promete
+
+## Un asistente entre varios
+
+Lean es un <Glosa termino="Asistente de pruebas">asistente de pruebas</Glosa> iniciado por
+Leonardo de Moura en Microsoft Research en 2013, con el propósito de ofrecer una plataforma de
+prueba de teoremas más accesible y eficiente que las existentes
+<Cita clave="avigad2015theorem"/>. Lean 4 es la versión actual, y es la que usa la tesis que
+este sitio adapta. Hoy conviven varios asistentes maduros (Coq, Isabelle/HOL y Agda, entre
+otros), y la elección de Lean responde a razones concretas, no a una pretensión de superioridad:
+su biblioteca *Mathlib* es una de las más extensas y activas, lo que permite disponer de
+definiciones estándar (órdenes, listas, permutaciones) ya formalizadas; su núcleo de
+verificación es pequeño; la orden `#print axioms` permite auditar de forma reproducible los
+axiomas de los que depende cada teorema; y su notación es cercana a la matemática ordinaria.
+Además, Lean implementa el
+<Glosa termino="CIC (Cálculo de Construcciones Inductivas)">Cálculo de Construcciones
+Inductivas</Glosa>, así que es el ejemplo natural para la teoría que se reconstruye en los
+niveles 1 a 6 de este sitio.
+
+## La idea central, todavía sin formalismo
+
+Todo el edificio descansa en la
+<Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>, cuyo
+lema reza «proposiciones como tipos, pruebas como términos» <Cita clave="Wadler2015"/>. En una
+<Glosa termino="Teoría de tipos">teoría de tipos</Glosa>, cada expresión bien formada (cada
+*término*) tiene un tipo, y la afirmación «el término $t$ tiene tipo $T$» es comprobable por un
+procedimiento sintáctico. La correspondencia asigna a cada proposición $P$ un tipo cuyos
+términos son precisamente las demostraciones de $P$. Dos consecuencias inmediatas:
+
+| Lógica | Teoría de tipos |
+| --- | --- |
+| la proposición $P$ | un tipo $P$ |
+| una demostración de $P$ | un término $t$ de tipo $P$ |
+| «la demostración es correcta» | «$t$ tiene tipo $P$», comprobable mecánicamente |
+
+Verificar una demostración se reduce, así, a comprobar el tipo de un término: una tarea
+sintáctica que ejecuta el núcleo del asistente. Nada de esto es formal todavía; los niveles 1 a
+3 construyen ambos lados de la tabla (el cálculo lambda con tipos por un lado, la
+<Glosa termino="Deducción natural">deducción natural</Glosa> por el otro), y el nivel 4 enuncia
+la correspondencia con precisión.
+
+De ahí sale la promesa que la tesis pone a prueba: si una demostración es un término y un
+programa también lo es, el mismo principio debería certificar por igual un teorema de la
+*lógica* y la corrección de un *algoritmo*. Los dos estudios de caso (la
+<Glosa termino="Completitud">completitud</Glosa> de la deducción natural clásica proposicional y
+la corrección de quicksort) existen exactamente para exhibir ese espectro completo.
+
+## Qué significa «verificado» (y qué no significa)
+
+«Verificado por máquina» significa aquí una cosa precisa: *aceptado por el núcleo de Lean y sus
+bibliotecas*. La confianza no se elimina; se reduce y se reubica en tres puntos que conviene
+tener a la vista:
+
+1. **La corrección del núcleo.** El verificador mismo podría contener errores. Es pequeño y
+   auditable, pero es un supuesto, y la tesis lo declara como tal: la confianza última recae en
+   la corrección de ese núcleo, atenuada (no eliminada) por los mecanismos siguientes.
+2. **Los axiomas declarados.** Un teorema puede depender de axiomas; la
+   <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> los deja a la vista, como
+   se detalla más abajo.
+3. **La fidelidad del enunciado formal.** El núcleo garantiza que el término demuestra el
+   enunciado *escrito*, no que el enunciado escrito diga lo que uno cree. Por eso la tesis
+   somete su formalización a una validación cruzada independiente: se comprueba que su noción de
+   <Glosa termino="Tautología">tautología</Glosa> coincide con la de la biblioteca *Foundation*
+   del ecosistema de Lean, una confirmación externa de la que la prueba principal no depende.
+
+Verificado tampoco significa exhaustivo. El alcance se declara con la misma precisión: la
+completitud se formaliza para la lógica proposicional clásica sobre el fragmento
+$\{\neg, \rightarrow\}$ (expresivamente adecuado, pues los demás conectivos son definibles), no
+para la lógica de primer orden; y de quicksort se verifica la corrección funcional (que la
+salida es una permutación ordenada de la entrada), no su complejidad ni sus variantes sobre
+arreglos: el interés está en *qué* calcula el algoritmo, no en cuán rápido lo hace.
+
+## La auditoría de axiomas como mecanismo de honestidad
+
+En los dos estudios de caso se impone la misma disciplina: ninguna laguna (`sorry`) y ningún
+lema postulado. Al final, cada teorema principal se somete a la orden `#print axioms`, que
+responde con la lista exacta de axiomas de los que depende la prueba:
+
+```lean
+#print axioms quicksort_correct
+-- 'quicksort_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Los tres axiomas reportados son `propext` (extensionalidad proposicional), `Classical.choice`
+(el axioma de elección) y `Quot.sound` (corrección de los cocientes): los fundamentos clásicos
+estándar sobre los que se construye Mathlib entero, no supuestos específicos de estos
+desarrollos. La tesis no persigue una formalización constructiva que los evite; lo que persigue
+es que los supuestos no sean materia de opinión ni de lectura cuidadosa, sino la salida de un
+comando reproducible. Ese es el mecanismo de honestidad: el resultado declara públicamente
+sobre qué descansa.
+
+<Nota titulo="Comprobable por cualquiera">
+Para que la verificación sea comprobable, y no una mera afirmación, el desarrollo completo en
+Lean se publica como un proyecto que compila de principio a fin, con la versión del compilador y
+de las bibliotecas fijadas y comprobado en integración continua:
+[github.com/RudiksChess/lean_execution](https://github.com/RudiksChess/lean_execution).
+Los listados que aparecen en los niveles 7 y 8 son extractos textuales de ese proyecto;
+clonarlo y ejecutar `lake build` reproduce la compilación y la auditoría de axiomas.
+</Nota>
+
+## La ruta de aquí en adelante
+
+El resto del sitio recorre, en ocho niveles, el camino que va de la teoría a los dos resultados
+verificados:
+
+- **Niveles 1 y 2**: el cálculo lambda no tipado (sintaxis, sustitución, β-reducción,
+  <Glosa termino="Forma normal">formas normales</Glosa> y confluencia) y los tipos simples.
+- **Nivel 3**: la lógica proposicional: deducción natural, semántica de tablas,
+  <Glosa termino="Solidez">solidez</Glosa> y el argumento de
+  <Glosa termino="Lema de Kalmár">Kalmár</Glosa>.
+- **Nivel 4**: la correspondencia de Curry–Howard, ya con toda precisión.
+- **Nivel 5**: el cubo-λ, tres formas de dependencia y su combinación en el Cálculo de
+  Construcciones.
+- **Nivel 6**: el CIC y Lean: <Glosa termino="Tipo inductivo">tipos inductivos</Glosa>,
+  <Glosa termino="Recursor (eliminador)">recursores</Glosa>, universos y tácticas.
+- **Niveles 7 y 8**: los dos estudios de caso completos, definición por definición y lema por
+  lema, incluida la terminación de quicksort por
+  <Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa> y las
+  auditorías finales.
+
+En todos ellos se sigue la metodología dual de la tesis: cada resultado aparece primero como
+matemática ordinaria, con su demostración, y luego como su realización en Lean, línea por línea,
+conservando la estructura del argumento. El punto de partida es el cálculo lambda: allí comienza
+el nivel 1.

@@ -1,0 +1,168 @@
+---
+titulo: 'Hacia los tipos'
+descripcion: 'Por qué el cálculo lambda no tipado es demasiado salvaje, los tipos simples como remedio, y un anticipo de los juicios de tipado y de proposiciones-como-tipos.'
+nivel: 1
+orden: 6
+capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda no tipado'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Hacia los tipos
+
+El cálculo lambda no tipado, junto con el
+<Ref a="teo-church-rosser" texto="Teorema de Church-Rosser" pagina="/modulos/01-calculo-lambda/05-confluencia" />,
+ofrece un modelo robusto de computación. Sin embargo, no establece restricciones específicas
+sobre qué puede aplicarse a qué, lo que permite construir términos como el combinador
+$\Omega \equiv (\lambda x .\, x\, x)(\lambda x .\, x\, x)$, que no se normaliza y produce bucles
+infinitos de cómputo
+(<Ref a="ej-comportamiento-reduccion" texto="Ejemplo 7.36" pagina="/modulos/01-calculo-lambda/04-formas-normales" />).
+Peor aún: si se intenta usar el sistema sin tipos como base para la lógica, admite paradojas,
+como la de Kleene-Rosser, que vuelve el sistema contradictorio; el fenómeno se discute en
+<Cita clave="sorensen2006lectures" narrativa />. Debido a esto se introduce una restricción
+fundamental: los **tipos**.
+
+## El remedio: tipos simples
+
+El **cálculo lambda simplemente tipado** $\lambda\rightarrow$ nace de esta necesidad. Al asignar
+un tipo a cada término se prohíben las construcciones mal formadas como $x\, x$, y con ello se
+garantiza que todo término bien formado termina (la propiedad de *normalización fuerte*,
+<Ref a="def-normalizacion" texto="Definición 7.35" pagina="/modulos/01-calculo-lambda/04-formas-normales" />).
+Este es el primer paso para transformar el cálculo lambda de un modelo teórico de computabilidad
+en una base sólida para la lógica, siguiendo a <Cita clave="nederpelt2014type" narrativa />.
+
+<Definicion num="7.45" titulo="Conjunto 𝕋 de tipos simples" id="def-tipos-simples">
+Sea $\mathbb{V} = \{\alpha, \beta, \gamma, \ldots\}$ un conjunto infinito de variables de tipo.
+El conjunto $\mathbb{T}$ de **tipos simples** se define recursivamente:
+
+1. **(Variable de tipo)** Si $\alpha \in \mathbb{V}$, entonces $\alpha \in \mathbb{T}$.
+2. **(Tipo flecha)** Si $\sigma, \tau \in \mathbb{T}$, entonces
+   $(\sigma \rightarrow \tau) \in \mathbb{T}$.
+</Definicion>
+
+<Nota num="7.46" titulo="Notación de tipos">
+1. Las letras griegas $\alpha, \beta, \dots$ representan variables de tipo en $\mathbb{V}$.
+2. Los símbolos $\sigma, \tau, \ldots$ denotan tipos simples arbitrarios.
+3. Los paréntesis externos pueden omitirse.
+4. El conector de tipos flecha $\rightarrow$ **se agrupa por la derecha**: el tipo
+   $\alpha \rightarrow \beta \rightarrow \gamma$ se interpreta como
+   $\alpha \rightarrow (\beta \rightarrow \gamma)$.
+</Nota>
+
+La interpretación es la esperada: las variables de tipo representan tipos básicos (como los
+números naturales), y un tipo flecha $\sigma \rightarrow \tau$ representa las funciones que
+reciben un argumento de tipo $\sigma$ y devuelven un resultado de tipo $\tau$. El enunciado
+$M : \sigma$ se lee «el término $M$ tiene el tipo $\sigma$», y para los términos compuestos rigen
+dos requisitos:
+
+1. **Aplicación:** si $M : \sigma \rightarrow \tau$ y $N : \sigma$, entonces $M N : \tau$.
+2. **Abstracción:** si $x : \sigma$ y $M : \tau$, entonces
+   $\lambda x .\, M : \sigma \rightarrow \tau$.
+
+<Definicion num="7.48" titulo="Término tipable" id="def-termino-tipable">
+Un término $M$ es **tipable** si existe un tipo $\sigma$ tal que $M : \sigma$.
+</Definicion>
+
+<Ejemplo num="7.49" titulo="Tipables y no tipables">
+1. $x : \sigma \implies \lambda x .\, x : \sigma \rightarrow \sigma$. La función identidad
+   devuelve un resultado del mismo tipo que su argumento.
+2. $y : \sigma \rightarrow \tau,\ x : \sigma \implies y\, x : \tau$. Aplicar una función de tipo
+   $\sigma \rightarrow \tau$ a un término de tipo $\sigma$ produce un resultado de tipo $\tau$.
+3. $x\, x$ **no es tipable**: se exigiría que $x$ tuviera simultáneamente los tipos
+   $\sigma \rightarrow \tau$ (como función) y $\sigma$ (como argumento), lo que implica la
+   ecuación imposible $\sigma = \sigma \rightarrow \tau$ en el sistema de tipos simples.
+4. La asociatividad derecha de los tipos flecha y la asociatividad izquierda de la aplicación
+   permiten escribir:
+   $$
+   f : \rho \rightarrow \sigma \rightarrow \tau,\quad x : \rho,\quad y : \sigma
+   \implies f x : \sigma \rightarrow \tau,\quad (f x)\, y : \tau.
+   $$
+</Ejemplo>
+
+El punto 3 es la moraleja de todo el módulo: la autoaplicación $x\, x$, el ingrediente con el que
+se construyó $\Omega$, queda **prohibida por el sistema de tipos**. En $\lambda\rightarrow$ el
+término $\Omega$ ni siquiera puede escribirse, y la amenaza de la no terminación desaparece por
+completo.
+
+## Anticipo: el juicio de tipado
+
+¿Cómo se *demuestra* que un término tiene un tipo? La afirmación central de
+$\lambda\rightarrow$ es el **juicio de tipado**, cuya forma se define ya con precisión; las
+reglas para derivarlo se estudian en el nivel 2 del sitio (próximamente).
+
+<Definicion num="7.50" titulo="λ-términos pre-tipados, Λ𝕋" id="def-terminos-pretipados">
+El conjunto de λ-términos pre-tipados se define por:
+$$
+\Lambda_{\mathbb{T}} = V \ \mid\ (\Lambda_{\mathbb{T}}\, \Lambda_{\mathbb{T}})
+\ \mid\ (\lambda V : \mathbb{T} .\, \Lambda_{\mathbb{T}}),
+$$
+adaptando las condiciones de la
+<Ref a="def-lambda-terminos" texto="Definición 7.1" pagina="/modulos/01-calculo-lambda/01-sintaxis" />:
+ahora cada abstracción *anota* el tipo de su variable de enlace, como en
+$\lambda x : \sigma .\, x$.
+</Definicion>
+
+<Definicion num="7.51" titulo="Enunciado, declaración, contexto, juicio" id="def-juicio">
+Considérense las siguientes definiciones:
+
+1. Un **enunciado** tiene la forma $M : \sigma$, donde $M \in \Lambda_{\mathbb{T}}$ y
+   $\sigma \in \mathbb{T}$. En este enunciado, $M$ se llama el sujeto y $\sigma$ el tipo.
+2. Una **declaración** es un enunciado con una variable como sujeto.
+3. Un **contexto** es una lista de declaraciones con sujetos distintos.
+4. Un **juicio** tiene la forma $\Gamma \vdash M : \sigma$, con $\Gamma$ un contexto y
+   $M : \sigma$ un enunciado.
+</Definicion>
+
+Un ejemplo concreto de juicio, tomado de la tesis:
+$$
+x : \alpha \rightarrow \alpha,\ y : (\alpha \rightarrow \alpha) \rightarrow \beta \ \vdash\
+(\lambda z : \beta .\, \lambda u : \gamma .\, z)(y\, x) : \gamma \rightarrow \beta.
+$$
+Se lee así: «asumiendo que la variable $x$ tiene tipo $\alpha \rightarrow \alpha$ y la variable
+$y$ tiene tipo $(\alpha \rightarrow \alpha) \rightarrow \beta$ (el **contexto**), se demuestra
+que el **término** $(\lambda z : \beta .\, \lambda u : \gamma .\, z)(y\, x)$ resulta en una
+función de **tipo** $\gamma \rightarrow \beta$». El símbolo $\vdash$ separa las suposiciones de
+la afirmación demostrada. Las tres reglas de derivación que generan todos los juicios válidos
+(variable, aplicación y abstracción) son el corazón de la
+<Glosa termino="Teoría de tipos">teoría de tipos</Glosa> y se presentan en el nivel 2.
+
+## Anticipo: proposiciones como tipos
+
+Hay una segunda lectura del juicio $\Gamma \vdash M : \sigma$, y es la razón de ser de esta
+tesis. Obsérvese el término constante del ejemplo anterior, sin anotaciones:
+$\lambda x .\, \lambda y .\, x$, de tipo $\sigma \rightarrow (\tau \rightarrow \sigma)$. Si se
+leen las variables de tipo como *proposiciones* y la flecha como *implicación*, ese tipo es el
+esquema $A \rightarrow (B \rightarrow A)$, un conocido axioma de la lógica proposicional. La
+interpretación PAT (*propositions as types, proofs as terms*) establece que los tipos
+corresponden a proposiciones y que los términos que habitan un tipo corresponden a *pruebas* de
+la proposición; por ejemplo,
+$$
+\lambda x : A .\, \lambda y : B .\, x \quad \text{prueba que} \quad
+A \rightarrow B \rightarrow A.
+$$
+Esta es la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de
+Curry–Howard</Glosa>, sobre la que se construyen los
+<Glosa termino="Asistente de pruebas">asistentes de pruebas</Glosa> como Lean: demostrar un
+teorema es, literalmente, construir un término del tipo correspondiente. Dos panoramas
+excelentes son <Cita clave="sorensen2006lectures" narrativa /> y
+<Cita clave="Wadler2015" narrativa />.
+
+## El otro lado del puente: la lógica
+
+Para que la consigna «tipos = proposiciones, términos = pruebas» tenga contenido matemático hace
+falta el otro extremo del puente: una presentación rigurosa de la lógica que se pretende
+capturar. Por eso el sitio no salta todavía a la teoría de tipos completa: el nivel 3 desarrolla
+primero la lógica proposicional con sus dos nociones de consecuencia, la sintáctica $\vdash$
+(deducibilidad mediante <Glosa termino="Deducción natural">deducción natural</Glosa>) y la
+semántica $\models$ (verdad en toda <Glosa termino="Valuación">valuación</Glosa>), junto con los
+dos teoremas que las conectan: <Glosa termino="Solidez">solidez</Glosa> y
+<Glosa termino="Completitud">completitud</Glosa>, siguiendo a
+<Cita clave="huth2004logic" narrativa />. La demostración de completitud que la tesis formaliza
+en Lean pasa por el <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa>, debido a
+<Cita clave="Kalmar1935" narrativa />. Solo con ambos lados en su lugar (el cálculo con tipos de
+este módulo y la lógica del nivel 3) puede apreciarse el puente que los identifica.

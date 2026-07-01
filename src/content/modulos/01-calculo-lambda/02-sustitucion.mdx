@@ -97,7 +97,7 @@ Compárense:
 $$(\lambda y.\, x)[x := y] \quad\text{y}\quad (\lambda w.\, x)[x := y].$$
 En la segunda, la cláusula (3) sin renombre da $\lambda w.\, y$: una función constante que
 devuelve la $y$ **libre**. En la primera, aplicar la cláusula (3) *sin* renombrar daría
-$\lambda y.\, y$ — ¡la identidad! — capturando la $y$. La cláusula obliga a elegir $z$ fresco:
+$\lambda y.\, y$ (¡la identidad!), capturando la $y$. La cláusula obliga a elegir $z$ fresco:
 $$(\lambda y.\, x)[x := y] \equiv \lambda z.\, y,$$
 que es $\alpha$-equivalente a $\lambda w.\, y$, como debe ser: los dos términos de partida eran
 $\alpha$-equivalentes.
@@ -107,7 +107,7 @@ $\alpha$-equivalentes.
 
 El reductor aplica la <Ref a="def-sustitucion" texto="Definición 7.20" /> tal cual: cuando la
 cláusula (3) exige renombrar, la advertencia α aparece con su justificación. Carga el segundo
-preset — $(\lambda x.\, \lambda y.\, x\,y)\,y$ — y observa el renombre forzado.
+preset, $(\lambda x.\, \lambda y.\, x\,y)\,y$, y observa el renombre forzado.
 
 <ReductorBeta client:visible />
 
