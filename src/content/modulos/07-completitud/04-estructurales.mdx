@@ -1,0 +1,248 @@
+---
+titulo: 'Reglas estructurales y derivadas'
+descripcion: 'Debilitamiento por inducción sobre reglas, introducción de doble negación y el análisis por casos clásico derivado, cada uno con su realización en Lean.'
+nivel: 7
+orden: 4
+capituloTesis: 'Capítulo 11 de la tesis'
+---
+
+import Lema from '../../../components/matematica/Lema.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
+
+# Reglas estructurales y derivadas
+
+Antes de la corrección y la completitud se registran tres lemas que se usan repetidamente. Cada
+uno es un metateorema demostrado por inducción sobre reglas o exhibiendo una derivación.
+
+## Debilitamiento (monotonía en el contexto)
+
+<Lema num="11.8" titulo="Debilitamiento" id="lem-debilitamiento">
+Si $\Gamma \Provnd \varphi$ y $\Gamma \subseteq \Delta$, entonces $\Delta \Provnd \varphi$.
+</Lema>
+
+<Demostracion>
+**A probar:** $\Delta \Provnd \varphi$, bajo las hipótesis $\Gamma \Provnd \varphi$ y
+$\Gamma \subseteq \Delta$.
+
+Por inducción sobre la derivación de $\Gamma \Provnd \varphi$, generalizando sobre $\Delta$ (la
+hipótesis de inducción, abreviada HI, queda disponible para *cualquier* contexto que incluya al de
+la premisa). En todos los casos se dispone de $\Gamma \subseteq \Delta$ y, por monotonía de la
+inserción, de $\Gamma, \psi \subseteq \Delta, \psi$ para toda fórmula $\psi$. Se tratan uno por
+uno los siete constructores; en cada caso la última regla de la derivación se reaplica sobre
+$\Delta$. Se muestran completos tres casos representativos; los cuatro restantes
+($\to$E, $\neg$E, $\bot$E y RAA) siguen exactamente el mismo patrón que su análogo mostrado
+(reaplicar la regla sobre las conclusiones de las HI, con la misma inclusión o su versión
+insertada), y están escritos en su totalidad en la tesis.
+
+1. **hipótesis.** La derivación es $\dfrac{\varphi \in \Gamma}{\Gamma \Provnd \varphi}$. De
+   $\varphi \in \Gamma$ y $\Gamma \subseteq \Delta$ se sigue $\varphi \in \Delta$, y:
+   $$ \frac{\varphi \in \Delta}{\Delta \Provnd \varphi}\ \text{(hipótesis).} $$
+2. **$\to$I.** Termina en
+   $\dfrac{\Gamma, \varphi \Provnd \psi}{\Gamma \Provnd \varphi \to \psi}$. La HI aplicada a la
+   premisa con $\Gamma, \varphi \subseteq \Delta, \varphi$ da $\Delta, \varphi \Provnd \psi$, y:
+   $$ \frac{\Delta, \varphi \Provnd \psi}{\Delta \Provnd \varphi \to \psi}\ (\to\mathrm{I}). $$
+3. **$\neg$I.** Termina en
+   $\dfrac{\Gamma, \varphi \Provnd \bot}{\Gamma \Provnd \neg\varphi}$. La HI con
+   $\Gamma, \varphi \subseteq \Delta, \varphi$ da $\Delta, \varphi \Provnd \bot$, y:
+   $$ \frac{\Delta, \varphi \Provnd \bot}{\Delta \Provnd \neg\varphi}\ (\neg\mathrm{I}). $$
+
+En cada caso la conclusión es la requerida sobre $\Delta$, lo que cierra la inducción.
+</Demostracion>
+
+Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
+
+```lean
+theorem weakening {Γ φ} (d : ND Γ φ) : ∀ {Δ}, Γ ⊆ Δ → ND Δ φ := by
+  induction d with
+  | hyp hmem => intro Δ hsub; exact ND.hyp (hsub hmem)
+  | impI _ ih => intro Δ hsub; exact ND.impI (ih (insert_subset_insert hsub))
+  | impE _ _ ih1 ih2 => intro Δ hsub; exact ND.impE (ih1 hsub) (ih2 hsub)
+  | negI _ ih => intro Δ hsub; exact ND.negI (ih (insert_subset_insert hsub))
+  | negE _ _ ih1 ih2 => intro Δ hsub; exact ND.negE (ih1 hsub) (ih2 hsub)
+  | botE _ ih => intro Δ hsub; exact ND.botE (ih hsub)
+  | classical _ ih => intro Δ hsub; exact ND.classical (ih (insert_subset_insert hsub))
+```
+
+Las siete ramas `|` reflejan exactamente los siete casos de la demostración;
+`insert_subset_insert` es el lema de Mathlib
+$\Gamma \subseteq \Delta \Rightarrow (\Gamma, \chi) \subseteq (\Delta, \chi)$ usado en los tres
+casos con descarga.
+
+**Vista interna (CIC).** `induction d` se elabora a `ND.rec` aplicado con el motivo
+$$
+C\,\Gamma\,\varphi\,(\_ : \texttt{ND}\ \Gamma\ \varphi) \;:=\; \forall\,\Delta,\ \Gamma \subseteq \Delta \to \texttt{ND}\ \Delta\ \varphi.
+$$
+Obsérvese que el motivo es a su vez un tipo $\Pi$ (cuantifica sobre $\Delta$); por eso la
+demostración «generaliza sobre $\Delta$» antes de inducir. Cada rama proporciona la premisa menor
+correspondiente de `ND.rec` y, al poder usar las hipótesis de inducción `ih`, reconstruye la
+conclusión con el mismo constructor sobre el contexto mayor. Todo el bloque de tácticas se elabora
+a un único término cerrado de tipo
+`∀ {Γ φ}, ND Γ φ → ∀ {Δ}, Γ ⊆ Δ → ND Δ φ`.
+
+## Introducción de doble negación
+
+<Lema num="11.9" titulo="Introducción de doble negación" id="lem-dni">
+Si $\Gamma \Provnd \varphi$ entonces $\Gamma \Provnd \neg\neg\varphi$.
+</Lema>
+
+<Demostracion>
+**A probar:** $\Gamma \Provnd \neg\neg\varphi$, bajo la hipótesis $d : \Gamma \Provnd \varphi$.
+Se construye la derivación paso a paso.
+
+1. Como $\neg\varphi \in \Gamma, \neg\varphi$, la regla de hipótesis da
+   $\Gamma, \neg\varphi \Provnd \neg\varphi$ (1).
+2. Por debilitamiento (<Ref a="lem-debilitamiento" texto="Lema 11.8" />) de $d$ con
+   $\Gamma \subseteq \Gamma, \neg\varphi$: $\Gamma, \neg\varphi \Provnd \varphi$ (2).
+3. $\neg$E sobre (1) y (2): $\Gamma, \neg\varphi \Provnd \bot$ (3).
+4. $\neg$I descargando $\neg\varphi$ en (3): $\Gamma \Provnd \neg\neg\varphi$.
+
+El árbol completo es:
+
+<ArbolPrueba
+  nodo={{
+    concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
+    regla: '¬I',
+    hijos: [
+      {
+        concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
+        regla: '¬E',
+        hijos: [
+          {
+            concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\varphi',
+            regla: 'hip.',
+            hijos: [{ concl: '\\neg\\varphi \\in \\Gamma, \\neg\\varphi' }],
+          },
+          {
+            concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\varphi',
+            regla: 'debil.',
+            hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\varphi' }],
+          },
+        ],
+      },
+    ],
+  }}
+/>
+</Demostracion>
+
+Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
+
+```lean
+theorem dni {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
+  apply ND.negI
+  exact ND.negE (ND.hyp (Set.mem_insert _ _)) (weakening d (Set.subset_insert _ _))
+```
+
+## Demostración por casos clásica
+
+El siguiente lema es el motor del paso de descarga de átomos de la página 7. Es «la ley del
+tercero excluido, usada en silencio»: nunca se forma un objeto disyunción, simplemente se divide
+la prueba.
+
+<Lema num="11.10" titulo="Análisis por casos derivado" id="lem-bycases">
+Si $\Gamma, \varphi \Provnd \chi$ y $\Gamma, \neg\varphi \Provnd \chi$, entonces
+$\Gamma \Provnd \chi$.
+</Lema>
+
+<Demostracion>
+**A probar:** $\Gamma \Provnd \chi$, bajo las hipótesis $d_1 : \Gamma, \varphi \Provnd \chi$ y
+$d_2 : \Gamma, \neg\varphi \Provnd \chi$.
+
+*Estrategia.* Se aplica RAA; basta derivar $\Gamma, \neg\chi \Provnd \bot$. Para ello se
+construyen dos subderivaciones, $(i)$ y $(ii)$, y se combinan con $\neg$E.
+
+*Subderivación $(i)$: $\Gamma, \neg\chi \Provnd \neg\varphi$.*
+
+<ArbolPrueba
+  nodo={{
+    concl: '\\Gamma, \\neg\\chi \\vdash_{\\mathrm{ND}} \\neg\\varphi',
+    regla: '¬I',
+    hijos: [
+      {
+        concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\bot',
+        regla: '¬E',
+        hijos: [
+          {
+            concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
+            regla: 'hip.',
+            hijos: [{ concl: '\\neg\\chi \\in \\Gamma, \\neg\\chi, \\varphi' }],
+          },
+          {
+            concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\chi',
+            regla: 'debil.',
+            hijos: [{ concl: 'd_1 : \\Gamma, \\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+*Subderivación $(ii)$: $\Gamma, \neg\chi \Provnd \neg\neg\varphi$.*
+
+<ArbolPrueba
+  nodo={{
+    concl: '\\Gamma, \\neg\\chi \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
+    regla: '¬I',
+    hijos: [
+      {
+        concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
+        regla: '¬E',
+        hijos: [
+          {
+            concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
+            regla: 'hip.',
+            hijos: [{ concl: '\\neg\\chi \\in \\Gamma, \\neg\\chi, \\neg\\varphi' }],
+          },
+          {
+            concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi',
+            regla: 'debil.',
+            hijos: [{ concl: 'd_2 : \\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+*Combinación.* Con $(ii)$ como $\neg\psi$ y $(i)$ como $\psi$ (tomando $\psi = \neg\varphi$), la
+regla $\neg$E y luego RAA cierran la prueba:
+$$
+\frac{\Gamma, \neg\chi \Provnd \neg\neg\varphi \quad \Gamma, \neg\chi \Provnd \neg\varphi}
+     {\Gamma, \neg\chi \Provnd \bot}\ (\neg\mathrm{E})
+\qquad
+\frac{\Gamma, \neg\chi \Provnd \bot}{\Gamma \Provnd \chi}\ (\text{RAA}).
+$$
+</Demostracion>
+
+Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
+
+```lean
+theorem byCases {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (insert (~φ) Γ) χ) :
+    ND Γ χ := by
+  apply ND.classical
+  have e1 : ND (insert (~χ) Γ) (~φ) := by
+    apply ND.negI
+    refine ND.negE (ND.hyp ?_) (weakening d1 ?_)
+    · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+    · exact Set.insert_subset_insert (Set.subset_insert _ _)
+  have e2 : ND (insert (~χ) Γ) (~~φ) := by
+    apply ND.negI
+    refine ND.negE (ND.hyp ?_) (weakening d2 ?_)
+    · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+    · exact Set.insert_subset_insert (Set.subset_insert _ _)
+  exact ND.negE e2 e1
+```
+
+**Vista interna (CIC).** `dni` y `byCases` *no* son inducciones: cada uno ensambla directamente un
+término `ND` a partir de constructores. Por ejemplo, `dni d` se elabora a
+$$
+\texttt{ND.negI}\ \big(\texttt{ND.negE}\ (\texttt{ND.hyp}\ \dots)\ (\texttt{weakening}\ d\ \dots)\big),
+$$
+un árbol de constructores cuyas hojas son la hipótesis y el debilitamiento (construido
+recursivamente) de $d$. Los bloques `have e1 … := by …` en `byCases` construyen las dos
+subderivaciones como subtérminos nombrados, y `exact ND.negE e2 e1` los inserta en el constructor
+$\neg$E. Así, estas «reglas derivadas» son admisibles *por construcción*: cada una es una función
+que devuelve una derivación genuina, no una nueva primitiva del cálculo.

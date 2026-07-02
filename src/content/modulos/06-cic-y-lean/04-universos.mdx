@@ -1,0 +1,78 @@
+---
+titulo: 'Prop, Type y universos'
+descripcion: 'El CoC como sistema de tipos puro, la jerarquía de sorts, la impredicatividad de Prop, y la separación entre proposiciones borrables y datos.'
+nivel: 6
+orden: 4
+capituloTesis: 'Capítulo 10 de la tesis'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Prop, Type y universos
+
+Las páginas anteriores usaron las sorts $\text{Set}$, $\text{Prop}$ y $\text{Type}$ con una explicación mínima. Esta página las presenta con precisión: qué es una sort, cómo se especifica el <Glosa termino="CoC (Cálculo de Construcciones)">CoC</Glosa> como sistema de tipos puro, y por qué la distinción entre $\text{Prop}$ y $\text{Type}$ es la decisión de diseño que separa las *proposiciones* de los *datos*.
+
+## Sorts: los tipos de los tipos
+
+Una *sort* es un «tipo de tipos»: la categoría a la que pertenece un tipo, así como un número pertenece a $\mathbb{N}$. Un Sistema de Tipos Generalizado (GTS, o PTS) se especifica con tres datos: las sorts $\mathcal{S}$, los *axiomas* $\mathcal{A}$ (qué sort habita cada sort) y las *reglas* $\mathcal{R}$ (qué dependencias de producto están permitidas) <Cita clave="barendregt1991introduction" />.
+
+<Definicion titulo="CoC como GTS" id="def-coc-gts">
+Para el **Cálculo de Construcciones puro** se toman dos sorts:
+$$
+\mathcal{S} = \lbrace \text{Set},\ \text{Type}_S \rbrace, \qquad \mathcal{A} = \lbrace\ \text{Set} : \text{Type}_S\ \rbrace, \qquad \mathcal{R} = \mathcal{S} \times \mathcal{S}.
+$$
+$\mathcal{A}$ fija que $\text{Set}$ vive en $\text{Type}_S$ (análogo al axioma $* : \square$ del cubo lambda), y $\mathcal{R} = \mathcal{S} \times \mathcal{S}$ indica que están permitidas todas las reglas de producto $(s_1, s_2)$ del cubo; el sort resultante es $s_2$. Este vértice, con las ocho reglas activas, es el sistema $\lambda C$ del módulo anterior.
+</Definicion>
+
+El diccionario con la notación del cubo lambda es directo: $\Pi x{:}A.\,B \leftrightarrow (x{:}A)\,B$, $\lambda x{:}A.\,t \leftrightarrow [x{:}A]\,t$, $*$ (tipos habitables) $\leftrightarrow \text{Set}$, y $\square$ (kinds) $\leftrightarrow \text{Type}_S$.
+
+## La jerarquía de universos
+
+Detenerse en dos sorts genera una incomodidad: si $\text{Set} : \text{Type}_S$, ¿en qué vive $\text{Type}_S$? Postular $\text{Type}_S : \text{Type}_S$ conduce a inconsistencia (la paradoja de Girard, análoga en teoría de tipos a la paradoja de Russell). La solución de Coq y Lean es una **jerarquía infinita y predicativa de universos**:
+
+$$
+\text{Type}_0 : \text{Type}_1 : \text{Type}_2 : \cdots \qquad \text{con } \text{Type}_i : \text{Type}_{i+1}.
+$$
+
+**Predicativa** significa que un producto $(x{:}A)\,B$ cuantificando sobre un universo $\text{Type}_i$ aterriza en un universo estrictamente mayor: no se puede definir un habitante de $\text{Type}_i$ cuantificando sobre todo $\text{Type}_i$. En Lean, `Type u` abrevia `Sort (u+1)` y la jerarquía completa es `Sort 0, Sort 1, Sort 2, ...`, con `Prop = Sort 0` y `Type = Type 0 = Sort 1`.
+
+La sort $\text{Prop}$, en cambio, es **impredicativa**: el producto $(A{:}\,\text{Prop})\,A \to A \to A$ cuantifica sobre *todas* las proposiciones y, sin embargo, es él mismo una proposición (habita $\text{Prop}$). Esta es exactamente la capacidad que las codificaciones impredicativas de la primera página explotan. La impredicatividad es consistente en $\text{Prop}$ precisamente porque sus habitantes se tratan como proposiciones sin contenido computacional relevante y su eliminación está restringida, como se vio en la <Ref a="nota-restricciones-eliminacion" texto="nota sobre restricciones de eliminación" pagina="/modulos/06-cic-y-lean/03-recursores" />.
+
+<Nota num="10.3" titulo="Las sorts Prop y Set" id="nota-prop-set">
+El sistema completo de Coq (y, con variantes, el de Lean) enriquece la jerarquía del CoC con una sort *impredicativa* $\text{Prop}$ junto a $\text{Set}$, de modo que $\mathcal{S} = \lbrace \text{Prop}, \text{Set}, \text{Type}, \text{Type}_S \rbrace$ <Cita clave="paulin1993inductive" />. La distinción es metodológica: $\text{Prop}$ alberga las *proposiciones*, cuyas pruebas son irrelevantes para el cómputo y pueden descartarse, mientras que $\text{Set}$ y $\text{Type}$ albergan los *datos*. Esa separación es la que, en el módulo sobre el teorema de completitud, permite declarar la relación de derivabilidad como un predicado inductivo en $\text{Prop}$ mientras la sintaxis de las fórmulas vive en $\text{Type}$.
+</Nota>
+
+## Proposiciones borrables frente a datos
+
+La consecuencia práctica de la nota anterior merece desarrollarse, porque gobierna el diseño de toda formalización en Lean.
+
+- **Un dato en $\text{Type}$ importa por su valor.** Dos habitantes distintos de $\mathbb{N}$ son objetos matemáticos distintos: $3 \neq 5$. Al compilar un programa, los datos deben conservarse.
+- **Una prueba en $\text{Prop}$ importa solo por su existencia.** Si $h_1$ y $h_2$ son dos pruebas de la misma proposición $\varphi$, ningún cómputo puede distinguirlas: las restricciones de eliminación garantizan que ningún dato en $\text{Type}$ puede depender del *contenido* de una prueba en $\text{Prop}$ (salvo la eliminación singleton). Por eso el compilador puede **borrarlas**: en el código ejecutable las pruebas desaparecen sin alterar ningún resultado.
+
+Este es el sentido preciso de la *irrelevancia de pruebas*. Y explica la decisión de diseño que el lector verá en el módulo 07: el tipo `Formula` de las fórmulas proposicionales vive en `Type`, porque una fórmula es un dato sobre el que se computa (se evalúa una <Glosa termino="Valuación">valuación</Glosa>, se mide su tamaño, se recorre su árbol sintáctico); la relación de derivabilidad vive en `Prop`, porque de una derivación solo interesa que exista. Ambos son <Glosa termino="Tipo inductivo">tipos inductivos</Glosa>, pero habitan sorts distintas por razones matemáticas precisas.
+
+```lean
+inductive Formula : Type where          -- dato: se computa con él
+  | bot  : Formula
+  | var  : Nat → Formula
+  | impl : Formula → Formula → Formula
+
+inductive ND : List Formula → Formula → Prop where  -- proposición: solo importa su existencia
+  | ax   : φ ∈ Γ → ND Γ φ
+  -- ... (una regla de inferencia por constructor)
+```
+
+<Nota titulo="Tres torniquetes distintos" id="nota-tres-torniquetes">
+El símbolo $\vdash$ aparece en este material con tres significados que conviene no confundir:
+
+1. **El torniquete de tipado del CIC:** $\Gamma \vdash t : A$ se lee «en el contexto $\Gamma$, el término $t$ tiene tipo $A$». Es el juicio de las reglas (Ind), (Constr), (Nodep) y (Dep).
+2. **El torniquete de derivabilidad de la lógica:** $\Gamma \vdash \varphi$ afirma que la fórmula $\varphi$ se deriva de las hipótesis $\Gamma$ en <Glosa termino="Deducción natural">deducción natural</Glosa>. Al formalizarse en Lean se convierte en el predicado inductivo `ND Γ φ`.
+3. **La meta de las tácticas de Lean:** en la interfaz interactiva, «$\vdash \varphi$» denota el objetivo pendiente de demostrar, como se verá en la página siguiente.
+
+El primero pertenece a la metateoría del CIC; el segundo es un objeto *dentro* del CIC; el tercero es notación de la interfaz de usuario.
+</Nota>

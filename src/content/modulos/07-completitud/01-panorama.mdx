@@ -1,0 +1,142 @@
+---
+titulo: 'Panorama y estrategia'
+descripcion: 'La completitud como programa (Stansifer), los dos niveles de lógica, el diccionario CIC y cómo leer la formalización completa del Capítulo 11.'
+nivel: 7
+orden: 1
+capituloTesis: 'Capítulo 11 de la tesis'
+---
+
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Panorama y estrategia
+
+Este módulo presenta una demostración completa, verificada por máquina, del teorema de
+<Glosa termino="Completitud">completitud</Glosa> de la deducción natural clásica proposicional,
+formalizada en Lean 4 y comprobada de modo que no depende de *ningún* supuesto no demostrado más
+allá de los fundamentos clásicos estándar del ecosistema Lean/Mathlib. Se fija un lenguaje de
+superficie con átomos, negación e implicación; se lo dota de la semántica clásica usual (tablas de
+verdad); y se define un cálculo genuino de <Glosa termino="Deducción natural">deducción
+natural</Glosa> $\Gamma \Provnd \varphi$ con contextos, descarga de hipótesis y una regla de
+reducción al absurdo clásica. Después se demuestra la <Glosa termino="Solidez">corrección</Glosa>
+(toda fórmula derivable es una <Glosa termino="Tautología">tautología</Glosa>) y la completitud
+(toda tautología es derivable a partir del contexto vacío), esta última mediante una realización
+constructiva del <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa>. La demostración no usa
+ningún «oráculo» externo ni ningún teorema de completitud de biblioteca, y se cierra con una
+<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> con `#print axioms`.
+
+**Alcance.** Lo que se verifica por máquina es la corrección y la completitud del cálculo clásico
+sobre el fragmento $\{\neg,\to\}$ y a partir del contexto vacío. Aquí y en todo el módulo,
+$\neg$ y $\to$ dentro de un juicio $\Gamma \Provnd \varphi$ denotan los conectivos *objeto*, y
+fuera de él los conectivos meta de Lean; el contexto desambigua siempre. El enunciado
+matemático que se formaliza es exactamente el
+<Ref a="teo-completitud" texto="Teorema 9.12" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
+del módulo 3, y la regla clásica que hace posible el argumento es la de la
+<Ref a="nota-regla-clasica" texto="Nota 9.5" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />.
+
+## La completitud como programa (Stansifer, 2001)
+
+La inspiración rectora del capítulo es el artículo de Ryan Stansifer *Completeness of
+Propositional Logic as a Program* <Cita clave="Stansifer2001" />. Stansifer subraya un punto de
+vista que se ha vuelto central en el razonamiento mecanizado moderno: una demostración
+constructiva de completitud puede *ejecutarse* como un programa que toma una tautología $\varphi$
+y devuelve una derivación de $\varphi$ en un sistema de pruebas fijo. En su desarrollo, las
+fórmulas usan solo $\neg$ y $\to$ y las pruebas son árboles explícitos en un sistema de Hilbert
+(los axiomas de Łukasiewicz más modus ponens); el programa produce objetos de prueba y es correcto
+por construcción. El fundamento conceptual es el de toda la teoría de la demostración: *los
+objetos de prueba son artefactos computacionales* y pueden manipularse sistemáticamente.
+
+Lean proporciona un marco donde esta idea se vuelve precisa: las pruebas son términos tipados, y
+la verificación de su corrección se delega a un núcleo pequeño y de confianza. Este módulo adopta
+la perspectiva de Stansifer, pero en el marco de la *deducción natural* en lugar de un cálculo de
+Hilbert, y lleva a cabo el argumento de forma **interna**: la derivación de cada tautología se
+construye a partir de las reglas genuinas de introducción/eliminación, sin recurrir a un
+procedimiento de decisión externo ni a un teorema de completitud importado. La estrategia es el
+argumento clásico de Kalmár <Cita clave="Kalmar1935" />, que es naturalmente «ejecutable» en el
+sentido de Stansifer: dada la tabla de verdad de $\varphi$, produce una derivación concreta.
+
+## Dos niveles de lógica
+
+La nota siguiente es la clave de lectura de todo el módulo; conviene tenerla presente en cada
+página.
+
+<Nota num="11.1" titulo="Dos niveles de lógica" id="nota-dos-niveles">
+Es esencial mantener separados dos niveles.
+
+- La lógica **meta** (o ambiente) es la propia <Glosa termino="Teoría de tipos">teoría de
+  tipos</Glosa> de Lean. Cuando se *demuestra un teorema acerca del* cálculo (por ejemplo, «se
+  cumple la corrección») se razona en esta lógica ambiente, y aquí viven los conectivos propios de
+  Lean ($\land, \lor, \to, \neg, \forall$) y las tácticas.
+- La lógica **objeto** es el cálculo proposicional que se estudia. Sus fórmulas son datos (un
+  <Glosa termino="Tipo inductivo">tipo inductivo</Glosa> `Formula`) y su relación de derivabilidad
+  $\Gamma \Provnd \varphi$ es un predicado definido inductivamente. Una «prueba» a nivel objeto es
+  un dato estructurado, no una función de Lean.
+
+El teorema de completitud es un enunciado a nivel meta *acerca del* nivel objeto: «para toda
+fórmula del nivel objeto que sea semánticamente válida, existe una derivación del nivel objeto».
+</Nota>
+
+## El diccionario CIC
+
+La distinción anterior se vuelve exacta en términos del
+<Glosa termino="CIC (Cálculo de Construcciones Inductivas)">CIC</Glosa>, la teoría de tipos que
+implementa el núcleo de Lean <Cita clave="CoquandHuet1988" /> <Cita clave="CoquandPaulin1990" />
+<Cita clave="Carneiro2019" />. La correspondencia entre las nociones lógicas de este módulo y las
+operaciones del núcleo es la siguiente.
+
+| Noción matemática / lógica | Contraparte en CIC en Lean |
+| --- | --- |
+| Fórmula objeto $\varphi$ | término del tipo inductivo `Formula` (en $\mathsf{Type}$) |
+| Contexto $\Gamma$ | término de `Set Formula` $=$ `Formula → Prop` |
+| Juicio de derivabilidad $\Gamma \Provnd \varphi$ | la proposición `ND Γ φ` (en $\mathsf{Prop}$) |
+| Una derivación concreta | un *término* `d : ND Γ φ` (árbol de constructores) |
+| Una regla de inferencia | un constructor (tipo $\Pi$ que devuelve `ND …`) |
+| Un metateorema (lema, corrección, completitud) | un tipo $\Pi$, p. ej. $\forall \varphi,\ \texttt{IsTautology}\ \varphi \to \texttt{ND}\ \emptyset\ \varphi$ |
+| Una prueba de un metateorema | un término que habita ese tipo $\Pi$ |
+| «Inducción sobre una derivación» | aplicación del <Glosa termino="Recursor (eliminador)">eliminador</Glosa> `ND.rec` |
+| «Inducción sobre una fórmula» | aplicación de `Formula.rec` |
+| Descargar una hipótesis | formar un término sobre `insert φ Γ` |
+| Verificación de tipos del núcleo | comprobación de la prueba |
+| `#print axioms` | las constantes declaradas `axiom` en el grafo de dependencias del término |
+
+La línea decisiva es la cuarta: **una derivación es un término**. Una prueba a nivel objeto no se
+describe, ni se afirma, ni se importa: se *construye*, como una estructura de datos finita, y el
+núcleo comprueba que tiene el tipo declarado. Un metateorema como la completitud es asimismo un
+término, del tipo $\Pi$ mostrado; construir ese término y verificar su tipo *es* demostrar el
+teorema.
+
+## Cómo leer este módulo
+
+Cada página sigue el mismo formato del capítulo: cada pieza aparece primero como matemática
+ordinaria con su demostración completa, y luego como su realización en Lean línea por línea, con
+extractos transcritos de los archivos fuente del repositorio. Además, las secciones incluyen una
+breve nota **Vista interna (CIC)** que nombra el mecanismo que usa el código de Lean (aplicación
+de constructores, `ND.rec`, `Formula.rec` o el término $\Pi$ que habita el tipo). Estas notas
+permiten verificar, en cada paso, que el código construye exactamente el objeto que describe la
+matemática, sin laguna oculta ni apelación a una autoridad externa.
+
+Un desarrollo en Lean es fiable en la medida en que (i) el núcleo acepta cada término, y (ii) el
+enunciado que uno lee es el enunciado que uno quiere decir. El punto (i) se garantiza
+automáticamente; el punto (ii) es responsabilidad humana, y es la razón de que cada declaración de
+Lean venga acompañada de su enunciado matemático.
+
+## Anticipo: la auditoría de axiomas
+
+Lean rastrea de qué *axiomas* lógicos depende en definitiva un teorema; la orden `#print axioms`
+los reporta. La última página del módulo usa esto para certificar que el teorema de completitud no
+usa ningún `sorry` (ninguna laguna admitida) ni ninguna regla «oráculo» ad hoc: se reduce
+exactamente a tres axiomas,
+
+```lean
+#print axioms completeness_ND
+-- 'completeness_ND' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+`propext` (extensionalidad proposicional), `Classical.choice` (el axioma de elección) y
+`Quot.sound` (corrección de los cocientes): los fundamentos clásicos estándar sobre los que se
+construye todo Mathlib, no supuestos específicos de este desarrollo. Los principios clásicos que
+el argumento usa (el tercero excluido en los análisis por casos y una elección al definir el
+literal `lit`) se reducen exactamente a esos tres axiomas; dónde entra cada uno se señala en el
+punto preciso en que ocurre.

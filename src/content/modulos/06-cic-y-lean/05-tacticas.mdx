@@ -1,0 +1,207 @@
+---
+titulo: 'Tácticas: metaprogramas sobre el CIC'
+descripcion: 'intro, apply, constructor, cases e induction como interfaces de alto nivel para las construcciones del CIC, con los ejemplos canónicos en Lean 4.'
+nivel: 6
+orden: 5
+capituloTesis: 'Capítulo 10 de la tesis'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Tácticas: metaprogramas sobre el CIC
+
+Aunque cada prueba en Lean es un término del cálculo lambda tipado, escribir estos términos directamente es impráctico. En su lugar, el trabajo interactivo se realiza mediante **tácticas**. Las tácticas no son pruebas; son *metaprogramas* (programas que escriben pruebas) que manipulan el estado de la prueba: cada táctica transforma el contexto (las hipótesis disponibles) y la meta (la proposición por demostrar), construyendo iterativamente el término-prueba subyacente <Cita clave="avigad2015theorem" />.
+
+Para el lector que no programa en Lean, esta página se resume en una sola idea: *una táctica es un metaprograma que construye un término del <Glosa termino="CIC (Cálculo de Construcciones Inductivas)">CIC</Glosa>*, y las pocas tácticas estructurales son las construcciones ya vistas. La táctica `intro` construye una abstracción ($\lambda$, introducción de $\Pi$); `apply` es la aplicación (eliminación de $\Pi$, el modus ponens); `constructor` elige un constructor del <Glosa termino="Tipo inductivo">tipo inductivo</Glosa> (una regla de introducción); y `cases`/`induction` *son* el eliminador y el <Glosa termino="Recursor (eliminador)">recursor</Glosa> del tipo. Quien retenga esta correspondencia ya está en condiciones de leer el código Lean del módulo 07; los ejemplos que siguen solo la ilustran en detalle.
+
+| Concepto lógico | Regla de ded. natural | Construcción en CIC/Lean | Táctica de intro. | Táctica de elim. |
+|---|---|---|---|---|
+| Implicación $A \to B$ | $\to I$, $\to E$ (modus ponens) | tipo de función $A \to B$ | `intro h` | `apply` |
+| Universal $\forall x.\,B(x)$ | $\forall I$, $\forall E$ | producto dependiente $\Pi$ | `intro x` | `apply (h a)` / `exact (h a)` |
+| Conjunción $A \land B$ | $\land I$, $\land E$ | tipo inductivo `And A B` | `constructor` | `cases` |
+| Disyunción $A \lor B$ | $\lor I$, $\lor E$ | tipo inductivo `Or A B` | `left` / `right` | `cases` |
+| Inducción sobre $\mathbb{N}$ | principio de inducción | tipo inductivo `Nat` | (no aplica) | `induction` |
+
+## intro: la introducción de la implicación y de Pi
+
+Si la meta es una expresión de enlace (un tipo función o un cuantificador), `intro` mueve el antecedente o la variable cuantificada al contexto local:
+
+- para una meta $\vdash A \to B$, `intro h` introduce una hipótesis $h : A$ y establece $B$ como nueva meta;
+- para una meta $\vdash (x : A) \to B\,x$ (notación $\forall x{:}A,\ B\,x$), `intro x` introduce un parámetro arbitrario $x : A$ y la meta pasa a ser $\vdash B\,x$.
+
+En ambos casos, `intro` envuelve el resto de la prueba dentro de una abstracción $\lambda$ (`fun ... => ...`). Es la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa> en acción: al introducir una hipótesis o variable, se construye un término-prueba que es una función que la toma como argumento.
+
+<Ejemplo num="10.8" titulo="intro como regla de introducción de →" id="ej-intro-implicacion">
+Este ejemplo canónico, extraído de *Theorem Proving in Lean 4*, prueba la identidad proposicional $p \to p$.
+
+```lean
+theorem id_prop (p : Prop) : p → p := by
+  -- Meta: ⊢ p → p
+  intro h
+  -- Contexto: h : p
+  -- Meta: ⊢ p
+  exact h
+-- Término-prueba construido: fun (h : p) => h
+```
+
+La prueba usa `intro` para asumir $p$ y reducir la meta de $p \to p$ a $p$, obteniendo $h : p$. Luego `exact h` cierra la meta porque $h$ tiene exactamente el mismo tipo que la meta.
+</Ejemplo>
+
+<Ejemplo num="10.9" titulo="intro como regla de introducción de Π" id="ej-intro-pi">
+Este ejemplo muestra cómo `intro` maneja la cuantificación universal y la implicación anidada.
+
+```lean
+theorem all_id (α : Type) (P : α → Prop) : (∀ x, P x → P x) := by
+  -- Meta: ⊢ ∀ x, P x → P x
+  intro x
+  -- Contexto: x : α          Meta: ⊢ P x → P x
+  intro hx
+  -- Contexto: x : α, hx : P x    Meta: ⊢ P x
+  exact hx
+-- Término-prueba construido: fun (x : α) (hx : P x) => hx
+```
+
+`intro x` instancia $\forall$ (añade $x : \alpha$ y deja la meta $P\,x \to P\,x$); `intro hx` introduce $\to$; `exact hx` cierra. Término: `fun x hx => hx`.
+</Ejemplo>
+
+## constructor: la introducción de propósito general
+
+En Lean, los conectivos $\land$ y $\lor$ no son primitivos: son tipos inductivos de la biblioteca estándar.
+
+```lean
+inductive And (p q : Prop) : Prop where
+  | intro : p → q → And p q
+
+inductive Or (p q : Prop) : Prop where
+  | inl : p → Or p q
+  | inr : q → Or p q
+```
+
+La táctica `constructor` intenta resolver la meta aplicando el **primer constructor aplicable** del tipo inductivo que se intenta probar. Para una meta $\vdash p \land q$ solo hay un constructor, `And.intro`, que toma una prueba de $p$ y una de $q$: `constructor` reemplaza la meta por las dos submetas $\vdash p$ y $\vdash q$.
+
+<Ejemplo num="10.10" titulo="constructor para construir una conjunción" id="ej-constructor-and">
+```lean
+theorem build_and (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp
+  · exact hq
+-- Se aplica And.intro y se resuelven sus dos argumentos
+```
+
+Si la meta fuera $p \lor q$, `constructor` aplicaría el *primer* constructor aplicable (`Or.inl`), que puede no ser el deseado. Por eso existen las tácticas específicas `left` (para `Or.inl`) y `right` (para `Or.inr`).
+</Ejemplo>
+
+<Ejemplo num="10.11" titulo="left y right para la disyunción" id="ej-left-right">
+Al probar $p \lor q$, la meta no determina unívocamente qué constructor usar; debe indicarse explícitamente el lado.
+
+```lean
+-- Caso 1: se tiene evidencia de p, se usa la rama izquierda
+theorem solve_left (p q : Prop) (hp : p) : p ∨ q := by
+  left      -- aplica el constructor Or.inl
+  exact hp
+
+-- Caso 2: se tiene evidencia de q, se usa la rama derecha
+theorem solve_right (p q : Prop) (hq : q) : p ∨ q := by
+  right     -- aplica el constructor Or.inr
+  exact hq
+```
+</Ejemplo>
+
+## apply: la eliminación de la implicación (modus ponens)
+
+La táctica `apply` implementa el razonamiento hacia atrás (*backward chaining*). Si la meta es $\vdash B$ y existe una hipótesis (o teorema) $h : A \to B$, `apply h` empata la conclusión $B$ de la hipótesis con la meta y la reemplaza por la premisa $\vdash A$. En términos del CIC, `apply` prepara una aplicación de función: si el término-prueba de la nueva meta $A$ es $t_A$, el término final para $B$ será $h\ t_A$.
+
+<Ejemplo num="10.12" titulo="apply para modus ponens" id="ej-apply-mp">
+```lean
+theorem modus_ponens (p q : Prop) (h_imp : p → q) (h_p : p) : q := by
+  -- Contexto: h_imp : p → q, h_p : p     Meta: ⊢ q
+  apply h_imp
+  -- apply reduce la meta q a la premisa de h_imp
+  -- Nueva meta: ⊢ p
+  exact h_p
+-- Término-prueba construido: h_imp h_p
+```
+</Ejemplo>
+
+## cases: eliminación por casos
+
+La táctica `cases` implementa la eliminación por casos sobre una hipótesis $h$ de un tipo inductivo: genera una submeta por cada constructor y, en cada rama, reemplaza $h$ por los argumentos de ese constructor. Es la interfaz de alto nivel para el eliminador por casos generado automáticamente, `.casesOn`. Para `Or p q` se usa habitualmente la variante `Or.elim`, de tipo
+
+$$
+(h : p \lor q) \to (h_p : p \to C) \to (h_q : q \to C) \to C,
+$$
+
+donde $C$ es la meta; como `Or` habita $\text{Prop}$, la restricción de eliminación de la <Ref a="nota-restricciones-eliminacion" texto="página de recursores" pagina="/modulos/06-cic-y-lean/03-recursores" /> exige además $C : \text{Prop}$.
+
+<Ejemplo num="10.13" titulo="cases para probar la conmutatividad de ∨" id="ej-cases-or">
+```lean
+theorem or_comm (p q : Prop) : p ∨ q → q ∨ p := by
+  intro h
+  -- Contexto: h : p ∨ q     Meta: ⊢ q ∨ p
+  cases h with
+  -- cases crea dos ramas, una para Or.inl y otra para Or.inr
+  | inl hp =>
+    -- Contexto: hp : p      Meta: ⊢ q ∨ p
+    exact Or.inr hp
+  | inr hq =>
+    -- Contexto: hq : q      Meta: ⊢ q ∨ p
+    exact Or.inl hq
+-- Término-prueba subyacente:
+-- fun (h : p ∨ q) =>
+--   Or.elim h (fun hp => Or.inr hp) (fun hq => Or.inl hq)
+```
+</Ejemplo>
+
+<Nota titulo="cases frente a induction" id="nota-cases-vs-induction">
+Es crucial distinguir `cases` de `induction`: ambas realizan análisis por casos y ambas admiten metas que dependen del valor analizado (se apoyan en los eliminadores *dependientes* `.casesOn` y `.rec`, respectivamente), pero solo `induction` proporciona **hipótesis inductivas** para los argumentos recursivos de cada constructor. `cases` basta cuando la prueba de cada caso no requiere la propiedad para los subtérminos; `induction` es necesaria cuando sí la requiere (por ejemplo, al probar $P(n)$ usando $P(k)$ en el caso $S\,k$).
+</Nota>
+
+## induction: la interfaz para Nat.rec
+
+Cuando se define `Nat`, Lean no solo genera sus constructores sino también su recursor `Nat.rec`, que es el principio de inducción matemática codificado como término del CIC. Su tipo (simplificado) es
+
+$$
+\forall \lbrace P : \mathbb{N} \to \text{Sort } u \rbrace,\ (P\ 0) \to \big(\forall n,\ P\,n \to P\,(n{+}1)\big) \to \forall n,\ P\,n,
+$$
+
+donde $P$ es el *motive*. El nivel de universo $u$ determina la naturaleza de la operación: si $u = 0$ ($\text{Sort } 0 = \text{Prop}$), $P$ es un predicado y el recursor representa una prueba por **inducción matemática**; si $u \ge 1$, $P$ es una familia de tipos de datos y el recursor define funciones por **recursión primitiva**. La táctica `induction` es la interfaz de alto nivel que aplica `Nat.rec` a la meta actual.
+
+<Ejemplo num="10.14" titulo="induction sobre Nat" id="ej-induction-nat">
+El ejemplo canónico de prueba por inducción:
+
+```lean
+theorem zero_plus_n_eq_n (n : Nat) : 0 + n = n := by
+  -- Meta: ⊢ 0 + n = n     (el motive P es fun n => 0 + n = n)
+  induction n with
+  -- induction genera dos metas: caso base y paso inductivo
+  | zero =>
+    -- Meta: ⊢ 0 + 0 = 0
+    rfl
+  | succ k ih =>
+    -- Contexto: k : Nat, ih : 0 + k = k   (hipótesis de inducción)
+    -- Meta: ⊢ 0 + (k + 1) = k + 1
+    rw [Nat.add_succ, ih]
+-- Término-prueba subyacente (aproximado):
+-- @Nat.rec (fun n => 0 + n = n)   -- el motive P
+--   rfl                            -- prueba de P 0
+--   (fun k ih => by rw [Nat.add_succ, ih])  -- prueba de P k → P (k+1)
+--   n
+```
+</Ejemplo>
+
+¿Por qué `rfl` pudo resolver la meta $\vdash 0 + 0 = 0$ en el caso base? La respuesta revela la conexión más profunda entre prueba y computación en Lean. La táctica `rfl` prueba una meta $a = b$ si y solo si $a$ y $b$ son **definicionalmente iguales**: una igualdad que el núcleo verifica *computando*, reduciendo ambos términos a su <Glosa termino="Forma normal">forma normal</Glosa>. Las reglas de reducción del núcleo incluyen la reducción $\beta$ y, crucialmente, la reducción $\iota$ de la página anterior. La suma `Nat.add` se define internamente mediante `Nat.rec`; sus ecuaciones se validan desplegando la definición ($\delta$) y aplicando $\beta$ e $\iota$ sobre `Nat.rec`, de donde `0 + 0` se computa a `0`. La meta se convierte definicionalmente en $\vdash 0 = 0$ y `rfl` tiene éxito. En el paso inductivo, `rw [Nat.add_succ, ih]` usa `Nat.add_succ`, un lema que expone la regla del caso `succ` como igualdad proposicional ($\forall m\, n,\ m + (n+1) = (m+n)+1$), para reescribir la meta, que luego resuelve la hipótesis de inducción `ih`.
+
+## Síntesis: del CIC a la formalización
+
+Los elementos de este módulo sostienen la formalización del módulo 07. Allí, la lógica proposicional se realiza *dentro* del CIC, y cada noción matemática tiene una contraparte exacta:
+
+- la sintaxis de las fórmulas es un **tipo inductivo** (con $\bot$, $\neg$ y $\to$ como constructores) y su evaluación semántica se define por el **recursor** asociado;
+- la relación de derivabilidad $\Gamma \vdash_{\mathrm{ND}} \varphi$ es un **predicado inductivo en $\text{Prop}$** cuyos constructores son las reglas de inferencia de la <Glosa termino="Deducción natural">deducción natural</Glosa>; como el tipo es el *menor* punto fijo cerrado bajo ellas, toda derivación *es* un término construido con esos constructores, y «razonar por inducción sobre una derivación» *es* aplicar su recursor;
+- la <Glosa termino="Solidez">corrección</Glosa> y la <Glosa termino="Completitud">completitud</Glosa> son metateoremas: términos que habitan los $\Pi$-tipos correspondientes y cuya verificación delega en el núcleo.
+
+Así, la correspondencia de Curry–Howard deja de ser una analogía y pasa a ser el formato de trabajo: demostrar el teorema de completitud consistirá en **construir** un término del CIC y dejar que el núcleo lo **verifique**.

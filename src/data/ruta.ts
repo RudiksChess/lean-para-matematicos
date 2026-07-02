@@ -113,7 +113,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'Tipos inductivos, recursores y eliminadores: el cálculo que Lean implementa, y las tácticas como constructores de términos.',
     capituloTesis: 'Capítulo: Cálculo de Construcciones Inductivas',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-coc-puro', titulo: 'El CoC puro y sus límites' },
       { slug: '02-tipos-inductivos', titulo: 'Tipos inductivos' },
@@ -129,7 +129,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'La formalización completa del teorema de completitud: cada definición y cada lema, en matemática y en Lean, lado a lado.',
     capituloTesis: 'Capítulo: Teorema de la completitud',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-panorama', titulo: 'Panorama y estrategia' },
       { slug: '02-sintaxis', titulo: 'Syntax.lean: fórmulas y semántica' },
@@ -148,7 +148,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'La corrección de un algoritmo con el mismo método: especificación, terminación, permutación y ordenamiento.',
     capituloTesis: 'Capítulo: Corrección del algoritmo Quicksort',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-especificacion', titulo: 'Qué significa «correcto»' },
       { slug: '02-algoritmo', titulo: 'El algoritmo y su terminación' },

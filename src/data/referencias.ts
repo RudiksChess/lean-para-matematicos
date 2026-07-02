@@ -84,6 +84,52 @@ export const REFERENCIAS: Referencia[] = [
     enTexto: 'Hudak et al., 2007',
     apa: 'Hudak, P., Hughes, J., Peyton Jones, S. y Wadler, P. (2007). A history of Haskell: Being lazy with class. En Proceedings of HOPL III (pp. 12-1–12-55). ACM.',
   },
+  {
+    clave: 'paulin1993inductive',
+    enTexto: 'Paulin-Mohring, 1993',
+    apa: 'Paulin-Mohring, C. (1993). Inductive definitions in the system Coq: Rules and properties. En Typed Lambda Calculi and Applications (LNCS 664, pp. 328–345). Springer.',
+  },
+  {
+    clave: 'CoquandPaulin1990',
+    enTexto: 'Coquand y Paulin, 1990',
+    apa: 'Coquand, T. y Paulin, C. (1990). Inductively defined types. En COLOG-88 (LNCS 417, pp. 50–66). Springer.',
+  },
+  {
+    clave: 'Carneiro2019',
+    enTexto: 'Carneiro, 2019',
+    apa: 'Carneiro, M. (2019). The type theory of Lean [Tesis de maestría]. Carnegie Mellon University.',
+  },
+  {
+    clave: 'geuvers2001induction',
+    enTexto: 'Geuvers, 2001',
+    apa: 'Geuvers, H. (2001). Induction is not derivable in second order dependent type theory. En Typed Lambda Calculi and Applications (LNCS 2044, pp. 166–181). Springer.',
+  },
+  {
+    clave: 'FoundationRepo',
+    enTexto: 'FormalizedFormalLogic, 2024',
+    apa: 'FormalizedFormalLogic (2024). Foundation: Formalizing mathematical logic in Lean 4 [Biblioteca de Lean 4].',
+    url: 'https://github.com/FormalizedFormalLogic/Foundation',
+  },
+  {
+    clave: 'Hoare1961',
+    enTexto: 'Hoare, 1961',
+    apa: 'Hoare, C. A. R. (1961). Algorithm 64: Quicksort. Communications of the ACM, 4(7), 321.',
+  },
+  {
+    clave: 'Hoare1962',
+    enTexto: 'Hoare, 1962',
+    apa: 'Hoare, C. A. R. (1962). Quicksort. The Computer Journal, 5(1), 10–16.',
+  },
+  {
+    clave: 'Stansifer2001',
+    enTexto: 'Stansifer, 2001',
+    apa: 'Stansifer, R. (2001). Completeness as a program. Notas de curso, Florida Institute of Technology.',
+  },
+  {
+    clave: 'bertot2013interactive',
+    enTexto: 'Bertot y Castéran, 2013',
+    apa: 'Bertot, Y. y Castéran, P. (2013). Interactive Theorem Proving and Program Development: Coq\'Art. Springer.',
+  },
 ];
 
 export function referenciaPorClave(clave: string): Referencia {

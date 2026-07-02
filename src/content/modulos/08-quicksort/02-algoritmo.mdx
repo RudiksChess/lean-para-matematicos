@@ -1,0 +1,171 @@
+---
+titulo: 'El algoritmo y su terminación'
+descripcion: 'Quicksort funcional: las ecuaciones definitorias, el hecho estructural de la partición, y por qué Lean exige una prueba de terminación por recursión bien fundamentada.'
+nivel: 8
+orden: 2
+capituloTesis: 'Capítulo 12 de la tesis'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Lema from '../../../components/matematica/Lema.astro';
+import Proposicion from '../../../components/matematica/Proposicion.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import QuicksortVerificado from '../../../components/widgets/QuicksortVerificado.tsx';
+
+# El algoritmo y su terminación
+
+Quicksort (<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />) es un algoritmo de *divide y
+vencerás*. Dada una lista no vacía, elige un elemento como **pivote** (se toma la cabeza) y
+reparte los elementos restantes en los que son $\leq$ el pivote y los que son $>$ el pivote. Cada
+parte se ordena recursivamente y las partes ordenadas se concatenan con el pivote en medio. La
+lista vacía ya está ordenada.
+
+<Definicion num="12.4" titulo="Quicksort funcional" id="def-qs-def">
+Sobre un tipo linealmente ordenado $\alpha$, se define
+$\mathsf{qsort}:\mathrm{List}\,\alpha\to\mathrm{List}\,\alpha$ por
+$$
+\mathsf{qsort}([\,]) = [\,], \qquad
+\mathsf{qsort}(p :: r) = \mathsf{qsort}(\ell_{\leq})\ +\!\!+\ \big(p :: \mathsf{qsort}(\ell_{>})\big),
+$$
+donde, a partir de la cola $r$, las dos mitades de la partición son
+$$
+\ell_{\leq} = \mathsf{filter}\,(\lambda x.\,x\leq p)\,(r),
+\qquad
+\ell_{>} = \mathsf{filter}\,(\lambda x.\,\neg(x\leq p))\,(r).
+$$
+Aquí $p$ es el pivote, $::$ es «cons» (anteponer) y $+\!\!+$ es la concatenación. Nótese que
+$\ell_{>}$ recoge exactamente los elementos que fallan la prueba $x\leq p$, es decir, los que
+cumplen $p < x$.
+</Definicion>
+
+El hecho estructural clave, el que impulsará la prueba de ordenamiento, es que *todo lo que queda
+a la izquierda del pivote es $\leq p$ y todo lo que queda a su derecha es $>p$*. Desplegar la
+recursión sobre una entrada concreta produce un árbol binario: cada nodo lleva su pivote, el hijo
+izquierdo trata los elementos $\leq$ el pivote y el derecho los elementos $>$ el pivote. Leer las
+hojas y los pivotes en orden (subárbol izquierdo, pivote, subárbol derecho) produce la salida
+ordenada. Para $[3,1,2,5,4,9]$ el pivote raíz es $3$; la mitad izquierda $[1,2]$ recurre con
+pivote $1$, la derecha $[5,4,9]$ con pivote $5$, y el recorrido en orden da $1,2,3,4,5,9$.
+
+## Explóralo tú mismo
+
+El widget despliega el árbol de recursión de cualquier entrada y comprueba en cada nodo los tres
+invariantes del desarrollo: la partición separa ($\ell_{\leq}\leq p < \ell_{>}$), cada llamada
+recursiva es estrictamente más corta, y el recorrido en orden está ordenado.
+
+<QuicksortVerificado client:visible />
+
+## Lean: la definición y sus obligaciones
+
+El texto de Lean siguiente, de
+[`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean),
+es la definición literal. La prueba booleana `decide (x ≤ p)` convierte la proposición decidible
+$x\leq p$ en un `Bool` para que pueda dirigir `List.filter`; su negación `! decide (x ≤ p)`
+selecciona la mitad complementaria.
+
+```lean
+def quicksort : List α → List α
+  | [] => []
+  | p :: rest =>
+      quicksort (rest.filter (fun x => decide (x ≤ p)))
+        ++ p :: quicksort (rest.filter (fun x => ! decide (x ≤ p)))
+  termination_by l => l.length
+  decreasing_by
+    all_goals simp_wf
+    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+```
+
+Las dos líneas finales no son decoración. Quicksort no recurre sobre un subtérmino estructural:
+las mitades se *computan* por filtrado, no se obtienen por ajuste de patrones. Como se vio en el
+módulo sobre el CIC, una definición que no sigue la estructura de un
+<Glosa termino="Tipo inductivo">tipo inductivo</Glosa> no es estructuralmente recursiva y exige
+una justificación de terminación frente al <Glosa termino="Recursor (eliminador)">recursor</Glosa>
+bien fundamentado; antes de poder siquiera hablar de $\mathsf{qsort}$ como función total, hay que
+probar que la recursión termina. Aquí la medida es la *longitud* del argumento.
+
+<Lema num="12.5" titulo="El filtrado no aumenta la longitud" id="lem-qs-filter-le">
+Para todo predicado $q$ y lista $\ell$, $\ |\mathsf{filter}(q)(\ell)|\leq|\ell|$.
+</Lema>
+
+<Demostracion>
+**A probar:** $|\mathsf{filter}(q)(\ell)|\leq|\ell|$, para todo predicado $q$ y toda lista
+$\ell$. Por inducción sobre $\ell$.
+
+1. **$\ell=[\,]$.** $\mathsf{filter}(q)([\,])=[\,]$, luego
+   $|\mathsf{filter}(q)([\,])|=0=|[\,]|$ y $0\leq 0$.
+2. **$\ell=a::\ell'$.** Por definición del filtrado se distinguen dos casos según $q\,a$:
+   - Si $q\,a$ se cumple: $\mathsf{filter}(q)(a::\ell')=a::\mathsf{filter}(q)(\ell')$, luego
+     $$
+     |\mathsf{filter}(q)(a::\ell')|=1+|\mathsf{filter}(q)(\ell')|
+     \ \overset{\text{HI}}{\leq}\ 1+|\ell'|=|a::\ell'|.
+     $$
+   - Si $q\,a$ falla: $\mathsf{filter}(q)(a::\ell')=\mathsf{filter}(q)(\ell')$, luego
+     $$
+     |\mathsf{filter}(q)(a::\ell')|=|\mathsf{filter}(q)(\ell')|
+     \ \overset{\text{HI}}{\leq}\ |\ell'|\ \leq\ 1+|\ell'|=|a::\ell'|.
+     $$
+</Demostracion>
+
+<Proposicion num="12.6" titulo="Terminación" id="prop-qs-term">
+Cada llamada recursiva de $\mathsf{qsort}(p::r)$ es sobre una lista estrictamente más corta, de
+modo que $\mathsf{qsort}$ es una función total.
+</Proposicion>
+
+<Demostracion>
+**A probar:** cada argumento recursivo de $\mathsf{qsort}(p::r)$ es una lista estrictamente más
+corta que $p::r$.
+
+1. Los dos argumentos recursivos son $\ell_{\leq}=\mathsf{filter}(\cdot\leq p)(r)$ y
+   $\ell_{>}=\mathsf{filter}(\neg(\cdot\leq p))(r)$.
+2. Por el <Ref a="lem-qs-filter-le" texto="Lema 12.5" />, $|\ell_{\leq}|\leq|r|$ y
+   $|\ell_{>}|\leq|r|$.
+3. Como $|p::r|=|r|+1$, se sigue
+   $$
+   |\ell_{\leq}|\leq|r| < |p::r| \qquad\text{y}\qquad |\ell_{>}|\leq|r| < |p::r|.
+   $$
+
+Ambos argumentos son, pues, estrictamente menores en la medida
+$|\cdot|:\mathrm{List}\,\alpha\to\mathbb{N}$. Esto justifica la
+<Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa> y hace de
+$\mathsf{qsort}$ una función total.
+</Demostracion>
+
+## Lean: descargar las obligaciones de terminación
+
+Tras `termination_by l => l.length`, Lean pide probar que cada argumento recursivo es menor en el
+orden bien fundamentado. La táctica `simp_wf` reduce cada meta a
+$|\mathsf{filter}(q)(r)|\leq|r|$, cerrada por `length_filter_le` (el
+<Ref a="lem-qs-filter-le" texto="Lema 12.5" />); el `le_of_eq (by simp)` final absorbe una
+reescritura contable de la longitud (el `attach` interno, usado para recordar que los elementos
+filtrados provienen de $r$, satisface `|r.attach| = |r|`).
+
+```lean
+  decreasing_by
+    all_goals simp_wf
+    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+```
+
+<Nota titulo="Las ecuaciones no son definicionales">
+Como la definición usa recursión bien fundamentada (no estructural), la ecuación
+$\mathsf{qsort}([\,])=[\,]$ y el desplegado para $p::r$ no valen por mera computación del núcleo;
+Lean los provee como lemas de reescritura, que se nombran para usarlos en las pruebas de las dos
+páginas siguientes. También de
+[`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
+
+```lean
+@[simp] theorem quicksort_nil : quicksort ([] : List α) = [] := by rw [quicksort]
+
+theorem quicksort_cons (p : α) (rest : List α) :
+    quicksort (p :: rest) =
+      quicksort (rest.filter (fun x => decide (x ≤ p)))
+        ++ p :: quicksort (rest.filter (fun x => ! decide (x ≤ p))) := by
+  rw [quicksort]
+```
+</Nota>
+
+Con la función total y sus ecuaciones a la mano, quedan las dos mitades de la
+<Ref a="def-qs-spec" texto="Definición 12.1" pagina="/modulos/08-quicksort/01-especificacion" />:
+la permutación y el ordenamiento.

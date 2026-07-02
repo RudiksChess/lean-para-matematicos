@@ -1,0 +1,116 @@
+---
+titulo: 'Ejemplos y auditoría'
+descripcion: 'Ejecutar y probar sobre entradas concretas especializando los teoremas generales, la auditoría de axiomas del teorema principal y el cierre de toda la ruta.'
+nivel: 8
+orden: 5
+capituloTesis: 'Capítulo 12 de la tesis'
+---
+
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Ejemplos y auditoría
+
+## Ejemplos resueltos
+
+Como $\mathsf{qsort}$ es una función computable ordinaria, se puede tanto *ejecutar* como
+*probar* hechos sobre entradas concretas especializando los teoremas generales, sin recomputar ni
+usar `decide`. De
+[`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean):
+
+```lean
+open List
+
+-- Ejecutar quicksort sobre entradas concretas (evaluadas por el compilador).
+#eval quicksort [3, 1, 2]            -- [1, 2, 3]
+#eval quicksort [5, 5, 1, 4, 1, 3]   -- [1, 1, 3, 4, 5, 5]
+#eval quicksort ([] : List Nat)      -- []
+#eval quicksort [2, 1, 2, 1]         -- [1, 1, 2, 2]  (se conservan los duplicados)
+
+-- Los teoremas generales se especializan a cualquier lista concreta, sin trabajo extra.
+example : quicksort [3, 1, 2] ~ [3, 1, 2] := quicksort_perm _
+example : Sorted (quicksort [5, 5, 1, 4, 1, 3]) := quicksort_sorted _
+example : quicksort [1, 2, 3, 4] ~ [1, 2, 3, 4] ∧ Sorted (quicksort [1, 2, 3, 4]) :=
+  quicksort_correct _
+```
+
+Los `example` merecen atención: la prueba de cada hecho concreto es el teorema general aplicado a
+un guion bajo. No hay cómputo de casos, no hay `decide`, no hay verificación por fuerza bruta:
+el <Ref a="teo-qs-correct" texto="Teorema 12.12" pagina="/modulos/08-quicksort/04-ordenamiento" />
+vale para *toda* lista, así que instanciar $\ell:=[3,1,2]$ es un paso de aplicación de función.
+El ejemplo `[2, 1, 2, 1] ↦ [1, 1, 2, 2]` ilustra además que quicksort es una *permutación*, no
+una deduplicación: ambas copias de cada valor sobreviven, que es exactamente lo que garantiza el
+<Ref a="teo-qs-perm" texto="Teorema 12.8" pagina="/modulos/08-quicksort/03-permutacion" />.
+
+## La auditoría de axiomas
+
+Una prueba formal es tan confiable como sus supuestos ocultos. Deben excluirse dos modos de
+fallo: una laguna admitida (`sorry`, que aflora como el pseudo-axioma `sorryAx`) y un lema
+postulado en silencio. El comando `#print axioms` de Lean informa la dependencia transitiva
+completa de axiomas de un teorema. Ejecutado sobre el resultado principal, en
+[`Thesis/Sort/Audit.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Audit.lean),
+arroja:
+
+```lean
+#print axioms quicksort_correct
+-- 'quicksort_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms quicksort_perm
+-- 'quicksort_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms quicksort_sorted
+-- 'quicksort_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Los tres axiomas reportados, a saber, `propext` (extensionalidad proposicional),
+`Classical.choice` (elección) y `Quot.sound` (corrección de los cocientes), son los mismos
+fundamentos clásicos estándar que sostienen el
+<Ref a="teo-completitud" texto="teorema de completitud" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
+del módulo anterior y todo Mathlib; no son específicos de este desarrollo. Y, lo más importante,
+`sorryAx` **no** aparece: no hay lagunas admitidas, ni se usa ningún lema de ordenamiento o de
+corrección postulado. Este es el certificado formal de que el
+<Ref a="teo-qs-correct" texto="Teorema 12.12" pagina="/modulos/08-quicksort/04-ordenamiento" />
+es exactamente lo que afirma ser. La <Glosa termino="Auditoría de axiomas">auditoría de
+axiomas</Glosa> cierra así el mismo circuito de confianza que en el caso de la lógica.
+
+<Nota titulo="Una plantilla reutilizable">
+La estructura del módulo es una plantilla para verificar otros ordenamientos por comparación:
+especificar con *permutación $\wedge$ ordenamiento*
+(<Ref a="def-qs-spec" texto="Definición 12.1" pagina="/modulos/08-quicksort/01-especificacion" />)
+y probar cada mitad por inducción bien fundamentada siguiendo la recursión. Para el ordenamiento
+por inserción o el ordenamiento por mezcla cambia únicamente el lema combinatorio de ensamblaje
+(el análogo del Lema 12.7 o del Lema 12.10 según el caso); la especificación, el papel del
+corolario de pertenencia y la auditoría final son idénticos.
+</Nota>
+
+## Conclusión: una lógica y un algoritmo
+
+Se ha dado una demostración completa, verificada por el núcleo, de que el quicksort funcional
+cumple la especificación de un algoritmo de ordenamiento:
+$$
+\mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Sorted}(\mathsf{qsort}(\ell))
+\qquad\text{para toda lista }\ell.
+$$
+El argumento tuvo tres ingredientes matemáticamente distintos, cada uno reflejado con exactitud
+en Lean: la *terminación* por la medida de longitud, la propiedad de *permutación* vía el lema de
+partición por filtro y las propiedades de congruencia y «del medio» de $\sim$, y la propiedad de
+*ordenamiento* vía las cotas de separación de la partición, el comportamiento de
+$\mathrm{Pairwise}$ bajo la concatenación y la transitividad del orden.
+
+Con este módulo se cierra la ruta completa. El mismo principio de «pruebas como términos» de la
+<Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>, montado
+sobre el <Glosa termino="CIC (Cálculo de Construcciones Inductivas)">CIC</Glosa> y auditado con
+`#print axioms`, certificó primero una *lógica* (la completitud proposicional del módulo 7) y
+ahora un *algoritmo*. En Lean la frontera entre *programa* y *prueba* desaparece: la función
+`quicksort` es un programa ejecutable y, a la vez, los teoremas que la acompañan son términos del
+mismo cálculo, verificados por el núcleo, tal como prometía la visión de
+<Cita clave="avigad2015theorem" narrativa /> y como ilustran a mayor escala
+<Cita clave="gonthier2008formal" narrativa /> y <Cita clave="leroy2023compcertC" narrativa />.
+Como control adicional, el desarrollo de la tesis fue validado de forma cruzada con la
+herramienta Aristotle, que reprodujo las pruebas de manera independiente.
+
+Quien haya llegado hasta aquí puede ahora leer el repositorio
+[`lean_execution`](https://github.com/RudiksChess/lean_execution) completo de principio a fin,
+reproducir la auditoría de axiomas con `#print axioms` sobre cualquiera de sus teoremas, y, con
+la plantilla de este módulo, emprender su propia verificación: elegir un algoritmo, escribir su
+especificación completa y dejar que el núcleo exija el resto.

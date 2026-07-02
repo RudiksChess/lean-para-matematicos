@@ -48,10 +48,27 @@ import Base from '../layouts/Base.astro';
     <h2>Validación cruzada</h2>
     <p>
       Además de la auditoría de axiomas, la tesis valida sus resultados por dos vías
-      independientes: la biblioteca <em>Foundation</em> (FormalizedFormalLogic) para contrastar la
-      noción de tautología, y una reconstrucción independiente de ambas pruebas realizada con
-      Harmonic Aristotle, que converge a los mismos teoremas con la misma auditoría.
+      independientes:
     </p>
+    <ul>
+      <li>
+        <strong>La biblioteca <em>Foundation</em></strong> (FormalizedFormalLogic): un puente
+        formal (<code>BridgeToFoundation.lean</code>) comprueba que la noción de tautología del
+        desarrollo coincide con la de esa biblioteca, sin que la prueba principal dependa de ella.
+      </li>
+      <li>
+        <strong>Harmonic Aristotle</strong> (apéndice de la tesis): a un agente independiente se
+        le dio solo la sintaxis, la semántica y el cálculo (sin el lema de Kalmár ni la
+        construcción de descarga), y reconstruyó el teorema de completitud completo, redescubriendo
+        el método por su cuenta; con solo la definición de quicksort reconstruyó también su
+        corrección. Ambas reconstrucciones convergen a los mismos teoremas con la misma auditoría
+        de axiomas (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>,
+        sin <code>sorryAx</code>) y viven en la carpeta
+        <a href="https://github.com/RudiksChess/lean_execution/tree/main/aristotle"
+          ><code>aristotle/</code> del repositorio</a
+        >.
+      </li>
+    </ul>
 
     <h2>Esta guía</h2>
     <p>

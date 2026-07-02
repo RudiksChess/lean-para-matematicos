@@ -1,0 +1,107 @@
+---
+titulo: 'Syntax.lean: fórmulas y semántica'
+descripcion: 'El tipo inductivo Formula sobre el fragmento con negación e implicación, la evaluación como tabla de verdad y la definición de tautología, con su realización en Lean.'
+nivel: 7
+orden: 2
+capituloTesis: 'Capítulo 11 de la tesis'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Syntax.lean: fórmulas y semántica
+
+La primera capa del desarrollo fija el lenguaje objeto y su semántica clásica. Todo lo que sigue
+en el módulo (el cálculo, la corrección, el lema de Kalmár, la completitud) habla *de* los objetos
+que se definen en esta página. Se fija un conjunto numerable $\mathsf{Var}$ de variables
+proposicionales; en la implementación, cadenas de caracteres.
+
+## Matemática
+
+<Definicion num="11.2" titulo="Fórmulas" id="def-formulas">
+El conjunto de fórmulas se genera mediante la gramática
+$$
+\varphi ::= p \;\mid\; \neg\varphi \;\mid\; (\varphi \to \psi), \qquad p \in \mathsf{Var}.
+$$
+</Definicion>
+
+Se usan solo $\neg$ y $\to$ como primitivos; este es el mismo fragmento minimal de
+<Cita clave="Stansifer2001" narrativa /> y el fragmento $\{\neg,\to\}$ cuya contraparte
+sintáctica se estableció en el módulo 3. Basta para la lógica proposicional clásica, puesto que
+los demás conectivos son definibles.
+
+<Definicion num="11.3" titulo="Valuación y evaluación" id="def-valuacion">
+Una <Glosa termino="Valuación">valuación</Glosa> es una función
+$v : \mathsf{Var} \to \{\mathsf{V},\mathsf{F}\}$ (en Lean, una función hacia `Prop`). La
+evaluación $\llbracket\cdot\rrbracket_v$ se define por recursión sobre la sintaxis:
+$$
+\llbracket p \rrbracket_v = v(p), \qquad
+\llbracket \neg\varphi \rrbracket_v = \neg\,\llbracket \varphi \rrbracket_v, \qquad
+\llbracket \varphi \to \psi \rrbracket_v = \big(\llbracket \varphi \rrbracket_v \to \llbracket \psi \rrbracket_v\big).
+$$
+</Definicion>
+
+<Definicion num="11.4" titulo="Tautología" id="def-tautologia">
+$\varphi$ es una <Glosa termino="Tautología">tautología</Glosa>, escrito
+$\mathrm{Taut}(\varphi)$, si y solo si $\llbracket \varphi \rrbracket_v$ se cumple para toda
+valuación $v$.
+</Definicion>
+
+<Nota num="11.5" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-eval-prop">
+Se toma `Valuation := String → Prop`, de modo que el valor de un átomo es una proposición de Lean
+en lugar de un booleano. Ambas presentaciones coinciden bajo lógica clásica, que se activa
+localmente con `Classical.propDecidable`; las cláusulas recursivas para $\neg$ y $\to$ usan
+entonces los propios $\neg$ y $\to$ de Lean a nivel meta. Esto mantiene `eval` definicionalmente
+transparente para `simp`. Para el lector que no usa Lean, lo único que importa es la identidad:
+para toda $v$ y $\varphi$, `eval v φ` se cumple *si y solo si* la valuación de tablas de verdad
+$\llbracket \varphi \rrbracket_v$ es verdadera. La definición de arriba **es** la tabla de verdad
+leída cláusula por cláusula ($\neg$ es la negación booleana y $\to$ la implicación material), y no
+una semántica alternativa.
+</Nota>
+
+## Código de Lean (tal como se implementa)
+
+Extracto de [`Syntax.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Syntax.lean).
+
+```lean
+namespace Thesis.Prop
+
+inductive Formula : Type
+| atom : String → Formula
+| neg  : Formula → Formula
+| impl : Formula → Formula → Formula
+deriving DecidableEq, Repr
+
+prefix:60 "~" => Formula.neg
+infixr:55 " ⟶ " => Formula.impl
+
+abbrev Valuation : Type := String → Prop
+
+def eval (v : Valuation) : Formula → Prop
+| .atom s   => v s
+| .neg p    => ¬ eval v p
+| .impl p q => eval v p → eval v q
+
+def IsTautology (φ : Formula) : Prop :=
+  ∀ v : Valuation, eval v φ
+
+end Thesis.Prop
+```
+
+Los tres constructores de `Formula` son las tres producciones de la gramática de la
+<Ref a="def-formulas" texto="Definición 11.2" />; `eval` es la recursión que define la
+<Ref a="def-valuacion" texto="Definición 11.3" />; `IsTautology` es el cuantificador universal
+sobre valuaciones de la <Ref a="def-tautologia" texto="Definición 11.4" />. Las notaciones `~` y
+`⟶` (implicación objeto, distinta de la flecha `→` de los tipos de Lean) permiten escribir las
+fórmulas objeto de manera legible.
+
+**Vista interna (CIC).** `Formula` es un <Glosa termino="Tipo inductivo">tipo inductivo</Glosa>
+en $\mathsf{Type}$: sus habitantes cerrados son exactamente los árboles sintácticos finitos
+generados por `atom`, `neg` e `impl`, es decir, las fórmulas del nivel objeto como *datos*. El
+núcleo genera automáticamente el <Glosa termino="Recursor (eliminador)">recursor</Glosa>
+`Formula.rec`, que es el principio de inducción estructural sobre fórmulas; las definiciones
+recursivas `eval` y (más adelante) `atoms` se compilan a él, y la «inducción sobre $\varphi$» de
+las páginas siguientes es exactamente su aplicación.
