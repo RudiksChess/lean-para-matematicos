@@ -10,7 +10,7 @@ import { RUTA } from '../data/ruta';
   <div class="prosa">
     <h1>La ruta de aprendizaje</h1>
     <p>
-      Nueve módulos en orden de dependencia. La numeración de definiciones y teoremas coincide con
+      Un preámbulo práctico y nueve módulos teóricos, en orden de dependencia. La numeración de definiciones y teoremas coincide con
       la de la tesis, de modo que siempre puedes contrastar la guía con el documento original.
     </p>
     {
@@ -18,7 +18,7 @@ import { RUTA } from '../data/ruta';
         <section class:list={['mt-8', !m.disponible && 'opacity-50']}>
           <h2 class="!mb-1">
             <span class="mr-2 font-sans text-xs font-bold tracking-wide text-gray-400 uppercase">
-              Nivel {m.nivel}
+              {m.etiqueta ?? `Nivel ${m.nivel}`}
             </span>
             {m.disponible ? <a href={`/modulos/${m.slug}`}>{m.titulo}</a> : m.titulo}
             {!m.disponible && <span class="ml-2 font-sans text-sm font-normal">(próximamente)</span>}

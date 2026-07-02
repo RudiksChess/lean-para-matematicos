@@ -20,7 +20,7 @@ const { anterior, siguiente } = vecinos(moduloSlug, paginaSlug);
     <aside class="hidden w-60 shrink-0 lg:block">
       <nav class="sticky top-6 font-sans text-sm">
         <p class="mb-1 text-xs font-bold tracking-wide text-gray-500 uppercase">
-          Nivel {modulo.nivel}
+          {modulo.etiqueta ?? `Nivel ${modulo.nivel}`}
         </p>
         <p class="mb-3 font-bold">{modulo.titulo}</p>
         <ol class="space-y-1 border-l border-gray-200 dark:border-gray-700">
@@ -50,7 +50,7 @@ const { anterior, siguiente } = vecinos(moduloSlug, paginaSlug);
 
     <article class="prosa min-w-0 flex-1">
       <p class="font-sans text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
-        Nivel {modulo.nivel} · {modulo.titulo}
+        {modulo.etiqueta ?? `Nivel ${modulo.nivel}`} · {modulo.titulo}
       </p>
       <slot />
       <nav class="mt-12 flex justify-between gap-4 border-t border-gray-200 pt-6 font-sans text-sm dark:border-gray-700">

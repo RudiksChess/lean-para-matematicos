@@ -9,11 +9,33 @@ export interface ModuloRuta {
   titulo: string;
   descripcion: string;
   capituloTesis: string;
+  /** Etiqueta de presentación; si falta se muestra «Nivel {nivel}» */
+  etiqueta?: string;
   disponible: boolean;
   paginas: PaginaRuta[];
 }
 
 export const RUTA: ModuloRuta[] = [
+  {
+    slug: 'preambulo',
+    nivel: -1,
+    etiqueta: 'Preámbulo',
+    titulo: 'Lean desde cero',
+    descripcion:
+      'El lenguaje en la práctica: expresiones, tipos, funciones y pruebas construidas una a una, hasta leer un teorema real de la tesis.',
+    capituloTesis: 'Preámbulo: preparación para leer la tesis',
+    disponible: true,
+    paginas: [
+      { slug: '01-expresiones', titulo: 'Lean es una calculadora que juzga' },
+      { slug: '02-funciones', titulo: 'fun: la función anónima' },
+      { slug: '03-currificacion', titulo: 'Varias variables: currificación' },
+      { slug: '04-tipos-inductivos', titulo: 'Tipos que se construyen' },
+      { slug: '05-prop', titulo: 'Prop: cuando el tipo es una afirmación' },
+      { slug: '06-pruebas-como-terminos', titulo: 'Demostrar es programar' },
+      { slug: '07-tacticas', titulo: 'Tácticas: el modo interactivo' },
+      { slug: '08-leyendo-la-tesis', titulo: 'Ya puedes leer la tesis' },
+    ],
+  },
   {
     slug: '00-por-que-verificar',
     nivel: 0,

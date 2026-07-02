@@ -15,7 +15,7 @@ const { modulo } = Astro.props;
 <Base titulo={modulo.titulo} descripcion={modulo.descripcion}>
   <div class="prosa">
     <p class="font-sans text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
-      Nivel {modulo.nivel}
+      {modulo.etiqueta ?? `Nivel ${modulo.nivel}`}
     </p>
     <h1>{modulo.titulo}</h1>
     <p>{modulo.descripcion}</p>

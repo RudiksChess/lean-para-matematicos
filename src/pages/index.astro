@@ -21,7 +21,7 @@ import { RUTA } from '../data/ruta';
       </p>
       <div class="mt-7 flex justify-center gap-4 font-sans">
         <a
-          href="/modulos/00-por-que-verificar/01-el-problema"
+          href="/modulos/preambulo/01-expresiones"
           class="rounded-md bg-blue-700 px-5 py-2.5 font-bold text-white no-underline hover:bg-blue-800"
         >
           Empieza aquí
@@ -33,6 +33,16 @@ import { RUTA } from '../data/ruta';
           Ver la ruta completa
         </a>
       </div>
+    </section>
+
+
+    <section class="mx-auto mt-2 max-w-2xl rounded-md border border-blue-200 bg-blue-50 p-4 font-sans text-sm dark:border-blue-900 dark:bg-blue-950/40">
+      <p>
+        <strong>¿Nuevo en Lean?</strong> El <a href="/modulos/preambulo" class="underline">Preámbulo</a>
+        te enseña el lenguaje escribiendo expresiones desde cero, con la matemática al lado, antes de
+        cualquier teoría. Si prefieres empezar por la motivación,
+        <a href="/modulos/00-por-que-verificar/01-el-problema" class="underline">ve al nivel 0</a>.
+      </p>
     </section>
 
     <section class="prosa">
@@ -58,7 +68,7 @@ import { RUTA } from '../data/ruta';
         {
           RUTA.map((m) => (
             <li class="flex items-baseline gap-3">
-              <span class="w-14 shrink-0 text-xs font-bold text-gray-400">NIVEL {m.nivel}</span>
+              <span class="w-14 shrink-0 text-xs font-bold text-gray-400">{m.etiqueta?.toUpperCase() ?? `NIVEL ${m.nivel}`}</span>
               {m.disponible ? (
                 <a href={`/modulos/${m.slug}`} class="font-bold">
                   {m.titulo}

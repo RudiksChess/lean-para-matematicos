@@ -6,7 +6,7 @@ const modulos = defineCollection({
   schema: z.object({
     titulo: z.string(),
     descripcion: z.string(),
-    nivel: z.number().int().min(0).max(8),
+    nivel: z.number().int().min(-1).max(8),
     orden: z.number().int().min(1),
     capituloTesis: z.string().optional(),
   }),
