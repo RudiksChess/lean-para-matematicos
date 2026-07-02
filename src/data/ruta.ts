@@ -52,7 +52,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'El cálculo lambda simplemente tipado: juicios, reglas de tipado, Church y Curry, decidibilidad.',
     capituloTesis: 'Capítulo: Teoría de tipos y cálculo lambda',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-juicios', titulo: 'Juicios y contextos' },
       { slug: '02-reglas', titulo: 'Las tres reglas de λ→' },
@@ -83,7 +83,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'Proposiciones como tipos, pruebas como términos: el puente exacto entre la lógica y el cálculo lambda.',
     capituloTesis: 'Capítulo: Lógica proposicional (isomorfismo de Curry–Howard)',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-el-isomorfismo', titulo: 'El isomorfismo' },
       { slug: '02-conectivos', titulo: 'Conectivos como construcciones' },
@@ -97,7 +97,7 @@ export const RUTA: ModuloRuta[] = [
     descripcion:
       'Tres formas de dependencia (λ2, λω̲, λP) y su combinación en el Cálculo de Construcciones.',
     capituloTesis: 'Capítulo: El cubo-λ y su conexión al CIC',
-    disponible: false,
+    disponible: true,
     paginas: [
       { slug: '01-polimorfismo', titulo: 'λ2: polimorfismo' },
       { slug: '02-constructores', titulo: 'λω̲: constructores de tipos' },

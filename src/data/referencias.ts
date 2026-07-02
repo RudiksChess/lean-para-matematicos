@@ -74,6 +74,16 @@ export const REFERENCIAS: Referencia[] = [
     enTexto: 'Church, 1936',
     apa: 'Church, A. (1936). An unsolvable problem of elementary number theory. American Journal of Mathematics, 58(2), 345–363.',
   },
+  {
+    clave: 'barendregt1991introduction',
+    enTexto: 'Barendregt, 1991',
+    apa: 'Barendregt, H. (1991). Introduction to generalized type systems. Journal of Functional Programming, 1(2), 125–154.',
+  },
+  {
+    clave: 'Hudak2007HistoryOfHaskell',
+    enTexto: 'Hudak et al., 2007',
+    apa: 'Hudak, P., Hughes, J., Peyton Jones, S. y Wadler, P. (2007). A history of Haskell: Being lazy with class. En Proceedings of HOPL III (pp. 12-1–12-55). ACM.',
+  },
 ];
 
 export function referenciaPorClave(clave: string): Referencia {

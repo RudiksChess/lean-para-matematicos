@@ -1,0 +1,449 @@
+---
+titulo: 'λω̲: constructores de tipos'
+descripcion: 'La jerarquía de kinds, los constructores de tipos como List, los cuatro niveles de λω̲ y su sistema completo de reglas, con una derivación trabajada paso a paso.'
+nivel: 5
+orden: 2
+capituloTesis: 'Capítulo 8 de la tesis, §Sistema λω̲'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
+import DerivacionBanderas from '../../../components/matematica/DerivacionBanderas.astro';
+
+# λω̲: constructores de tipos
+
+Con $\lambda 2$ se tiene la capacidad de que los términos dependan de los tipos, dando el
+mecanismo del polimorfismo. Ahora bien, no se tiene forma de crear **constructores de
+tipos** genéricos, como un tipo lista `List` que pueda ser aplicado a `nat` para crear la
+lista de los naturales `List nat`. Para lograr esto se necesita que los **tipos puedan
+depender de otros tipos**. Esta es la siguiente abstracción que será necesario deducir.
+
+Este es el sentido del Sistema $\lambda\underline{\omega}$: introduce una nueva jerarquía
+que permite definir operadores que transforman tipos en otros tipos. La presentación sigue a
+<Cita clave="nederpelt2014type" narrativa />.
+
+## La jerarquía de kinds: los tipos de los tipos
+
+Si los términos tienen tipos, ¿qué tienen los tipos? La respuesta en
+$\lambda\underline{\omega}$ es que los tipos tienen **kinds**. Los kinds son los «tipos de
+los tipos», que permiten clasificar los tipos y los constructores de tipos. La jerarquía es
+la siguiente:
+
+1. **El kind $*$:** es el kind de todos los tipos que pueden ser habitados por términos. Por
+   ejemplo, $\texttt{nat}$, $\texttt{bool}$ y $\texttt{nat} \rightarrow \texttt{nat}$ son
+   todos de kind $*$:
+   $$
+   \texttt{nat} : *, \qquad (\texttt{nat} \rightarrow \texttt{nat}) : *.
+   $$
+2. **Kinds funcionales** (por ejemplo $* \to *$): es el kind de los constructores de tipos
+   que toman un tipo (de kind $*$) y devuelven otro tipo (de kind $*$). Un constructor que
+   toma un tipo $\alpha$ y devuelve el tipo de las funciones de $\alpha$ a $\alpha$ sería
+   $T := \lambda \alpha{:}*.\, (\alpha \rightarrow \alpha)$:
+   $$
+   (\lambda \alpha{:}*.\, \alpha \rightarrow \alpha) : (* \rightarrow *).
+   $$
+   De igual manera, un constructor como $\texttt{Pair}$ (el constructor de tipo producto,
+   que toma dos tipos $A$ y $B$ y genera el tipo producto $A \times B$, cuyos términos son
+   pares ordenados $(a, b)$ con $a : A$ y $b : B$) tendría el kind
+   $* \rightarrow * \rightarrow *$.
+3. **El sort $\square$:** así como los términos tienen tipos y los tipos tienen kinds, los
+   kinds también deben tener un súper tipo que los clasifique. Este nivel superior es el
+   súper tipo $\square$:
+   $$
+   * : \square, \qquad (* \rightarrow *) : \square.
+   $$
+
+En general, la jerarquía (**términos** : **tipos** : **kinds** : $\square$) es la que da a
+$\lambda\underline{\omega}$ su estructura. Esta jerarquía tiene una conexión directa con
+Lean: usando `#check`, Lean revela el tipo de cualquier construcción, permitiendo verla en
+acción.
+
+1. Tipos de kind $*$. En la teoría, $\texttt{nat}$ y $\texttt{bool}$ son tipos habitados por
+   términos y por lo tanto tienen kind $*$. En Lean, el kind $*$ se representa como `Type`:
+
+   ```lean
+   -- Se pide a Lean el "tipo" del tipo Nat
+   #check Nat  -- Lean responde: Nat : Type
+
+   -- Lo mismo para tipos funcionales
+   #check Nat -> Bool  -- Lean responde: Nat -> Bool : Type
+   ```
+
+   Esto confirma que `Nat` y `Nat -> Bool` son, en el lenguaje de Lean, de tipo `Type` (el
+   análogo a $*$).
+2. Constructores de tipos de kind $* \to *$. En la teoría, `List` tendría el kind $* \to *$.
+   Para que Lean muestre esta versión simplificada (ignorando niveles superiores), se le
+   pide que verifique a `List` como si fuera un `Type -> Type`:
+
+   ```lean
+   -- Se le pide a Lean que considere a List como un constructor de Nivel 0.
+   #check (List : Type -> Type)
+   -- Lean responde: List : Type -> Type
+   ```
+
+   La respuesta `Type -> Type` es la notación de Lean para el kind $* \to *$. Cuando se le
+   da un argumento (como `Nat`), produce un nuevo tipo habitable:
+
+   ```lean
+   -- Aplicamos el constructor List al tipo Nat
+   #check List Nat  -- Lean responde: List Nat : Type
+   ```
+
+   De esta forma, `List : Type -> Type` toma `Nat : Type` y devuelve `List Nat : Type`.
+3. El súper tipo $\square$ y los universos de Lean. Finalmente, si los tipos tienen `Type`
+   como su «tipo», ¿cuál es el «tipo» de `Type`? Aquí es donde Lean implementa el concepto
+   de $\square$ a través de una jerarquía de universos, para evitar paradojas lógicas:
+
+   ```lean
+   -- ¿Cuál es el "tipo" de "Type"?
+   #check Type    -- Lean responde: Type : Type 1
+   #check Type 1  -- Lean responde: Type 1 : Type 2
+   -- y así sucesivamente...
+   ```
+
+   `Type 1` es el análogo en Lean del súper tipo $\square$ para `Type` (que en este contexto
+   es $*$). Esta jerarquía (`Type : Type 1 : Type 2 ...`) es la manera en que los asistentes
+   de pruebas implementan los niveles de los «tipos de tipos».
+
+## Constructores y niveles
+
+<Definicion num="8.6" titulo="Constructor, constructor propio y sort" id="def-constructor">
+- Si $\kappa : \square$ y $M : \kappa$, entonces $M$ es un **constructor**.
+- Si $\kappa : \square$, $M : \kappa$ y $\kappa \neq *$, entonces $M$ es un **constructor
+  propio**.
+- El conjunto de **sorts** es $\{*, \square\}$.
+
+Un constructor propio es, en esencia, un constructor de tipos que requiere al menos un
+argumento para formar un tipo completo (de kind $*$). Por ejemplo, el constructor `List`
+tiene el kind $* \to *$; es un constructor propio porque necesita un tipo (como `Nat`) para
+formar el tipo `List Nat` (que sí tiene kind $*$). En cambio, `Nat` es un constructor, pero
+no es propio.
+</Definicion>
+
+<Definicion num="8.7" titulo="Niveles en λω̲" id="def-niveles">
+Se distinguen cuatro niveles en $\lambda\underline{\omega}$:
+
+- **Nivel 1:** los términos ($t$).
+- **Nivel 2:** los constructores (tipos y constructores propios).
+- **Nivel 3:** los kinds ($*$ y funciones entre ellos, como $* \rightarrow *$).
+- **Nivel 4:** el súper tipo $\square$.
+</Definicion>
+
+<Nota num="8.8" titulo="Cadenas de juicios entre niveles" id="nota-cadenas-niveles">
+En $\lambda\underline{\omega}$ los juicios pueden incluir múltiples niveles. Por ejemplo,
+$t : \sigma : * : \square$ combina los niveles 1 a 4 en una cadena de juicios (nótese que un
+término solo habita tipos, de kind $*$); una cadena de los niveles 2 a 4 es
+$$
+\lambda\alpha{:}*.\, \alpha \rightarrow \alpha \;:\; * \rightarrow * \;:\; \square.
+$$
+</Nota>
+
+<Ejemplo num="8.9" titulo="Kinds y constructores" id="ej-kinds">
+Ejemplos de kinds:
+$$
+\begin{aligned}
+& *, \quad * \rightarrow *, \quad * \rightarrow * \rightarrow *, \quad (* \rightarrow *) \rightarrow *, \\
+& (* \rightarrow *) \rightarrow * \rightarrow *, \quad * \rightarrow (* \rightarrow *) \rightarrow *.
+\end{aligned}
+$$
+Un constructor como $\lambda \alpha{:}*.\, \alpha \rightarrow \alpha$ tiene kind
+$* \rightarrow *$, mientras que $\alpha \rightarrow \alpha$ tiene kind $*$.
+</Ejemplo>
+
+## Reglas fundamentales de derivación
+
+<Definicion num="8.10" titulo="Regla de sort" id="def-sort">
+$$
+\text{(sort)} \quad \varnothing \vdash * : \square.
+$$
+El juicio establece que $*$ pertenece a $\square$, el nivel superior de clasificación.
+</Definicion>
+
+<Definicion num="8.11" titulo="Regla de variable" id="def-variable">
+$$
+\text{(variable)} \quad \frac{\Gamma \vdash A : s}{\Gamma,\ x : A \vdash x : A} \quad \text{si } x \notin \Gamma.
+$$
+Aquí $s$ representa un sort ($s \in \{*, \square\}$). Esta regla permite extender el
+contexto con una declaración $x : A$, siempre que $A$ sea derivable en el contexto original.
+</Definicion>
+
+<Nota num="8.12" titulo="Los dos roles de la regla de variable" id="nota-roles-variable">
+La regla de variable tiene dos roles fundamentales, dependiendo del sort al que pertenece
+$A$:
+
+- **Introducir variables de término (cuando $s \equiv *$):** si ya se ha establecido que
+  $A$ es un tipo (es decir, $\Gamma \vdash A : *$), la regla permite añadir una nueva
+  **variable de término** $x$ de ese tipo. Por ejemplo, si se tiene
+  $\Gamma \vdash \texttt{Nat} : *$, se puede extender el contexto a
+  $\Gamma,\ n : \texttt{Nat}$.
+- **Introducir variables de tipo (cuando $s \equiv \square$):** si se ha establecido que
+  $A$ es un kind (es decir, $\Gamma \vdash A : \square$), la regla permite añadir una nueva
+  **variable de tipo** $x$ de ese kind. El caso más importante es usar el juicio
+  $\vdash * : \square$ (de la regla de sort) para extender el contexto con una variable de
+  tipo genérica, como en $\alpha : *$.
+
+*Recordatorio.* Se usan letras romanas $x, y, z$ para variables de término (reservando
+$n, m$ cuando el tipo es $\texttt{Nat}$) y letras griegas $\alpha, \beta, \gamma$ para
+variables de tipo (con $* : \square$). Asimismo, $A, B$ denotan tipos o constructores. La
+restricción $x \notin \Gamma$ simplemente asegura que todas las variables declaradas en el
+contexto sean únicas.
+</Nota>
+
+<Ejemplo num="8.13" titulo="Primera derivación con sort y variable" id="ej-sort-variable">
+Demostrar $\alpha{:}*,\ x{:}\alpha \vdash x : \alpha$.
+</Ejemplo>
+
+<Demostracion>
+En formato de árbol, encadenando (sort) y dos usos de (variable):
+
+<ArbolPrueba
+  nodo={{
+    concl: '\\alpha{:}*,\\ x{:}\\alpha \\vdash x : \\alpha',
+    regla: '(variable)',
+    hijos: [
+      {
+        concl: '\\alpha{:}* \\vdash \\alpha : *',
+        regla: '(variable)',
+        hijos: [{ concl: '\\varnothing \\vdash * : \\square', regla: '(sort)' }],
+      },
+    ],
+  }}
+/>
+
+También con el formato de banderas, donde cada bandera introduce una suposición del
+contexto:
+
+<DerivacionBanderas
+  pasos={[
+    { num: '1', formula: '* : \\square', razon: '(sort)', nivel: 0 },
+    { num: '', formula: '\\alpha : *', razon: 'introducción de α', nivel: 1, bandera: true },
+    { num: '2', formula: '\\alpha : *', razon: '(variable) en 1', nivel: 1 },
+    { num: '', formula: 'x : \\alpha', razon: 'introducción de x', nivel: 2, bandera: true },
+    { num: '3', formula: 'x : \\alpha', razon: '(variable) en 2', nivel: 2 },
+  ]}
+/>
+</Demostracion>
+
+La regla de variable, por sí sola, no permite derivar juicios como
+$$
+\alpha{:}*,\ x{:}\alpha \vdash \alpha : *.
+$$
+Este juicio es intuitivamente válido: si se sabe que $\alpha$ es un tipo en un contexto,
+debería seguir siéndolo si se añaden más suposiciones.
+
+<Definicion num="8.14" titulo="Regla de debilitamiento" id="def-debilitamiento">
+$$
+\text{(debilitamiento)} \quad \frac{\Gamma \vdash A : B \quad \Gamma \vdash C : s}{\Gamma,\ x : C \vdash A : B} \quad \text{si } x \notin \Gamma.
+$$
+Esta regla permite extender el contexto $\Gamma$ con una nueva declaración $x : C$ al final,
+siempre que $C$ sea derivable en $\Gamma$ y tenga un sort bien formado
+($s \in \{*, \square\}$). Esencialmente, establece que añadir suposiciones válidas no
+invalida conclusiones anteriores. Con ella se derivan, por ejemplo, los juicios
+$\alpha{:}*,\ x{:}\alpha \vdash \alpha : *$, $\ \alpha{:}*,\ \beta{:}* \vdash \alpha : *$ y
+$\alpha{:}* \vdash * : \square$.
+</Definicion>
+
+<Definicion num="8.16" titulo="Regla de formación" id="def-formacion">
+$$
+\text{(formación)} \quad \frac{\Gamma \vdash A : s \quad \Gamma \vdash B : s}{\Gamma \vdash A \rightarrow B : s}.
+$$
+</Definicion>
+
+<Nota num="8.17" titulo="La formación opera en dos niveles" id="nota-formacion">
+A diferencia de sistemas más simples, donde la sintaxis de los tipos se define de forma
+externa, aquí la construcción de tipos funcionales es una regla de derivación en sí misma, y
+funciona en múltiples niveles debido a la variable de sort $s$:
+
+- **Formación de tipos (cuando $s \equiv *$):** si $A$ y $B$ son tipos (tienen kind $*$), la
+  regla permite construir un nuevo tipo función $A \rightarrow B$, que también tendrá kind
+  $*$. Es el uso más común, para crear tipos como $\texttt{Nat} \rightarrow \texttt{Bool}$.
+- **Formación de kinds (cuando $s \equiv \square$):** si $A$ y $B$ son kinds (tienen sort
+  $\square$), la regla permite formar un nuevo kind funcional $A \rightarrow B$. Por
+  ejemplo, a partir de $*$ y $*$, que pertenecen a $\square$, se deriva que el kind
+  $* \rightarrow *$ también pertenece a $\square$.
+
+Es importante notar que en $\lambda\underline{\omega}$ **no existen los tipos $\Pi$** de
+$\lambda 2$, ya que los términos no dependen de tipos.
+</Nota>
+
+<Definicion num="8.18" titulo="Reglas de aplicación y abstracción en λω̲" id="def-apl-abs">
+**(aplicación)** Permite aplicar una función $M$ a un argumento $N$:
+$$
+\frac{\Gamma \vdash M : A \rightarrow B \quad \Gamma \vdash N : A}{\Gamma \vdash M\, N : B}.
+$$
+
+**(abstracción)** Permite construir una función $\lambda x{:}A.\, M$:
+$$
+\frac{\Gamma,\ x : A \vdash M : B \quad \Gamma \vdash A \rightarrow B : s}{\Gamma \vdash \lambda x{:}A.\, M : A \rightarrow B}.
+$$
+La segunda premisa de (abstracción) garantiza explícitamente que el tipo funcional
+resultante sea bien formado, es decir, que pertenezca a un sort válido.
+</Definicion>
+
+<Nota num="8.19" titulo="Doble rol y β-reducción" id="nota-doble-rol">
+Ambas reglas tienen un doble rol, ya que el sort $s$ puede ser $*$ o $\square$:
+
+- Cuando $s \equiv *$, el tipo $A \rightarrow B$ es un tipo de nivel 2 (como
+  $(\alpha \rightarrow \beta) \rightarrow \gamma$) y las reglas operan sobre términos para
+  producir términos.
+- Cuando $s \equiv \square$, el tipo $A \rightarrow B$ es un kind de nivel 3 (como
+  $(* \rightarrow *) \rightarrow *$) y las reglas operan sobre constructores para producir
+  nuevos constructores.
+
+La reducción $\beta$ se extiende de forma natural a este sistema. Por ejemplo, la aplicación
+de un constructor de tipos a un tipo concreto sigue la misma lógica:
+$$
+(\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta \quad \rightarrow_\beta \quad \beta \rightarrow \beta.
+$$
+</Nota>
+
+## Una derivación trabajada
+
+Las derivaciones en $\lambda\underline{\omega}$ suelen incluir pasos que, aunque necesarios
+para la formalidad, son obvios o repetitivos, como aplicaciones de (sort), (variable) y
+(debilitamiento). Se adoptan *derivaciones abreviadas* para omitir estos pasos y destacar
+las aplicaciones esenciales de reglas como (abstracción), (aplicación) y (conversión).
+
+<Ejemplo num="8.20" titulo="Derivación abreviada" id="ej-derivacion-abreviada">
+Se deriva, en el contexto $\beta : *$, el juicio
+$(\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta : *$. La derivación formal
+completa, en notación de banderas, es:
+
+<DerivacionBanderas
+  pasos={[
+    { num: '(a)', formula: '\\beta : *', razon: '', nivel: 1, bandera: true },
+    { num: '1', formula: '* : \\square', razon: '(debilitamiento) de (sort)', nivel: 1 },
+    { num: '(b)', formula: '\\alpha : *', razon: '', nivel: 2, bandera: true },
+    { num: '2', formula: '\\alpha : *', razon: '(variable) de 1', nivel: 2 },
+    { num: '3', formula: '\\alpha \\rightarrow \\alpha : *', razon: '(formación) de 2, 2', nivel: 2 },
+    { num: '4', formula: '* \\rightarrow * : \\square', razon: '(formación) de 1, 1', nivel: 1 },
+    { num: '5', formula: '\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha \\;:\\; * \\rightarrow *', razon: '(abstracción) de 3, 4', nivel: 1 },
+    { num: '6', formula: '\\beta : *', razon: '(variable) de (sort)', nivel: 1 },
+    { num: '7', formula: '(\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha)\\, \\beta \\;:\\; *', razon: '(aplicación) de 5, 6', nivel: 1 },
+  ]}
+/>
+</Ejemplo>
+
+<Demostracion>
+A continuación se detalla cada paso de la derivación formal:
+
+1. **Paso 1: $\beta{:}* \vdash * : \square$.** Dentro de la hipótesis (a), se aplica
+   **(debilitamiento)** sobre $\varnothing \vdash * : \square$, de la regla (sort).
+2. **Paso 2: $\beta{:}*,\ \alpha{:}* \vdash \alpha : *$.** Con el juicio del paso 1 como
+   premisa, se introduce una nueva variable de tipo $\alpha$ usando **(variable)**.
+3. **Paso 3: $\beta{:}*,\ \alpha{:}* \vdash \alpha \rightarrow \alpha : *$.** Se aplica
+   **(formación)** de tipos función. La regla requiere dos premisas, ambas satisfechas por
+   el juicio del paso 2.
+4. **Paso 4: $\beta{:}* \vdash (* \rightarrow *) : \square$.** Se aplica la formación de
+   kinds: dado que $* : \square$ (paso 1), se puede construir el kind funcional $* \to *$,
+   que también pertenece a $\square$.
+5. **Paso 5: $\beta{:}* \vdash (\lambda \alpha{:}*.\, \alpha \rightarrow \alpha) : (* \rightarrow *)$.**
+   Se aplica **(abstracción)** sobre el juicio del paso 3: se abstrae la variable de tipo
+   $\alpha$ del constructor $\alpha \to \alpha$ para crear un constructor de tipos.
+6. **Paso 6: $\beta{:}* \vdash \beta : *$.** Por **(variable)**, la hipótesis (a) es un
+   juicio válido en su propio contexto.
+7. **Paso 7: $\beta{:}* \vdash ((\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta) : *$.**
+   Se aplica **(aplicación)**: se toma el constructor de tipos del paso 5 y se le aplica el
+   tipo $\beta$ del paso 6, resultando en un nuevo tipo de kind $*$.
+
+La versión abreviada se enfoca en los pasos de construcción más relevantes:
+
+<DerivacionBanderas
+  pasos={[
+    { num: '(a)', formula: '\\beta : *', razon: '', nivel: 1, bandera: true },
+    { num: '(b)', formula: '\\alpha : *', razon: '', nivel: 2, bandera: true },
+    { num: '1', formula: '\\alpha \\rightarrow \\alpha : *', razon: '(formación) de (b), (b)', nivel: 2 },
+    { num: '2', formula: '\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha \\;:\\; * \\rightarrow *', razon: '(abstracción) de 1', nivel: 1 },
+    { num: '3', formula: '(\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha)\\, \\beta \\;:\\; *', razon: '(aplicación) de 2 y (a)', nivel: 1 },
+  ]}
+/>
+
+En esta versión los pasos se renumeran y se omiten los juicios considerados triviales: los
+pasos 1, 2, 4 y 6 de la derivación completa (aplicaciones de (sort), (variable),
+(debilitamiento) y formación de kinds) se asumen implícitamente; el paso 1 abreviado
+corresponde al paso 3 original, el 2 al 5 y el 3 al 7. El resultado es una demostración
+mucho más limpia que resalta las tres operaciones clave: la formación del tipo función, la
+abstracción para crear un constructor y la aplicación de ese constructor.
+</Demostracion>
+
+## Regla de conversión
+
+<Definicion num="8.21" titulo="Regla de conversión" id="def-conversion">
+$$
+\text{(conversión)} \quad \frac{\Gamma \vdash A : B \quad \Gamma \vdash B' : s}{\Gamma \vdash A : B'} \quad \text{si } B =_\beta B'.
+$$
+La segunda premisa garantiza que $B'$ sea un tipo o kind bien formado; esto no se deduce
+automáticamente de la equivalencia de la conversión $\beta$ entre $B$ y $B'$.
+</Definicion>
+
+<Ejemplo num="8.22" titulo="Aplicación de la regla (conversión)" id="ej-conversion">
+Dado el contexto $\Gamma \equiv \beta{:}*,\ x : (\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta$,
+se quiere mostrar que $x$ tiene el tipo $\beta \rightarrow \beta$:
+$$
+\frac{\Gamma \vdash x : (\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta \quad \text{(var)} \qquad \Gamma \vdash \beta \rightarrow \beta : *}{\Gamma \vdash x : \beta \rightarrow \beta} \quad \text{(conversión)}.
+$$
+En formato de banderas, la derivación abreviada sería:
+
+<DerivacionBanderas
+  pasos={[
+    { num: '(a)', formula: 'x : (\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha)\\, \\beta', razon: '', nivel: 1, bandera: true },
+    { num: '19', formula: 'x : (\\lambda \\alpha{:}*.\\, \\alpha \\rightarrow \\alpha)\\, \\beta', razon: '(variable)', nivel: 1 },
+    { num: '20', formula: 'x : \\beta \\rightarrow \\beta', razon: '(conversión) sobre 19, ya que (λα:*. α → α) β =β β → β', nivel: 1 },
+  ]}
+/>
+</Ejemplo>
+
+Ahora bien, en Lean se pueden definir constructores de tipos propios, como el ejemplo
+teórico $T := \lambda \alpha{:}*.\, (\alpha \rightarrow \alpha)$, y verificar su tipo:
+
+```lean
+-- Definimos un constructor que toma un tipo T y devuelve el tipo T -> T
+def mapeo_interno (T : Type) : Type := T -> T
+
+-- Verificamos su "kind"
+#check mapeo_interno  -- Lean responde: mapeo_interno : Type -> Type
+```
+
+La regla de **(conversión)** dice que tipos equivalentes son intercambiables. Con
+`#reduce`, que en Lean sirve para hacer todas las reducciones posibles a un término, se ve
+que `mapeo_interno Nat` es equivalente a `Nat -> Nat`:
+
+```lean
+-- ¿A qué es equivalente mapeo_interno Nat?
+#reduce mapeo_interno Nat  -- Lean muestra el resultado: Nat -> Nat
+```
+
+## Resumen del sistema de reglas de λω̲
+
+Las reglas de derivación en $\lambda\underline{\omega}$ generalizan las de sistemas
+anteriores para operar en todos los niveles de la jerarquía.
+
+| Regla | Derivación |
+| --- | --- |
+| (sort) | $\varnothing \vdash * : \square$ |
+| (variable) | $\dfrac{\Gamma \vdash A : s}{\Gamma,\ x : A \vdash x : A} \quad (\text{si } x \notin \Gamma)$ |
+| (debilitamiento) | $\dfrac{\Gamma \vdash A : B \quad \Gamma \vdash C : s}{\Gamma,\ x : C \vdash A : B} \quad (\text{si } x \notin \Gamma)$ |
+| (formación) | $\dfrac{\Gamma \vdash A : s \quad \Gamma \vdash B : s}{\Gamma \vdash A \rightarrow B : s}$ |
+| (aplicación) | $\dfrac{\Gamma \vdash M : A \rightarrow B \quad \Gamma \vdash N : A}{\Gamma \vdash M\, N : B}$ |
+| (abstracción) | $\dfrac{\Gamma,\ x : A \vdash M : B \quad \Gamma \vdash A \rightarrow B : s}{\Gamma \vdash \lambda x{:}A.\, M : A \rightarrow B}$ |
+| (conversión) | $\dfrac{\Gamma \vdash A : B \quad \Gamma \vdash B' : s}{\Gamma \vdash A : B'} \quad (\text{si } B =_\beta B')$ |
+
+Esta tabla resume el sistema $\lambda\underline{\omega}$. Como se puede observar, las reglas
+de abstracción y formación utilizan exclusivamente el conector *no dependiente*
+$\rightarrow$, lo que distingue a $\lambda\underline{\omega}$ de otros sistemas más
+expresivos del cubo lambda.
+
+Con el Sistema $\lambda\underline{\omega}$ se añade la posibilidad de crear operadores que
+manipulan y construyen tipos. Combinado con $\lambda 2$, da un sistema, $\lambda\omega$ (sin
+subrayado), con polimorfismo *y* constructores de tipos. Es la base de muchos lenguajes de
+programación funcional avanzados: por ejemplo, el lenguaje Haskell se apoya en una extensión
+de este sistema para su sistema de tipos <Cita clave="Hudak2007HistoryOfHaskell" />.
+
+Quedan cubiertas dos de las tres dependencias nuevas. La página siguiente introduce la
+tercera y más importante para la matemática: tipos que dependen de términos.

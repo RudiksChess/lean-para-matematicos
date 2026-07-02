@@ -1,0 +1,164 @@
+---
+titulo: 'Tipado à la Church y à la Curry'
+descripcion: 'Los dos estilos de tipado (anotaciones explícitas e inferencia), el mismo término tipado paso a paso en ambos, la unicidad de tipos à la Church y la convención de Barendregt para términos tipados.'
+nivel: 2
+orden: 3
+capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda Simple Tipado'
+---
+
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Tipado à la Church y à la Curry
+
+El tipado de $\lambda$-términos comienza asignando tipos a las variables. Existen dos enfoques
+principales, y la diferencia entre ellos organiza buena parte de la
+<Glosa termino="Teoría de tipos">teoría de tipos</Glosa>:
+
+1. **Tipado à la Church (explícito):** se prescribe un tipo único para cada variable al momento
+   de su introducción. Los tipos de los términos más complejos se *deducen* considerando las
+   restricciones de tipado.
+2. **Tipado à la Curry (implícito):** no se asignan tipos explícitos a las variables; en su
+   lugar, se busca *inferir* los tipos mediante un proceso de deducción y conjeturas.
+
+Para comparar ambos estilos, la tesis tipa dos veces el mismo término,
+$$
+M \equiv (\lambda z\, u .\, z)\,(y\, x),
+$$
+una función constante de dos argumentos aplicada al resultado de $y\,x$. El contraste entre los
+dos resultados finales es el contenido real de esta página.
+
+## À la Church: tipos escritos a mano
+
+El propósito es derivar, paso a paso, el tipo del término $M$ utilizando las reglas de tipado à
+la Church.
+
+1. **Declaraciones iniciales.** Se indican los tipos conocidos de las variables libres:
+   $$
+   x : \alpha \rightarrow \alpha, \qquad y : (\alpha \rightarrow \alpha) \rightarrow \beta .
+   $$
+2. **Aplicación parcial $y\, x$.** La variable $y$ espera un argumento de tipo
+   $\alpha \rightarrow \alpha$ y $x$ posee exactamente ese tipo, por lo que la aplicación es
+   válida:
+   $$
+   y\, x : \beta .
+   $$
+3. **Construcción de una función constante de dos argumentos.** Se introducen dos nuevas
+   variables para ilustrar una función que ignora su segundo argumento:
+   $$
+   z : \beta, \qquad u : \gamma ,
+   $$
+   y se define el término
+   $$
+   \lambda z\, u .\, z \;:\; \beta \rightarrow \gamma \rightarrow \beta
+   \;=\; \beta \rightarrow (\gamma \rightarrow \beta).
+   $$
+4. **Aplicación total.** Al aplicar la función constante al resultado del paso 2 se obtiene:
+   $$
+   (\lambda z\, u .\, z)\,(y\, x) : \gamma \rightarrow \beta .
+   $$
+
+Es decir, el término $(\lambda z\, u .\, z)(y\, x)$ recibe un valor de tipo $\gamma$ y devuelve
+uno de tipo $\beta$.
+
+### El formato explícito
+
+En el tipado explícito, cada variable y expresión tiene un tipo declarado abiertamente.
+Retomando el cálculo anterior, con $z$ de tipo $\beta$ y $u$ de tipo $\gamma$, el resultado
+completo se escribe como un juicio
+(<Ref a="def-juicio" texto="Definición 7.51" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />):
+
+$$
+x : \alpha \rightarrow \alpha,\ y : (\alpha \rightarrow \alpha) \rightarrow \beta
+\ \vdash\
+(\lambda z : \beta .\, \lambda u : \gamma .\, z)(y\, x) : \gamma \rightarrow \beta .
+$$
+
+Esta expresión se lee así: «asumiendo que la variable $x$ tiene tipo $\alpha \rightarrow \alpha$
+y la variable $y$ tiene tipo $(\alpha \rightarrow \alpha) \rightarrow \beta$ (el **contexto**),
+se demuestra que el **término** $(\lambda z : \beta .\, \lambda u : \gamma .\, z)(y\, x)$
+resulta en una función de **tipo** $\gamma \rightarrow \beta$». El símbolo $\vdash$ separa el
+contexto de la afirmación principal. Nótese también que
+$(\lambda z : \beta .\, \lambda u : \gamma .\, z)$ es una forma abreviada de expresar
+$\lambda z : \beta .\, (\lambda u : \gamma .\, (z))$; si se excluyen los tipos, sería
+equivalente a $\lambda z .\, \lambda u .\, z$.
+
+## À la Curry: tipos inferidos
+
+Ahora se infieren los tipos del mismo término $M \equiv (\lambda z\, u .\, z)\,(y\, x)$ sin
+suponer tipos de antemano, generando y resolviendo ecuaciones.
+
+1. **Asignar tipos de variable.** Se introduce un símbolo de tipo para cada variable del término
+   (libres: $y, x$; ligadas: $z, u$), asegurando la consistencia de la aplicación $y\, x$:
+   $$
+   z : A, \quad u : C, \quad y : E \rightarrow F, \quad x : E .
+   $$
+2. **Analizar las partes.** Se analizan los dos componentes de la aplicación principal:
+   - *La función:* el término $\lambda z\, u .\, z$ toma un argumento $z$ de tipo $A$ y devuelve
+     una función que toma un argumento $u$ de tipo $C$ para finalmente devolver $z$. Por lo
+     tanto, su tipo es $A \rightarrow (C \rightarrow A)$.
+   - *El argumento:* la aplicación $y\, x$ toma la función $y : E \rightarrow F$ y el argumento
+     $x : E$. El resultado es un término de tipo $F$.
+3. **Unir las partes y resolver.** Al aplicar la función al argumento,
+   $(\lambda z\, u .\, z)(y\, x)$, se genera una restricción: el tipo que la función espera como
+   entrada ($A$) debe coincidir con el tipo del argumento que se le pasa ($F$):
+   $$
+   \text{Restricción: } \boxed{A = F}
+   $$
+   Sabiendo esto, la aplicación de una función de tipo $A \rightarrow (C \rightarrow A)$ a un
+   argumento de tipo $A$ produce un resultado de tipo $C \rightarrow A$. Por lo tanto:
+   $$
+   M : C \rightarrow A .
+   $$
+4. **Instanciación concreta.** Si se elige, por ejemplo,
+   $$
+   x : \beta, \quad y : \beta \rightarrow \alpha, \quad u : \delta
+   $$
+   (donde la declaración para $z$ es implícita por la restricción), las asignaciones
+   corresponden a $E = \beta$, $F = \alpha$ y $C = \delta$. Dado que $A = F$, se tiene
+   $A = \alpha$. Sustituyendo en el resultado final:
+   $$
+   M : \delta \rightarrow \alpha .
+   $$
+
+El enfoque à la Curry evidencia que **un mismo término puede admitir distintos tipos** según las
+asignaciones iniciales: el mismo $M$ recibió arriba el tipo $\gamma \rightarrow \beta$ y aquí el
+tipo $\delta \rightarrow \alpha$.
+
+## Unicidad de tipos à la Church
+
+<Nota titulo="Unicidad de tipos à la Church" id="nota-unicidad-tipos">
+En el estilo de Church la multiplicidad anterior desaparece: **relativo a un contexto dado, cada
+término legal tiene un único tipo**. Es decir, si $\Gamma \vdash M : \sigma$ y
+$\Gamma \vdash M : \tau$, entonces $\sigma \equiv \tau$. La unicidad es un teorema propio de
+$\lambda\rightarrow$ à la Church, relativo al contexto: como cada abstracción anota el tipo de
+su variable de enlace y el contexto fija el de cada variable libre, las reglas de la
+<Ref a="lem-variables-libres" texto="página anterior" pagina="/modulos/02-tipos-simples/02-reglas" />
+no dejan ninguna elección libre, y una inducción directa sobre la derivación produce el
+resultado; véase <Cita clave="nederpelt2014type" narrativa />. En el estilo de Curry, en cambio,
+la respuesta honesta a «¿qué tipo tiene $M$?» es un *esquema* de tipos, como el
+$C \rightarrow A$ obtenido arriba, del que $\gamma \rightarrow \beta$ y
+$\delta \rightarrow \alpha$ son instancias. La distinción reaparece en la práctica: los
+asistentes de pruebas como Lean trabajan con anotaciones à la Church precisamente para que cada
+término tenga un tipo determinado de manera única.
+</Nota>
+
+<Nota titulo="Convención de Barendregt para términos tipados">
+La convención de Barendregt del módulo 1 (elegir los nombres de las variables ligadas distintos
+entre sí y distintos de los de las variables libres, siguiendo a
+<Cita clave="barendregt2013lambda" narrativa />) se adopta también para los términos pre-tipados
+de la
+<Ref a="def-terminos-pretipados" texto="Definición 7.50" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />.
+El dividendo es concreto: cuando la regla (abstracción) extiende el contexto de $\Gamma$ a
+$\Gamma,\ x : \sigma$, la convención garantiza que $x$ no aparece ya en
+$\operatorname{dom}(\Gamma)$, de modo que la lista resultante sigue siendo un contexto (una
+lista de declaraciones con sujetos *distintos*, según la
+<Ref a="def-juicio" texto="Definición 7.51" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />)
+sin necesidad de renombramientos.
+</Nota>
+
+Queda una pregunta de fondo: los cálculos de esta página fueron hechos a mano, pero ¿existe un
+*algoritmo* que los haga siempre, para cualquier término? La respuesta, sorprendentemente
+generosa, es el tema de la página siguiente.

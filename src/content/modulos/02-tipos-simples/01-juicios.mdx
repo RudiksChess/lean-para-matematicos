@@ -1,0 +1,142 @@
+---
+titulo: 'Juicios y contextos'
+descripcion: 'Los tipos simples σ y τ, los enunciados M : σ, las declaraciones y los contextos Γ, sus propiedades (dominio, subcontexto, permutación, proyección) y la lectura del juicio Γ ⊢ M : σ.'
+nivel: 2
+orden: 1
+capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda Simple Tipado'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Ejemplo from '../../../components/matematica/Ejemplo.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Juicios y contextos
+
+El módulo anterior cerró con un anticipo del **cálculo lambda simplemente tipado**
+$\lambda\rightarrow$: los tipos simples
+(<Ref a="def-tipos-simples" texto="Definición 7.45" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />),
+los términos tipables
+(<Ref a="def-termino-tipable" texto="Definición 7.48" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />),
+los términos pre-tipados
+(<Ref a="def-terminos-pretipados" texto="Definición 7.50" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />)
+y la forma del juicio de tipado
+(<Ref a="def-juicio" texto="Definición 7.51" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />).
+Este módulo desarrolla $\lambda\rightarrow$ en detalle, siguiendo a
+<Cita clave="nederpelt2014type" narrativa />. La pregunta que lo organiza es doble: qué significa
+*exactamente* la afirmación «el término $M$ tiene el tipo $\sigma$», y cómo se *demuestra*. Esta
+página fija el lenguaje de las afirmaciones; la siguiente presenta las reglas que las derivan.
+
+## Los tipos, de un vistazo
+
+El conjunto $\mathbb{T}$ de tipos simples de la
+<Ref a="def-tipos-simples" texto="Definición 7.45" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />
+se escribe en forma compacta (estilo BNF) como
+
+$$
+\sigma, \tau ::= \alpha \mid (\sigma \rightarrow \tau),
+$$
+
+donde $\alpha$ recorre el conjunto infinito $\mathbb{V}$ de variables de tipo. Las letras
+griegas $\alpha, \beta, \gamma, \ldots$ denotan variables de tipo; los símbolos
+$\sigma, \tau, \ldots$ denotan tipos simples arbitrarios; los paréntesis externos se omiten y la
+flecha **agrupa por la derecha**: $\alpha \rightarrow \beta \rightarrow \gamma$ abrevia
+$\alpha \rightarrow (\beta \rightarrow \gamma)$. La interpretación es la esperada:
+
+- las variables de tipo ($\alpha, \beta, \ldots$) representan tipos básicos, como $\mathtt{nat}$
+  para los números naturales o $\mathtt{list}$ para las listas;
+- los tipos flecha ($\sigma \rightarrow \tau$) representan funciones, como
+  $\mathtt{nat} \rightarrow \mathtt{real}$, el conjunto de funciones de naturales a reales.
+
+<Nota num="7.47" titulo="Lectura del símbolo «:»">
+El símbolo «$:$» se utiliza para denotar que un término tiene un tipo específico. Por ejemplo:
+
+- $M : \sigma$ significa que el término $M$ es de tipo $\sigma$;
+- $x : \sigma$ significa que $x$ es una variable de tipo $\sigma$;
+- $\lambda x .\, M : \sigma \rightarrow \tau$ significa que la función $\lambda x .\, M$ toma un
+  argumento de tipo $\sigma$ y devuelve un resultado de tipo $\tau$;
+- $M N : \tau$ significa que la aplicación de $M$ a $N$ produce un resultado de tipo $\tau$.
+</Nota>
+
+## De los enunciados a los juicios
+
+Las cuatro nociones que estructuran todo el sistema ya fueron definidas en la
+<Ref a="def-juicio" texto="Definición 7.51" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />;
+conviene repasarlas con calma, porque el resto del módulo las usa sin pausa.
+
+1. Un **enunciado** tiene la forma $M : \sigma$, con $M \in \Lambda_{\mathbb{T}}$ un término
+   pre-tipado y $\sigma \in \mathbb{T}$ un tipo simple; $M$ es el *sujeto* y $\sigma$ el *tipo*.
+   Por ejemplo, $\lambda x : \alpha .\, x : \alpha \rightarrow \alpha$ es un enunciado.
+2. Una **declaración** es un enunciado cuyo sujeto es una variable, como $x : \sigma$.
+3. Un **contexto** $\Gamma$ es una *lista* de declaraciones con sujetos distintos:
+   $$
+   \Gamma \equiv x_1 : \sigma_1,\ x_2 : \sigma_2,\ \ldots,\ x_n : \sigma_n .
+   $$
+   El contexto vacío se denota $\varnothing$.
+4. Un **juicio** tiene la forma $\Gamma \vdash M : \sigma$, con $\Gamma$ un contexto y
+   $M : \sigma$ un enunciado.
+
+El juicio $\Gamma \vdash M : \sigma$ se lee en voz alta así: «asumiendo las declaraciones del
+contexto $\Gamma$, el término $M$ tiene el tipo $\sigma$». El símbolo $\vdash$ separa las
+*suposiciones* (los tipos asignados a las variables libres) de la *afirmación demostrada* (el
+enunciado $M : \sigma$). Un contexto no es un adorno: sin conocer los tipos de las variables
+libres de $M$, en general no puede asignarse tipo alguno a $M$.
+
+<Nota titulo="Dos torniquetes distintos" id="nota-dos-torniquetes">
+El símbolo $\vdash$ (el *torniquete*) reaparecerá en el módulo 3 con un significado distinto. En
+la <Ref a="def-secuente" texto="Definición 9.3" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />,
+$\Gamma$ es un conjunto de *fórmulas proposicionales* y $\Gamma \vdash \varphi$ afirma que la
+fórmula $\varphi$ es *derivable* a partir de $\Gamma$ mediante
+<Glosa termino="Deducción natural">deducción natural</Glosa>. Aquí, en cambio, $\Gamma$ es una
+lista de *declaraciones de variables* y lo que se deriva es un enunciado de tipado $M : \sigma$.
+Son dos relaciones definidas sobre objetos diferentes y no deben confundirse. La coincidencia
+tipográfica, sin embargo, no es casual: la
+<Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>
+identificará ambas lecturas de manera precisa
+(<Ref a="def-pat" texto="Definición 7.60" pagina="/modulos/02-tipos-simples/04-decidibilidad" />).
+</Nota>
+
+## Anatomía de un contexto
+
+Los contextos son listas finitas y admiten las operaciones de manipulación habituales. Las
+siguientes cuatro nociones son la contabilidad básica con la que se enuncian las propiedades
+generales de $\lambda\rightarrow$.
+
+<Definicion num="7.55" titulo="Propiedades de contextos" id="def-propiedades-contextos">
+Considérese:
+
+1. **Dominio ($\operatorname{dom}$):** el dominio de un contexto $\Gamma$, escrito
+   $\operatorname{dom}(\Gamma)$, es la secuencia ordenada de las variables declaradas en él. Así,
+   para $\Gamma \equiv x_1 : \sigma_1, \ldots, x_n : \sigma_n$, su dominio es
+   $(x_1, \ldots, x_n)$.
+2. **Subcontexto ($\subseteq$):** un contexto $\Gamma'$ es subcontexto de $\Gamma$ si cada
+   declaración en $\Gamma'$ también existe en $\Gamma$, manteniendo el mismo orden.
+3. **Permutación:** un contexto $\Gamma'$ es una permutación de $\Gamma$ si ambos contextos están
+   compuestos por el mismo conjunto de declaraciones, sin importar el orden en que aparecen.
+4. **Proyección ($\upharpoonright$):** la proyección de un contexto $\Gamma$ sobre un conjunto de
+   variables $\Phi$, escrita $\Gamma \upharpoonright \Phi$, produce un subcontexto de $\Gamma$
+   que contiene exclusivamente las declaraciones de $\Gamma$ cuyas variables son miembros de
+   $\Phi$. Formalmente, el dominio del nuevo contexto es la intersección
+   $\operatorname{dom}(\Gamma) \cap \Phi$.
+</Definicion>
+
+<Ejemplo num="7.56" titulo="Dominio, subcontexto, permutación y proyección" id="ej-propiedades-contextos">
+Dado el contexto $\Gamma \equiv y : \sigma,\ x_1 : \rho_1,\ x_2 : \rho_2,\ z : \tau,\ x_3 : \rho_3$:
+
+- Su dominio es $\operatorname{dom}(\Gamma) = (y, x_1, x_2, z, x_3)$. El dominio del contexto
+  vacío, $\operatorname{dom}(\varnothing)$, es la lista vacía, $()$.
+- La relación de subcontexto se ilustra con
+  $\varnothing \subseteq (x_1 : \rho_1,\ z : \tau) \subseteq \Gamma$.
+- Un reordenamiento como $x_2 : \rho_2,\ x_1 : \rho_1,\ z : \tau,\ x_3 : \rho_3,\ y : \sigma$ es
+  una permutación de $\Gamma$.
+- La proyección de $\Gamma$ sobre el conjunto $\{z, u, x_1\}$ resulta en
+  $x_1 : \rho_1,\ z : \tau$: la variable $u$ no está declarada en $\Gamma$, así que simplemente
+  no aporta nada.
+</Ejemplo>
+
+Con el lenguaje ya fijado, queda lo esencial: las tres reglas que permiten *derivar* juicios
+$\Gamma \vdash M : \sigma$, y el primer dividendo de esta contabilidad, el
+<Ref a="lem-variables-libres" texto="Lema 7.57 de variables libres" pagina="/modulos/02-tipos-simples/02-reglas" />,
+que conecta $FV(M)$ con $\operatorname{dom}(\Gamma)$.

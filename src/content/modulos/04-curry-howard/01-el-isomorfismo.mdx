@@ -1,0 +1,86 @@
+---
+titulo: 'El isomorfismo'
+descripcion: 'El teorema de Curry–Howard para el fragmento implicacional: las derivaciones de IPC(→) y los juicios de tipado de λ→ son dos notaciones para una misma estructura.'
+nivel: 4
+orden: 1
+capituloTesis: 'Capítulo 9 de la tesis, §Isomorfismo de Curry–Howard'
+---
+
+import Teorema from '../../../components/matematica/Teorema.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+import EspejoCurryHoward from '../../../components/widgets/EspejoCurryHoward.tsx';
+
+# El isomorfismo
+
+Establecido el formalismo intuicionista
+(<Ref a="def-lenguaje-intuicionista" texto="Definición 9.19" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />),
+puede revelarse la correspondencia exacta entre sistemas de prueba y lenguajes de programación
+tipados. La <Glosa termino="Correspondencia de Curry–Howard">correspondencia (o isomorfismo)
+de Curry–Howard</Glosa> dota de contenido computacional a la «construcción» de la
+interpretación BHK
+(<Ref a="def-bhk" texto="Definición 9.17" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />):
+una prueba de $\phi_1 \to \phi_2$ es un método que transforma pruebas, y el
+<Glosa termino="Cálculo lambda">cálculo lambda</Glosa> simplemente tipado ($\lambda_\to$), el
+del nivel 1, es el lenguaje preciso para describir tales métodos. No es una analogía, sino una
+**identidad estructural**: la lógica proposicional intuicionista (IPC) y $\lambda_\to$ son dos
+notaciones para una misma estructura. La presentación combina a
+<Cita clave="sorensen2006lectures" narrativa /> y a <Cita clave="Wadler2015" narrativa />.
+
+## El enunciado
+
+Los dos lados del espejo ya están construidos. Del lado lógico, los secuentes
+$\Gamma \vdash \phi$ de la <Glosa termino="Deducción natural">deducción natural</Glosa>
+intuicionista NJ; del lado computacional, los juicios de tipado $\Gamma \vdash M : \phi$
+(<Ref a="def-juicio" texto="Definición 7.51" pagina="/modulos/01-calculo-lambda/06-hacia-los-tipos" />),
+donde el contexto $\Gamma$ declara los tipos de las variables libres de $M$. El teorema afirma
+que, en el fragmento donde ambos lenguajes coinciden, cada estructura es traducción de la otra.
+
+<Teorema num="9.20" titulo="Isomorfismo de Curry–Howard" id="teo-curry-howard">
+Las derivaciones del fragmento implicacional de IPC (denotado IPC($\to$), con $\to$ como único
+conectivo) y los juicios de tipado en $\lambda_\to$ se corresponden en ambos sentidos:
+
+1. si $\Gamma \vdash M : \phi$ es derivable en $\lambda_\to$, entonces $|\Gamma| \vdash \phi$
+   es demostrable en IPC($\to$), donde $|\Gamma|$ es el conjunto de tipos de $\Gamma$;
+2. si $\Gamma \vdash \phi$ es demostrable en IPC($\to$), existe un término $M$ tal que
+   $\Delta \vdash M : \phi$ es derivable, con
+   $\Delta = \{(x_\varphi : \varphi) \mid \varphi \in \Gamma\}$.
+</Teorema>
+
+<Nota num="9.21" titulo="Sobre la biyectividad" id="nota-biyectividad">
+La demostración se encuentra en <Cita clave="sorensen2006lectures" narrativa />. La
+correspondencia es **biyectiva** cuando las derivaciones registran qué hipótesis descarga cada
+regla; con contextos como conjuntos, cada dirección preserva la estructura pero un mismo
+secuente puede corresponder a varios términos, como muestra el ejemplo siguiente. Para los
+demás conectivos ($\land$, $\lor$, $\bot$) el enunciado se extiende ampliando el cálculo con
+los tipos correspondientes, según se ve en la página que sigue.
+</Nota>
+
+El cálculo tipado es, en cierto sentido, más fino que la deducción natural. La fórmula
+$\phi \to (\phi \to \phi)$ tiene una sola prueba aparente, pero dos términos distintos la
+habitan:
+$$
+\lambda x{:}\phi.\, \lambda y{:}\phi.\, x
+\qquad\text{y}\qquad
+\lambda x{:}\phi.\, \lambda y{:}\phi.\, y,
+$$
+dos programas que devuelven, respectivamente, el primer o el segundo argumento. El secuente
+demostrado es el mismo; los términos recuerdan *cuál* de las dos hipótesis se usó.
+
+## La misma estructura, vista dos veces
+
+El espejo siguiente muestra, para la fórmula $p \to (q \to p)$, la derivación en NJ a la
+izquierda y la derivación de tipado del término a la derecha. El término resultante es
+$\lambda x{:}p.\, \lambda y{:}q.\, x$, el combinador $K$ del nivel 1. Al pasar el cursor por
+un juicio se resalta su contraparte: cada nodo lógico corresponde exactamente a un nodo de
+tipado. La regla $\to$I se convierte en una abstracción $\lambda$; el axioma, en el uso de una
+variable del contexto.
+
+<EspejoCurryHoward client:visible />
+
+El <Ref a="teo-curry-howard" texto="Teorema 9.20" /> cubre solo la implicación. La página
+siguiente extiende la correspondencia a la conjunción y la disyunción, y la última la lleva a
+su nivel más profundo: la dinámica, donde normalizar una prueba y evaluar un programa resultan
+ser la misma operación.

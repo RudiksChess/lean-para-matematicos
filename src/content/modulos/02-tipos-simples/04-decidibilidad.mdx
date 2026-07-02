@@ -1,0 +1,139 @@
+---
+titulo: 'Cuatro problemas decidibles'
+descripcion: 'Tipabilidad, asignación de tipos, chequeo de tipos y habitación: los cuatro problemas algorítmicos de λ→, su decidibilidad, y la interpretación PAT que abre la puerta a Curry–Howard.'
+nivel: 2
+orden: 4
+capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda Simple Tipado'
+---
+
+import Definicion from '../../../components/matematica/Definicion.astro';
+import Teorema from '../../../components/matematica/Teorema.astro';
+import Nota from '../../../components/matematica/Nota.astro';
+import Demostracion from '../../../components/matematica/Demostracion.astro';
+import Ref from '../../../components/matematica/Ref.astro';
+import Cita from '../../../components/matematica/Cita.astro';
+import Glosa from '../../../components/matematica/Glosa.astro';
+
+# Cuatro problemas decidibles
+
+Las derivaciones de las páginas anteriores fueron construidas a mano. La pregunta natural es si
+una máquina puede construirlas: dado un juicio con alguno de sus ingredientes desconocido,
+¿existe un algoritmo que complete el hueco o certifique que no hay solución? En general, existen
+tres tipos principales de problemas en la teoría de tipos, según cuál de los tres ingredientes
+del juicio $\Gamma \vdash M : \sigma$ se desconozca.
+
+1. **Bien-tipado (tipabilidad):** determinar si un término es legal
+   (<Ref a="def-termino-legal" texto="Definición 7.54" pagina="/modulos/02-tipos-simples/02-reglas" />),
+   es decir, si existen un contexto y un tipo adecuados:
+   $$
+   ?\ \vdash\ \text{término} : \ ? .
+   $$
+   Una consecuencia de la propiedad anterior es la **asignación de tipos**, donde se da el
+   contexto y solo se busca el tipo:
+   $$
+   \text{contexto}\ \vdash\ \text{término} : \ ? .
+   $$
+2. **Chequeo de tipos:** verificar si un término tiene un tipo dado en un contexto dado (aquí lo
+   desconocido no es un ingrediente, sino el veredicto):
+   $$
+   \text{contexto}\ \stackrel{?}{\vdash}\ \text{término} : \text{tipo} .
+   $$
+3. **Construcción de términos (habitación):** encontrar un término que tenga un tipo dado en un
+   contexto dado:
+   $$
+   \text{contexto}\ \vdash\ ? : \text{tipo} .
+   $$
+   Un caso particular ocurre cuando el contexto es vacío:
+   $$
+   \varnothing\ \vdash\ ? : \text{tipo} .
+   $$
+
+El tercer problema está relacionado con la
+<Glosa termino="Deducción natural">deducción natural</Glosa> en lógica y, en sistemas más
+complejos que $\lambda\rightarrow$, es frecuentemente indecidible.
+
+## Qué significa «decidible»
+
+<Definicion num="7.58" titulo="Decidibilidad" id="def-decidibilidad">
+Un **problema** (una familia de instancias con respuesta «sí» o «no») se dice **decidible** si
+existe un algoritmo que, para cada instancia, determina en un número finito de pasos si la
+respuesta es afirmativa o negativa. En el caso del problema de asignación de tipos en
+$\lambda\rightarrow$, el algoritmo además produce, cuando existe, el único tipo $\rho$ tal que
+$\Gamma \vdash M : \rho$ (la unicidad es un teorema propio de $\lambda\rightarrow$ à la Church,
+relativo al contexto; véase la
+<Ref a="nota-unicidad-tipos" texto="nota de la página anterior" pagina="/modulos/02-tipos-simples/03-church-y-curry" />).
+</Definicion>
+
+Obsérvese la precisión de la definición: la decidibilidad es una propiedad de un *problema*, no
+de un término ni de un tipo. Un problema indecidible no es un problema difícil: es un problema
+para el que **ningún** algoritmo, presente o futuro, puede responder todas las instancias. El
+resultado clásico de <Cita clave="church1936unsolvable" narrativa /> mostró que tales problemas
+existen; el teorema siguiente muestra que los de $\lambda\rightarrow$ no están entre ellos.
+
+## El teorema
+
+<Teorema num="7.59" titulo="Decidibilidad de problemas en λ→" id="teo-decidibilidad">
+En el cálculo lambda simplemente tipado ($\lambda\rightarrow$), los siguientes problemas son
+decidibles:
+
+1. **Bien-tipado** (*typability*): $\ ? \vdash M : \ ?$
+2. **Asignación de tipos** (*type assignment*): $\ \Gamma \vdash M : \ ?$
+3. **Chequeo de tipos** (*type checking*): $\ \Gamma \stackrel{?}{\vdash} M : \tau$
+4. **Construcción de términos** (*term finding / inhabitation*): $\ \Gamma \vdash\ ? : \tau$
+</Teorema>
+
+<Demostracion titulo="Nota" qed="blanco">
+Como referencia, esta prueba se puede encontrar en <Cita clave="barendregt2013lambda" narrativa />,
+Proposiciones 4.4.11 y 4.4.12.
+</Demostracion>
+
+Los puntos 1 a 3 son la base de todo lenguaje de programación con tipos: el *verificador de
+tipos* de un compilador es, precisamente, un algoritmo de chequeo de tipos que termina siempre.
+El punto 4 es de los más importantes para esta tesis, ya que introduce la
+<Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>
+(una correspondencia directa entre proposiciones lógicas y tipos de datos, y entre pruebas y
+programas) para traducir la habitación de tipos a la *demostrabilidad* en lógica intuicionista.
+A diferencia de la lógica clásica, la lógica intuicionista no acepta la ley del tercero excluido
+($P \lor \neg P$) como un axioma: exige que una prueba de una proposición sea una
+**construcción** directa, en lugar de una prueba por contradicción. Este enfoque constructivo es
+fundamental para los <Glosa termino="Asistente de pruebas">asistentes de pruebas</Glosa>
+modernos como Lean, y se desarrolla en detalle en <Cita clave="sorensen2006lectures" narrativa />.
+
+## Proposiciones como tipos
+
+La traducción anunciada en el punto 4 merece un nombre y una definición propios.
+
+<Definicion num="7.60" titulo="Interpretación PAT" id="def-pat">
+La **interpretación PAT** (*propositions-as-types, proofs-as-terms*) establece que:
+
+- los tipos corresponden a **proposiciones**;
+- los términos que habitan un tipo corresponden a **pruebas** de la proposición.
+
+Por ejemplo:
+$$
+\lambda x : A .\, \lambda y : B .\, x \quad \text{prueba que} \quad A \rightarrow B \rightarrow A .
+$$
+</Definicion>
+
+El ejemplo no es nuevo: es exactamente la función constante cuya derivación se construyó en el
+<Ref a="ej-constante" texto="Ejemplo 7.52" pagina="/modulos/02-tipos-simples/02-reglas" />. Leída
+bajo PAT, aquella derivación de
+$\vdash \lambda x : \sigma .\, \lambda y : \tau .\, x : \sigma \rightarrow (\tau \rightarrow \sigma)$
+es una demostración del esquema proposicional $A \rightarrow (B \rightarrow A)$, y la pregunta
+«¿está habitado el tipo $\tau$ en el contexto $\Gamma$?» se convierte en «¿es demostrable la
+proposición $\tau$ a partir de las hipótesis $\Gamma$?». Bajo esta lectura, el punto 4 del
+<Ref a="teo-decidibilidad" texto="Teorema 7.59" /> dice que la demostrabilidad del fragmento
+implicativo de la lógica proposicional intuicionista es decidible.
+
+## El puente hacia la lógica
+
+Para que la consigna «tipos = proposiciones, términos = pruebas» sea un teorema y no un eslogan,
+hace falta el otro extremo del puente: la noción de demostrabilidad
+$\Gamma \vdash \varphi$ de la
+<Ref a="def-secuente" texto="Definición 9.3" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />,
+definida mediante <Glosa termino="Deducción natural">deducción natural</Glosa> en el módulo 3.
+Compárense las reglas: (variable) es el uso de una hipótesis, (aplicación) es el *modus ponens*
+y (abstracción) es la introducción de la implicación. El módulo 4 del sitio hace exacta esta
+correspondencia, regla por regla, y con ella el paso decisivo hacia Lean: verificar una
+demostración es lo mismo que chequear el tipo de un término, y el
+<Ref a="teo-decidibilidad" texto="Teorema 7.59" /> garantiza que esa verificación es mecánica.

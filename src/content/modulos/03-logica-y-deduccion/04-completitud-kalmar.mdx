@@ -14,6 +14,7 @@ import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import AlgoritmoKalmar from '../../../components/widgets/AlgoritmoKalmar.tsx';
 
 # Completitud: el argumento de Kalmár
 
@@ -72,6 +73,15 @@ y la completitud establecen conjuntamente
 $$\Gamma \vdash \psi \quad \text{si y solo si} \quad \Gamma \vDash \psi,$$
 es decir, la demostrabilidad sintáctica captura exactamente la consecuencia semántica.
 </Corolario>
+
+## Ejecuta el algoritmo
+
+El argumento anterior no es solo un esquema: es un **programa**. El siguiente componente lo
+ejecuta de verdad sobre la tautología que elijas (fragmento $\{\neg,\rightarrow\}$, hasta dos
+átomos): construye la tabla, la derivación bilateral de cada fila y el árbol de descarga, y un
+verificador independiente comprueba que cada paso es una instancia correcta de su regla.
+
+<AlgoritmoKalmar client:visible />
 
 ## El lema de Kalmár en acción
 
