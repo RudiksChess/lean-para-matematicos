@@ -50,47 +50,170 @@ $\llbracket \varphi \rrbracket_v$.
 </Teorema>
 
 <Demostracion>
-Sea $d:\Gamma\Provnd\varphi$. Se hace inducción estructural con
+Sea $d:\Gamma\Provnd\varphi$. Se aplica inducción estructural sobre $d$ con
 $$
 P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
 \forall v\,\bigl(v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v\bigr).
 $$
-Fijemos una valuación $v$ y $h_\Gamma:v\models\Gamma$. Las reglas son las del cálculo objeto;
-todo lo que sigue ocurre a nivel **meta**. Los siete casos de la última regla son:
+Se fija una valuación arbitraria $v$ y una prueba $h_\Gamma:v\models\Gamma$. Las reglas son las
+del cálculo objeto; las cláusulas semánticas son las de la evaluación. Se consideran los siete
+casos determinados por la última regla de $d$:
 
-1. **Hipótesis.** De $h_\varphi:\varphi\in\Gamma$, la definición de $h_\Gamma$ da directamente
-   $\llbracket\varphi\rrbracket_v$.
-2. **$\to$I.** La premisa es $d_0:\Gamma\cup\{\alpha\}\Provnd\beta$. La meta equivale a
-   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$. Al abrir la hipótesis
-   semántica $[\llbracket\alpha\rrbracket_v]^{(b)}$, el
-   <Ref a="lem-sat-insert" texto="Lema 11.11" /> da
-   $v\models\Gamma\cup\{\alpha\}$; la HI para $d_0$ concluye
-   $\llbracket\beta\rrbracket_v$. Al descargar $(b)$ se obtiene la implicación. La hipótesis
-   objeto $[\alpha]^{(a)}$ y la semántica $(b)$ viven en niveles distintos.
-3. **$\to$E.** Las HI para $d_1:\Gamma\Provnd\alpha\to\beta$ y
-   $d_2:\Gamma\Provnd\alpha$ producen $\llbracket\alpha\to\beta\rrbracket_v$ y
-   $\llbracket\alpha\rrbracket_v$; el modus ponens metateórico da
-   $\llbracket\beta\rrbracket_v$.
-4. **$\neg$I.** La HI para $d_0:\Gamma\cup\{\alpha\}\Provnd\bot$, aplicada después de abrir
-   $[\llbracket\alpha\rrbracket_v]^{(b)}$ y usar el Lema 11.11, da
-   $\llbracket\bot\rrbracket_v$. Por el
-   <Ref a="lem-eval-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" /> esto
-   es $\mathrm{Falso}$; al descargar $(b)$ se obtiene
-   $\neg\llbracket\alpha\rrbracket_v=\llbracket\neg\alpha\rrbracket_v$.
-5. **$\neg$E.** Las HI dan $\neg\llbracket\alpha\rrbracket_v$ y
-   $\llbracket\alpha\rrbracket_v$, luego $\mathrm{Falso}$; la dirección inversa del Lema 11.7
-   lo convierte en $\llbracket\bot\rrbracket_v$.
-6. **$\bot$E.** La HI da $\llbracket\bot\rrbracket_v$, y por el Lema 11.7, $\mathrm{Falso}$;
-   de ella se concluye $\llbracket\alpha\rrbracket_v$ para cualquier $\alpha$.
-7. **RAA.** La premisa es $d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot$. Para probar
-   $\llbracket\alpha\rrbracket_v$, RAA metateórica abre
-   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$, que por definición es
-   $\llbracket\neg\alpha\rrbracket_v$. El Lema 11.11 y la HI dan
-   $\llbracket\bot\rrbracket_v$, luego $\mathrm{Falso}$. RAA$_{\rm meta}(b)$ descarga $(b)$ y
-   concluye $\llbracket\alpha\rrbracket_v$. Este es el único paso clásico metateórico.
+1. **Hipótesis.** La última regla es
+   $$
+   \frac{h_\varphi:\varphi\in\Gamma}{\Gamma\Provnd\varphi}\;\mathrm{hip}.
+   $$
+   Por definición de $v\models\Gamma$, $h_\Gamma$ asigna verdad a toda fórmula de $\Gamma$; en
+   particular,
+   $$
+   h_\Gamma,\ h_\varphi\Longrightarrow\llbracket\varphi\rrbracket_v.
+   $$
 
-Los siete casos establecen $P(\Gamma,\varphi,d)$; como $v$ y $h_\Gamma$ eran arbitrarios,
-queda demostrada la corrección.
+2. **$\to\mathrm{I}$.** La última regla y su premisa son
+   $$
+   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\beta}
+        {\Gamma\Provnd\alpha\to\beta}
+   \;\to\mathrm{I}(a),
+   $$
+   donde $[\alpha]^{(a)}$ es la hipótesis temporal del nivel objeto. La hipótesis inductiva para
+   $d_0$ es
+   $$
+   \forall w\,\bigl(w\models\Gamma\cup\{\alpha\}
+   \Rightarrow\llbracket\beta\rrbracket_w\bigr).
+   $$
+   La meta semántica $\llbracket\alpha\to\beta\rrbracket_v$ equivale a
+   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$. Por introducción de
+   la implicación en el metanivel se abre $[\llbracket\alpha\rrbracket_v]^{(b)}$. Entonces
+   $$
+   h_\Gamma,\ [\llbracket\alpha\rrbracket_v]^{(b)}
+   \overset{\text{Lema 11.11}}{\Longrightarrow}
+   v\models\Gamma\cup\{\alpha\}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \llbracket\beta\rrbracket_v.
+   $$
+   Al descargar $[\llbracket\alpha\rrbracket_v]^{(b)}$ se obtiene la implicación y, por tanto,
+   $\llbracket\alpha\to\beta\rrbracket_v$. La hipótesis $[\alpha]^{(a)}$ pertenece a la
+   derivación objeto; $[\llbracket\alpha\rrbracket_v]^{(b)}$, a la prueba semántica.
+
+3. **$\to\mathrm{E}$.** Las premisas son
+   $$
+   d_1:\Gamma\Provnd\alpha\to\beta,
+   \qquad
+   d_2:\Gamma\Provnd\alpha.
+   $$
+   Las dos hipótesis inductivas, aplicadas a $h_\Gamma$, dan
+   $$
+   \begin{aligned}
+   h_\Gamma
+   &\overset{\text{HI para }d_1}{\Longrightarrow}
+   \llbracket\alpha\to\beta\rrbracket_v,\\
+   \llbracket\alpha\to\beta\rrbracket_v
+   &\Longleftrightarrow
+   (\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v),\\
+   h_\Gamma
+   &\overset{\text{HI para }d_2}{\Longrightarrow}
+   \llbracket\alpha\rrbracket_v.
+   \end{aligned}
+   $$
+   Por eliminación de la implicación en el metanivel se concluye
+   $\llbracket\beta\rrbracket_v$, la interpretación de $\Gamma\Provnd\beta$.
+
+4. **$\neg\mathrm{I}$.** La última regla es
+   $$
+   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\bot}
+        {\Gamma\Provnd\neg\alpha}
+   \;\neg\mathrm{I}(a),
+   $$
+   y descarga la hipótesis objeto $[\alpha]^{(a)}$. La hipótesis inductiva para $d_0$ es
+   $$
+   \forall w\,\bigl(w\models\Gamma\cup\{\alpha\}
+   \Rightarrow\llbracket\bot\rrbracket_w\bigr).
+   $$
+   La meta es $\llbracket\neg\alpha\rrbracket_v$, es decir
+   $\neg\llbracket\alpha\rrbracket_v$. Por introducción de la negación en el metanivel se abre
+   $[\llbracket\alpha\rrbracket_v]^{(b)}$ y se busca $\bot_{\mathrm{meta}}$. En efecto,
+   $$
+   h_\Gamma,\ [\llbracket\alpha\rrbracket_v]^{(b)}
+   \overset{\text{Lema 11.11}}{\Longrightarrow}
+   v\models\Gamma\cup\{\alpha\}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \llbracket\bot\rrbracket_v
+   \overset{\text{Lema 11.7}}{\Longrightarrow}
+   \bot_{\mathrm{meta}}.
+   $$
+   La contradicción descarga $[\llbracket\alpha\rrbracket_v]^{(b)}$ y concluye
+   $\neg\llbracket\alpha\rrbracket_v$; por la definición de evaluación, esto es
+   $\llbracket\neg\alpha\rrbracket_v$.
+
+5. **$\neg\mathrm{E}$.** Las premisas son
+   $$
+   d_1:\Gamma\Provnd\neg\alpha,
+   \qquad
+   d_2:\Gamma\Provnd\alpha.
+   $$
+   Las hipótesis inductivas proporcionan
+   $$
+   \begin{aligned}
+   h_\Gamma
+   &\overset{\text{HI para }d_1}{\Longrightarrow}
+   \llbracket\neg\alpha\rrbracket_v,\\
+   \llbracket\neg\alpha\rrbracket_v
+   &\Longleftrightarrow\neg\llbracket\alpha\rrbracket_v,\\
+   h_\Gamma
+   &\overset{\text{HI para }d_2}{\Longrightarrow}
+   \llbracket\alpha\rrbracket_v,
+   \end{aligned}
+   $$
+   de donde $\bot_{\mathrm{meta}}$. La dirección
+   $\bot_{\mathrm{meta}}\Rightarrow\llbracket\bot\rrbracket_v$ del
+   <Ref a="lem-eval-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" />
+   da la interpretación de la conclusión $\Gamma\Provnd\bot$.
+
+6. **$\bot\mathrm{E}$.** La premisa es $d_0:\Gamma\Provnd\bot$. Su hipótesis inductiva da
+   $$
+   h_\Gamma
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \llbracket\bot\rrbracket_v
+   \overset{\text{Lema 11.7}}{\Longrightarrow}
+   \bot_{\mathrm{meta}}.
+   $$
+   Por eliminación de la falsedad en el metanivel se concluye
+   $\llbracket\alpha\rrbracket_v$ para cualquier $\alpha$, validando
+   $\Gamma\Provnd\alpha$.
+
+7. **RAA (rama `classical`).** La última regla objeto es
+   $$
+   \frac{d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot}
+        {\Gamma\Provnd\alpha}
+   \;\mathrm{RAA}(a),
+   $$
+   donde $[\neg\alpha]^{(a)}$ es la hipótesis temporal del nivel objeto. La hipótesis inductiva
+   para $d_0$ es
+   $$
+   \forall w\,\bigl(w\models\Gamma\cup\{\neg\alpha\}
+   \Rightarrow\llbracket\bot\rrbracket_w\bigr).
+   $$
+   La meta metateórica es $\llbracket\alpha\rrbracket_v$. Por RAA en el metanivel se abre
+   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$, que por la definición de evaluación es
+   exactamente $\llbracket\neg\alpha\rrbracket_v$. Por tanto,
+   $$
+   h_\Gamma,\ [\neg\llbracket\alpha\rrbracket_v]^{(b)}
+   \overset{\text{Lema 11.11}}{\Longrightarrow}
+   v\models\Gamma\cup\{\neg\alpha\}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \llbracket\bot\rrbracket_v
+   \overset{\text{Lema 11.7}}{\Longrightarrow}
+   \bot_{\mathrm{meta}}.
+   $$
+   La contradicción permite aplicar $\mathrm{RAA}_{\mathrm{meta}}(b)$: se descarga
+   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$ y se concluye
+   $\llbracket\alpha\rrbracket_v$. Así, la hipótesis objeto $[\neg\alpha]^{(a)}$ se interpreta
+   mediante la hipótesis metateórica $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$; no aparecen
+   sin origen ni se confunden sus niveles. Este es el único paso clásico metateórico.
+
+Los siete casos establecen $P(\Gamma,\varphi,d)$. Como $v$ y $h_\Gamma$ fueron arbitrarios,
+$\Gamma\Provnd\varphi$ implica
+$\forall v\,(v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v)$.
 </Demostracion>
 
 <Corolario num="11.13" titulo="Los teoremas son tautologías" id="cor-taut">

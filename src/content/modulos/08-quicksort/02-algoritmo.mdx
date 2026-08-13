@@ -105,21 +105,20 @@ Para todo predicado $q$ y lista $\ell$, $\ |\mathsf{filter}(q)(\ell)|\leq|\ell|$
 </Lema>
 
 <Demostracion>
-**A probar:** $|\mathsf{filter}(q)(\ell)|\leq|\ell|$, para todo predicado $q$ y toda lista
-$\ell$. Por inducción sobre $\ell$.
+Inducción estructural sobre $\ell$.
 
-1. **$\ell=[\,]$.** $\mathsf{filter}(q)([\,])=[\,]$, luego
-   $|\mathsf{filter}(q)([\,])|=0=|[\,]|$ y $0\leq 0$.
-2. **$\ell=a::\ell'$.** Por definición del filtrado se distinguen dos casos según $q\,a$:
-   - Si $q\,a$ se cumple: $\mathsf{filter}(q)(a::\ell')=a::\mathsf{filter}(q)(\ell')$, luego
+1. **$\ell=[\,]$.** $|\mathsf{filter}(q)([\,])|=0=|[\,]|$.
+2. **$\ell=a::r$.** La hipótesis inductiva es
+   $|\mathsf{filter}(q)(r)|\leq|r|$. Según el valor booleano de $q(a)$:
+   - Si $q(a)=\mathsf{true}$:
      $$
-     |\mathsf{filter}(q)(a::\ell')|=1+|\mathsf{filter}(q)(\ell')|
-     \ \overset{\text{HI}}{\leq}\ 1+|\ell'|=|a::\ell'|.
+     |\mathsf{filter}(q)(a::r)|=1+|\mathsf{filter}(q)(r)|
+     \ \overset{\text{hipótesis inductiva}}{\leq}\ 1+|r|=|a::r|.
      $$
-   - Si $q\,a$ falla: $\mathsf{filter}(q)(a::\ell')=\mathsf{filter}(q)(\ell')$, luego
+   - Si $q(a)=\mathsf{false}$:
      $$
-     |\mathsf{filter}(q)(a::\ell')|=|\mathsf{filter}(q)(\ell')|
-     \ \overset{\text{HI}}{\leq}\ |\ell'|\ \leq\ 1+|\ell'|=|a::\ell'|.
+     |\mathsf{filter}(q)(a::r)|=|\mathsf{filter}(q)(r)|
+     \ \overset{\text{hipótesis inductiva}}{\leq}\ |r|<1+|r|=|a::r|.
      $$
 </Demostracion>
 
@@ -129,9 +128,13 @@ modo que $\mathsf{qsort}$ es una función total.
 </Proposicion>
 
 <Demostracion>
-Por la medida $\mu(\ell):=|\ell|$, los argumentos recursivos son
-$\ell_{\leq}=\mathsf{filter}(\lambda x.\,x\leq p)(r)$ y
-$\ell_{>}=\mathsf{filter}(\lambda x.\,\neg(x\leq p))(r)$. Por el
+Prueba por la medida $\mu(\ell):=|\ell|$. Los dos argumentos recursivos son
+$$
+\ell_{\leq}=\mathsf{filter}(\lambda x.\,x\leq p)(r),
+\qquad
+\ell_{>}=\mathsf{filter}(\lambda x.\,\neg(x\leq p))(r).
+$$
+Por el
 <Ref a="lem-qs-filter-le" texto="Lema 12.5" />,
 $$
 \mu(\ell_{\leq})\leq|r|<|r|+1=\mu(p::r),

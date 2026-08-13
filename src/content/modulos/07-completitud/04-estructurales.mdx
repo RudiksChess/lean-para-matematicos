@@ -24,51 +24,164 @@ Si $\Gamma \Provnd \varphi$ y $\Gamma \subseteq \Delta$, entonces $\Delta \Provn
 </Lema>
 
 <Demostracion>
-Sea $d : \Gamma \Provnd \varphi$. Se hace inducción estructural con el predicado
+Sea $d:\Gamma\Provnd\varphi$. Se aplica inducción estructural sobre $d$ con el predicado
 $$
 P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
 \forall\Delta\,\bigl(\Gamma\subseteq\Delta\Rightarrow\Delta\Provnd\varphi\bigr).
 $$
-Fijemos $\Delta$ y $h_{\Gamma\Delta}:\Gamma\subseteq\Delta$. Para toda fórmula $\psi$,
+Se fijan un contexto arbitrario $\Delta$ y una inclusión
+$h_{\Gamma\Delta}:\Gamma\subseteq\Delta$. Para cualquier fórmula $\psi$,
 $$
 h_{\Gamma\Delta}:\Gamma\subseteq\Delta
 \quad\Longrightarrow\quad
-h_{\Gamma\Delta}^{\psi}:\Gamma\cup\{\psi\}\subseteq\Delta\cup\{\psi\}. \tag{†}
+h_{\Gamma\Delta}^{\psi}:\Gamma\cup\{\psi\}\subseteq\Delta\cup\{\psi\}. \tag{\dagger}
 $$
-En efecto, cada $\chi\in\Gamma\cup\{\psi\}$ es $\psi$ o pertenece a $\Gamma$; en el segundo
-caso $h_{\Gamma\Delta}(\chi)\in\Delta$.
+En efecto, si $\chi\in\Gamma\cup\{\psi\}$, entonces $\chi=\psi$ o $\chi\in\Gamma$. En el
+segundo caso, $h_{\Gamma\Delta}(\chi):\chi\in\Delta$; en ambos casos
+$\chi\in\Delta\cup\{\psi\}$.
 
-Los siete casos los determina la última regla de $d$:
+Se consideran los siete casos determinados por la última regla de $d$.
 
-1. **Hipótesis.** De $h_\varphi:\varphi\in\Gamma$ se obtiene
-   $h_{\Gamma\Delta}(h_\varphi):\varphi\in\Delta$; la regla de hipótesis concluye
-   $\Delta\Provnd\varphi$.
-2. **$\to$I.** Si la premisa es
-   $d_0:\Gamma\cup\{\alpha\}\Provnd\beta$, la HI aplicada a
-   $h_{\Gamma\Delta}^{\alpha}$ produce $\Delta\cup\{\alpha\}\Provnd\beta$.
-   $\to\mathrm I(a)$ descarga $[\alpha]^{(a)}$ y concluye
+1. **Hipótesis.** La última regla es
+   $$
+   \frac{h_\varphi:\varphi\in\Gamma}{\Gamma\Provnd\varphi}\;\mathrm{hip}.
+   $$
+   La inclusión transforma la premisa:
+   $$
+   h_\varphi:\varphi\in\Gamma
+   \overset{h_{\Gamma\Delta}}{\Longrightarrow}
+   h_{\Gamma\Delta}(h_\varphi):\varphi\in\Delta.
+   $$
+   La regla de hipótesis concluye $\Delta\Provnd\varphi$.
+
+2. **$\to\mathrm I$.** La última regla y su premisa son
+   $$
+   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\beta}
+        {\Gamma\Provnd\alpha\to\beta}
+   \;\to\mathrm I(a),
+   $$
+   donde $[\alpha]^{(a)}$ es la hipótesis temporal descargada. La hipótesis inductiva para
+   $d_0$ es
+   $$
+   \forall\Theta\,\bigl(
+   \Gamma\cup\{\alpha\}\subseteq\Theta
+   \Rightarrow\Theta\Provnd\beta
+   \bigr).
+   $$
+   Se toma $\Theta:=\Delta\cup\{\alpha\}$. La inclusión requerida es
+   $h_{\Gamma\Delta}^{\alpha}$, obtenida en $(\dagger)$. Por tanto,
+   $$
+   d_0:\Gamma\cup\{\alpha\}\Provnd\beta,
+   \quad
+   h_{\Gamma\Delta}^{\alpha}:\Gamma\cup\{\alpha\}\subseteq\Delta\cup\{\alpha\}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \Delta\cup\{\alpha\}\Provnd\beta.
+   $$
+   Por $\to\mathrm I(a)$ se descarga $[\alpha]^{(a)}$ y se obtiene
    $\Delta\Provnd\alpha\to\beta$.
-3. **$\to$E.** Las HI para $d_1:\Gamma\Provnd\alpha\to\beta$ y
-   $d_2:\Gamma\Provnd\alpha$, con la misma inclusión, dan las dos premisas
-   $\Delta\Provnd\alpha\to\beta$ y $\Delta\Provnd\alpha$; por $\to$E,
-   $\Delta\Provnd\beta$.
-4. **$\neg$I.** La HI para
-   $d_0:\Gamma\cup\{\alpha\}\Provnd\bot$, aplicada a
-   $h_{\Gamma\Delta}^{\alpha}$, da $\Delta\cup\{\alpha\}\Provnd\bot$.
-   $\neg\mathrm I(a)$ descarga $[\alpha]^{(a)}$ y concluye $\Delta\Provnd\neg\alpha$.
-5. **$\neg$E.** Las HI para $\Gamma\Provnd\neg\alpha$ y $\Gamma\Provnd\alpha$ dan las
-   premisas correspondientes sobre $\Delta$; por $\neg$E, $\Delta\Provnd\bot$.
-6. **$\bot$E.** La HI transforma $d_0:\Gamma\Provnd\bot$ en
-   $\Delta\Provnd\bot$; por explosión, $\Delta\Provnd\alpha$.
-7. **RAA.** La última regla tiene premisa
-   $d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot$. Para demostrar
-   $\Delta\Provnd\alpha$, RAA abre $[\neg\alpha]^{(a)}$ y pide
-   $\Delta\cup\{\neg\alpha\}\Provnd\bot$. La HI aplicada a
-   $h_{\Gamma\Delta}^{\neg\alpha}$ proporciona exactamente esa derivación. RAA$(a)$ descarga
-   solo $[\neg\alpha]^{(a)}$; ninguna fórmula de $\Delta$ se descarga.
 
-Así se reconstruye la última regla sobre $\Delta$ en todos los casos. Como $\Delta$ y
-$h_{\Gamma\Delta}$ eran arbitrarios, queda demostrado $P(\Gamma,\varphi,d)$.
+3. **$\to\mathrm E$.** Las premisas son
+   $$
+   d_1:\Gamma\Provnd\alpha\to\beta,
+   \qquad
+   d_2:\Gamma\Provnd\alpha.
+   $$
+   Las hipótesis inductivas, aplicadas al mismo $h_{\Gamma\Delta}$, dan
+   $$
+   \begin{aligned}
+   d_1,\ h_{\Gamma\Delta}
+   &\overset{\text{hipótesis inductiva para }d_1}{\Longrightarrow}
+   \Delta\Provnd\alpha\to\beta,\\
+   d_2,\ h_{\Gamma\Delta}
+   &\overset{\text{hipótesis inductiva para }d_2}{\Longrightarrow}
+   \Delta\Provnd\alpha.
+   \end{aligned}
+   $$
+   Por $\to\mathrm E$, se concluye $\Delta\Provnd\beta$.
+
+4. **$\neg\mathrm I$.** La última regla es
+   $$
+   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\bot}
+        {\Gamma\Provnd\neg\alpha}
+   \;\neg\mathrm I(a),
+   $$
+   y descarga $[\alpha]^{(a)}$. La hipótesis inductiva para $d_0$ es
+   $$
+   \forall\Theta\,\bigl(
+   \Gamma\cup\{\alpha\}\subseteq\Theta
+   \Rightarrow\Theta\Provnd\bot
+   \bigr).
+   $$
+   Con $\Theta:=\Delta\cup\{\alpha\}$ y la inclusión
+   $h_{\Gamma\Delta}^{\alpha}$ de $(\dagger)$,
+   $$
+   d_0,\ h_{\Gamma\Delta}^{\alpha}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \Delta\cup\{\alpha\}\Provnd\bot.
+   $$
+   Por $\neg\mathrm I(a)$ se descarga $[\alpha]^{(a)}$ y se concluye
+   $\Delta\Provnd\neg\alpha$.
+
+5. **$\neg\mathrm E$.** Las premisas son
+   $$
+   d_1:\Gamma\Provnd\neg\alpha,
+   \qquad
+   d_2:\Gamma\Provnd\alpha.
+   $$
+   Las hipótesis inductivas proporcionan
+   $$
+   \begin{aligned}
+   d_1,\ h_{\Gamma\Delta}
+   &\overset{\text{hipótesis inductiva para }d_1}{\Longrightarrow}
+   \Delta\Provnd\neg\alpha,\\
+   d_2,\ h_{\Gamma\Delta}
+   &\overset{\text{hipótesis inductiva para }d_2}{\Longrightarrow}
+   \Delta\Provnd\alpha.
+   \end{aligned}
+   $$
+   Por $\neg\mathrm E$, se obtiene $\Delta\Provnd\bot$.
+
+6. **$\bot\mathrm E$.** La premisa es $d_0:\Gamma\Provnd\bot$. Su hipótesis inductiva,
+   aplicada a $h_{\Gamma\Delta}$, produce
+   $$
+   d_0,\ h_{\Gamma\Delta}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \Delta\Provnd\bot.
+   $$
+   Por $\bot\mathrm E$, se concluye $\Delta\Provnd\alpha$ para cualquier fórmula $\alpha$.
+
+7. **RAA.** La última regla objeto es
+   $$
+   \frac{d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot}
+        {\Gamma\Provnd\alpha}
+   \;\mathrm{RAA}(a),
+   $$
+   donde $[\neg\alpha]^{(a)}$ es la hipótesis temporal descargada. La hipótesis inductiva para
+   $d_0$ es
+   $$
+   \forall\Theta\,\bigl(
+   \Gamma\cup\{\neg\alpha\}\subseteq\Theta
+   \Rightarrow\Theta\Provnd\bot
+   \bigr).
+   $$
+   Para demostrar $\Delta\Provnd\alpha$, RAA abre $[\neg\alpha]^{(a)}$ y la meta pasa a ser
+   $\Delta\cup\{\neg\alpha\}\Provnd\bot$. Se toma
+   $\Theta:=\Delta\cup\{\neg\alpha\}$. Por $(\dagger)$,
+   $$
+   h_{\Gamma\Delta}^{\neg\alpha}:
+   \Gamma\cup\{\neg\alpha\}\subseteq\Delta\cup\{\neg\alpha\}.
+   $$
+   Entonces
+   $$
+   d_0,\ h_{\Gamma\Delta}^{\neg\alpha}
+   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
+   \Delta\cup\{\neg\alpha\}\Provnd\bot.
+   $$
+   RAA$(a)$ descarga $[\neg\alpha]^{(a)}$ y concluye $\Delta\Provnd\alpha$. Ninguna fórmula de
+   $\Delta$ se descarga.
+
+Los siete casos reconstruyen la última regla de $d$ sobre $\Delta$. Como $\Delta$ y
+$h_{\Gamma\Delta}$ fueron arbitrarios, se establece $P(\Gamma,\varphi,d)$.
 </Demostracion>
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
