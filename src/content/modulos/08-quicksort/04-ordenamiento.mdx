@@ -32,24 +32,31 @@ $\mathrm{Pairwise}\,R\,(a::\ell)\Leftrightarrow(\forall b\in\ell,\ R\,a\,b)\wedg
 </Lema>
 
 <Demostracion>
-**A probar:** las dos equivalencias del enunciado. La primera, por inducción sobre $\ell_1$.
+La ecuación para $::$ es definitoria:
+$$
+\mathrm{Pairwise}\,R\,(a::\ell)
+\Longleftrightarrow
+\bigl(\forall b\in\ell,\ R\,a\,b\bigr)\wedge\mathrm{Pairwise}\,R\,\ell. \tag{$\dagger$}
+$$
+Para la concatenación, inducción estructural sobre $\ell_1$.
 
-1. **$\ell_1=[\,]$.** Entonces $[\,] +\!\!+\, \ell_2=\ell_2$, $\mathrm{Pairwise}\,R\,[\,]$ es
-   verdadero y la condición cruzada «$\forall a\in[\,],\dots$» es vacua; los dos lados se reducen
-   a $\mathrm{Pairwise}\,R\,\ell_2$.
-2. **$\ell_1=a::\ell_1'$.** Por la forma `cons` (segunda equivalencia),
+1. **$\ell_1=[\,]$.** Ambos lados equivalen a $\mathrm{Pairwise}\,R\,\ell_2$.
+2. **$\ell_1=a::r$.** Por $(\dagger)$, la caracterización de la pertenencia en
+   $r+\!\!+\ell_2$ y la hipótesis inductiva,
    $$
-   \mathrm{Pairwise}\,R\,\big((a::\ell_1') +\!\!+\, \ell_2\big)\Leftrightarrow
-   \big(\forall c\in \ell_1' +\!\!+\, \ell_2,\ R\,a\,c\big)\wedge
-   \mathrm{Pairwise}\,R\,(\ell_1' +\!\!+\, \ell_2).
+   \begin{aligned}
+   &\mathrm{Pairwise}\,R\bigl((a::r)+\!\!+\ell_2\bigr)\\
+   \Longleftrightarrow{}&
+   (\forall x\in r,\ R\,a\,x)\wedge(\forall y\in\ell_2,\ R\,a\,y)\\
+   &\wedge\mathrm{Pairwise}\,R\,r\wedge\mathrm{Pairwise}\,R\,\ell_2
+   \wedge(\forall x\in r,\forall y\in\ell_2,\ R\,x\,y)\\
+   \Longleftrightarrow{}&
+   \mathrm{Pairwise}\,R\,(a::r)\wedge\mathrm{Pairwise}\,R\,\ell_2
+   \wedge(\forall x\in a::r,\forall y\in\ell_2,\ R\,x\,y).
+   \end{aligned}
    $$
-   Separando $c\in\ell_1'$ de $c\in\ell_2$ en la primera conjunción y aplicando la hipótesis de
-   inducción a la segunda, se obtiene
-   $\mathrm{Pairwise}\,R\,\ell_1 \wedge \mathrm{Pairwise}\,R\,\ell_2 \wedge
-   (\forall a\in\ell_1,\forall b\in\ell_2,R\,a\,b)$.
-
-La segunda equivalencia es la definición de $\mathrm{Pairwise}$ sobre una lista `cons`. (En Lean
-estos son los lemas de biblioteca `List.pairwise_append` y `List.pairwise_cons`.)
+En Lean, $(\dagger)$ y la equivalencia para la concatenación son los lemas de biblioteca
+`List.pairwise_cons` y `List.pairwise_append`.
 </Demostracion>
 
 Para $A:=\mathsf{qsort}(\ell_{\leq})$ y $B:=\mathsf{qsort}(\ell_{>})$, la meta se reduce a
@@ -81,21 +88,45 @@ $|\ell|$.
    $\mathrm{Pairwise}\,(\leq)\,[\,]$.
 2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$, $R:=\ell_{>}$,
    $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$. La ecuación recursiva da
-   $\mathsf{qsort}(p::r)=A+\!\!+(p::B)$; la hipótesis inductiva da
-   $\mathsf{Sorted}(A)$ y $\mathsf{Sorted}(B)$.
-
-   El <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
-   transporta la pertenencia desde $A$ y $B$ a los filtros, por lo que
    $$
-   \forall a\in A,\ a\leq p,
+   \mathsf{qsort}(p::r)=A+\!\!+(p::B).
+   $$
+   La <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
+   y la hipótesis inductiva dan
+   $$
+   h_A:\mathsf{Sorted}(A),
    \qquad
-   \forall b\in B,\ p\leq b.
+   h_B:\mathsf{Sorted}(B). \tag{1}
    $$
-   La segunda desigualdad usa $\neg(b\leq p)\Rightarrow p<b$. Con estas cotas, transitividad y
-   la ecuación para `cons` del <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> se obtienen
-   $\mathsf{Sorted}(p::B)$ y la cota cruzada
-   $\forall a\in A\ \forall c\in p::B,\ a\leq c$. El mismo lema concluye
-   $\mathsf{Sorted}(A+\!\!+(p::B))$.
+   El <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
+   y las condiciones de los filtros implican
+   $$
+   h_{A,p}:\forall a\in A,\ a\leq p,
+   \qquad
+   h_{p,B}:\forall b\in B,\ p\leq b. \tag{2}
+   $$
+   En detalle,
+   $$
+   a\in A\Rightarrow a\in L\Rightarrow a\leq p,
+   $$
+   mientras que
+   $$
+   b\in B\Rightarrow b\in R\Rightarrow\neg(b\leq p)
+   \Rightarrow p<b\Rightarrow p\leq b.
+   $$
+   Por (1), (2), transitividad y la ecuación $(\dagger)$ para $::$,
+   $$
+   \mathsf{Sorted}(A),
+   \qquad
+   \mathsf{Sorted}(p::B),
+   \qquad
+   \forall a\in A\ \forall c\in p::B,\ a\leq c. \tag{3}
+   $$
+   Para la tercera obligación, si $c=p$ se usa $h_{A,p}$; si $c\in B$, se encadenan
+   $a\leq p$ y $p\leq c$. El
+   <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> aplicado a (3) concluye
+   $\mathsf{Sorted}(A+\!\!+(p::B))$ y, por la ecuación recursiva,
+   $\mathsf{Sorted}(\mathsf{qsort}(p::r))$.
 </Demostracion>
 
 <Nota titulo="Las tres zonas de la salida">
@@ -168,16 +199,12 @@ Es decir, quicksort devuelve una permutación ordenada de su entrada.
 </Teorema>
 
 <Demostracion>
-**A probar:** $\mathsf{qsort}(\ell)\sim\ell$ y $\mathsf{Sorted}(\mathsf{qsort}(\ell))$, para toda
-$\ell$.
-
-- $\mathsf{qsort}(\ell)\sim\ell$ es el
-  <Ref a="teo-qs-perm" texto="Teorema 12.8" pagina="/modulos/08-quicksort/03-permutacion" />
-  (permutación).
-- $\mathsf{Sorted}(\mathsf{qsort}(\ell))$ es el <Ref a="teo-qs-sorted" texto="Teorema 12.11" />
-  (ordenamiento).
-
-La conjunción de ambos es precisamente la corrección de quicksort.
+Por introducción de la conjunción, usando los dos teoremas anteriores:
+$$
+\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{Teorema 12.8}}
+\quad\wedge\quad
+\underbrace{\mathsf{Sorted}(\mathsf{qsort}(\ell))}_{\text{Teorema 12.11}}.
+$$
 </Demostracion>
 
 ```lean

@@ -81,50 +81,84 @@ $\emptyset \Provnd \varphi$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\emptyset \Provnd \varphi$, bajo la hipótesis $H$:
-«$\Gamma_v(\mathit{ats}) \Provnd \varphi$ para toda valuación $v$», con $\mathit{ats}$ sin
-repeticiones. Por inducción sobre $\mathit{ats}$.
-
-**Lista vacía $\mathit{ats} = [\,]$.** Como $\Gamma_v([\,]) = \emptyset$ para toda $v$, la
-hipótesis $H$ instanciada en cualquier $v$ da directamente $\emptyset \Provnd \varphi$.
-
-**Cons $\mathit{ats} = p :: \mathit{rest}$** (con $p \notin \mathit{rest}$ y $\mathit{rest}$ sin
-repeticiones). Por la hipótesis de inducción aplicada a $\mathit{rest}$, basta probar
+Inducción estructural sobre $\mathit{ats}$ con el motivo
 $$
-\Gamma_v(\mathit{rest}) \Provnd \varphi \quad \text{para una valuación } v \text{ arbitraria.} \tag{\ast}
+D(\mathit{ats})\;:\Longleftrightarrow\;
+\mathrm{Nodup}(\mathit{ats})\Rightarrow
+\bigl(\forall v,\ \Gamma_v(\mathit{ats})\Provnd\varphi\bigr)
+\Rightarrow \emptyset\Provnd\varphi. \tag{$D$}
 $$
-Fíjese $v$ y considérense $v[p{:=}\mathsf{V}]$ y $v[p{:=}\mathsf{F}]$, que sobrescriben el valor
-de $v$ solo en $p$. Como $p \notin \mathit{rest}$, ambas coinciden con $v$ en todo átomo de
-$\mathit{rest}$, así que por el <Ref a="lem-congr" texto="Lema 11.19" />,
-$\Gamma_{v[p:=\cdot]}(\mathit{rest}) = \Gamma_v(\mathit{rest})$.
 
-1. Bajo $v[p{:=}\mathsf{V}]$ el literal de $p$ es $p$, de modo que $H$ da
-   $d_1 : \{p\} \cup \Gamma_v(\mathit{rest}) \Provnd \varphi$.
-2. Bajo $v[p{:=}\mathsf{F}]$ el literal de $p$ es $\neg p$, de modo que $H$ da
-   $d_2 : \{\neg p\} \cup \Gamma_v(\mathit{rest}) \Provnd \varphi$.
+**Caso $[\,]$.** Por definición, $\Gamma_v([\,])=\emptyset$; cualquier instancia de la premisa
+universal concluye $\emptyset\Provnd\varphi$.
+
+**Caso $p::r$.** Sean
+$$
+\mathrm{Nodup}(p::r),
+\qquad
+H:\forall w,\ \Gamma_w(p::r)\Provnd\varphi.
+$$
+La primera hipótesis implica $p\notin r$ y $\mathrm{Nodup}(r)$. Para aplicar la hipótesis
+inductiva a $r$ basta probar
+$$
+\forall v,\ \Gamma_v(r)\Provnd\varphi. \tag{$\ast$}
+$$
+Fijada $v$, sean $v_{\mathsf V}:=v[p:=\mathsf V]$ y
+$v_{\mathsf F}:=v[p:=\mathsf F]$. Como $p\notin r$, ambas valuaciones coinciden con $v$ en todos
+los átomos de $r$. El <Ref a="lem-congr" texto="Lema 11.19" /> da las dos igualdades que
+permiten conservar el contexto restante:
+$$
+\Gamma_{v_{\mathsf V}}(r)=\Gamma_v(r)
+\quad\text{y}\quad
+\Gamma_{v_{\mathsf F}}(r)=\Gamma_v(r). \tag{$\dagger$}
+$$
+Además, $\mathrm{lit}_{v_{\mathsf V}}(p)=p$ y
+$\mathrm{lit}_{v_{\mathsf F}}(p)=\neg p$. De $H(v_{\mathsf V})$, $H(v_{\mathsf F})$, la
+ecuación
+$\Gamma_w(p::r)=\{\mathrm{lit}_w(p)\}\cup\Gamma_w(r)$ y $(\dagger)$ se obtienen
+$$
+d_1:\{p\}\cup\Gamma_v(r)\Provnd\varphi,
+\qquad
+d_2:\{\neg p\}\cup\Gamma_v(r)\Provnd\varphi.
+$$
 
 El análisis por casos derivado
 (<Ref a="lem-bycases" texto="Lema 11.10" pagina="/modulos/07-completitud/04-estructurales" />)
-sobre $d_1$ y $d_2$ (contexto $\Gamma_v(\mathit{rest})$, fórmula $p$) produce exactamente
+sobre $d_1$ y $d_2$ (contexto $\Gamma_v(r)$, fórmula $p$) produce la instancia requerida de
 $(\ast)$:
 
 <ArbolPrueba
   nodo={{
-    concl: '\\Gamma_v(\\mathit{rest}) \\vdash_{\\mathrm{ND}} \\varphi',
+    concl: '\\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi',
     regla: 'Lema 11.10',
     hijos: [
-      { concl: '\\{p\\} \\cup \\Gamma_v(\\mathit{rest}) \\vdash_{\\mathrm{ND}} \\varphi' },
-      { concl: '\\{\\neg p\\} \\cup \\Gamma_v(\\mathit{rest}) \\vdash_{\\mathrm{ND}} \\varphi' },
+      { concl: '\\{p\\} \\cup \\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi' },
+      { concl: '\\{\\neg p\\} \\cup \\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi' },
     ],
   }}
 />
 La última regla interna de `byCases` también es explícita: para la meta
-$\Gamma_v(\mathit{rest})\Provnd\varphi$, RAA abre $[\neg\varphi]^{(a)}$ y trabaja en
+$\Gamma_v(r)\Provnd\varphi$, RAA abre $[\neg\varphi]^{(a)}$ y trabaja en
 $$
-\Gamma_{\mathrm R}:=\Gamma_v(\mathit{rest})\cup\{\neg\varphi\}.
+\Gamma_{\mathrm R}:=\Gamma_v(r)\cup\{\neg\varphi\}.
 $$
-Las dos ramas dan allí $\neg p$ y $\neg\neg p$; $\neg$E da contradicción. RAA$(a)$ descarga
-solo $[\neg\varphi]^{(a)}$, no las fórmulas de $\Gamma_v(\mathit{rest})$.
+Dentro de este contexto, las dos ramas construidas a partir de $d_1$ y $d_2$ dan
+$$
+\Gamma_{\mathrm R}\Provnd\neg p,
+\qquad
+\Gamma_{\mathrm R}\Provnd\neg\neg p,
+\qquad
+\Gamma_{\mathrm R}\Provnd\bot
+$$
+por $\neg\mathrm E$. Por tanto,
+$$
+\frac{\Gamma_{\mathrm R}\Provnd\bot}
+     {\Gamma_v(r)\Provnd\varphi}
+\;\mathrm{RAA}(a).
+$$
+Esta última regla descarga solo $[\neg\varphi]^{(a)}$; ninguna fórmula de $\Gamma_v(r)$ se
+elimina. Así se obtiene $(\ast)$, y la hipótesis inductiva aplicada a $r$ concluye
+$\emptyset\Provnd\varphi$.
 </Demostracion>
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
@@ -183,14 +217,24 @@ $\;\mathrm{Taut}(\varphi) \Rightarrow \emptyset \Provnd \varphi$.
 </Teorema>
 
 <Demostracion>
-Sea $A:=\mathrm{dedup}(\mathrm{atoms}(\varphi))$. Entonces $\mathrm{Nodup}(A)$ y
-$\mathrm{atoms}(\varphi)\subseteq A$. Para toda valuación $v$,
+Se componen el <Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />
+y el <Ref a="lem-descarga" texto="Lema 11.20" />. Sea
+$A:=\mathrm{dedup}(\mathrm{atoms}(\varphi))$. Entonces
+$$
+\mathrm{Nodup}(A),
+\qquad
+\mathrm{atoms}(\varphi)\subseteq A.
+$$
+Estas propiedades son, respectivamente, `List.nodup_dedup` y `List.mem_dedup` de Mathlib. Para
+toda valuación $v$,
 $$
 \mathrm{Taut}(\varphi)
-\Longrightarrow\llbracket\varphi\rrbracket_v
-\overset{\text{Kalmár}}{\Longrightarrow}\Gamma_v(A)\Provnd\varphi.
+\overset{\text{definición de tautología}}{\Longrightarrow}
+\llbracket\varphi\rrbracket_v
+\overset{\text{Lema 11.18}}{\Longrightarrow}
+\Gamma_v(A)\Provnd\varphi.
 $$
-El <Ref a="lem-descarga" texto="Lema 11.20" /> descarga $A$ y concluye
+El Lema 11.20 usa $\mathrm{Nodup}(A)$ para descargar uno a uno todos los átomos de $A$ y concluye
 $\emptyset\Provnd\varphi$.
 </Demostracion>
 

@@ -32,7 +32,11 @@ $$
 </Lema>
 
 <Demostracion>
-Sea $q^{c}(x):=\neg q(x)$ y procédase por inducción sobre $\ell$.
+Sea $q^{c}(x):=\neg q(x)$. Inducción estructural sobre $\ell$ con
+$$
+P(\ell)\;:\Longleftrightarrow\;
+\mathsf{filter}(q)(\ell)+\!\!+\mathsf{filter}(q^c)(\ell)\sim\ell.
+$$
 
 1. **$\ell=[\,]$.** Ambos filtrados son $[\,]$, luego $[\,] +\!\!+\, [\,]=[\,]\sim[\,]$ por
    reflexividad.
@@ -49,8 +53,8 @@ Sea $q^{c}(x):=\neg q(x)$ y procédase por inducción sobre $\ell$.
      \mathsf{filter}(q)(a::r)+\!\!+\mathsf{filter}(q^c)(a::r)
      =L+\!\!+(a::R)\ \sim\ a::(L+\!\!+R)\ \sim\ a::r.
      $$
-   La primera relación de este último caso mueve el elemento intermedio al frente; las restantes
-   usan la congruencia de $::$.
+   La primera relación del segundo subcaso es la permutación del elemento intermedio; las
+   relaciones restantes usan la congruencia de $::$ y la hipótesis inductiva.
 </Demostracion>
 
 ## El teorema de permutación
@@ -68,14 +72,19 @@ Para toda lista $\ell$, $\ \mathsf{qsort}(\ell)\sim\ell$.
 2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$ y $R:=\ell_{>}$. La
    <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
    permite aplicar la hipótesis inductiva a ambas mitades:
-   $h_L:\mathsf{qsort}(L)\sim L$ y $h_R:\mathsf{qsort}(R)\sim R$. Por la ecuación recursiva,
-   la congruencia, la permutación del elemento intermedio y el lema de partición,
+   $$
+   h_L:\mathsf{qsort}(L)\sim L,
+   \qquad
+   h_R:\mathsf{qsort}(R)\sim R.
+   $$
+   Por la ecuación recursiva, la congruencia, la permutación del elemento intermedio y la
+   transitividad,
    $$
    \begin{aligned}
    \mathsf{qsort}(p::r)=\mathsf{qsort}(L)+\!\!+\big(p::\mathsf{qsort}(R)\big)
      &\ \overset{h_L,h_R}{\sim}\ L+\!\!+\big(p::R\big) \\
-     &\ \sim\ p::(L+\!\!+R) \\
-     &\ \sim\ p::r.
+     &\ \overset{\mathrm{medio}}{\sim}\ p::(L+\!\!+R) \\
+     &\ \overset{\text{Lema 12.7}}{\sim}\ p::r.
    \end{aligned}
    $$
    La última relación aplica el <Ref a="lem-qs-filter-perm" texto="Lema 12.7" /> bajo la cabeza
@@ -87,10 +96,13 @@ Para todo $a$ y $\ell$, $\ a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell$.
 </Corolario>
 
 <Demostracion>
-**A probar:** $a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell$. Por el
-<Ref a="teo-qs-perm" texto="Teorema 12.8" />, $\mathsf{qsort}(\ell)\sim\ell$; y dos listas
-permutadas contienen exactamente los mismos elementos (con las mismas multiplicidades), de donde,
-en particular, $a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell$.
+El <Ref a="teo-qs-perm" texto="Teorema 12.8" /> y la invariancia de la pertenencia bajo
+permutación dan
+$$
+\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{Teorema 12.8}}
+\Longrightarrow
+\bigl(a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell\bigr).
+$$
 </Demostracion>
 
 Este corolario, en apariencia modesto, es el puente hacia la mitad de ordenamiento: permitirá
