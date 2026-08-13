@@ -6,11 +6,10 @@
  */
 import { useMemo, useState } from 'react';
 import { parsear, ErrorDeParseo } from '../../lib/lambda/parser';
-import { type Termino, aLatex, aTexto, esFormaNormal as _ } from '../../lib/lambda/terminos';
+import { type Termino, aLatex } from '../../lib/lambda/terminos';
 import {
   type Camino,
   contraer,
-  esFormaNormal,
   redexAplicativo,
   redexNormal,
   redexes,
