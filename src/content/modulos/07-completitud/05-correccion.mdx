@@ -33,16 +33,15 @@ $v \models \Gamma, \chi$.
 </Lema>
 
 <Demostracion>
-**A probar:** $v \models \Gamma, \chi$, es decir, $\llbracket \psi \rrbracket_v$ para toda
-$\psi \in \Gamma, \chi$, bajo las hipótesis $\llbracket \chi \rrbracket_v$ y $v \models \Gamma$.
-Sea $\psi \in \Gamma, \chi = \{\chi\} \cup \Gamma$. Hay dos casos:
-
-1. $\psi = \chi$: entonces $\llbracket \psi \rrbracket_v = \llbracket \chi \rrbracket_v$ se cumple
-   por la primera hipótesis.
-2. $\psi \in \Gamma$: entonces $\llbracket \psi \rrbracket_v$ se cumple porque $v \models \Gamma$
-   (segunda hipótesis).
-
-En ambos casos $\llbracket \psi \rrbracket_v$, luego $v \models \Gamma, \chi$.
+Por la definición de satisfacción, para $\psi\in\Gamma\cup\{\chi\}$,
+$$
+\psi\in\{\chi\}\cup\Gamma
+\quad\Longleftrightarrow\quad
+(\psi=\chi\ \vee\ \psi\in\Gamma)
+\quad\Longrightarrow\quad
+\llbracket\psi\rrbracket_v.
+$$
+Luego $v\models\Gamma\cup\{\chi\}$.
 </Demostracion>
 
 <Teorema num="11.12" titulo="Corrección" id="teo-correccion">
@@ -51,40 +50,47 @@ $\llbracket \varphi \rrbracket_v$.
 </Teorema>
 
 <Demostracion>
-**A probar:** para toda valuación $v$ con $v \models \Gamma$ se cumple
-$\llbracket \varphi \rrbracket_v$.
+Sea $d:\Gamma\Provnd\varphi$. Se hace inducción estructural con
+$$
+P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
+\forall v\,\bigl(v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v\bigr).
+$$
+Fijemos una valuación $v$ y $h_\Gamma:v\models\Gamma$. Las reglas son las del cálculo objeto;
+todo lo que sigue ocurre a nivel **meta**. Los siete casos de la última regla son:
 
-Por inducción sobre la derivación de $\Gamma \Provnd \varphi$. Se fija $v$ con $v \models \Gamma$
-y se analiza la última regla aplicada; «HI» abrevia la hipótesis de inducción sobre la(s)
-subderivación(es). Toda la demostración transcurre a nivel **meta**: cada caso convierte una regla
-del cálculo objeto en el paso lógico correspondiente de Lean. Se muestran completos cuatro casos
-representativos, incluidos los dos delicados ($\neg$I y RAA); los tres restantes son análogos y
-están escritos en su totalidad en la tesis: $\to$E es el modus ponens a nivel meta aplicado a las
-dos HI, $\neg$E combina las dos HI en $\mathrm{Falso} = \llbracket \bot \rrbracket_v$, y $\bot$E
-obtiene $\mathrm{Falso}$ de su HI y de ahí cualquier meta.
+1. **Hipótesis.** De $h_\varphi:\varphi\in\Gamma$, la definición de $h_\Gamma$ da directamente
+   $\llbracket\varphi\rrbracket_v$.
+2. **$\to$I.** La premisa es $d_0:\Gamma\cup\{\alpha\}\Provnd\beta$. La meta equivale a
+   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$. Al abrir la hipótesis
+   semántica $[\llbracket\alpha\rrbracket_v]^{(b)}$, el
+   <Ref a="lem-sat-insert" texto="Lema 11.11" /> da
+   $v\models\Gamma\cup\{\alpha\}$; la HI para $d_0$ concluye
+   $\llbracket\beta\rrbracket_v$. Al descargar $(b)$ se obtiene la implicación. La hipótesis
+   objeto $[\alpha]^{(a)}$ y la semántica $(b)$ viven en niveles distintos.
+3. **$\to$E.** Las HI para $d_1:\Gamma\Provnd\alpha\to\beta$ y
+   $d_2:\Gamma\Provnd\alpha$ producen $\llbracket\alpha\to\beta\rrbracket_v$ y
+   $\llbracket\alpha\rrbracket_v$; el modus ponens metateórico da
+   $\llbracket\beta\rrbracket_v$.
+4. **$\neg$I.** La HI para $d_0:\Gamma\cup\{\alpha\}\Provnd\bot$, aplicada después de abrir
+   $[\llbracket\alpha\rrbracket_v]^{(b)}$ y usar el Lema 11.11, da
+   $\llbracket\bot\rrbracket_v$. Por el
+   <Ref a="lem-eval-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" /> esto
+   es $\mathrm{Falso}$; al descargar $(b)$ se obtiene
+   $\neg\llbracket\alpha\rrbracket_v=\llbracket\neg\alpha\rrbracket_v$.
+5. **$\neg$E.** Las HI dan $\neg\llbracket\alpha\rrbracket_v$ y
+   $\llbracket\alpha\rrbracket_v$, luego $\mathrm{Falso}$; la dirección inversa del Lema 11.7
+   lo convierte en $\llbracket\bot\rrbracket_v$.
+6. **$\bot$E.** La HI da $\llbracket\bot\rrbracket_v$, y por el Lema 11.7, $\mathrm{Falso}$;
+   de ella se concluye $\llbracket\alpha\rrbracket_v$ para cualquier $\alpha$.
+7. **RAA.** La premisa es $d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot$. Para probar
+   $\llbracket\alpha\rrbracket_v$, RAA metateórica abre
+   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$, que por definición es
+   $\llbracket\neg\alpha\rrbracket_v$. El Lema 11.11 y la HI dan
+   $\llbracket\bot\rrbracket_v$, luego $\mathrm{Falso}$. RAA$_{\rm meta}(b)$ descarga $(b)$ y
+   concluye $\llbracket\alpha\rrbracket_v$. Este es el único paso clásico metateórico.
 
-1. **hipótesis** ($\varphi \in \Gamma$). Meta: $\llbracket \varphi \rrbracket_v$. Como
-   $v \models \Gamma$ y $\varphi \in \Gamma$, se cumple $\llbracket \varphi \rrbracket_v$ por
-   definición de $v \models \Gamma$.
-2. **$\to$I** (premisa $\Gamma, \varphi \Provnd \psi$). Meta:
-   $\llbracket \varphi \to \psi \rrbracket_v$, que por definición es
-   $\llbracket \varphi \rrbracket_v \to \llbracket \psi \rrbracket_v$. Se supone
-   $\llbracket \varphi \rrbracket_v$; por el <Ref a="lem-sat-insert" texto="Lema 11.11" />,
-   $v \models \Gamma, \varphi$, y la HI sobre la premisa da $\llbracket \psi \rrbracket_v$.
-3. **$\neg$I** (premisa $\Gamma, \varphi \Provnd \bot$). Meta:
-   $\llbracket \neg\varphi \rrbracket_v = \neg\llbracket \varphi \rrbracket_v$. Se supone
-   $\llbracket \varphi \rrbracket_v$; entonces $v \models \Gamma, \varphi$
-   (<Ref a="lem-sat-insert" texto="Lema 11.11" />) y la HI da $\llbracket \bot \rrbracket_v$, que
-   es $\mathrm{Falso}$
-   (<Ref a="lem-eval-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" />). La
-   suposición es insostenible, luego $\neg\llbracket \varphi \rrbracket_v$.
-4. **RAA** (premisa $\Gamma, \neg\varphi \Provnd \bot$). Meta:
-   $\llbracket \varphi \rrbracket_v$. Supóngase, por contradicción,
-   $\neg\llbracket \varphi \rrbracket_v$; entonces $\llbracket \neg\varphi \rrbracket_v$ se
-   cumple, así que $v \models \Gamma, \neg\varphi$, y la HI da
-   $\llbracket \bot \rrbracket_v = \mathrm{Falso}$: contradicción. Luego
-   $\llbracket \varphi \rrbracket_v$. **(Único caso que apela al principio clásico a nivel
-   meta.)**
+Los siete casos establecen $P(\Gamma,\varphi,d)$; como $v$ y $h_\Gamma$ eran arbitrarios,
+queda demostrada la corrección.
 </Demostracion>
 
 <Corolario num="11.13" titulo="Los teoremas son tautologías" id="cor-taut">
@@ -92,11 +98,11 @@ Si $\emptyset \Provnd \varphi$ entonces $\mathrm{Taut}(\varphi)$.
 </Corolario>
 
 <Demostracion>
-**A probar:** $\mathrm{Taut}(\varphi)$, es decir, $\llbracket \varphi \rrbracket_v$ para toda
-$v$. Se aplica el <Ref a="teo-correccion" texto="Teorema 11.12" /> con $\Gamma = \emptyset$: para
-cualquier $v$, la hipótesis $v \models \emptyset$ se cumple de forma vacua (no hay fórmulas en
-$\emptyset$), de modo que el teorema entrega $\llbracket \varphi \rrbracket_v$. Como $v$ es
-arbitraria, $\mathrm{Taut}(\varphi)$.
+Para toda $v$, $v\models\emptyset$. El <Ref a="teo-correccion" texto="Teorema 11.12" /> da
+$$
+\emptyset\Provnd\varphi\quad\Longrightarrow\quad\llbracket\varphi\rrbracket_v.
+$$
+Al cuantificar sobre $v$ se obtiene $\mathrm{Taut}(\varphi)$.
 </Demostracion>
 
 <Corolario num="11.14" titulo="Consistencia" id="cor-consistencia">
@@ -104,12 +110,14 @@ $\bot$ no es derivable a partir del contexto vacío: $\;\neg(\emptyset \Provnd \
 </Corolario>
 
 <Demostracion>
-**A probar:** $\neg(\emptyset \Provnd \bot)$. Supóngase, por contradicción, que
-$\emptyset \Provnd \bot$. Por el <Ref a="cor-taut" texto="Corolario 11.13" />, $\bot$ sería una
-tautología, es decir, $\llbracket \bot \rrbracket_v$ para toda $v$. Pero por el
-<Ref a="lem-eval-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" />,
-$\llbracket \bot \rrbracket_v = \mathrm{Falso}$ para toda $v$: contradicción. Por tanto
-$\neg(\emptyset \Provnd \bot)$.
+Para cualquier $v_0$,
+$$
+\emptyset\Provnd\bot
+\overset{\text{Corolario 11.13}}{\Longrightarrow}
+\llbracket\bot\rrbracket_{v_0}
+\overset{\text{Lema 11.7}}{\Longrightarrow}\mathrm{Falso}.
+$$
+Luego $\neg(\emptyset\Provnd\bot)$.
 </Demostracion>
 
 ## Código de Lean (tal como se implementa)
@@ -136,7 +144,9 @@ theorem soundness {Γ φ} (d : ND Γ φ) :
   | botE _ ih => intro v hv; exact ((eval_Bot v).1 (ih v hv)).elim
   | classical _ ih =>
       intro v hv
+      -- RAA metanivel: hnp : ¬ eval v φ.
       by_contra hnp
+      -- La HI produce eval v Bot; eval_Bot la convierte en False.
       exact (eval_Bot v).1 (ih v (sat_insert hnp hv))
 
 theorem isTautology_of_provable {φ} (d : ND (∅ : Set Formula) φ) : IsTautology φ := by

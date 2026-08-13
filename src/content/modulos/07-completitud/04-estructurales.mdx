@@ -24,32 +24,51 @@ Si $\Gamma \Provnd \varphi$ y $\Gamma \subseteq \Delta$, entonces $\Delta \Provn
 </Lema>
 
 <Demostracion>
-**A probar:** $\Delta \Provnd \varphi$, bajo las hipótesis $\Gamma \Provnd \varphi$ y
-$\Gamma \subseteq \Delta$.
+Sea $d : \Gamma \Provnd \varphi$. Se hace inducción estructural con el predicado
+$$
+P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
+\forall\Delta\,\bigl(\Gamma\subseteq\Delta\Rightarrow\Delta\Provnd\varphi\bigr).
+$$
+Fijemos $\Delta$ y $h_{\Gamma\Delta}:\Gamma\subseteq\Delta$. Para toda fórmula $\psi$,
+$$
+h_{\Gamma\Delta}:\Gamma\subseteq\Delta
+\quad\Longrightarrow\quad
+h_{\Gamma\Delta}^{\psi}:\Gamma\cup\{\psi\}\subseteq\Delta\cup\{\psi\}. \tag{†}
+$$
+En efecto, cada $\chi\in\Gamma\cup\{\psi\}$ es $\psi$ o pertenece a $\Gamma$; en el segundo
+caso $h_{\Gamma\Delta}(\chi)\in\Delta$.
 
-Por inducción sobre la derivación de $\Gamma \Provnd \varphi$, generalizando sobre $\Delta$ (la
-hipótesis de inducción, abreviada HI, queda disponible para *cualquier* contexto que incluya al de
-la premisa). En todos los casos se dispone de $\Gamma \subseteq \Delta$ y, por monotonía de la
-inserción, de $\Gamma, \psi \subseteq \Delta, \psi$ para toda fórmula $\psi$. Se tratan uno por
-uno los siete constructores; en cada caso la última regla de la derivación se reaplica sobre
-$\Delta$. Se muestran completos tres casos representativos; los cuatro restantes
-($\to$E, $\neg$E, $\bot$E y RAA) siguen exactamente el mismo patrón que su análogo mostrado
-(reaplicar la regla sobre las conclusiones de las HI, con la misma inclusión o su versión
-insertada), y están escritos en su totalidad en la tesis.
+Los siete casos los determina la última regla de $d$:
 
-1. **hipótesis.** La derivación es $\dfrac{\varphi \in \Gamma}{\Gamma \Provnd \varphi}$. De
-   $\varphi \in \Gamma$ y $\Gamma \subseteq \Delta$ se sigue $\varphi \in \Delta$, y:
-   $$ \frac{\varphi \in \Delta}{\Delta \Provnd \varphi}\ \text{(hipótesis).} $$
-2. **$\to$I.** Termina en
-   $\dfrac{\Gamma, \varphi \Provnd \psi}{\Gamma \Provnd \varphi \to \psi}$. La HI aplicada a la
-   premisa con $\Gamma, \varphi \subseteq \Delta, \varphi$ da $\Delta, \varphi \Provnd \psi$, y:
-   $$ \frac{\Delta, \varphi \Provnd \psi}{\Delta \Provnd \varphi \to \psi}\ (\to\mathrm{I}). $$
-3. **$\neg$I.** Termina en
-   $\dfrac{\Gamma, \varphi \Provnd \bot}{\Gamma \Provnd \neg\varphi}$. La HI con
-   $\Gamma, \varphi \subseteq \Delta, \varphi$ da $\Delta, \varphi \Provnd \bot$, y:
-   $$ \frac{\Delta, \varphi \Provnd \bot}{\Delta \Provnd \neg\varphi}\ (\neg\mathrm{I}). $$
+1. **Hipótesis.** De $h_\varphi:\varphi\in\Gamma$ se obtiene
+   $h_{\Gamma\Delta}(h_\varphi):\varphi\in\Delta$; la regla de hipótesis concluye
+   $\Delta\Provnd\varphi$.
+2. **$\to$I.** Si la premisa es
+   $d_0:\Gamma\cup\{\alpha\}\Provnd\beta$, la HI aplicada a
+   $h_{\Gamma\Delta}^{\alpha}$ produce $\Delta\cup\{\alpha\}\Provnd\beta$.
+   $\to\mathrm I(a)$ descarga $[\alpha]^{(a)}$ y concluye
+   $\Delta\Provnd\alpha\to\beta$.
+3. **$\to$E.** Las HI para $d_1:\Gamma\Provnd\alpha\to\beta$ y
+   $d_2:\Gamma\Provnd\alpha$, con la misma inclusión, dan las dos premisas
+   $\Delta\Provnd\alpha\to\beta$ y $\Delta\Provnd\alpha$; por $\to$E,
+   $\Delta\Provnd\beta$.
+4. **$\neg$I.** La HI para
+   $d_0:\Gamma\cup\{\alpha\}\Provnd\bot$, aplicada a
+   $h_{\Gamma\Delta}^{\alpha}$, da $\Delta\cup\{\alpha\}\Provnd\bot$.
+   $\neg\mathrm I(a)$ descarga $[\alpha]^{(a)}$ y concluye $\Delta\Provnd\neg\alpha$.
+5. **$\neg$E.** Las HI para $\Gamma\Provnd\neg\alpha$ y $\Gamma\Provnd\alpha$ dan las
+   premisas correspondientes sobre $\Delta$; por $\neg$E, $\Delta\Provnd\bot$.
+6. **$\bot$E.** La HI transforma $d_0:\Gamma\Provnd\bot$ en
+   $\Delta\Provnd\bot$; por explosión, $\Delta\Provnd\alpha$.
+7. **RAA.** La última regla tiene premisa
+   $d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot$. Para demostrar
+   $\Delta\Provnd\alpha$, RAA abre $[\neg\alpha]^{(a)}$ y pide
+   $\Delta\cup\{\neg\alpha\}\Provnd\bot$. La HI aplicada a
+   $h_{\Gamma\Delta}^{\neg\alpha}$ proporciona exactamente esa derivación. RAA$(a)$ descarga
+   solo $[\neg\alpha]^{(a)}$; ninguna fórmula de $\Delta$ se descarga.
 
-En cada caso la conclusión es la requerida sobre $\Delta$, lo que cierra la inducción.
+Así se reconstruye la última regla sobre $\Delta$ en todos los casos. Como $\Delta$ y
+$h_{\Gamma\Delta}$ eran arbitrarios, queda demostrado $P(\Gamma,\varphi,d)$.
 </Demostracion>
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
@@ -89,15 +108,18 @@ Si $\Gamma \Provnd \varphi$ entonces $\Gamma \Provnd \neg\neg\varphi$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\Gamma \Provnd \neg\neg\varphi$, bajo la hipótesis $d : \Gamma \Provnd \varphi$.
-Se construye la derivación paso a paso.
+La meta es $\Gamma \Provnd \neg\neg\varphi$. $\neg$I abre la hipótesis temporal
+$[\neg\varphi]^{(a)}$ y pide una contradicción. Para
+$\Gamma^+ := \Gamma\cup\{\neg\varphi\}$ se tiene $\neg\varphi\in\Gamma^+$ y
+$\Gamma\subseteq\Gamma^+$: la primera relación da la hipótesis y la segunda permite debilitar
+$d$ mediante el <Ref a="lem-debilitamiento" texto="Lema 11.8" />.
 
 1. Como $\neg\varphi \in \Gamma, \neg\varphi$, la regla de hipótesis da
    $\Gamma, \neg\varphi \Provnd \neg\varphi$ (1).
 2. Por debilitamiento (<Ref a="lem-debilitamiento" texto="Lema 11.8" />) de $d$ con
    $\Gamma \subseteq \Gamma, \neg\varphi$: $\Gamma, \neg\varphi \Provnd \varphi$ (2).
 3. $\neg$E sobre (1) y (2): $\Gamma, \neg\varphi \Provnd \bot$ (3).
-4. $\neg$I descargando $\neg\varphi$ en (3): $\Gamma \Provnd \neg\neg\varphi$.
+4. $\neg$I descarga $[\neg\varphi]^{(a)}$ en (3): $\Gamma \Provnd \neg\neg\varphi$.
 
 El árbol completo es:
 
@@ -147,30 +169,37 @@ $\Gamma \Provnd \chi$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\Gamma \Provnd \chi$, bajo las hipótesis $d_1 : \Gamma, \varphi \Provnd \chi$ y
-$d_2 : \Gamma, \neg\varphi \Provnd \chi$.
+Sean $d_1 : \Gamma, \varphi \Provnd \chi$ y $d_2 : \Gamma, \neg\varphi \Provnd \chi$.
+Son casos alternativos, no supuestos simultáneos. Por RAA, para demostrar
+$\Gamma\Provnd\chi$ se abre $[\neg\chi]^{(a)}$ y se define
+$$
+\Gamma_{\mathrm R}:=\Gamma\cup\{\neg\chi\},\qquad \neg\chi\in\Gamma_{\mathrm R}.
+$$
+La nueva meta es $d_\bot:\Gamma_{\mathrm R}\Provnd\bot$; solo entonces RAA$(a)$ produce
+$\Gamma\Provnd\chi$ y descarga esa hipótesis. Así, $\neg\chi$ no se deduce ni aparece sin
+origen: es el supuesto temporal de RAA.
 
-*Estrategia.* Se aplica RAA; basta derivar $\Gamma, \neg\chi \Provnd \bot$. Para ello se
-construyen dos subderivaciones, $(i)$ y $(ii)$, y se combinan con $\neg$E.
-
-*Subderivación $(i)$: $\Gamma, \neg\chi \Provnd \neg\varphi$.*
+*Subderivación $(i)$: $\Gamma_{\mathrm R}\Provnd\neg\varphi$.* $\neg$I abre
+$[\varphi]^{(b)}$; $\neg\chi$ sigue disponible en
+$\Gamma_1:=\Gamma_{\mathrm R}\cup\{\varphi\}$. La regla de hipótesis la deriva y el
+<Ref a="lem-debilitamiento" texto="Lema 11.8" /> debilita $d_1$ al mismo contexto.
 
 <ArbolPrueba
   nodo={{
-    concl: '\\Gamma, \\neg\\chi \\vdash_{\\mathrm{ND}} \\neg\\varphi',
+    concl: '\\Gamma_{\\mathrm R} \\vdash_{\\mathrm{ND}} \\neg\\varphi',
     regla: '¬I',
     hijos: [
       {
-        concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\bot',
+        concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\bot',
         regla: '¬E',
         hijos: [
           {
-            concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
+            concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
             regla: 'hip.',
-            hijos: [{ concl: '\\neg\\chi \\in \\Gamma, \\neg\\chi, \\varphi' }],
+            hijos: [{ concl: '\\neg\\chi \\in \\Gamma_1' }],
           },
           {
-            concl: '\\Gamma, \\neg\\chi, \\varphi \\vdash_{\\mathrm{ND}} \\chi',
+            concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\chi',
             regla: 'debil.',
             hijos: [{ concl: 'd_1 : \\Gamma, \\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
           },
@@ -180,24 +209,26 @@ construyen dos subderivaciones, $(i)$ y $(ii)$, y se combinan con $\neg$E.
   }}
 />
 
-*Subderivación $(ii)$: $\Gamma, \neg\chi \Provnd \neg\neg\varphi$.*
+*Subderivación $(ii)$: $\Gamma_{\mathrm R}\Provnd\neg\neg\varphi$.* Análogamente,
+$\neg$I abre $[\neg\varphi]^{(c)}$; $\neg\chi$ sigue disponible en
+$\Gamma_2:=\Gamma_{\mathrm R}\cup\{\neg\varphi\}$ y se debilita $d_2$.
 
 <ArbolPrueba
   nodo={{
-    concl: '\\Gamma, \\neg\\chi \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
+    concl: '\\Gamma_{\\mathrm R} \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
     regla: '¬I',
     hijos: [
       {
-        concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
+        concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
         regla: '¬E',
         hijos: [
           {
-            concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
+            concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
             regla: 'hip.',
-            hijos: [{ concl: '\\neg\\chi \\in \\Gamma, \\neg\\chi, \\neg\\varphi' }],
+            hijos: [{ concl: '\\neg\\chi \\in \\Gamma_2' }],
           },
           {
-            concl: '\\Gamma, \\neg\\chi, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi',
+            concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi',
             regla: 'debil.',
             hijos: [{ concl: 'd_2 : \\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
           },
@@ -207,14 +238,15 @@ construyen dos subderivaciones, $(i)$ y $(ii)$, y se combinan con $\neg$E.
   }}
 />
 
-*Combinación.* Con $(ii)$ como $\neg\psi$ y $(i)$ como $\psi$ (tomando $\psi = \neg\varphi$), la
-regla $\neg$E y luego RAA cierran la prueba:
+*Combinación.* Con $(ii)$ como $\neg\psi$ y $(i)$ como $\psi$ (tomando $\psi=\neg\varphi$),
+$\neg$E produce $d_\bot$ bajo $\Gamma_{\mathrm R}$ y RAA$(a)$ descarga $[\neg\chi]^{(a)}$:
 $$
-\frac{\Gamma, \neg\chi \Provnd \neg\neg\varphi \quad \Gamma, \neg\chi \Provnd \neg\varphi}
-     {\Gamma, \neg\chi \Provnd \bot}\ (\neg\mathrm{E})
+\frac{\Gamma_{\mathrm R} \Provnd \neg\neg\varphi \quad \Gamma_{\mathrm R} \Provnd \neg\varphi}
+     {d_\bot : \Gamma_{\mathrm R} \Provnd \bot}\ (\neg\mathrm{E})
 \qquad
-\frac{\Gamma, \neg\chi \Provnd \bot}{\Gamma \Provnd \chi}\ (\text{RAA}).
+\frac{d_\bot : \Gamma_{\mathrm R} \Provnd \bot}{\Gamma \Provnd \chi}\ (\text{RAA}(a)).
 $$
+Las fórmulas de $\Gamma$ permanecen: solo se descarga la hipótesis marcada.
 </Demostracion>
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
@@ -222,17 +254,21 @@ Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execut
 ```lean
 theorem byCases {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (insert (~φ) Γ) χ) :
     ND Γ χ := by
+  -- RAA sobre χ: se supone ~χ; la nueva meta es Bot.
   apply ND.classical
   have e1 : ND (insert (~χ) Γ) (~φ) := by
+    -- Para introducir ~φ se añade φ; ~χ sigue en el contexto.
     apply ND.negI
     refine ND.negE (ND.hyp ?_) (weakening d1 ?_)
     · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
     · exact Set.insert_subset_insert (Set.subset_insert _ _)
   have e2 : ND (insert (~χ) Γ) (~~φ) := by
+    -- Para introducir ~~φ se añade ~φ; ~χ sigue disponible.
     apply ND.negI
     refine ND.negE (ND.hyp ?_) (weakening d2 ?_)
     · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
     · exact Set.insert_subset_insert (Set.subset_insert _ _)
+  -- ND.classical descarga ~χ y concluye χ.
   exact ND.negE e2 e1
 ```
 
@@ -244,5 +280,6 @@ $$
 un árbol de constructores cuyas hojas son la hipótesis y el debilitamiento (construido
 recursivamente) de $d$. Los bloques `have e1 … := by …` en `byCases` construyen las dos
 subderivaciones como subtérminos nombrados, y `exact ND.negE e2 e1` los inserta en el constructor
-$\neg$E. Así, estas «reglas derivadas» son admisibles *por construcción*: cada una es una función
+$\neg$E y produce $\bot$ bajo $\Gamma,\neg\chi$. El `apply ND.classical` inicial descarga después
+$\neg\chi$ y concluye $\chi$. Así, estas «reglas derivadas» son admisibles *por construcción*: cada una es una función
 que devuelve una derivación genuina, no una nueva primitiva del cálculo.

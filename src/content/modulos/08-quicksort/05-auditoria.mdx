@@ -15,9 +15,14 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 
 ## Ejemplos resueltos
 
-Como $\mathsf{qsort}$ es una función computable ordinaria, se puede tanto *ejecutar* como
-*probar* hechos sobre entradas concretas especializando los teoremas generales, sin recomputar ni
-usar `decide`. De
+Para una lista concreta $\ell_0$, se pueden ejecutar y especializar los teoremas generales:
+$$
+\#\mathrm{eval}\ \mathsf{qsort}(\ell_0)=\ell_1,
+\qquad
+\text{Teorema 12.12}(\ell_0):\
+\mathsf{qsort}(\ell_0)\sim\ell_0\wedge\mathsf{Sorted}(\mathsf{qsort}(\ell_0)).
+$$
+De
 [`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean):
 
 ```lean
@@ -46,10 +51,15 @@ una deduplicación: ambas copias de cada valor sobreviven, que es exactamente lo
 
 ## La auditoría de axiomas
 
-Una prueba formal es tan confiable como sus supuestos ocultos. Deben excluirse dos modos de
-fallo: una laguna admitida (`sorry`, que aflora como el pseudo-axioma `sorryAx`) y un lema
-postulado en silencio. El comando `#print axioms` de Lean informa la dependencia transitiva
-completa de axiomas de un teorema. Ejecutado sobre el resultado principal, en
+Para un teorema $T$, `#print axioms T` calcula su dependencia transitiva
+$\operatorname{Ax}(T)$. El criterio de auditoría es
+$$
+\texttt{sorryAx}\notin\operatorname{Ax}(T),
+\qquad
+\operatorname{Ax}(T)\subseteq
+\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}.
+$$
+Ejecutado sobre el resultado principal, en
 [`Thesis/Sort/Audit.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Audit.lean),
 arroja:
 
@@ -62,12 +72,17 @@ arroja:
 -- 'quicksort_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Los tres axiomas reportados, a saber, `propext` (extensionalidad proposicional),
-`Classical.choice` (elección) y `Quot.sound` (corrección de los cocientes), son los mismos
-fundamentos clásicos estándar que sostienen el
+El resultado es
+$$
+\operatorname{Ax}(\texttt{quicksort\_correct})=
+\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\},
+\qquad
+\texttt{sorryAx}\notin\operatorname{Ax}(\texttt{quicksort\_correct}).
+$$
+Estos axiomas provienen transitivamente de los lemas de orden y permutación de Mathlib; no de la
+definición computable de `quicksort`. Son los mismos fundamentos clásicos que sostienen el
 <Ref a="teo-completitud" texto="teorema de completitud" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
-del módulo anterior y todo Mathlib; no son específicos de este desarrollo. Y, lo más importante,
-`sorryAx` **no** aparece: no hay lagunas admitidas, ni se usa ningún lema de ordenamiento o de
+del módulo anterior. En particular, no hay lagunas admitidas ni un lema de ordenamiento o
 corrección postulado. Este es el certificado formal de que el
 <Ref a="teo-qs-correct" texto="Teorema 12.12" pagina="/modulos/08-quicksort/04-ordenamiento" />
 es exactamente lo que afirma ser. La <Glosa termino="Auditoría de axiomas">auditoría de
@@ -86,16 +101,22 @@ corolario de pertenencia y la auditoría final son idénticos.
 ## Conclusión: una lógica y un algoritmo
 
 Se ha dado una demostración completa, verificada por el núcleo, de que el quicksort funcional
-cumple la especificación de un algoritmo de ordenamiento:
+cumple la especificación:
 $$
 \mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Sorted}(\mathsf{qsort}(\ell))
 \qquad\text{para toda lista }\ell.
 $$
-El argumento tuvo tres ingredientes matemáticamente distintos, cada uno reflejado con exactitud
-en Lean: la *terminación* por la medida de longitud, la propiedad de *permutación* vía el lema de
-partición por filtro y las propiedades de congruencia y «del medio» de $\sim$, y la propiedad de
-*ordenamiento* vía las cotas de separación de la partición, el comportamiento de
-$\mathrm{Pairwise}$ bajo la concatenación y la transitividad del orden.
+La estructura queda resumida así:
+
+| Componente | Invariante | Resultado |
+| --- | --- | --- |
+| Terminación | $\mu(\ell)=|\ell|$ | Proposición 12.6 |
+| Contenido | $\mathsf{filter}(q)(r)+\!\!+\mathsf{filter}(\neg q)(r)\sim r$ | Teorema 12.8 |
+| Orden | $A\leq p\leq B$ | Teorema 12.11 |
+| Auditoría | $\texttt{sorryAx}\notin\operatorname{Ax}(T)$ | esta página |
+
+El patrón reutilizable es: medida decreciente $+$ invariante de contenido $+$ invariante de
+orden.
 
 Con este módulo se cierra la ruta completa. El mismo principio de «pruebas como términos» de la
 <Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>, montado
