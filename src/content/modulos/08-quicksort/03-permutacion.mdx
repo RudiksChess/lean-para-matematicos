@@ -19,9 +19,10 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 La primera mitad de la
 <Ref a="def-qs-spec" texto="Definición 12.1" pagina="/modulos/08-quicksort/01-especificacion" />
 afirma que la salida de quicksort contiene exactamente los mismos elementos que la entrada, con
-las mismas multiplicidades. Primero se registra el único hecho combinatorio sobre el filtrado que
-la prueba necesita: partir una lista por una prueba booleana y concatenar las dos mitades es una
-permutación de la original.
+las mismas multiplicidades. El hecho combinatorio requerido es
+$$
+\mathsf{filter}(q)(\ell)+\!\!+\mathsf{filter}(\neg q)(\ell)\sim\ell.
+$$
 
 <Lema num="12.7" titulo="La partición por filtro es una permutación" id="lem-qs-filter-perm">
 Para toda prueba booleana $q$ y lista $\ell$,
@@ -31,29 +32,25 @@ $$
 </Lema>
 
 <Demostracion>
-**A probar:** $\mathsf{filter}(q)(\ell) +\!\!+\, \mathsf{filter}(q^{c})(\ell)\sim\ell$, donde se
-abrevia $q^{c}:=\lambda x.\,\neg q\,x$. Por inducción sobre $\ell$.
+Sea $q^{c}(x):=\neg q(x)$ y procédase por inducción sobre $\ell$.
 
 1. **$\ell=[\,]$.** Ambos filtrados son $[\,]$, luego $[\,] +\!\!+\, [\,]=[\,]\sim[\,]$ por
    reflexividad.
-2. **$\ell=a::\ell'$.** Se distingue según $q\,a$.
-   - Si $q\,a$ se cumple: $\mathsf{filter}(q)(a::\ell')=a::\mathsf{filter}(q)(\ell')$ y
-     $\mathsf{filter}(q^{c})(a::\ell')=\mathsf{filter}(q^{c})(\ell')$, de modo que
+2. **$\ell=a::r$.** Sean $L:=\mathsf{filter}(q)(r)$ y
+   $R:=\mathsf{filter}(q^c)(r)$; la hipótesis inductiva es $L+\!\!+R\sim r$. Se distingue
+   según $q(a)$.
+   - Si $q\,a$ se cumple:
      $$
-     \mathsf{filter}(q)(a::\ell') +\!\!+\, \mathsf{filter}(q^{c})(a::\ell')
-     = a::\big(\mathsf{filter}(q)(\ell') +\!\!+\, \mathsf{filter}(q^{c})(\ell')\big)
-     \ \overset{\text{HI}}{\sim}\ a::\ell'.
+     \mathsf{filter}(q)(a::r)+\!\!+\mathsf{filter}(q^c)(a::r)
+     =a::(L+\!\!+R)\ \sim\ a::r.
      $$
-   - Si $q\,a$ falla: $\mathsf{filter}(q)(a::\ell')=\mathsf{filter}(q)(\ell')$ y
-     $\mathsf{filter}(q^{c})(a::\ell')=a::\mathsf{filter}(q^{c})(\ell')$, de modo que la
-     concatenación es $\mathsf{filter}(q)(\ell') +\!\!+\, \big(a::\mathsf{filter}(q^{c})(\ell')\big)$.
-     Trasladar $a$ al frente es una permutación (las transposiciones adyacentes generan $\sim$),
-     y se aplica la hipótesis de inducción:
+   - Si $q\,a$ falla:
      $$
-     \mathsf{filter}(q)(\ell') +\!\!+\, \big(a::\mathsf{filter}(q^{c})(\ell')\big)
-     \ \sim\ a::\big(\mathsf{filter}(q)(\ell') +\!\!+\, \mathsf{filter}(q^{c})(\ell')\big)
-     \ \overset{\text{HI}}{\sim}\ a::\ell'.
+     \mathsf{filter}(q)(a::r)+\!\!+\mathsf{filter}(q^c)(a::r)
+     =L+\!\!+(a::R)\ \sim\ a::(L+\!\!+R)\ \sim\ a::r.
      $$
+   La primera relación de este último caso mueve el elemento intermedio al frente; las restantes
+   usan la congruencia de $::$.
 </Demostracion>
 
 ## El teorema de permutación
@@ -68,23 +65,21 @@ Para toda lista $\ell$, $\ \mathsf{qsort}(\ell)\sim\ell$.
 <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />).
 
 1. **$\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]\sim[\,]$ por reflexividad.
-2. **$\ell=p::r$.** Las dos llamadas recursivas son sobre $\ell_{\leq}$ y $\ell_{>}$, ambas más
-   cortas que $p::r$ (<Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />);
-   la hipótesis de inducción da entonces $\mathsf{qsort}(\ell_{\leq})\sim\ell_{\leq}$ y
-   $\mathsf{qsort}(\ell_{>})\sim\ell_{>}$. Se encadenan tres permutaciones por transitividad:
+2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$ y $R:=\ell_{>}$. La
+   <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
+   permite aplicar la hipótesis inductiva a ambas mitades:
+   $h_L:\mathsf{qsort}(L)\sim L$ y $h_R:\mathsf{qsort}(R)\sim R$. Por la ecuación recursiva,
+   la congruencia, la permutación del elemento intermedio y el lema de partición,
    $$
    \begin{aligned}
-   \mathsf{qsort}(p::r)=\mathsf{qsort}(\ell_{\leq}) +\!\!+\, \big(p::\mathsf{qsort}(\ell_{>})\big)
-     &\ \sim\ \ell_{\leq} +\!\!+\, \big(p::\ell_{>}\big) \\
-     &\ \sim\ p::(\ell_{\leq} +\!\!+\, \ell_{>}) \\
+   \mathsf{qsort}(p::r)=\mathsf{qsort}(L)+\!\!+\big(p::\mathsf{qsort}(R)\big)
+     &\ \overset{h_L,h_R}{\sim}\ L+\!\!+\big(p::R\big) \\
+     &\ \sim\ p::(L+\!\!+R) \\
      &\ \sim\ p::r.
    \end{aligned}
    $$
-   La primera permutación es la congruencia de $\sim$ para $+\!\!+$ y $::$ aplicada a las dos
-   hipótesis de inducción; la segunda es la permutación «del medio», que lleva el pivote $p$ al
-   frente; y la tercera aplica el <Ref a="lem-qs-filter-perm" texto="Lema 12.7" /> bajo la cabeza
-   $p$, pues $\ell_{\leq} +\!\!+\, \ell_{>}\sim r$. Por transitividad,
-   $\mathsf{qsort}(p::r)\sim p::r$.
+   La última relación aplica el <Ref a="lem-qs-filter-perm" texto="Lema 12.7" /> bajo la cabeza
+   $p$; la transitividad concluye.
 </Demostracion>
 
 <Corolario num="12.9" titulo="Se preserva la pertenencia" id="cor-qs-mem">

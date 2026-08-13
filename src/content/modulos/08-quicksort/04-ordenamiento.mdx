@@ -52,10 +52,20 @@ La segunda equivalencia es la definición de $\mathrm{Pairwise}$ sobre una lista
 estos son los lemas de biblioteca `List.pairwise_append` y `List.pairwise_cons`.)
 </Demostracion>
 
-La observación decisiva es la *separación* garantizada por la partición: todo elemento de la
-mitad pequeña es $\leq p$ y todo elemento de la mitad grande es $>p$ (luego $\geq p$). Combinado
-con la transitividad de $\leq$, esto da la cota cruzada necesaria para pegar las mitades
-ordenadas recursivamente.
+Para $A:=\mathsf{qsort}(\ell_{\leq})$ y $B:=\mathsf{qsort}(\ell_{>})$, la meta se reduce a
+$$
+\mathrm{Pairwise}(\leq,A),\qquad
+\mathrm{Pairwise}(\leq,p::B),\qquad
+\forall a\in A\ \forall b\in p::B,\ a\leq b.
+$$
+La partición y la transitividad proporcionan
+$$
+\forall a\in A,\ a\leq p,
+\qquad
+\forall b\in B,\ p<b\Rightarrow p\leq b,
+\qquad
+a\leq p\leq b\Rightarrow a\leq b.
+$$
 
 ## El teorema de ordenamiento
 
@@ -64,42 +74,28 @@ Para toda lista $\ell$, $\ \mathsf{Sorted}(\mathsf{qsort}(\ell))$.
 </Teorema>
 
 <Demostracion>
-**A probar:** $\mathsf{Sorted}(\mathsf{qsort}(\ell))$, para toda $\ell$. Por
-<Glosa termino="Recursión bien fundamentada">inducción bien fundamentada</Glosa> sobre $|\ell|$.
+Por <Glosa termino="Recursión bien fundamentada">inducción bien fundamentada</Glosa> sobre
+$|\ell|$.
 
-1. **$\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]$ está ordenada de manera vacua.
-2. **$\ell=p::r$.** Abréviese $A=\mathsf{qsort}(\ell_{\leq})$ y $B=\mathsf{qsort}(\ell_{>})$, de
-   modo que $\mathsf{qsort}(p::r)=A +\!\!+\, (p::B)$. La hipótesis de inducción (aplicable porque
-   $\ell_{\leq},\ell_{>}$ son más cortas que $p::r$) da $\mathsf{Sorted}(A)$ y
-   $\mathsf{Sorted}(B)$.
+1. **$\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]$ y
+   $\mathrm{Pairwise}\,(\leq)\,[\,]$.
+2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$, $R:=\ell_{>}$,
+   $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$. La ecuación recursiva da
+   $\mathsf{qsort}(p::r)=A+\!\!+(p::B)$; la hipótesis inductiva da
+   $\mathsf{Sorted}(A)$ y $\mathsf{Sorted}(B)$.
 
-   *Paso 1: cotas sobre las mitades.*
-   - Sea $a\in A$. Por el
-     <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />,
-     $a\in\ell_{\leq}$, esto es, $a$ aparece en $r$ y pasa la prueba; luego $a\leq p$.
-   - Sea $b\in B$. Por el
-     <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />,
-     $b\in\ell_{>}$, esto es, $b$ aparece en $r$ y *falla* la prueba $b\leq p$. Como $\leq$ es
-     lineal, $\neg(b\leq p)$ implica $p < b$, luego $p\leq b$.
-
-   En resumen,
+   El <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
+   transporta la pertenencia desde $A$ y $B$ a los filtros, por lo que
    $$
-   (\forall a\in A,\ a\leq p) \qquad\text{y}\qquad (\forall b\in B,\ p\leq b). \tag{$\ast$}
+   \forall a\in A,\ a\leq p,
+   \qquad
+   \forall b\in B,\ p\leq b.
    $$
-
-   *Paso 2: ensamblaje.* Por el <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> aplicado a
-   $A +\!\!+\, (p::B)$, probar $\mathsf{Sorted}(A +\!\!+\, (p::B))$ se reduce a tres obligaciones:
-   1. $\mathsf{Sorted}(A)$: es la hipótesis de inducción.
-   2. $\mathsf{Sorted}(p::B)$: por la forma `cons` del
-      <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" />, equivale a
-      $(\forall b\in B,\ p\leq b)$, la mitad derecha de $(\ast)$, junto con $\mathsf{Sorted}(B)$,
-      la hipótesis de inducción.
-   3. Cota cruzada $\forall a\in A,\ \forall c\in(p::B),\ a\leq c$. Fíjense $a\in A$ y
-      $c\in p::B$. Si $c=p$, entonces $a\leq p$ por la mitad izquierda de $(\ast)$. Si $c\in B$,
-      entonces $a\leq p\leq c$ por ambas mitades de $(\ast)$ y la transitividad de $\leq$.
-
-   Las tres se cumplen, luego
-   $\mathsf{Sorted}(A +\!\!+\, (p::B))=\mathsf{Sorted}(\mathsf{qsort}(p::r))$.
+   La segunda desigualdad usa $\neg(b\leq p)\Rightarrow p<b$. Con estas cotas, transitividad y
+   la ecuación para `cons` del <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> se obtienen
+   $\mathsf{Sorted}(p::B)$ y la cota cruzada
+   $\forall a\in A\ \forall c\in p::B,\ a\leq c$. El mismo lema concluye
+   $\mathsf{Sorted}(A+\!\!+(p::B))$.
 </Demostracion>
 
 <Nota titulo="Las tres zonas de la salida">
@@ -114,15 +110,11 @@ verifica precisamente estas cotas en cada nodo del árbol de recursión.
 
 ## Lean
 
-La prueba en
-[`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean)
-nombra las mismas piezas: `ih1`, `ih2` son $\mathsf{Sorted}(A)$, $\mathsf{Sorted}(B)$; `hsmall`,
-`hlarge` son las dos mitades de $(\ast)$, cada una obtenida transportando la pertenencia de
-vuelta por `mem_quicksort`
-(<Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />) y
-desplegando la prueba del filtro; `pairwise_append` y `pairwise_cons` son el
-<Ref a="lem-qs-pairwise-append" texto="Lema 12.10" />; y el `le_trans` final es el paso de
-transitividad de la obligación (3).
+La correspondencia con Lean es directa: `ih1`, `ih2` prueban $\mathsf{Sorted}(A)$ y
+$\mathsf{Sorted}(B)$; `hsmall`, `hlarge` son las cotas contra el pivote; `mem_quicksort`
+(<Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />)
+transporta la pertenencia; `pairwise_append`, `pairwise_cons` ensamblan las listas; y `le_trans`
+resuelve la cota de $A$ a $B$.
 
 ```lean
 theorem quicksort_sorted : ∀ l : List α, Sorted (quicksort l)

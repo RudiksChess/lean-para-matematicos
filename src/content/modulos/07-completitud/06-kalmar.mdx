@@ -50,6 +50,13 @@ $$
 $$
 </Definicion>
 
+**Notación de listas.**
+$$
+a::r:=\operatorname{cons}(a,r),\qquad
+a::[r_1,\ldots,r_n]=[a,r_1,\ldots,r_n].
+$$
+Así, $a$ es la cabeza, $r$ la cola y $[\,]$ la lista vacía.
+
 <Definicion num="11.16" titulo="Literal y contexto de literales" id="def-litctx">
 Para una valuación $v$ y un átomo $p$,
 $$
@@ -133,6 +140,18 @@ $$
 $$
 Por inducción sobre la estructura de $\varphi$.
 
+**Terminología.** Estas dos operaciones tienen direcciones y niveles distintos:
+$$
+\begin{aligned}
+\mathrm{DNE}_{\mathrm{meta}} &: \neg\neg A\Rightarrow A
+  &&\text{(eliminación; clásica)},\\
+\texttt{dni}_{\mathrm{obj}} &: \Gamma\Provnd A\Rightarrow\Gamma\Provnd\neg\neg A
+  &&\text{(introducción; Lema 11.9).}
+\end{aligned}
+$$
+En Lean, $\mathrm{DNE}_{\mathrm{meta}}$ es `not_not.1`, mientras que
+`dni` es la regla derivada del cálculo objeto; no son la misma regla.
+
 **Caso átomo $\varphi = s$.** Como $\mathrm{atoms}(s) = [s] \subseteq \mathit{ats}$, se tiene
 $s \in \mathit{ats}$, y por el <Ref a="lem-litmem" texto="Lema 11.17" />,
 $\mathrm{lit}_v(s) \in \Gamma$.
@@ -150,11 +169,11 @@ inducción para $p$: (P$_p$) y (N$_p$).
 
 - (P) Si $\llbracket \neg p \rrbracket_v$, es decir $\neg\llbracket p \rrbracket_v$: por (N$_p$)
   se obtiene directamente la meta $\Gamma \Provnd \neg p$.
-- (N) Si $\neg\llbracket \neg p \rrbracket_v$, es decir $\neg\neg\llbracket p \rrbracket_v$:
-  clásicamente $\llbracket p \rrbracket_v$, así que (P$_p$) da $\Gamma \Provnd p$, y la
-  introducción de doble negación
-  (<Ref a="lem-dni" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />) da la
-  meta:
+- (N) Si $\neg\llbracket \neg p \rrbracket_v$, entonces
+  $\neg\neg\llbracket p \rrbracket_v$. Por $\mathrm{DNE}_{\mathrm{meta}}$ se obtiene
+  $\llbracket p \rrbracket_v$; (P$_p$) da $\Gamma\Provnd p$ y
+  `dni`$_{\rm obj}$ (<Ref a="lem-dni" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />)
+  da la meta:
   $$ \frac{\Gamma \Provnd p}{\Gamma \Provnd \neg\neg p}\ (\text{dni}). $$
 
 **Caso implicación $\varphi = p \to q$.** Como
@@ -289,6 +308,8 @@ theorem kalmar (v : Valuation) (ats : List String) :
       obtain ⟨ihpos, ihneg⟩ := ih hsub'
       refine ⟨?_, ?_⟩
       · intro hev; exact ihneg hev
+      -- DNE_meta: not_not.1 convierte ¬¬ eval v p en eval v p.
+      -- dni_obj: introduce ~~p en la derivación ND.
       · intro hev; exact dni (ihpos (not_not.1 hev))
   | impl p q ihp ihq =>
       intro hsub
@@ -308,7 +329,11 @@ theorem kalmar (v : Valuation) (ats : List String) :
           have h2 : ND (insert p (litCtx v ats)) p := ND.hyp (Set.mem_insert _ _)
           exact ND.botE (ND.negE h1 h2)
       · intro hev
-        have hp : eval v p := by by_contra h; exact hev (fun hpp => absurd hpp h)
+        have hp : eval v p := by
+          -- RAA_meta: se supone h : ¬ eval v p.
+          by_contra h
+          -- hev contradice la función eval v p → eval v q obtenida por ⊥E.
+          exact hev (fun hpp => absurd hpp h)
         have hq : ¬ eval v q := fun hq => hev (fun _ => hq)
         apply ND.negI
         have hpq : ND (insert (p ⟶ q) (litCtx v ats)) (p ⟶ q) := ND.hyp (Set.mem_insert _ _)
@@ -324,14 +349,17 @@ El código sigue, rama por rama, la demostración anterior: las tres ramas de `i
 línea de Lean.
 
 <Nota titulo="Traducción de tácticas a contenido lógico" id="nota-tacticas-clasicas">
-Para el lector que no lee Lean, vale la pena traducir los nombres de las tácticas a su contenido
-lógico: `not_not.1` es la *eliminación de la doble negación* ($\neg\neg A \to A$), clásicamente
-válida, que interviene en el caso de la negación; `by_cases hp : eval v p` es el análisis por
-casos según se cumpla o no $\llbracket p \rrbracket_v$, en el caso positivo de la implicación; y
-las dos líneas `by_contra`/`absurd` extraen $\llbracket p \rrbracket_v$ y
-$\neg\llbracket q \rrbracket_v$ a partir de
-$\neg(\llbracket p \rrbracket_v \to \llbracket q \rrbracket_v)$, apoyándose en la equivalencia
-clásica $\neg(P \to Q) \Leftrightarrow P \wedge \neg Q$.
+`not_not.1` es DNE metateórica. Parte de $\neg\neg A$; para alcanzar $A$, RAA abre la hipótesis
+temporal $[\neg A]^{(a)}$, obtiene una contradicción con la premisa y descarga esa hipótesis. La
+premisa $\neg\neg A$ no se descarga.
+
+`by_cases hp : eval v p` separa los casos $\llbracket p\rrbracket_v$ y
+$\neg\llbracket p\rrbracket_v$. En la rama negativa de una implicación,
+`by_contra h` abre $[\neg\llbracket p\rrbracket_v]^{(b)}$ para probar
+$\llbracket p\rrbracket_v$: con ella se construye la función
+$\llbracket p\rrbracket_v\to\llbracket q\rrbracket_v$ por explosión, que contradice
+$\neg(\llbracket p\rrbracket_v\to\llbracket q\rrbracket_v)$. RAA descarga $(b)$.
+Equivale a usar clásicamente $\neg(P\to Q)\Leftrightarrow P\wedge\neg Q$.
 </Nota>
 
 **Vista interna (CIC).** Aquí `induction φ` es `Formula.rec` (no `ND.rec`): se recurre sobre la

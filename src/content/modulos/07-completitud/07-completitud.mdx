@@ -118,6 +118,13 @@ $(\ast)$:
     ],
   }}
 />
+La última regla interna de `byCases` también es explícita: para la meta
+$\Gamma_v(\mathit{rest})\Provnd\varphi$, RAA abre $[\neg\varphi]^{(a)}$ y trabaja en
+$$
+\Gamma_{\mathrm R}:=\Gamma_v(\mathit{rest})\cup\{\neg\varphi\}.
+$$
+Las dos ramas dan allí $\neg p$ y $\neg\neg p$; $\neg$E da contradicción. RAA$(a)$ descarga
+solo $[\neg\varphi]^{(a)}$, no las fórmulas de $\Gamma_v(\mathit{rest})$.
 </Demostracion>
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
@@ -165,7 +172,8 @@ theorem discharge {φ : Formula} :
 
 `Function.update v p True` es $v[p{:=}\mathsf{V}]$; `hctx_t`/`hctx_f` son las aplicaciones del
 <Ref a="lem-congr" texto="Lema 11.19" /> (la condición lateral $x \neq p$ proviene de
-$p \notin \mathit{rest}$, es decir `hpr`); el `byCases d1 d2` final es el análisis por casos.
+$p \notin \mathit{rest}$, es decir `hpr`); el `byCases d1 d2` final es el análisis por casos y
+su `ND.classical` interno descarga $\neg\varphi$.
 
 ## El teorema de completitud
 
@@ -175,18 +183,15 @@ $\;\mathrm{Taut}(\varphi) \Rightarrow \emptyset \Provnd \varphi$.
 </Teorema>
 
 <Demostracion>
-**A probar:** $\emptyset \Provnd \varphi$, bajo la hipótesis $\mathrm{Taut}(\varphi)$.
-
-1. Sea $\mathit{ats} := \mathrm{dedup}(\mathrm{atoms}(\varphi))$, la lista de átomos de $\varphi$
-   sin duplicados. Entonces $\mathit{ats}$ no tiene repeticiones y
-   $\mathrm{atoms}(\varphi) \subseteq \mathit{ats}$.
-2. Fíjese una valuación $v$ arbitraria. Como $\mathrm{Taut}(\varphi)$, se cumple
-   $\llbracket \varphi \rrbracket_v$; la mitad positiva del lema de Kalmár
-   (<Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />) da
-   entonces $\Gamma_v(\mathit{ats}) \Provnd \varphi$.
-3. Como $v$ era arbitraria, se cumple la hipótesis del lema de descarga
-   (<Ref a="lem-descarga" texto="Lema 11.20" />) para $\mathit{ats}$ (sin repeticiones). Por tanto
-   $\emptyset \Provnd \varphi$.
+Sea $A:=\mathrm{dedup}(\mathrm{atoms}(\varphi))$. Entonces $\mathrm{Nodup}(A)$ y
+$\mathrm{atoms}(\varphi)\subseteq A$. Para toda valuación $v$,
+$$
+\mathrm{Taut}(\varphi)
+\Longrightarrow\llbracket\varphi\rrbracket_v
+\overset{\text{Kalmár}}{\Longrightarrow}\Gamma_v(A)\Provnd\varphi.
+$$
+El <Ref a="lem-descarga" texto="Lema 11.20" /> descarga $A$ y concluye
+$\emptyset\Provnd\varphi$.
 </Demostracion>
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
@@ -206,10 +211,14 @@ $\;\mathrm{Taut}(\varphi) \leftrightarrow \emptyset \Provnd \varphi$.
 </Teorema>
 
 <Demostracion>
-**A probar:** el bicondicional en sus dos direcciones. ($\Rightarrow$) Es el
-<Ref a="teo-completitud-nd" texto="Teorema 11.21" /> (completitud). ($\Leftarrow$) Es el
-<Ref a="cor-taut" texto="Corolario 11.13" pagina="/modulos/07-completitud/05-correccion" /> (todo
-teorema es tautología, vía corrección).
+Por introducción del bicondicional:
+$$
+\mathrm{Taut}(\varphi)
+\overset{\text{Teorema 11.21}}{\Longrightarrow}\emptyset\Provnd\varphi,
+\qquad
+\emptyset\Provnd\varphi
+\overset{\text{Corolario 11.13}}{\Longrightarrow}\mathrm{Taut}(\varphi).
+$$
 </Demostracion>
 
 ```lean
@@ -217,25 +226,21 @@ theorem soundComplete (φ : Formula) : IsTautology φ ↔ ND (∅ : Set Formula)
   ⟨completeness_ND φ, isTautology_of_provable⟩
 ```
 
-El <Ref a="teo-adecuacion" texto="Teorema 11.22" /> es el enunciado formal preciso del objetivo de
-la tesis: *la derivabilidad en la deducción natural proposicional coincide exactamente con la
-validez semántica*, demostrado en Lean a partir de las reglas de inferencia genuinas.
-
-**Vista interna (CIC).** `completeness_ND` es un término cerrado del tipo $\Pi$
+**Vista interna (CIC).** Los tipos finales son
 $$
-\forall (\varphi : \texttt{Formula}),\ \texttt{IsTautology}\ \varphi \to \texttt{ND}\ \emptyset\ \varphi,
+\begin{aligned}
+\texttt{completeness\_ND}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\to\emptyset\Provnd\varphi),\\
+\texttt{isTautology\_of\_provable}&:\prod_{\varphi:\mathrm{Formula}}(\emptyset\Provnd\varphi\to\mathrm{Taut}(\varphi)),\\
+\texttt{soundComplete}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\leftrightarrow\emptyset\Provnd\varphi).
+\end{aligned}
 $$
-obtenido componiendo `discharge`, `kalmar` y lemas sobre `dedup`. El bicondicional
-`soundComplete` es el término `⟨completeness_ND φ, isTautology_of_provable⟩`: en CIC, `Iff` es una
-estructura con dos campos (las dos implicaciones), y la notación de constructor anónimo
-$\langle \cdot, \cdot \rangle$ construye su habitante. No queda ninguna obligación de prueba una
-vez que el núcleo verifica el tipo de este término contra el tipo declarado: **la verificación de
-tipos es la verificación de la adecuación**.
+Para cada $\varphi$, `soundComplete φ` es
+`⟨completeness_ND φ, isTautology_of_provable⟩`; `Iff` contiene precisamente esas dos implicaciones.
 
 ## Dos habitantes del mismo tipo
 
-El archivo de ejemplos ejercita el sistema de principio a fin y muestra que las reglas son
-genuinamente utilizables a mano, no solo a través del teorema de completitud. Extracto de
+Se comparan dos métodos: aplicar completitud a una tautología y construir la derivación directamente
+con las reglas de ND. Extracto de
 [`Main.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Main.lean).
 
 ```lean
@@ -247,15 +252,19 @@ theorem taut1_is_taut : IsTautology taut1 := by
   intro v
   simp [taut1, eval]
 
--- La completitud produce una derivación de P → P desde ∅, vía Kalmár (sin oráculo).
+-- Completitud.
 theorem taut1_complete_ND : ND (∅ : Set Formula) taut1 :=
   completeness_ND taut1 taut1_is_taut
 
--- El mismo hecho, pero construido directamente con impI e hyp.
+-- →I + hipótesis.
 theorem ex_id : ND (∅ : Set Formula) (P ⟶ P) :=
   ND.impI (ND.hyp (Set.mem_insert _ _))
 
--- Eliminación de la doble negación ¬¬P → P, usando la regla clásica.
+-- →I + →I + hipótesis.
+theorem ex_k : ND (∅ : Set Formula) (P ⟶ (Q ⟶ P)) :=
+  ND.impI (ND.impI (ND.hyp (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
+
+-- →I + RAA + ¬E.
 theorem ex_dne : ND (∅ : Set Formula) ((~~P) ⟶ P) := by
   apply ND.impI
   apply ND.classical
@@ -263,41 +272,34 @@ theorem ex_dne : ND (∅ : Set Formula) ((~~P) ⟶ P) := by
                 (ND.hyp (Set.mem_insert _ _))
 ```
 
-Se muestran deliberadamente dos derivaciones de $P \to P$: `taut1_complete_ND` la obtiene a partir
-del teorema de completitud (el «programa» ejecutado sobre una tautología), mientras que `ex_id`
-construye el mismo árbol de prueba directamente con $\to$I y la hipótesis. El ejemplo `ex_dne`
-($\neg\neg P \to P$) muestra la regla clásica en acción: es exactamente la dirección no
-intuicionista, y su derivación usa la reducción al absurdo.
+En `ex_id` y `ex_k`, cada `ND.impI` corresponde a $\to$I y `ND.hyp` cierra la meta con una fórmula
+del contexto. En `ex_dne`, $P$ se obtiene desde $\neg\neg P$ mediante RAA.
+
+**Descargas en `ex_dne`.** La meta inicial es $\emptyset\Provnd\neg\neg P\to P$. $\to$I$(a)$
+abre $[\neg\neg P]^{(a)}$ y RAA$(b)$ abre $[\neg P]^{(b)}$. En el contexto resultante están
+disponibles $\neg\neg P$ y $\neg P$; $\neg$E da la contradicción. RAA descarga $(b)$ y $\to$I
+descarga $(a)$.
 
 <Ejemplo num="11.23" titulo="La completitud como ejecución: P → P" id="ej-kalmar-ejecucion">
-Vale la pena ver *qué* derivación fabrica `taut1_complete_ND`: es exactamente la construcción que
-se hizo a mano en el
-<Ref a="ej-kalmar-pp" texto="Ejemplo 9.15" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />,
-ahora ejecutada por el núcleo. La fórmula $P \to P$ tiene un único átomo,
-$\mathrm{atoms}(P \to P) = [P]$, de modo que `completeness_ND` procede en dos fases:
+El juicio $\emptyset\Provnd P\to P$ también se obtiene mediante completitud. El procedimiento
+considera las dos valuaciones de $P$; como $\mathrm{atoms}(P\to P)=[P]$:
 
 1. **Una rama por valuación (lema de Kalmár).** Para cada valuación $v$ sobre $\{P\}$ construye
    una derivación de $P \to P$ a partir de `litCtx v [P]`, que es $\{P\}$ si $v(P)$ y
-   $\{\neg P\}$ en caso contrario. En ambos casos la derivación es $\to$I seguida de la
-   hipótesis: las dos ramas del Ejemplo 9.15.
+   $\{\neg P\}$ en caso contrario. En la rama falsa, el supuesto temporal $P$ contradice
+   $\neg P$, y $\bot$E permite concluir $P$.
 2. **Descarga del átomo.** El paso de descarga elimina $P$ combinando las dos ramas con la regla
    derivada `byCases` (reducción al absurdo), y deja una derivación desde el contexto vacío,
    `ND ∅ (P ⟶ P)`.
 
-El término resultante es un árbol de constructores *más grande* que el de `ex_id`: arrastra el
-andamiaje de `byCases` que descarga el átomo, mientras que `ex_id` es el árbol mínimo de dos
-nodos. Ambos habitan el *mismo* tipo y el núcleo acepta los dos: el programa de completitud no
-adivina la prueba más corta, sino que *construye una* de manera uniforme a partir de la tabla de
-verdad. Eso es «una prueba es un término» de forma literal: la salida del procedimiento es un dato
-verificable, no un argumento informal.
+Por tanto, ambos términos certifican el mismo juicio. `taut1_complete_ND` es la construcción
+uniforme producida desde la tabla de verdad; `ex_id` es el árbol directo mínimo.
 </Ejemplo>
 
-**Vista interna (CIC).** `ex_id` es la ilustración más clara de la tesis de todo el módulo: es
-literalmente el término cerrado
+**Vista interna (CIC).** Por Curry--Howard, cada teorema habita el tipo declarado. En particular,
 $$
 \texttt{ex\_id} = \texttt{ND.impI}\ (\texttt{ND.hyp}\ (\texttt{Set.mem\_insert}\ \_\ \_)),
 $$
-un árbol de constructores de dos nodos que habita `ND ∅ (P ⟶ P)`. Es un *dato*, no un guion. En
-consonancia, la <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> de la página
-siguiente informa que `ex_id` y `ex_dne` no dependen de *ningún* axioma: un árbol finito de
-constructores no necesita ningún principio clásico para existir.
+es un árbol de constructores que habita `ND ∅ (P ⟶ P)`. La
+<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ex_id` y `ex_dne`
+no dependen de ningún axioma.

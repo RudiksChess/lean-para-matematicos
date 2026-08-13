@@ -22,6 +22,16 @@ Curry–Howard</Glosa> y la misma <Glosa termino="Auditoría de axiomas">auditor
 certifican ahora la corrección de un programa. Es el segundo estudio de caso de la teoría de los
 módulos anteriores, y antes de probar nada hay que fijar, con precisión total, *qué* se va a probar.
 
+Para un tipo `[LinearOrder α]`, el certificado final es
+$$
+\forall\ell:\mathrm{List}\,\alpha,\qquad
+\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{mismos elementos y multiplicidades}}
+\ \wedge\
+\underbrace{\mathsf{Sorted}(\mathsf{qsort}(\ell))}_{\text{orden no decreciente}}.
+$$
+La dependencia del desarrollo es: terminación $\Longrightarrow$ permutación y ordenamiento
+$\Longrightarrow$ corrección.
+
 ## Dos mitades independientes
 
 Un *algoritmo de ordenamiento* toma una secuencia finita de elementos de un dominio totalmente
@@ -33,6 +43,14 @@ de ordenamiento no puede inventar, descartar ni duplicar elementos. Por ello la 
 2. **Permutación.** La salida contiene exactamente los mismos elementos que la entrada, con las
    mismas multiplicidades (es una reorganización).
 
+En forma compacta,
+$$
+\operatorname{Correcta}(f)\ :\Longleftrightarrow\
+\forall\ell,\quad \mathsf{Sorted}(f(\ell))\wedge f(\ell)\sim\ell.
+$$
+Las dos componentes son independientes: $f(\ell)=[\,]$ cumple solo la primera y $f=\mathrm{id}$
+cumple solo la segunda.
+
 <Definicion num="12.1" titulo="Función de ordenamiento" id="def-qs-spec">
 Sea $(\alpha,\leq)$ un tipo linealmente ordenado. Una función
 $f:\mathrm{List}\,\alpha\to\mathrm{List}\,\alpha$ **ordena** si para toda lista $\ell$,
@@ -40,7 +58,7 @@ $$
 f(\ell)\ \sim\ \ell \qquad\text{y}\qquad \mathsf{Sorted}\big(f(\ell)\big),
 $$
 donde $\sim$ denota «es una permutación de» y $\mathsf{Sorted}$ «está en orden no decreciente».
-El objetivo del módulo es probar que quicksort satisface ambos conyuntos.
+El objetivo del módulo es probar que quicksort satisface ambas condiciones.
 </Definicion>
 
 <Nota titulo="Ninguna mitad basta por sí sola">
@@ -61,12 +79,12 @@ ordenada cuando *cada elemento precede (o iguala) a todo elemento posterior*.
 
 <Definicion num="12.2" titulo="Ordenada" id="def-qs-sorted">
 Una lista $\ell=[a_0,a_1,\dots,a_{n-1}]$ está **ordenada** si $a_i\leq a_j$ siempre que
-$i\leq j$. De forma equivalente, escribiendo el predicado como una relación por pares,
+$i<j$. De forma equivalente,
 $$
-\mathsf{Sorted}(\ell)\ :\Longleftrightarrow\ \mathrm{Pairwise}\,(\leq)\,\ell,
+\mathsf{Sorted}(\ell)
+\ \Longleftrightarrow\ \mathrm{Pairwise}\,(\leq)\,\ell
+\ \Longleftrightarrow\ \forall i<j<n,\ a_i\leq a_j.
 $$
-es decir, para cualquier elección de un elemento anterior $a$ y uno posterior $b$ en $\ell$, se
-tiene $a\leq b$.
 </Definicion>
 
 La formulación por pares es conveniente porque se reparte limpiamente sobre la concatenación, que
@@ -82,14 +100,20 @@ def Sorted (l : List α) : Prop := l.Pairwise (· ≤ ·)
 ## «Permutación», con precisión
 
 <Definicion num="12.3" titulo="Permutación" id="def-qs-perm">
-Dos listas son **permutaciones** una de otra, escrito $\ell_1\sim\ell_2$, si una se obtiene de la
-otra reordenando. Formalmente, $\sim$ es la menor relación de equivalencia sobre listas cerrada
-bajo el intercambio de elementos adyacentes; equivalentemente, $\ell_1\sim\ell_2$ si y solo si
-cada valor aparece el mismo número de veces en $\ell_1$ que en $\ell_2$ (igualdad como
-*multiconjuntos*). La permutación es reflexiva, simétrica y transitiva, es una congruencia para
-la concatenación ($\ell_1\sim\ell_1'$ y $\ell_2\sim\ell_2'$ implican
-$\ell_1 +\!\!+\, \ell_2\sim\ell_1' +\!\!+\, \ell_2'$) e implica igualdad de pertenencia
-($a\in\ell_1\leftrightarrow a\in\ell_2$).
+Dos listas son **permutaciones** una de otra, escrito $\ell_1\sim\ell_2$, si solo difieren en
+el orden. Equivalentemente,
+$$
+\ell_1\sim\ell_2\quad\Longleftrightarrow\quad
+\forall a,\ \operatorname{count}(a,\ell_1)=\operatorname{count}(a,\ell_2).
+$$
+Se usarán reflexividad, simetría, transitividad, la congruencia para la concatenación y la
+invariancia de la pertenencia:
+$$
+\ell_1\sim\ell_1'\wedge\ell_2\sim\ell_2'
+\Rightarrow \ell_1+\!\!+\ell_2\sim\ell_1'+\!\!+\ell_2',
+\qquad
+\ell_1\sim\ell_2\Rightarrow(a\in\ell_1\leftrightarrow a\in\ell_2).
+$$
 </Definicion>
 
 Estas propiedades de clausura estándar de $\sim$ son los únicos hechos sobre permutaciones que se

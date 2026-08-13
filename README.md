@@ -1,8 +1,10 @@
 # Lean para matemáticos — de cero a experto
 
 Guía web interactiva (en español) sobre la matemática detrás del asistente de pruebas
-**Lean 4**, adaptada de la tesis de licenciatura *«Aplicación de Lean en el desarrollo de
-pruebas matemáticas»* (Universidad del Valle de Guatemala).
+**Lean 4**, adaptada de la tesis de licenciatura en Matemática Aplicada
+*«Verificación formal del teorema de completitud para la deducción natural en el cálculo
+proposicional de primer orden y verificación del algoritmo Quicksort mediante Lean»*, de
+Rudik Roberto Rompich Cotzojay (Universidad del Valle de Guatemala, 2026).
 
 - **Público:** matemáticos sin experiencia previa en Lean ni en ciencias de la computación.
 - **Contrato:** rigor completo — cada paso justificado; la numeración de definiciones y

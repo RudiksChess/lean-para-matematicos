@@ -18,11 +18,18 @@ import QuicksortVerificado from '../../../components/widgets/QuicksortVerificado
 
 # El algoritmo y su terminación
 
-Quicksort (<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />) es un algoritmo de *divide y
-vencerás*. Dada una lista no vacía, elige un elemento como **pivote** (se toma la cabeza) y
-reparte los elementos restantes en los que son $\leq$ el pivote y los que son $>$ el pivote. Cada
-parte se ordena recursivamente y las partes ordenadas se concatenan con el pivote en medio. La
-lista vacía ya está ordenada.
+Para $a:\alpha$ y $r:\mathrm{List}\,\alpha$,
+$$
+a::r:=\operatorname{cons}(a,r)=[a]+\!\!+r.
+$$
+Así, $a$ es la cabeza, $r$ la cola y $[\,]$ la lista vacía. Quicksort
+(<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />) sigue el
+esquema
+$$
+p::r\ \xrightarrow{\text{partición}}\ (\ell_{\leq},p,\ell_{>})
+\ \xrightarrow{\text{recursión}}\ (\mathsf{qsort}(\ell_{\leq}),p,\mathsf{qsort}(\ell_{>}))
+\ \xrightarrow{+\!\!+}\ \mathsf{qsort}(p::r).
+$$
 
 <Definicion num="12.4" titulo="Quicksort funcional" id="def-qs-def">
 Sobre un tipo linealmente ordenado $\alpha$, se define
@@ -37,18 +44,24 @@ $$
 \qquad
 \ell_{>} = \mathsf{filter}\,(\lambda x.\,\neg(x\leq p))\,(r).
 $$
-Aquí $p$ es el pivote, $::$ es «cons» (anteponer) y $+\!\!+$ es la concatenación. Nótese que
-$\ell_{>}$ recoge exactamente los elementos que fallan la prueba $x\leq p$, es decir, los que
-cumplen $p < x$.
+Aquí $p$ es el pivote y $+\!\!+$ es la concatenación. Por linealidad,
+$$
+x\in\ell_{\leq}\Longleftrightarrow x\in r\wedge x\leq p,
+\qquad
+x\in\ell_{>}\Longleftrightarrow x\in r\wedge\neg(x\leq p)
+\Longleftrightarrow x\in r\wedge p<x.
+$$
 </Definicion>
 
-El hecho estructural clave, el que impulsará la prueba de ordenamiento, es que *todo lo que queda
-a la izquierda del pivote es $\leq p$ y todo lo que queda a su derecha es $>p$*. Desplegar la
-recursión sobre una entrada concreta produce un árbol binario: cada nodo lleva su pivote, el hijo
-izquierdo trata los elementos $\leq$ el pivote y el derecho los elementos $>$ el pivote. Leer las
-hojas y los pivotes en orden (subárbol izquierdo, pivote, subárbol derecho) produce la salida
-ordenada. Para $[3,1,2,5,4,9]$ el pivote raíz es $3$; la mitad izquierda $[1,2]$ recurre con
-pivote $1$, la derecha $[5,4,9]$ con pivote $5$, y el recorrido en orden da $1,2,3,4,5,9$.
+La separación usada en la prueba es
+$$
+\forall a\in\ell_{\leq},\ a\leq p,
+\qquad
+\forall b\in\ell_{>},\ p<b.
+$$
+Desplegar la recursión produce un árbol binario: cada nodo es un pivote, sus ramas satisfacen
+$\text{izquierda}\leq p<\text{derecha}$ y el recorrido *inorder* devuelve la salida. En
+$[3,1,2,5,4,9]$ se obtiene $([1,2],3,[5,4,9])$, y finalmente $[1,2,3,4,5,9]$.
 
 ## Explóralo tú mismo
 
@@ -60,11 +73,11 @@ recursiva es estrictamente más corta, y el recorrido en orden está ordenado.
 
 ## Lean: la definición y sus obligaciones
 
-El texto de Lean siguiente, de
+La traducción a Lean es directa: `[LinearOrder α]` expresa el orden lineal; `decide (x ≤ p) =
+true` decide la mitad izquierda; `! decide (x ≤ p) = true`, la complementaria; y
+`List.filter` implementa el filtrado. El texto siguiente, de
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean),
-es la definición literal. La prueba booleana `decide (x ≤ p)` convierte la proposición decidible
-$x\leq p$ en un `Bool` para que pueda dirigir `List.filter`; su negación `! decide (x ≤ p)`
-selecciona la mitad complementaria.
+es la definición literal.
 
 ```lean
 def quicksort : List α → List α
@@ -78,13 +91,14 @@ def quicksort : List α → List α
     all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
 ```
 
-Las dos líneas finales no son decoración. Quicksort no recurre sobre un subtérmino estructural:
-las mitades se *computan* por filtrado, no se obtienen por ajuste de patrones. Como se vio en el
-módulo sobre el CIC, una definición que no sigue la estructura de un
-<Glosa termino="Tipo inductivo">tipo inductivo</Glosa> no es estructuralmente recursiva y exige
-una justificación de terminación frente al <Glosa termino="Recursor (eliminador)">recursor</Glosa>
-bien fundamentado; antes de poder siquiera hablar de $\mathsf{qsort}$ como función total, hay que
-probar que la recursión termina. Aquí la medida es la *longitud* del argumento.
+Las dos líneas finales justifican una recursión que no es estructural: las mitades se calculan
+mediante `filter`. La medida bien fundamentada es
+$$
+\mu(\ell):=|\ell|,
+\qquad
+|\mathsf{filter}(q)(r)|\leq|r|<|p::r|=|r|+1.
+$$
+Por ello ambas llamadas decrecen estrictamente.
 
 <Lema num="12.5" titulo="El filtrado no aumenta la longitud" id="lem-qs-filter-le">
 Para todo predicado $q$ y lista $\ell$, $\ |\mathsf{filter}(q)(\ell)|\leq|\ell|$.
@@ -115,32 +129,27 @@ modo que $\mathsf{qsort}$ es una función total.
 </Proposicion>
 
 <Demostracion>
-**A probar:** cada argumento recursivo de $\mathsf{qsort}(p::r)$ es una lista estrictamente más
-corta que $p::r$.
-
-1. Los dos argumentos recursivos son $\ell_{\leq}=\mathsf{filter}(\cdot\leq p)(r)$ y
-   $\ell_{>}=\mathsf{filter}(\neg(\cdot\leq p))(r)$.
-2. Por el <Ref a="lem-qs-filter-le" texto="Lema 12.5" />, $|\ell_{\leq}|\leq|r|$ y
-   $|\ell_{>}|\leq|r|$.
-3. Como $|p::r|=|r|+1$, se sigue
-   $$
-   |\ell_{\leq}|\leq|r| < |p::r| \qquad\text{y}\qquad |\ell_{>}|\leq|r| < |p::r|.
-   $$
-
-Ambos argumentos son, pues, estrictamente menores en la medida
-$|\cdot|:\mathrm{List}\,\alpha\to\mathbb{N}$. Esto justifica la
-<Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa> y hace de
-$\mathsf{qsort}$ una función total.
+Por la medida $\mu(\ell):=|\ell|$, los argumentos recursivos son
+$\ell_{\leq}=\mathsf{filter}(\lambda x.\,x\leq p)(r)$ y
+$\ell_{>}=\mathsf{filter}(\lambda x.\,\neg(x\leq p))(r)$. Por el
+<Ref a="lem-qs-filter-le" texto="Lema 12.5" />,
+$$
+\mu(\ell_{\leq})\leq|r|<|r|+1=\mu(p::r),
+\qquad
+\mu(\ell_{>})\leq|r|<|r|+1=\mu(p::r).
+$$
+La buena fundación de $(\mathbb N,<)$ garantiza la terminación y, por tanto, que
+$\mathsf{qsort}$ es total.
 </Demostracion>
 
 ## Lean: descargar las obligaciones de terminación
 
-Tras `termination_by l => l.length`, Lean pide probar que cada argumento recursivo es menor en el
-orden bien fundamentado. La táctica `simp_wf` reduce cada meta a
-$|\mathsf{filter}(q)(r)|\leq|r|$, cerrada por `length_filter_le` (el
-<Ref a="lem-qs-filter-le" texto="Lema 12.5" />); el `le_of_eq (by simp)` final absorbe una
-reescritura contable de la longitud (el `attach` interno, usado para recordar que los elementos
-filtrados provienen de $r$, satisface `|r.attach| = |r|`).
+La anotación `termination_by l => l.length` genera, para cada mitad $L$, la obligación
+$|L|<|p::r|$. Tras `simp_wf`, queda la cadena
+$$
+L=\mathsf{filter}(q)(r)\quad\Longrightarrow\quad
+\underbrace{|L|\leq|r|}_{\texttt{length\_filter\_le}}<|r|+1=|p::r|.
+$$
 
 ```lean
   decreasing_by
