@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import exported from '../src/data/explorador/generated/proofs.json';
 import { PILOTOS } from '../src/data/explorador/pilotos';
+import { CHAPTERS, theoremLabel, caseLabel } from '../src/lib/explorador/menu';
 
 describe('mapeo editorial del explorador', () => {
+  it('mantiene los numerales de la tesis y distingue obligaciones de casos', () => {
+    expect(CHAPTERS.map(chapter => chapter.number)).toEqual([11, 12]);
+    expect(theoremLabel('weakening')).toBe('Lema 11.8: debilitamiento');
+    expect(theoremLabel('quicksort_perm')).toBe('Teorema 12.8: permutación');
+    expect(caseLabel('weakening.classical')).toBe('7. Reducción al absurdo');
+    expect(caseLabel('quicksort_perm.decrease-small')).toMatch(/^Lean ·/);
+  });
   it('cubre cada transición SubVerso una vez y no inventa IDs', () => {
     for (const proof of exported.proofs) {
       const pilot = PILOTOS.find((candidate) => candidate.id === proof.id);

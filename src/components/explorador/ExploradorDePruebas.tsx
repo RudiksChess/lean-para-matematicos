@@ -4,6 +4,7 @@ import { Mate } from '../widgets/Mate';
 import sources from '../../data/explorador/generated/sources.json';
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
+import { CHAPTERS, theoremLabel, caseLabel, stepLabel } from '../../lib/explorador/menu';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -148,7 +149,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
     }
     const branchStep = window.document.querySelector<HTMLElement>('.ep-branch button.is-active');
     const branchPanel = branchStep?.closest<HTMLElement>('.ep-branches');
-    if (branchStep && branchPanel) branchPanel.scrollTop = Math.max(0, branchStep.offsetTop - branchPanel.offsetTop - branchPanel.clientHeight / 3);
+    if (branchStep && branchPanel) branchPanel.scrollTop = stepIndex === 0 ? 0 : Math.max(0, branchStep.offsetTop - branchPanel.offsetTop - branchPanel.clientHeight / 3);
   }, [proof?.id, step?.id, tab]);
 
   const branches = useMemo(() => [...new Set(steps.map((candidate) => candidate.branch))], [steps]);
@@ -172,18 +173,33 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
   return (
     <section className="ep-shell" style={{ '--ep-left': `${leftWidth}fr`, '--ep-middle': `${middleWidth}fr`, '--ep-code': `${codeWidth}fr` } as CSSProperties}>
       <header className="ep-header">
-        <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{pilot?.title ?? proof.declaration}</h1></div>
+        <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{theoremLabel(proof.id)}</h1></div>
         <label>Prueba <select value={proof.id} onChange={(event) => { const next = proofs.find((candidate) => candidate.id === event.target.value); setProofId(event.target.value); setStepIndex(0); if (next?.steps[0]) history.pushState(null, '', stepFragment(next.id, next.steps[0].id)); }}>
-          {proofs.map((candidate) => <option key={candidate.id} value={candidate.id}>{pilotFor(candidate.id)?.title ?? candidate.declaration}</option>)}
+          {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`Capítulo ${chapter.number} · ${chapter.title}`}>
+            {proofs.filter(candidate => candidate.id === chapter.proofId).map(candidate => <option key={candidate.id} value={candidate.id}>{theoremLabel(candidate.id)}</option>)}
+          </optgroup>)}
         </select></label>
       </header>
       <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Ramas' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
       <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">✓ Prueba completa verificada por Lean</span><span className="ep-local-status">{step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
       <div className={`ep-grid ep-tab-${tab}`}>
         <aside className="ep-panel ep-branches">
-          <h2>Ramas reales</h2>
-          <p className="ep-muted">{branches.length} rama{branches.length === 1 ? '' : 's'} exportada{branches.length === 1 ? '' : 's'}</p>
-          {branches.map((branch) => <section className="ep-branch" key={branch}><h3>{branch}</h3>{steps.map((candidate, index) => candidate.branch === branch && <button key={candidate.id} className={index === stepIndex ? 'is-active' : ''} onClick={() => selectStep(index)}><span>{candidate.label}</span><small>{candidate.kind === 'closure' ? 'cierre de rama' : candidate.kind === 'case' ? 'caso' : 'continuación'}</small></button>)}</section>)}
+          <nav className="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
+            <h2>Índice de la tesis</h2>
+            {CHAPTERS.map(chapter => <div key={chapter.number}>
+              <p>Capítulo {chapter.number} · {chapter.title}</p>
+              <a href={`/explorador/${pilotFor(chapter.proofId)!.route}`} aria-current={proof.id === chapter.proofId ? 'page' : undefined}>{theoremLabel(chapter.proofId)}</a>
+            </div>)}
+          </nav>
+          <h2 className="ep-cases-heading">Casos de la demostración</h2>
+          {branches.map(branch => <section className="ep-branch" key={branch}>
+            <h3>{caseLabel(branch)}</h3>
+            <ol>{steps.map((candidate, index) => candidate.branch === branch && <li key={candidate.id}>
+              <button className={index === stepIndex ? 'is-active' : ''} aria-current={index === stepIndex ? 'step' : undefined} title={candidate.label} onClick={() => selectStep(index)}>
+                <span>{stepLabel(proof.id, candidate)}</span><small>Paso {index + 1}{candidate.kind === 'closure' ? ' · cierre del caso' : ''}</small>
+              </button>
+            </li>)}</ol>
+          </section>)}
           {pilot && <footer className="ep-references">
             <p>{pilot.summary}</p>
             <a href={pilot.id === 'weakening' ? '/modulos/07-completitud/04-estructurales' : '/modulos/08-quicksort/03-permutacion'}>{pilot.thesis.label}</a>
