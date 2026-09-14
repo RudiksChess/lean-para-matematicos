@@ -24,8 +24,14 @@ $$
 \mathsf{filter}(q)(\ell)+\!\!+\mathsf{filter}(\neg q)(\ell)\sim\ell.
 $$
 
+<Nota titulo="Explorador de la derivación formal">
+El recorrido interactivo de la derivación de permutación usa estados exportados del desarrollo
+Lean; es una ayuda de lectura, no una nueva comprobación en el navegador.
+[Abrir el explorador de permutación de quicksort](/explorador/permutacion-quicksort).
+</Nota>
+
 <Lema num="12.7" titulo="La partición por filtro es una permutación" id="lem-qs-filter-perm">
-Para toda prueba booleana $q$ y lista $\ell$,
+Para todo predicado booleano $q : \alpha \to \mathsf{Bool}$ y lista $\ell$,
 $$
 \mathsf{filter}(q)(\ell)\ +\!\!+\ \mathsf{filter}(\lambda x.\,\neg q\,x)(\ell)\ \ \sim\ \ \ell.
 $$
@@ -113,32 +119,64 @@ la prueba del filtro da las cotas contra el pivote.
 
 La prueba en
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean)
-sigue la matemática línea por línea. Los dos `have` son las hipótesis de inducción (llamadas
-recursivas sobre las mitades más cortas); `ih1.append (ih2.cons p)` es el paso de congruencia;
-`perm_middle` lleva el pivote al frente; y `filter_append_perm` es el
+sigue la matemática línea por línea. Las cotas `hSmallLt` y `hLargeLt` justifican las instancias
+recursivas; `ihSmall.append hRight` es la congruencia de la concatenación; `List.perm_middle`
+lleva el pivote al frente; y `filter_partition_perm` es el
 <Ref a="lem-qs-filter-perm" texto="Lema 12.7" />.
 
 ```lean
 theorem quicksort_perm : ∀ l : List α, quicksort l ~ l
-  | [] => by simp
+  | [] => by
+      -- A probar: quicksort [] ~ []. Reescritura y reflexividad.
+      simpa only [quicksort_nil] using (List.Perm.refl ([] : List α))
   | p :: rest => by
+      -- A probar: quicksort (p :: rest) ~ p :: rest.
+      -- Método: inducción por longitud; las particiones son menores.
+      let small := rest.filter (fun x => decide (x ≤ p))
+      let large := rest.filter (fun x => ! decide (x ≤ p))
+      have hSmallLt : small.length < (p :: rest).length :=
+        filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
+      have hLargeLt : large.length < (p :: rest).length :=
+        filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
+      -- Las cotas anteriores legitiman estas dos instancias inductivas.
+      have ihSmall : quicksort small ~ small := quicksort_perm small
+      have ihLarge : quicksort large ~ large := quicksort_perm large
+      have hPartition : small ++ large ~ rest :=
+        filter_partition_perm (fun x => decide (x ≤ p)) rest
+      -- 1. Añadir el mismo pivote conserva la permutación derecha.
+      have hRight : p :: quicksort large ~ p :: large := ihLarge.cons p
+      -- 2. Concatenar las dos permutaciones conserva ambas listas.
+      have hAppend : quicksort small ++ (p :: quicksort large)
+          ~ small ++ (p :: large) := ihSmall.append hRight
+      -- 3. perm_middle desplaza el pivote al principio.
+      have hPivot : small ++ (p :: large) ~ p :: (small ++ large) :=
+        List.perm_middle
+      -- 4. La congruencia de :: se aplica a la partición anterior.
+      have hCons : p :: (small ++ large) ~ p :: rest := hPartition.cons p
+      -- Reescritura de quicksort, seguida de las tres permutaciones.
       rw [quicksort_cons]
-      -- las llamadas recursivas permutan las dos mitades de la partición
-      have ih1 : quicksort (rest.filter (fun x => decide (x ≤ p)))
-            ~ rest.filter (fun x => decide (x ≤ p)) := quicksort_perm _
-      have ih2 : quicksort (rest.filter (fun x => ! decide (x ≤ p)))
-            ~ rest.filter (fun x => ! decide (x ≤ p)) := quicksort_perm _
-      -- pegar las mitades en torno al pivote y recombinar los dos filtros
-      refine (ih1.append (ih2.cons p)).trans ?_
-      refine (perm_middle).trans ?_
-      exact (filter_append_perm (fun x => decide (x ≤ p)) rest).cons p
+      change quicksort small ++ (p :: quicksort large) ~ p :: rest
+      calc
+        quicksort small ++ (p :: quicksort large)
+            ~ small ++ (p :: large) := hAppend
+        _ ~ p :: (small ++ large) := hPivot
+        _ ~ p :: rest := hCons
   termination_by l => l.length
   decreasing_by
-    all_goals simp_wf
-    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+    · exact hSmallLt
+    · exact hLargeLt
 
-theorem mem_quicksort {a : α} {l : List α} : a ∈ quicksort l ↔ a ∈ l :=
-  (quicksort_perm l).mem_iff
+/-- La pertenencia es invariante bajo la permutación ya demostrada. -/
+theorem mem_quicksort {a : α} {l : List α} : a ∈ quicksort l ↔ a ∈ l := by
+  -- A probar: las dos direcciones de la equivalencia de pertenencia.
+  -- Método: aplicar mem_iff a quicksort_perm, sin nueva inducción.
+  have hPerm : quicksort l ~ l := quicksort_perm l
+  have hMembership : a ∈ quicksort l ↔ a ∈ l := hPerm.mem_iff
+  constructor
+  · intro hInOutput
+    exact hMembership.mp hInOutput
+  · intro hInInput
+    exact hMembership.mpr hInInput
 ```
 
 <Nota titulo="La inducción sigue a la recursión">

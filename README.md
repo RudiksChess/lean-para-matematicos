@@ -26,6 +26,12 @@ completitud y la corrección de Quicksort.
 - Laboratorios interactivos para reducción β, tablas de verdad, árboles de tipado, deducción
   natural, Kalmár, Lean y Quicksort.
 - Referencias cruzadas verificadas automáticamente entre definiciones, lemas y teoremas.
+- Un [explorador de pruebas](https://lean-para-matematicos.vercel.app/explorador) para
+  debilitamiento y permutación de Quicksort: argumento escrito, código original y estados
+  extraídos de Lean, con enlaces por paso y navegación por ramas.
+
+El explorador muestra estados precalculados; no ejecuta Lean en el navegador. Los laboratorios
+son simulaciones educativas independientes y se identifican como tales.
 
 La guía conserva la numeración de la tesis para que cada resultado pueda contrastarse con el
 documento original.
@@ -61,6 +67,9 @@ Comandos disponibles:
 | `npm run preview` | Sirve localmente el resultado de producción. |
 | `npm run test:run` | Ejecuta una vez la suite de Vitest. |
 | `npm test` | Ejecuta Vitest en modo interactivo. |
+| `npm run check` | Comprueba Astro y TypeScript. |
+| `npm run test:e2e` | Comprueba escritorio y móvil con Playwright (requiere Chromium). |
+| `npm run explorer:verify` | Valida estados, fuentes fijadas y correspondencias editoriales. |
 
 ## Estructura del repositorio
 
@@ -79,6 +88,12 @@ scripts/               verificación de referencias internas
 `npm run build` constituye la comprobación integral del repositorio: ejecuta Vitest, revisa la
 integridad de las referencias internas y construye todas las páginas estáticas con Astro. El mismo
 comando se ejecuta en GitHub Actions para cada pull request y cada cambio en `main`.
+
+CI comprueba además las fuentes Lean públicas fijadas y la navegación en Chromium.
+Los artefactos se generan en `lean_execution`, no durante el despliegue de Vercel.
+El procedimiento de actualización y publicación está en
+[docs/explorer-development.md](docs/explorer-development.md); la auditoría de las 52 lecciones,
+en [docs/content-audit.md](docs/content-audit.md).
 
 El sitio se despliega en Vercel desde `main`. La URL canónica está configurada en
 [`astro.config.mjs`](astro.config.mjs).

@@ -65,9 +65,9 @@ $[3,1,2,5,4,9]$ se obtiene $([1,2],3,[5,4,9])$, y finalmente $[1,2,3,4,5,9]$.
 
 ## Explóralo tú mismo
 
-El widget despliega el árbol de recursión de cualquier entrada y comprueba en cada nodo los tres
-invariantes del desarrollo: la partición separa ($\ell_{\leq}\leq p < \ell_{>}$), cada llamada
-recursiva es estrictamente más corta, y el recorrido en orden está ordenado.
+El widget despliega el árbol de recursión de entradas numéricas pequeñas y comprueba localmente
+los tres invariantes en ese ejemplo. Es una visualización JavaScript; no ejecuta Lean ni demuestra
+el teorema universal de esta página.
 
 <QuicksortVerificado client:visible />
 
@@ -87,8 +87,18 @@ def quicksort : List α → List α
         ++ p :: quicksort (rest.filter (fun x => ! decide (x ≤ p)))
   termination_by l => l.length
   decreasing_by
-    all_goals simp_wf
-    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+    -- Cada meta compara una partición con p :: rest, no con rest.
+    -- Lean añade pruebas de pertenencia con attach; se eliminan de las listas.
+    · rw [List.unattach_filter (l := rest.attach)
+          (f := fun x => decide (x.val ≤ p))
+          (g := fun x => decide (x ≤ p)) (hf := fun _ _ => rfl),
+          List.unattach_attach]
+      exact filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
+    · rw [List.unattach_filter (l := rest.attach)
+          (f := fun x => ! decide (x.val ≤ p))
+          (g := fun x => ! decide (x ≤ p)) (hf := fun _ _ => rfl),
+          List.unattach_attach]
+      exact filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
 ```
 
 Las dos líneas finales justifican una recursión que no es estructural: las mitades se calculan
@@ -148,7 +158,9 @@ $\mathsf{qsort}$ es total.
 ## Lean: descargar las obligaciones de terminación
 
 La anotación `termination_by l => l.length` genera, para cada mitad $L$, la obligación
-$|L|<|p::r|$. Tras `simp_wf`, queda la cadena
+$|L|<|p::r|$. La fuente actual deshace explícitamente las listas `attach` que Lean usa al
+elaborar la recursión bien fundamentada; después aplica el lema auxiliar
+`filter_length_lt_cons` a la cadena
 $$
 L=\mathsf{filter}(q)(r)\quad\Longrightarrow\quad
 \underbrace{|L|\leq|r|}_{\texttt{length\_filter\_le}}<|r|+1=|p::r|.
@@ -156,8 +168,16 @@ $$
 
 ```lean
   decreasing_by
-    all_goals simp_wf
-    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+    · rw [List.unattach_filter (l := rest.attach)
+          (f := fun x => decide (x.val ≤ p))
+          (g := fun x => decide (x ≤ p)) (hf := fun _ _ => rfl),
+          List.unattach_attach]
+      exact filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
+    · rw [List.unattach_filter (l := rest.attach)
+          (f := fun x => ! decide (x.val ≤ p))
+          (g := fun x => ! decide (x ≤ p)) (hf := fun _ _ => rfl),
+          List.unattach_attach]
+      exact filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
 ```
 
 <Nota titulo="Las ecuaciones no son definicionales">
@@ -168,8 +188,11 @@ páginas siguientes. También de
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
 
 ```lean
-@[simp] theorem quicksort_nil : quicksort ([] : List α) = [] := by rw [quicksort]
+@[simp] theorem quicksort_nil : quicksort ([] : List α) = [] := by
+  -- A probar: la ecuación del caso vacío. Se despliega quicksort.
+  rw [quicksort]
 
+/-- Ecuación de reescritura para la lista no vacía. -/
 theorem quicksort_cons (p : α) (rest : List α) :
     quicksort (p :: rest) =
       quicksort (rest.filter (fun x => decide (x ≤ p)))

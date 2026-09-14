@@ -1,12 +1,11 @@
 /**
- * LaboratorioLean — un Lean en miniatura: escribe una expresión y ve
- * (a) su tipo inferido CON la derivación paso a paso (#check),
- * (b) su valor (#eval), y (c) errores en español que espejan los de Lean.
- * Es el ciclo real del asistente: elaborar → verificar tipos → reducir.
+ * LaboratorioLean — un intérprete didáctico de un subconjunto inspirado en
+ * Lean. No es el elaborador ni el núcleo de Lean; sus rótulos #check/#eval
+ * nombran las operaciones análogas que el widget reproduce localmente.
  */
 import { useMemo, useState } from 'react';
 import { parsearExpr, ErrorDeParseo } from '../../lib/lean/parser';
-import { tipoALatex, tipoATexto } from '../../lib/lean/sintaxis';
+import { tipoATexto } from '../../lib/lean/sintaxis';
 import { type Derivacion, inferir, ErrorDeTipo } from '../../lib/lean/tipado';
 import { evaluar, mostrarEval, ErrorDeEvaluacion } from '../../lib/lean/evaluador';
 import { Mate } from './Mate';
@@ -107,8 +106,8 @@ export default function LaboratorioLean({
     <div className="my-6 rounded-md border border-gray-300 p-4 font-sans text-sm dark:border-gray-600">
       <p className="mb-1 font-bold">Laboratorio Lean</p>
       <p className="mb-3 text-xs text-gray-500">
-        Un Lean en miniatura: cada expresión pasa por el mismo ciclo que en el asistente real,
-        primero el tipo (#check), después el valor (#eval).
+        Subconjunto didáctico inspirado en Lean: este intérprete local infiere un tipo y, si
+        procede, reduce la expresión. No sustituye al elaborador ni al núcleo de Lean.
       </p>
 
       <div className="mb-2 flex flex-wrap gap-2 text-xs">

@@ -73,11 +73,9 @@ todos en pasos ya señalados en las páginas anteriores.
 - `Quot.sound` proviene de las estructuras de cociente de Mathlib (conjuntos, listas), no de un
   paso clásico del propio argumento.
 
-Es decir, los tres axiomas marcan exactamente los puntos donde el contenido clásico de un teorema
-clásico se hace explícito; no hay clasicidad oculta en ningún otro lugar. Este es el certificado
-formal de que el
-<Ref a="teo-adecuacion" texto="Teorema 11.22" pagina="/modulos/07-completitud/07-completitud" />
-es exactamente lo que afirma ser.
+Es decir, los tres axiomas hacen explícitas dependencias clásicas del resultado. La salida no
+enumera todos los lemas, no revisa que el enunciado exprese la intención matemática y no verifica
+el núcleo; esos límites son parte de interpretar honestamente la auditoría.
 
 ## Validación cruzada con la biblioteca Foundation
 
@@ -110,7 +108,8 @@ def tr : Formula → F
 | .neg p    => (∼ (tr p))
 | .impl p q => (∼ (tr p)) ⋎ (tr q)
 
-abbrev Sat (v : Valuation) (ψ : F) : Prop := v ⊧ ψ
+abbrev Sat (v : Valuation) (ψ : F) : Prop :=
+  v ⊧ ψ
 ```
 
 ### El lema puente
@@ -143,13 +142,46 @@ toda $v$ y toda fórmula de superficie $\varphi$. Por inducción estructural sob
    $$
 </Demostracion>
 
+El lema que sigue pertenece a [`BridgeLemma.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/BridgeLemma.lean):
+
 ```lean
 theorem eval_tr (v : Valuation) : ∀ φ : Formula, eval v φ ↔ Sat v (tr φ) := by
+  -- A probar: equivalencia de ambas semánticas. Método: inducción sobre φ.
   intro φ
   induction φ with
-  | atom s => simp [eval, tr, Sat]
-  | neg p ih => simp [eval, tr, Sat, ih]
-  | impl p q ihp ihq => simp [eval, tr, Sat, ihp, ihq]; tauto
+  | atom s =>
+      -- Ambas semánticas interpretan el átomo s como v s.
+      simp only [eval, tr, Sat, LO.Propositional.NNFormula.models_atom]
+  | neg p ih =>
+      have hNeg : Sat v (tr (~p)) ↔ ¬ Sat v (tr p) := by
+        simp only [tr, Sat, LO.Semantics.Not.models_not]
+      change (¬ eval v p) ↔ Sat v (tr (~p))
+      rw [hNeg]
+      constructor
+      · intro hNotEval hSat
+        exact hNotEval (ih.mpr hSat)
+      · intro hNotSat hEval
+        exact hNotSat (ih.mp hEval)
+  | impl p q ihp ihq =>
+      have hImp : Sat v (tr (p ⟶ q)) ↔ (¬ Sat v (tr p) ∨ Sat v (tr q)) := by
+        simp only [tr, Sat, LO.Semantics.Or.models_or, LO.Semantics.Not.models_not]
+      change (eval v p → eval v q) ↔ Sat v (tr (p ⟶ q))
+      rw [hImp]
+      constructor
+      · intro hEvalImp
+        -- Tercero excluido metateórico para construir la disyunción.
+        by_cases hP : eval v p
+        · have hQ : eval v q := hEvalImp hP
+          exact Or.inr (ihq.mp hQ)
+        · have hNotSat : ¬ Sat v (tr p) := by
+            intro hSat
+            exact hP (ihp.mpr hSat)
+          exact Or.inl hNotSat
+      · intro hCases hP
+        rcases hCases with hNotP | hQ
+        · have hSatP : Sat v (tr p) := ihp.mp hP
+          exact False.elim (hNotP hSatP)
+        · exact ihq.mpr hQ
 ```
 
 ### Importación de la completitud de Foundation
@@ -164,11 +196,17 @@ adecuación. Extracto de
 ```lean
 theorem provable_tr_of_tautology (φ : Formula) :
     IsTautology φ → Provable (∅ : Theory) (tr φ) := by
+  -- A probar: derivabilidad en Foundation, no en el cálculo ND.
+  -- Método: preservación semántica y completitud de Foundation.
   intro hTaut
-  apply LO.Propositional.ClassicalSemantics.completeness!
+  -- La completitud de Foundation exige consecuencia semántica desde la teoría vacía.
+  apply LO.Propositional.Boolean.completeness!
   intro v hvT
-  have : eval v φ := hTaut v
-  exact (eval_tr v φ).1 this
+  -- hvT expresa satisfacción de la teoría vacía; hTaut vale sin usarla.
+  have hEval : eval v φ := hTaut v
+  have hBridge : eval v φ ↔ Sat v (tr φ) := eval_tr v φ
+  have hSat : Sat v (tr φ) := hBridge.mp hEval
+  exact hSat
 ```
 
 ## Reproducir la auditoría
@@ -191,12 +229,14 @@ $$
 La corrección es una inducción sobre reglas rutinaria; la completitud es el argumento de Kalmár
 llevado a cabo enteramente con las propias reglas de inferencia del sistema, mediante una
 construcción por valuación y un paso finito de descarga de átomos impulsado por un análisis por
-casos clásico derivado. La auditoría de axiomas certifica que la demostración está libre de
-lagunas admitidas y de toda regla de completitud postulada.
+casos clásico derivado. La auditoría de axiomas da evidencia reproducible de ausencia de
+`sorryAx` y de una regla de completitud postulada en el grafo de dependencias; no reemplaza la
+revisión humana del enunciado ni la confianza asumida en el núcleo.
 
-Conceptualmente, el desarrollo realiza el lema de Stansifer («la completitud como un programa»)
-<Cita clave="Stansifer2001" /> en el marco de la deducción natural: la demostración del lema de
-Kalmár es un procedimiento efectivo que, dada la tabla de verdad de $\varphi$, ensambla una
-derivación concreta, que el paso de descarga pliega luego en una derivación a partir del contexto
-vacío. La validación cruzada con Foundation refuerza la confianza en que la semántica de
-superficie es la pretendida.
+Conceptualmente, el desarrollo adapta la intuición de Stansifer («la completitud como un
+programa») <Cita clave="Stansifer2001" /> al marco de la deducción natural: el argumento de
+Kalmár construye derivaciones por valuación y la descarga las pliega en una derivación desde el
+contexto vacío. En esta formalización, las valuaciones son funciones a `Prop` y las definiciones
+de literales son `noncomputable`; esa descripción matemática no equivale a prometer una ejecución
+con `#eval`. La validación cruzada con Foundation aporta evidencia adicional sobre la semántica de
+superficie.

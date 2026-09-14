@@ -54,11 +54,17 @@ Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execut
 def Bot : Formula := ~(.atom "⊥" ⟶ .atom "⊥")
 
 theorem eval_Bot (v : Valuation) : eval v Bot ↔ False := by
+  -- A probar: las dos implicaciones de eval v Bot ↔ False.
+  -- Método: desplegar la semántica y aplicar la identidad P → P.
+  have hIdentity : v "⊥" → v "⊥" := by
+    intro hAtom
+    exact hAtom
   constructor
   · intro h
-    have hp : eval v (.atom "⊥" ⟶ .atom "⊥") := by intro hP; exact hP
-    exact h hp
-  · intro h; exact False.elim h
+    have hNotIdentity : ¬ (v "⊥" → v "⊥") := h
+    exact hNotIdentity hIdentity
+  · intro hFalse
+    exact False.elim hFalse
 ```
 
 ## Matemática: las reglas
@@ -110,6 +116,7 @@ inductive ND : Set Formula → Formula → Prop
 | negI {Γ φ} : ND (insert φ Γ) Bot → ND Γ (~φ)
 | negE {Γ φ} : ND Γ (~φ) → ND Γ φ → ND Γ Bot
 | botE {Γ φ} : ND Γ Bot → ND Γ φ
+/-- Classical reductio: from Γ,¬φ ⊢ ⊥ infer Γ ⊢ φ. -/
 | classical {Γ φ} : ND (insert (~φ) Γ) Bot → ND Γ φ
 ```
 

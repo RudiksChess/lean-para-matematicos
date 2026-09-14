@@ -1,8 +1,7 @@
 /**
- * QuicksortVerificado — el árbol de recursión de quicksort, revelado nivel
- * a nivel, mostrando en cada nodo los tres ingredientes de la corrección:
- * la medida que decrece (terminación), Perm (permutación) y las cotas de
- * separación que ensamblan Sorted en la concatenación.
+ * QuicksortVerificado — visualización JavaScript de ejemplos numéricos. Los
+ * indicadores son comprobaciones locales de esta ejecución, no certificados
+ * de Lean ni sustitutos del teorema general formalizado.
  */
 import { useMemo, useState } from 'react';
 import {
@@ -109,10 +108,10 @@ export default function QuicksortVerificado() {
 
   return (
     <div className="my-6 rounded-md border border-gray-300 p-4 font-sans text-sm dark:border-gray-600">
-      <p className="mb-1 font-bold">Quicksort verificado, paso a paso</p>
+      <p className="mb-1 font-bold">Quicksort: ejemplo paso a paso</p>
       <p className="mb-3 text-xs text-gray-500">
-        Los tres ingredientes de la corrección (terminación, permutación, cotas de separación)
-        comprobados en cada nodo del árbol de recursión.
+        Visualización JavaScript acotada a números: comprueba esta ejecución concreta. La prueba
+        formal general está en <code>Thesis.Sort.Quicksort</code>, no en este widget.
       </p>
       <div className="mb-3 flex gap-2">
         <input
@@ -158,8 +157,8 @@ export default function QuicksortVerificado() {
             </span>
             <span className="ml-auto text-xs font-semibold text-green-700 dark:text-green-400">
               {estaOrdenada(analisis.arbol.salida) && esPermutacion(analisis.xs, analisis.arbol.salida)
-                ? '✓ Perm ∧ Sorted: la especificación completa se cumple'
-                : '✗ ¡la especificación falla!'}
+                ? '✓ Este ejemplo satisface Perm ∧ Sorted'
+                : '✗ Este ejemplo no satisface la comprobación local'}
             </span>
           </div>
         </>

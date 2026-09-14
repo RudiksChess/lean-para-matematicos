@@ -1,8 +1,7 @@
 /**
- * VisorDeMetas — el infoview de Lean simulado: para un guion táctico
- * curado, muestra el estado de la meta (hipótesis y objetivo) tras cada
- * táctica, junto al término que la secuencia va construyendo. El punto:
- * las tácticas no son magia; CONSTRUYEN el término-prueba.
+ * VisorDeMetas — una reconstrucción pedagógica y estática del infoview de
+ * Lean. Para un guion táctico curado muestra estados ya descritos en los
+ * datos locales; no abre Lean ni ejecuta tácticas.
  */
 import { useMemo, useState } from 'react';
 import { GUIONES } from '../../lib/lean/guiones';
@@ -16,6 +15,10 @@ export default function VisorDeMetas() {
   return (
     <div className="my-6 rounded-md border border-gray-300 p-4 font-sans text-sm dark:border-gray-600">
       <p className="mb-2 font-bold">Visor de metas (el «infoview» de Lean)</p>
+      <p className="mb-3 text-xs text-gray-500">
+        Simulación didáctica de guiones curados: los estados se muestran aquí, pero Lean no se
+        ejecuta en el navegador. La comprobación formal ocurre al compilar el archivo Lean.
+      </p>
       <select
         value={id}
         onChange={(e) => {

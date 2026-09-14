@@ -1,0 +1,208 @@
+import { useEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
+import { Mate } from '../widgets/Mate';
+import sources from '../../data/explorador/generated/sources.json';
+import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
+import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
+
+type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
+
+function presentationRole(step: ProofStep): string {
+  if (/^(intro|change|let\s)/.test(step.sourceText)) return 'Operación administrativa de Lean';
+  if (/^exact\s/.test(step.sourceText)) return 'Construcción Lean de cierre local';
+  return 'Paso matemático de la demostración';
+}
+
+function NotationLegend({ proofId }: { proofId: string }) {
+  return proofId === 'weakening' ? (
+    <aside className="ep-notation" aria-label="Notación de la demostración">
+      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ.</span>
+    </aside>
+  ) : (
+    <aside className="ep-notation" aria-label="Notación de la demostración">
+      <strong>Notación</strong><span><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>rest</code>, L = <code>small</code>, R = <code>large</code>; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. Los filtros usan comparaciones booleanas decidibles <code>decide (x ≤ p)</code> y su negación.</span>
+    </aside>
+  );
+}
+
+function GoalView({ goal, emphasis }: { goal: Goal; emphasis?: 'before' | 'after' }) {
+  return (
+    <article className={`ep-goal ${emphasis ?? ''}`}>
+      <p className="ep-goal-label">Meta {goal.id}</p>
+      <p className="ep-target">⊢ {goal.target}</p>
+      {goal.hypotheses.length > 0 && (
+        <ul className="ep-hypotheses">
+          {goal.hypotheses.map((hypothesis) => (
+            <li key={`${hypothesis.name}:${hypothesis.type}`}>
+              <code>{hypothesis.name}</code> : {hypothesis.type}
+              {hypothesis.value ? <span> := {hypothesis.value}</span> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
+
+function StateDiff({ before, after }: { before: Goal[]; after: Goal[] }) {
+  const multisetDifference = <T,>(left: T[], right: T[], key: (item: T) => string) => {
+    const available = new Map<string, number>();
+    right.forEach((item) => available.set(key(item), (available.get(key(item)) ?? 0) + 1));
+    return left.filter((item) => { const name = key(item); const count = available.get(name) ?? 0; if (count === 0) return true; available.set(name, count - 1); return false; });
+  };
+  const beforeHypotheses = before.flatMap((goal) => goal.hypotheses);
+  const afterHypotheses = after.flatMap((goal) => goal.hypotheses);
+  const added = multisetDifference(afterHypotheses, beforeHypotheses, (h) => `${h.name}:${h.type}:${h.value ?? ''}`);
+  const removed = multisetDifference(beforeHypotheses, afterHypotheses, (h) => `${h.name}:${h.type}:${h.value ?? ''}`);
+  const addedTargets = multisetDifference(after, before, (goal) => goal.target);
+  const removedTargets = multisetDifference(before, after, (goal) => goal.target);
+  return (
+    <section className="ep-diff" aria-label="Diferencia entre estados">
+      <p className="ep-diff-title">Cambio textual de hipótesis y metas</p>
+      {removed.map((h) => <p key={`-${h.name}:${h.type}`} className="ep-removed">− {h.name} : {h.type}</p>)}
+      {added.map((h) => <p key={`+${h.name}:${h.type}`} className="ep-added">+ {h.name} : {h.type}</p>)}
+      {removedTargets.map((goal, index) => <p key={`old:${index}:${goal.target}`} className="ep-removed">− ⊢ {goal.target}</p>)}
+      {addedTargets.map((goal, index) => <p key={`new:${index}:${goal.target}`} className="ep-added">+ ⊢ {goal.target}</p>)}
+      {added.length === 0 && removed.length === 0 && addedTargets.length === 0 && removedTargets.length === 0 && <p>Sin cambio textual de contexto ni meta.</p>}
+    </section>
+  );
+}
+
+function Code({ proof, step, onPickLine }: { proof: ExportedProof; step: ProofStep; onPickLine: (line: number) => void }) {
+  const lines = proof.source.code.split('\n');
+  return (
+    <pre className="ep-code" aria-label="Código Lean original">
+      <code>{lines.map((line, index) => {
+        const number = proof.source.startLine + index;
+        const active = number >= step.startLine && number <= step.endLine;
+        return (
+          <span className={`ep-code-line ${active ? 'is-active' : ''}`} key={number} onClick={() => onPickLine(number)}>
+            <span className="ep-line-number">{number}</span><span>{line.includes('--') ? <><span>{line.slice(0, line.indexOf('--'))}</span><span className="ep-comment">{line.slice(line.indexOf('--'))}</span></> : line || ' '}</span>{'\n'}
+          </span>
+        );
+      })}</code>
+    </pre>
+  );
+}
+
+function EmptyExplorer() {
+  return (
+    <section className="ep-empty">
+      <h1>Explorador de pruebas</h1>
+      <p>Aún no hay una exportación publicada. Esta página solo muestra estados producidos por Lean; no rellena demostraciones de ejemplo.</p>
+      <ul>{PILOTOS.map((pilot) => <li key={pilot.id}>{pilot.title}: pendiente de exportación verificable.</li>)}</ul>
+    </section>
+  );
+}
+
+export default function ExploradorDePruebas({ document, initialProofId }: { document?: ProofDocument; initialProofId?: string }) {
+  const proofs = document?.proofs ?? [];
+  const [proofId, setProofId] = useState(initialProofId ?? proofs[0]?.id ?? '');
+  const proof = proofs.find((candidate) => candidate.id === proofId) ?? proofs[0];
+  const steps = proof?.steps ?? [];
+  const [stepIndex, setStepIndex] = useState(0);
+  const [tab, setTab] = useState<Tab>('prueba');
+  const [leftWidth, setLeftWidth] = useState(14);
+  const [middleWidth, setMiddleWidth] = useState(29);
+  const [codeWidth, setCodeWidth] = useState(28);
+  const step = steps[clampStepIndex(stepIndex, steps)];
+  const pilot = proof ? pilotFor(proof.id) : undefined;
+
+  const selectStep = (index: number, replace = false) => {
+    const next = clampStepIndex(index, steps);
+    setStepIndex(next);
+    if (proof && steps[next]) history[replace ? 'replaceState' : 'pushState'](null, '', stepFragment(proof.id, steps[next].id));
+  };
+
+  useEffect(() => {
+    const fromHash = () => {
+      const parsed = parseStepFragment(window.location.hash);
+      if (!parsed) return;
+      const foundProof = proofs.find((candidate) => candidate.id === parsed.explorationId);
+      const foundIndex = foundProof?.steps.findIndex((candidate) => candidate.id === parsed.stepId) ?? -1;
+      if (foundProof && foundIndex >= 0) { setProofId(foundProof.id); setStepIndex(foundIndex); }
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [proofs]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft') { event.preventDefault(); selectStep(stepIndex - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); selectStep(stepIndex + 1); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
+    const line = window.document.querySelector<HTMLElement>('.ep-code-line.is-active');
+    const panel = line?.closest<HTMLElement>('.ep-lean');
+    if (line && panel) panel.scrollTop = line.offsetTop - panel.offsetTop - panel.clientHeight / 2 + line.clientHeight / 2;
+    if (stepIndex > 0) {
+      const section = window.document.querySelector<HTMLElement>('.ep-proof-sections button.is-active');
+      const mathPanel = section?.closest<HTMLElement>('.ep-math');
+      if (section && mathPanel) mathPanel.scrollTop = section.offsetTop - mathPanel.offsetTop - 18;
+    }
+    const branchStep = window.document.querySelector<HTMLElement>('.ep-branch button.is-active');
+    const branchPanel = branchStep?.closest<HTMLElement>('.ep-branches');
+    if (branchStep && branchPanel) branchPanel.scrollTop = Math.max(0, branchStep.offsetTop - branchPanel.offsetTop - branchPanel.clientHeight / 3);
+  }, [proof?.id, step?.id, tab]);
+
+  const branches = useMemo(() => [...new Set(steps.map((candidate) => candidate.branch))], [steps]);
+  const written = pilot?.writtenProof.find((section) => section.stepIds.includes(step.id));
+  if (!proof || !step) return <EmptyExplorer />;
+
+  const startResize = (which: 'left' | 'middle' | 'code') => (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const initialX = event.clientX;
+    const initial = which === 'left' ? leftWidth : which === 'middle' ? middleWidth : codeWidth;
+    const move = (next: PointerEvent) => {
+      const delta = ((next.clientX - initialX) / Math.max(window.innerWidth, 1)) * 100;
+      if (which === 'left') setLeftWidth(Math.max(10, Math.min(25, initial + delta)));
+      else if (which === 'middle') setMiddleWidth(Math.max(22, Math.min(40, initial + delta)));
+      else setCodeWidth(Math.max(18, Math.min(40, initial + delta)));
+    };
+    const end = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end);
+  };
+
+  return (
+    <section className="ep-shell" style={{ '--ep-left': `${leftWidth}fr`, '--ep-middle': `${middleWidth}fr`, '--ep-code': `${codeWidth}fr` } as CSSProperties}>
+      <header className="ep-header">
+        <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{pilot?.title ?? proof.declaration}</h1></div>
+        <label>Prueba <select value={proof.id} onChange={(event) => { const next = proofs.find((candidate) => candidate.id === event.target.value); setProofId(event.target.value); setStepIndex(0); if (next?.steps[0]) history.pushState(null, '', stepFragment(next.id, next.steps[0].id)); }}>
+          {proofs.map((candidate) => <option key={candidate.id} value={candidate.id}>{pilotFor(candidate.id)?.title ?? candidate.declaration}</option>)}
+        </select></label>
+      </header>
+      <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Ramas' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
+      <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">✓ Prueba completa verificada por Lean</span><span className="ep-local-status">{step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
+      <div className={`ep-grid ep-tab-${tab}`}>
+        <aside className="ep-panel ep-branches">
+          <h2>Ramas reales</h2>
+          <p className="ep-muted">{branches.length} rama{branches.length === 1 ? '' : 's'} exportada{branches.length === 1 ? '' : 's'}</p>
+          {branches.map((branch) => <section className="ep-branch" key={branch}><h3>{branch}</h3>{steps.map((candidate, index) => candidate.branch === branch && <button key={candidate.id} className={index === stepIndex ? 'is-active' : ''} onClick={() => selectStep(index)}><span>{candidate.label}</span><small>{candidate.kind === 'closure' ? 'cierre de rama' : candidate.kind === 'case' ? 'caso' : 'continuación'}</small></button>)}</section>)}
+          {pilot && <footer className="ep-references"><p>{pilot.summary}</p><a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>{pilot.thesis.label}</a><small>{pilot.thesis.citation}</small>{pilot.lemmaReferences.map((reference) => <section key={reference.name}><a href={reference.href}>{reference.name}: {reference.label}</a><Mate tex={reference.statement} bloque /><small>{reference.citation}</small></section>)}</footer>}
+        </aside>
+        <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de ramas" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
+        <section className="ep-panel ep-math">
+          <p className="ep-step-label">Demostración escrita</p>
+          <h2>A probar</h2><div className="ep-claim"><Mate tex={pilot?.claim ?? proof.declaration} bloque /></div>
+          <h3>Método</h3><p className="ep-written">{pilot?.method}</p>
+          <NotationLegend proofId={proof.id} />
+          <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{pilot?.writtenProof.map((section) => {
+            const active = section === written;
+            const target = steps.findIndex((candidate) => section.stepIds.includes(candidate.id));
+            return <button key={section.stepIds.join(':')} className={active ? 'is-active' : ''} onClick={() => target >= 0 && selectStep(target)}><strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>{section.formulas.map((formula) => <Mate key={formula} tex={formula} bloque />)}</button>;
+          })}</div>
+        </section>
+        <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />
+        <aside className="ep-panel ep-lean"><h2>Lean original</h2><p className="ep-muted">{presentationRole(step)} · <a href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} title={proof.source.commit}>fuente {proof.source.commit.slice(0, 12)}</a> · Lean {proof.leanVersion} · <abbr title={proof.source.sha256}>SHA-256 {proof.source.sha256.slice(0, 12)}…</abbr></p><Code proof={proof} step={step} onPickLine={(line) => { const candidates = steps.map((candidate, index) => ({ candidate, index })).filter(({ candidate }) => line >= candidate.startLine && line <= candidate.endLine).sort((a, b) => (a.candidate.endLine - a.candidate.startLine) - (b.candidate.endLine - b.candidate.startLine)); if (candidates[0]) selectStep(candidates[0].index); }} /></aside>
+        <button className="ep-resizer ep-resizer-code" aria-label="Cambiar ancho del panel Lean" onPointerDown={startResize('code')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setCodeWidth((width) => Math.max(18, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setCodeWidth((width) => Math.min(40, width + 2)); } }} />
+        <aside className="ep-panel ep-goals"><h2>Metas</h2><section className="ep-state"><h3>Antes</h3>{step.before.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="before" />)}</section><StateDiff before={step.before} after={step.after} /><section className="ep-state"><h3>Después</h3>{step.after.length ? step.after.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="after" />) : <p className="ep-closed">No quedan metas: cierre local de esta rama registrado por el exportador.</p>}</section></aside>
+      </div>
+    </section>
+  );
+}

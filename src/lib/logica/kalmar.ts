@@ -12,8 +12,8 @@
  * verificador independiente (verificarDerivacion) puede comprobar que cada
  * paso es una instancia correcta de la regla que lo etiqueta.
  */
-import { type Formula, type Valuacion, aTextoFormula, atomos, no, implica } from './formulas';
-import { evaluar } from './semantica';
+import { type Formula, aTextoFormula, atomos, no } from './formulas';
+import { evaluar, type Valuacion } from './semantica';
 
 /* ---------- secuentes y derivaciones etiquetadas ---------- */
 

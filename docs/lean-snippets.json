@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "remote": "https://github.com/RudiksChess/lean_execution.git",
+    "revision": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77"
+  },
+  "snippets": [
+    { "page": "07-completitud/02-sintaxis.mdx", "fence": 1, "source": "Thesis/Prop/Syntax.lean", "mode": "whole" },
+    { "page": "07-completitud/03-deduccion.mdx", "fence": 1, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "bot" },
+    { "page": "07-completitud/03-deduccion.mdx", "fence": 2, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "ndType" },
+    { "page": "07-completitud/04-estructurales.mdx", "fence": 1, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "weakening" },
+    { "page": "07-completitud/04-estructurales.mdx", "fence": 2, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "dni" },
+    { "page": "07-completitud/04-estructurales.mdx", "fence": 3, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "byCases" },
+    { "page": "07-completitud/05-correccion.mdx", "fence": 1, "source": "Thesis/Prop/NaturalDeduction.lean", "anchor": "soundness" },
+    { "page": "07-completitud/06-kalmar.mdx", "fence": 1, "source": "Thesis/Prop/Completeness.lean", "anchor": "atomsLits" },
+    { "page": "07-completitud/06-kalmar.mdx", "fence": 2, "source": "Thesis/Prop/Completeness.lean", "anchor": "kalmar" },
+    { "page": "07-completitud/07-completitud.mdx", "fence": 1, "source": "Thesis/Prop/Completeness.lean", "anchor": "congr" },
+    { "page": "07-completitud/07-completitud.mdx", "fence": 2, "source": "Thesis/Prop/Completeness.lean", "anchor": "discharge" },
+    { "page": "07-completitud/07-completitud.mdx", "fence": 3, "source": "Thesis/Prop/Completeness.lean", "anchor": "completeness" },
+    { "page": "07-completitud/07-completitud.mdx", "fence": 4, "source": "Thesis/Prop/Completeness.lean", "anchor": "soundComplete" },
+    { "page": "07-completitud/08-auditoria.mdx", "fence": 2, "source": "Thesis/Prop/BridgeToFoundation.lean", "anchor": "tr" },
+    { "page": "07-completitud/08-auditoria.mdx", "fence": 3, "source": "Thesis/Prop/BridgeLemma.lean", "anchor": "evalTr" },
+    { "page": "07-completitud/08-auditoria.mdx", "fence": 4, "source": "Thesis/Prop/CompletenessViaFoundation.lean", "anchor": "provableTr" },
+    { "page": "08-quicksort/01-especificacion.mdx", "fence": 1, "source": "Thesis/Sort/Quicksort.lean", "anchor": "sortedDef" },
+    { "page": "08-quicksort/02-algoritmo.mdx", "fence": 1, "source": "Thesis/Sort/Quicksort.lean", "anchor": "qsdef" },
+    { "page": "08-quicksort/02-algoritmo.mdx", "fence": 3, "source": "Thesis/Sort/Quicksort.lean", "anchor": "qsequations" },
+    { "page": "08-quicksort/03-permutacion.mdx", "fence": 1, "source": "Thesis/Sort/Quicksort.lean", "anchor": "perm" },
+    { "page": "08-quicksort/04-ordenamiento.mdx", "fence": 1, "source": "Thesis/Sort/Quicksort.lean", "anchor": "sorted_thm" },
+    { "page": "08-quicksort/04-ordenamiento.mdx", "fence": 2, "source": "Thesis/Sort/Quicksort.lean", "anchor": "correct" }
+  ],
+  "excluded": [
+    { "page": "07-completitud/01-panorama.mdx", "fence": 1, "reason": "Salida documentada de #print axioms, no declaración fuente." },
+    { "page": "07-completitud/03-deduccion.mdx", "fence": 3, "reason": "Esquema pedagógico de ND.rec." },
+    { "page": "07-completitud/07-completitud.mdx", "fence": 5, "reason": "Ejemplo contextual de Main.lean; no está delimitado por anchor." },
+    { "page": "07-completitud/08-auditoria.mdx", "fence": 1, "reason": "Salida documentada de #print axioms, no declaración fuente." },
+    { "page": "08-quicksort/02-algoritmo.mdx", "fence": 2, "reason": "Extracto explicativo de la obligación, cubierto por qsdef." },
+    { "page": "08-quicksort/05-auditoria.mdx", "fence": 1, "reason": "Ejemplos ejecutables de Examples.lean." },
+    { "page": "08-quicksort/05-auditoria.mdx", "fence": 2, "reason": "Salida documentada de #print axioms, no declaración fuente." }
+  ]
+}

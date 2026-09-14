@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+
+for (const slug of ['debilitamiento', 'permutacion-quicksort']) {
+  test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`/explorador/${slug}`);
+    await expect(page.locator('.ep-shell')).toBeVisible();
+    await expect(page.locator('.ep-empty')).toHaveCount(0);
+    await expect(page.locator('.katex-error')).toHaveCount(0);
+    // A broad `span { display:block }` rule must not break KaTeX's glyph layout.
+    await expect(page.locator('.ep-proof-sections .katex-html .mord').first()).not.toHaveCSS('display', 'block');
+    await expect(page.locator('.ep-toolbar > span').first()).toContainText(/paso 1/i);
+    await page.getByRole('button', { name: 'Siguiente →', exact: true }).click();
+    await expect(page).toHaveURL(/#/);
+    const stepURL = page.url();
+    const selected = await page.locator('.ep-toolbar > span').first().textContent();
+    await page.reload();
+    await expect(page.locator('.ep-toolbar > span').first()).toHaveText(selected!);
+    await page.keyboard.press('ArrowRight');
+    await expect(page).not.toHaveURL(stepURL);
+    if (testInfo.project.name === 'mobile') {
+      await page.getByRole('button', { name: 'Lean', exact: true }).click();
+      await expect(page.locator('.ep-code')).toBeVisible();
+      const selectedURL = page.url();
+      await page.getByRole('button', { name: 'Metas', exact: true }).click();
+      await expect(page.locator('.ep-goals')).toBeVisible();
+      await expect(page).toHaveURL(selectedURL);
+      await page.getByRole('button', { name: 'Siguiente →', exact: true }).click();
+      await expect(page).not.toHaveURL(selectedURL);
+      await expect(page.locator('.ep-goals')).toBeVisible();
+      await page.getByRole('button', { name: 'Prueba', exact: true }).click();
+      await expect(page.locator('.ep-math')).toBeVisible();
+      const panel = await page.locator('.ep-math').boundingBox();
+      for (const section of await page.locator('.ep-proof-sections > button').all()) {
+        const box = await section.boundingBox();
+        expect(box!.x + box!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
+      }
+    } else {
+      await expect(page.locator('.ep-code')).toBeVisible();
+      await expect(page.locator('.ep-goals')).toBeVisible();
+      const before = page.url();
+      await page.locator('.ep-branch button').last().click();
+      await expect(page).not.toHaveURL(before);
+      await expect(page.locator('.ep-code-line.is-active').first()).toBeVisible();
+      for (const handle of await page.locator('.ep-resizer').all()) {
+        await handle.focus();
+        for (let n = 0; n < 12; n++) await page.keyboard.press('ArrowRight');
+      }
+      const bounds = await page.locator('.ep-shell').boundingBox();
+      const goals = await page.locator('.ep-goals').boundingBox();
+      expect(goals!.x + goals!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('.ep-shell')).toBeVisible();
+    expect(errors).toEqual([]);
+    await testInfo.attach(`${slug}-${testInfo.project.name}`, { body: await page.screenshot(), contentType: 'image/png' });
+  });
+}
+
+test('selección bidireccional de matemática y código', async ({ page }, testInfo) => {
+  await page.goto('/explorador/permutacion-quicksort');
+  await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
+  await page.locator('.ep-proof-sections button').filter({ hasText: 'Congruencia de concatenación' }).click();
+  await expect(page).toHaveURL(/quicksort_perm.cons.append$/);
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean', exact: true }).click();
+  await page.locator('.ep-code-line').filter({ hasText: 'have hRight :' }).click();
+  await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
+  await expect(page.locator('.ep-proof-sections button.is-active')).toContainText('Congruencia a la derecha');
+});
+
+test('fragmento mal formado no rompe la página', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/explorador/debilitamiento#%ZZ/step');
+  await expect(page.locator('.ep-shell')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('los laboratorios siguen siendo simulaciones identificadas', async ({ page }) => {
+  await page.goto('/modulos/preambulo/01-expresiones');
+  await expect(page.getByText('No sustituye al elaborador ni al núcleo de Lean.', { exact: false })).toBeVisible();
+  const input = page.getByRole('textbox', { name: 'Expresión Lean' });
+  await input.fill('2 + 3');
+  await page.getByRole('button', { name: 'Juzgar', exact: true }).click();
+  await expect(page.getByText('Nat', { exact: true }).first()).toBeVisible();
+  await input.fill('(fun (x : Nat) => x + 1) true');
+  await page.getByRole('button', { name: 'Juzgar', exact: true }).click();
+  await expect(page.getByText(/Error de tipo:/)).toBeVisible();
+  await page.goto('/modulos/preambulo/07-tacticas');
+  await expect(page.getByText(/Simulación didáctica de guiones curados:/)).toBeVisible();
+  await page.getByRole('button', { name: /^ejecutar:/ }).scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island[component-url*="VisorDeMetas"]')).not.toHaveAttribute('ssr');
+  await page.getByRole('button', { name: /^ejecutar:/ }).click();
+  await expect(page.getByText(/paso 1 \//)).toBeVisible();
+});
+
+test('los enlaces internos del sitio generado existen', async ({ page, request }) => {
+  await page.goto('/explorador');
+  const links = await page.locator('a[href^="/"]').evaluateAll(elements =>
+    [...new Set(elements.map(e => e.getAttribute('href')!).filter(href => !href.startsWith('//'))) ]);
+  for (const href of links) expect((await request.get(href.split('#')[0])).status(), href).toBe(200);
+});

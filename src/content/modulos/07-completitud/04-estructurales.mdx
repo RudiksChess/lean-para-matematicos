@@ -7,6 +7,7 @@ capituloTesis: 'Capítulo 11 de la tesis'
 ---
 
 import Lema from '../../../components/matematica/Lema.astro';
+import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
@@ -22,6 +23,12 @@ uno es un metateorema demostrado por inducción sobre reglas o exhibiendo una de
 <Lema num="11.8" titulo="Debilitamiento" id="lem-debilitamiento">
 Si $\Gamma \Provnd \varphi$ y $\Gamma \subseteq \Delta$, entonces $\Delta \Provnd \varphi$.
 </Lema>
+
+<Nota titulo="Explorador de debilitamiento">
+El explorador muestra estados previamente exportados de esta prueba Lean. Es una lectura guiada;
+el navegador no vuelve a ejecutar ni certifica la derivación.
+[Abrir el explorador de debilitamiento](/explorador/debilitamiento).
+</Nota>
 
 <Demostracion>
 Sea $d:\Gamma\Provnd\varphi$. Se aplica inducción estructural sobre $d$ con el predicado
@@ -188,14 +195,44 @@ Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execut
 
 ```lean
 theorem weakening {Γ φ} (d : ND Γ φ) : ∀ {Δ}, Γ ⊆ Δ → ND Δ φ := by
+  -- A probar: la misma conclusión bajo cualquier contexto mayor Δ.
+  -- Método: inducción sobre d; Δ permanece cuantificado en cada hipótesis inductiva.
   induction d with
-  | hyp hmem => intro Δ hsub; exact ND.hyp (hsub hmem)
-  | impI _ ih => intro Δ hsub; exact ND.impI (ih (insert_subset_insert hsub))
-  | impE _ _ ih1 ih2 => intro Δ hsub; exact ND.impE (ih1 hsub) (ih2 hsub)
-  | negI _ ih => intro Δ hsub; exact ND.negI (ih (insert_subset_insert hsub))
-  | negE _ _ ih1 ih2 => intro Δ hsub; exact ND.negE (ih1 hsub) (ih2 hsub)
-  | botE _ ih => intro Δ hsub; exact ND.botE (ih hsub)
-  | classical _ ih => intro Δ hsub; exact ND.classical (ih (insert_subset_insert hsub))
+  | @hyp Γ φ hmem =>
+      intro Δ hsub
+      have hInDelta : φ ∈ Δ := hsub hmem
+      exact ND.hyp hInDelta
+  | @impI Γ φ ψ _ ih =>
+      intro Δ hsub
+      have hExtended : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
+      have dBody : ND (insert φ Δ) ψ := ih hExtended
+      -- impI descarga φ; las fórmulas de Δ permanecen.
+      exact ND.impI dBody
+  | @impE Γ φ ψ _ _ ihImp ihArg =>
+      intro Δ hsub
+      have dImp : ND Δ (φ ⟶ ψ) := ihImp hsub
+      have dArg : ND Δ φ := ihArg hsub
+      exact ND.impE dImp dArg
+  | @negI Γ φ _ ih =>
+      intro Δ hsub
+      have hExtended : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
+      have dFalse : ND (insert φ Δ) Bot := ih hExtended
+      exact ND.negI dFalse
+  | @negE Γ φ _ _ ihNeg ihPos =>
+      intro Δ hsub
+      have dNeg : ND Δ (~φ) := ihNeg hsub
+      have dPos : ND Δ φ := ihPos hsub
+      exact ND.negE dNeg dPos
+  | @botE Γ φ _ ih =>
+      intro Δ hsub
+      have dFalse : ND Δ Bot := ih hsub
+      exact ND.botE dFalse
+  | @classical Γ φ _ ih =>
+      intro Δ hsub
+      have hExtended : insert (~φ) Γ ⊆ insert (~φ) Δ := Set.insert_subset_insert hsub
+      have dFalse : ND (insert (~φ) Δ) Bot := ih hExtended
+      -- Por RAA objeto, se descarga ~φ y se concluye φ bajo Δ.
+      exact ND.classical dFalse
 ```
 
 Las siete ramas `|` reflejan exactamente los siete casos de la demostración;
@@ -266,8 +303,15 @@ Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execut
 
 ```lean
 theorem dni {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
-  apply ND.negI
-  exact ND.negE (ND.hyp (Set.mem_insert _ _)) (weakening d (Set.subset_insert _ _))
+  -- A probar: ND Γ (~~φ). Método: introducción de negación, no RAA.
+  let Δ := insert (~φ) Γ
+  have hNeg : (~φ) ∈ Δ := Set.mem_insert _ _
+  have hSubset : Γ ⊆ Δ := Set.subset_insert _ _
+  have dNeg : ND Δ (~φ) := ND.hyp hNeg
+  have dPos : ND Δ φ := weakening d hSubset
+  have dFalse : ND Δ Bot := ND.negE dNeg dPos
+  -- negI descarga el supuesto ~φ, no la premisa d.
+  exact ND.negI dFalse
 ```
 
 ## Demostración por casos clásica
@@ -367,22 +411,33 @@ Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execut
 ```lean
 theorem byCases {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (insert (~φ) Γ) χ) :
     ND Γ χ := by
-  -- RAA sobre χ: se supone ~χ; la nueva meta es Bot.
-  apply ND.classical
-  have e1 : ND (insert (~χ) Γ) (~φ) := by
-    -- Para introducir ~φ se añade φ; ~χ sigue en el contexto.
-    apply ND.negI
-    refine ND.negE (ND.hyp ?_) (weakening d1 ?_)
-    · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    · exact Set.insert_subset_insert (Set.subset_insert _ _)
-  have e2 : ND (insert (~χ) Γ) (~~φ) := by
-    -- Para introducir ~~φ se añade ~φ; ~χ sigue disponible.
-    apply ND.negI
-    refine ND.negE (ND.hyp ?_) (weakening d2 ?_)
-    · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    · exact Set.insert_subset_insert (Set.subset_insert _ _)
-  -- ND.classical descarga ~χ y concluye χ.
-  exact ND.negE e2 e1
+  -- A probar: ND Γ χ. Método: Por RAA objeto, basta Bot bajo Γ, ~χ.
+  let Δ := insert (~χ) Γ
+  have dNeg : ND Δ (~φ) := by
+    let Θ := insert φ Δ
+    have hNotChi : (~χ) ∈ Θ :=
+      Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+    have hSubset : insert φ Γ ⊆ Θ :=
+      Set.insert_subset_insert (Set.subset_insert _ _)
+    have dNotChi : ND Θ (~χ) := ND.hyp hNotChi
+    have dChi : ND Θ χ := weakening d1 hSubset
+    have dFalse : ND Θ Bot := ND.negE dNotChi dChi
+    -- Se descarga φ; ~χ permanece en Δ.
+    exact ND.negI dFalse
+  have dDoubleNeg : ND Δ (~~φ) := by
+    let Θ := insert (~φ) Δ
+    have hNotChi : (~χ) ∈ Θ :=
+      Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+    have hSubset : insert (~φ) Γ ⊆ Θ :=
+      Set.insert_subset_insert (Set.subset_insert _ _)
+    have dNotChi : ND Θ (~χ) := ND.hyp hNotChi
+    have dChi : ND Θ χ := weakening d2 hSubset
+    have dFalse : ND Θ Bot := ND.negE dNotChi dChi
+    -- Se descarga ~φ; ~χ permanece en Δ.
+    exact ND.negI dFalse
+  have dFalse : ND Δ Bot := ND.negE dDoubleNeg dNeg
+  -- Por RAA, se descarga únicamente el supuesto adicional ~χ.
+  exact ND.classical dFalse
 ```
 
 **Vista interna (CIC).** `dni` y `byCases` *no* son inducciones: cada uno ensambla directamente un

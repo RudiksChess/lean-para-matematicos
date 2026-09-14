@@ -1,0 +1,68 @@
+# Explorador: desarrollo y fuentes
+
+## Responsabilidades
+
+- `tesis-mate`: argumento escrito y bibliografía; no se modifica desde este proyecto.
+- `lean_execution`: declaraciones originales y exportación de estados reales de Lean.
+- Este repositorio: interfaz, correspondencias editoriales y copias versionadas de los artefactos.
+
+La versión inicial no ejecuta Lean en el navegador ni consulta modelos de IA. El
+usuario navega por estados extraídos durante la compilación. Los laboratorios
+educativos existentes se identifican como simulaciones, no como sesiones Lean.
+
+## Actualizar las fuentes
+
+1. Compilar y comprobar el exportador en `lean_execution`; revisar y fusionar su PR.
+2. Actualizar el checkout local al commit fusionado.
+3. Revisar las correspondencias españolas contra la tesis y los nuevos estados.
+4. Ejecutar `npm run explorer:import -- /ruta/lean_execution /ruta/tesis-mate`.
+5. Revisar el diff de los artefactos y los hashes editoriales; importar no equivale
+   a aprobar matemáticamente los cambios.
+6. Ejecutar `npm run build`, `npm run test:e2e` y
+   `node scripts/verify-explorer.mjs --remote`.
+
+El manifiesto fija el commit del artefacto público, los módulos Lean, los hashes
+de los capítulos de origen y los archivos editoriales revisados. El build
+ordinario es independiente de la red y de Lean. CI compara además el artefacto
+con el commit público fijado. La tesis privada se contrasta localmente durante
+la importación: no requiere entregar credenciales privadas a Vercel.
+
+Los cambios de `main` en los repositorios fuente no actualizan silenciosamente
+la web. Se publica una versión concreta, no una afirmación de sincronía automática
+con cualquier commit futuro.
+
+## Modelos y trabajo acotado
+
+| Modelo | Responsabilidad de esta entrega |
+| --- | --- |
+| Sol | Contrato técnico y exportador real de Lean/SubVerso |
+| Terra | Interfaz y correspondencias; auditoría y actualización de contenido |
+| Luna | Inventario inicial y comprobaciones mecánicas de referencias |
+| Astra | Integración, revisión de riesgos y comprobación de correspondencia |
+
+Se mantienen como máximo tres subtareas simultáneas, con archivos de propiedad
+separada. Los modelos reciben fuentes y encargos acotados; no es necesario
+reenviarles la conversación completa. Ante dos intentos fallidos sobre el mismo
+problema, se comunica el reproductor y se escala la revisión.
+
+La validación principal es determinista: compilación Lean, hashes, referencias,
+TypeScript, Vitest y Playwright. Los modelos no certifican la validez de una prueba.
+No hay un contador de tokens por subtarea expuesto en las herramientas de esta
+sesión; por tanto, no se publican cifras de consumo ni porcentajes de ahorro.
+
+## Publicación y reversión
+
+Publicar primero una preview de Vercel y comprobar ambos pilotos, navegación
+directa por paso, móvil y tema oscuro. Fusionar únicamente con CI aprobada y sin
+observaciones accionables pendientes. Comprobar después la URL de producción.
+Una reversión restaura el despliegue anterior y su pareja de artefactos y
+correspondencias; no hay base de datos ni migraciones.
+
+## Dependencias
+
+La revisión inicial de `npm audit` detectó avisos heredados en Astro 5 y su cadena
+de herramientas, algunos con correcciones que requieren versiones mayores. Esta
+entrega conserva el stack acordado y añade pruebas; no declara esos avisos
+resueltos ni aplica automáticamente `npm audit fix --force`. El sitio se publica
+como archivos estáticos, sin servidor de ejecución ni entrada de código remoto.
+Una actualización mayor de dependencias requiere una revisión separada.
