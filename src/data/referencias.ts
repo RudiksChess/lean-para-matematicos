@@ -36,7 +36,8 @@ export const REFERENCIAS: Referencia[] = [
   {
     clave: 'Kalmar1935',
     enTexto: 'Kalmár, 1935',
-    apa: 'Kalmár, L. (1935). Über die Axiomatisierbarkeit des Aussagenkalküls. Acta Scientiarum Mathematicarum, 7, 222–243.',
+    apa: 'Kalmár, L. (1935). Über die Axiomatisierbarkeit des Aussagenkalküls. Acta Scientiarum Mathematicarum (Szeged), 7, 222–243.',
+    url: 'https://acta.bibl.u-szeged.hu/13458/',
   },
   {
     clave: 'sorensen2006lectures',
@@ -123,7 +124,8 @@ export const REFERENCIAS: Referencia[] = [
   {
     clave: 'Stansifer2001',
     enTexto: 'Stansifer, 2001',
-    apa: 'Stansifer, R. (2001). Completeness as a program. Notas de curso, Florida Institute of Technology.',
+    apa: 'Stansifer, R. (2001). Completeness of Propositional Logic as a Program (Informe técnico CS-2001-1). Florida Institute of Technology.',
+    url: 'https://cs.fit.edu/~ryan/papers/complete.pdf',
   },
   {
     clave: 'bertot2013interactive',

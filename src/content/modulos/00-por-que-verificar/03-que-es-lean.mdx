@@ -90,16 +90,15 @@ responde con la lista exacta de axiomas de los que depende la prueba:
 
 ```lean
 #print axioms quicksort_correct
--- 'quicksort_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- 'quicksort_correct' depends on axioms: [propext, Quot.sound]
 ```
 
-Los tres axiomas reportados son `propext` (extensionalidad proposicional), `Classical.choice`
-(el axioma de elección) y `Quot.sound` (corrección de los cocientes): los fundamentos clásicos
-estándar sobre los que se construye Mathlib entero, no supuestos específicos de estos
-desarrollos. La tesis no persigue una formalización constructiva que los evite; lo que persigue
-es que los supuestos no sean materia de opinión ni de lectura cuidadosa, sino la salida de un
-comando reproducible. Ese es el mecanismo de honestidad: el resultado declara públicamente
-sobre qué descansa.
+La salida depende del resultado que se consulta: `quicksort_correct` reporta `propext`
+(extensionalidad proposicional) y `Quot.sound` (corrección de los cocientes), mientras que los
+resultados proposicionales del módulo 7 también reportan `Classical.choice`. Son dependencias de
+Mathlib, no supuestos específicos de estos desarrollos. La auditoría no sustituye la revisión del
+enunciado ni verifica el núcleo: hace explícitas las constantes axiomáticas transitivas del
+resultado consultado.
 
 <Nota titulo="Comprobable por cualquiera">
 Para que la verificación sea comprobable, y no una mera afirmación, el desarrollo completo en

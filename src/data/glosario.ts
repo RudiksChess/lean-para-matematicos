@@ -33,7 +33,7 @@ export const GLOSARIO: EntradaGlosario[] = [
   {
     termino: 'CIC (Cálculo de Construcciones Inductivas)',
     definicion:
-      'El CoC extendido con tipos inductivos. Es el motor formal de Lean: de una declaración por constructores genera constructores, recursor, principio de inducción y reglas de cómputo.',
+      'El CoC extendido con tipos inductivos. Lean usa una variante de esta teoría: las declaraciones inductivas proporcionan constructores, eliminadores y reglas de cómputo, sujetas a las restricciones del sistema.',
   },
   {
     termino: 'Tipo inductivo',
@@ -72,7 +72,7 @@ export const GLOSARIO: EntradaGlosario[] = [
   {
     termino: 'Lema de Kalmár',
     definicion:
-      'Resultado constructivo según el cual, a partir de la tabla de verdad de una tautología, se ensambla efectivamente una derivación de ella.',
+      'Para una fórmula y una valuación, permite derivar la fórmula o su negación según su valor de verdad, bajo los literales de sus átomos. La descarga posterior de esos literales establece la completitud para tautologías.',
   },
   {
     termino: 'Recursión bien fundamentada',
@@ -82,7 +82,7 @@ export const GLOSARIO: EntradaGlosario[] = [
   {
     termino: 'Auditoría de axiomas',
     definicion:
-      'Comprobación, mediante #print axioms, de los axiomas lógicos de los que depende un teorema formalizado.',
+      'Consulta, mediante #print axioms, de las dependencias axiomáticas transitivas de un resultado. No enumera todos los lemas utilizados ni verifica el núcleo.',
   },
   {
     termino: 'Forma normal',

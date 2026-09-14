@@ -25,18 +25,24 @@ $$
 De
 [`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean):
 
+El siguiente bloque es un ejemplo ejecutable de
+[`Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean),
+no una declaración nueva:
+
 ```lean
 open List
 
--- Ejecutar quicksort sobre entradas concretas (evaluadas por el compilador).
+-- Running quicksort on concrete inputs (evaluated by the compiler).
 #eval quicksort [3, 1, 2]            -- [1, 2, 3]
 #eval quicksort [5, 5, 1, 4, 1, 3]   -- [1, 1, 3, 4, 5, 5]
 #eval quicksort ([] : List Nat)      -- []
-#eval quicksort [2, 1, 2, 1]         -- [1, 1, 2, 2]  (se conservan los duplicados)
+#eval quicksort [2, 1, 2, 1]         -- [1, 1, 2, 2]  (duplicates kept)
 
--- Los teoremas generales se especializan a cualquier lista concreta, sin trabajo extra.
+-- The general theorems specialise to any concrete list, with no extra work.
 example : quicksort [3, 1, 2] ~ [3, 1, 2] := quicksort_perm _
 example : Sorted (quicksort [5, 5, 1, 4, 1, 3]) := quicksort_sorted _
+
+-- Both halves of the specification at once, on an already-sorted input.
 example : quicksort [1, 2, 3, 4] ~ [1, 2, 3, 4] ∧ Sorted (quicksort [1, 2, 3, 4]) :=
   quicksort_correct _
 ```
@@ -57,7 +63,7 @@ $$
 \texttt{sorryAx}\notin\operatorname{Ax}(T),
 \qquad
 \operatorname{Ax}(T)\subseteq
-\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}.
+\{\texttt{propext},\texttt{Quot.sound}\}.
 $$
 Ejecutado sobre el resultado principal, en
 [`Thesis/Sort/Audit.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Audit.lean),
@@ -65,28 +71,26 @@ arroja:
 
 ```lean
 #print axioms quicksort_correct
--- 'quicksort_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- 'quicksort_correct' depends on axioms: [propext, Quot.sound]
 #print axioms quicksort_perm
--- 'quicksort_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- 'quicksort_perm' depends on axioms: [propext, Quot.sound]
 #print axioms quicksort_sorted
--- 'quicksort_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- 'quicksort_sorted' depends on axioms: [propext, Quot.sound]
 ```
 
 El resultado es
 $$
 \operatorname{Ax}(\texttt{quicksort\_correct})=
-\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\},
+\{\texttt{propext},\texttt{Quot.sound}\},
 \qquad
 \texttt{sorryAx}\notin\operatorname{Ax}(\texttt{quicksort\_correct}).
 $$
-Estos axiomas provienen transitivamente de los lemas de orden y permutación de Mathlib; no de la
-definición computable de `quicksort`. Son los mismos fundamentos clásicos que sostienen el
-<Ref a="teo-completitud" texto="teorema de completitud" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
-del módulo anterior. En particular, no hay lagunas admitidas ni un lema de ordenamiento o
-corrección postulado. Este es el certificado formal de que el
-<Ref a="teo-qs-correct" texto="Teorema 12.12" pagina="/modulos/08-quicksort/04-ordenamiento" />
-es exactamente lo que afirma ser. La <Glosa termino="Auditoría de axiomas">auditoría de
-axiomas</Glosa> cierra así el mismo circuito de confianza que en el caso de la lógica.
+Estas dependencias provienen transitivamente de los lemas de orden y permutación de Mathlib; no
+de la definición computable de `quicksort`. El informe de quicksort no incluye
+`Classical.choice`, a diferencia del informe de completitud: cada resultado debe leerse con su
+propia salida, no por analogía. La ausencia de `sorryAx` y de una constante postulada con nombre
+propio es evidencia sobre las dependencias declaradas; no certifica por sí sola que el enunciado
+formalice la intención matemática ni sustituye la confianza en el núcleo.
 
 <Nota titulo="Una plantilla reutilizable">
 La estructura del módulo es una plantilla para verificar otros ordenamientos por comparación:
@@ -113,7 +117,7 @@ La estructura queda resumida así:
 | Terminación | $\mu(\ell)=|\ell|$ | Proposición 12.6 |
 | Contenido | $\mathsf{filter}(q)(r)+\!\!+\mathsf{filter}(\neg q)(r)\sim r$ | Teorema 12.8 |
 | Orden | $A\leq p\leq B$ | Teorema 12.11 |
-| Auditoría | $\texttt{sorryAx}\notin\operatorname{Ax}(T)$ | esta página |
+| Auditoría | dependencias axiomáticas transitivas y ausencia de `sorryAx` | esta página |
 
 El patrón reutilizable es: medida decreciente $+$ invariante de contenido $+$ invariante de
 orden.
@@ -121,8 +125,8 @@ orden.
 Con este módulo se cierra la ruta completa. El mismo principio de «pruebas como términos» de la
 <Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa>, montado
 sobre el <Glosa termino="CIC (Cálculo de Construcciones Inductivas)">CIC</Glosa> y auditado con
-`#print axioms`, certificó primero una *lógica* (la completitud proposicional del módulo 7) y
-ahora un *algoritmo*. En Lean la frontera entre *programa* y *prueba* desaparece: la función
+`#print axioms`, expone las dependencias de una *lógica* (la completitud proposicional del módulo 7) y
+de un *algoritmo*. En Lean la frontera entre *programa* y *prueba* desaparece: la función
 `quicksort` es un programa ejecutable y, a la vez, los teoremas que la acompañan son términos del
 mismo cálculo, verificados por el núcleo, tal como prometía la visión de
 <Cita clave="avigad2015theorem" narrativa /> y como ilustran a mayor escala

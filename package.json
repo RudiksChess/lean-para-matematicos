@@ -5,16 +5,20 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run test:run && node scripts/verificar-refs.mjs && astro build",
+    "build": "npm run check && npm run test:run && node scripts/verificar-refs.mjs && node scripts/verify-explorer.mjs && astro build && node scripts/verify-built-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "test:e2e": "playwright test",
+    "explorer:verify": "node scripts/verify-explorer.mjs",
+    "explorer:import": "node scripts/import-explorer.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
     "@astrojs/react": "^4.0.0",
     "@astrojs/sitemap": "^3.2.0",
+    "@tailwindcss/vite": "^4.0.0",
     "astro": "^5.0.0",
     "astro-expressive-code": "^0.40.0",
     "katex": "^0.16.11",
@@ -22,10 +26,12 @@
     "react-dom": "^19.0.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "tailwindcss": "^4.0.0",
-    "@tailwindcss/vite": "^4.0.0"
+    "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@playwright/test": "^1.63.0",
+    "@types/katex": "^0.16.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.6.0",

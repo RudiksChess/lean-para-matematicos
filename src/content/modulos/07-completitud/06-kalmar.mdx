@@ -35,7 +35,8 @@ procede en dos etapas.
 
 No se necesita maquinaria de conjuntos maximales consistentes / Lindenbaum: el argumento es
 finitario, guiado por la lista finita de átomos que aparecen en $\varphi$. El diagrama siguiente
-recorre las dos etapas, con el nombre de la función de Lean que realiza cada una.
+es una reconstrucción JavaScript acotada de esas dos etapas; muestra los nombres de las funciones
+Lean correspondientes, pero no las ejecuta.
 
 <AlgoritmoKalmar conNombresLean client:visible />
 
@@ -94,30 +95,41 @@ $p \in \mathit{ats}$. Por inducción sobre la lista $\mathit{ats}$.
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
+/-- The list of atoms occurring in a formula (with possible repetitions). -/
 def atoms : Formula → List String
 | .atom s   => [s]
 | .neg p    => atoms p
 | .impl p q => atoms p ++ atoms q
 
+/-- The literal chosen for atom `p` under valuation `v`: `p` if true, `¬p` if false. -/
 noncomputable def lit (v : Valuation) (p : String) : Formula :=
   if v p then .atom p else ~(.atom p)
 
+/-- The literal context for `v` over a list of atoms. -/
 noncomputable def litCtx (v : Valuation) : List String → Set Formula
 | []        => ∅
 | p :: rest => insert (lit v p) (litCtx v rest)
 
 theorem lit_mem {v : Valuation} {p : String} {ats : List String}
     (h : p ∈ ats) : lit v p ∈ litCtx v ats := by
+  -- A probar: pertenencia del literal correspondiente al átomo p.
+  -- Método: inducción en ats; la premisa p ∈ ats se conserva en la hipótesis inductiva.
   induction ats with
-  | nil => simp at h
+  | nil =>
+      have hFalse : False := List.not_mem_nil h
+      exact False.elim hFalse
   | cons a rest ih =>
-      rcases List.mem_cons.1 h with rfl | h
-      · exact Set.mem_insert _ _
-      · exact Set.mem_insert_of_mem _ (ih h)
+      have hCases : p = a ∨ p ∈ rest := List.mem_cons.mp h
+      rcases hCases with hEq | hTail
+      · subst p
+        exact Set.mem_insert _ _
+      · have hLiteralTail : lit v p ∈ litCtx v rest := ih hTail
+        exact Set.mem_insert_of_mem (lit v a) hLiteralTail
 ```
 
 (`lit` y `litCtx` son `noncomputable` porque el test «$v\,p$» es una proposición; bajo la
-instancia local `Classical.propDecidable` el `if` está bien definido.)
+instancia local `Classical.propDecidable` el `if` está bien definido. Por ello el teorema en
+`Prop` se verifica al compilar, pero no se exporta como un programa `#eval`.)
 
 ## El lema de Kalmár
 
@@ -286,20 +298,23 @@ Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/
 theorem kalmar (v : Valuation) (ats : List String) :
     ∀ φ : Formula, atoms φ ⊆ ats →
       (eval v φ → ND (litCtx v ats) φ) ∧ (¬ eval v φ → ND (litCtx v ats) (~φ)) := by
+  -- A probar: las conclusiones positiva y negativa, bajo cobertura de átomos.
+  -- Método: inducción en la fórmula; v y ats están fijos, la cobertura no.
   intro φ
   induction φ with
   | atom s =>
       intro hsub
-      have hs : s ∈ ats := hsub (by simp [atoms])
+      have hAtom : s ∈ atoms (.atom s) := List.mem_singleton_self s
+      have hs : s ∈ ats := hsub hAtom
       refine ⟨?_, ?_⟩
       · intro hev
         have hvs : v s := hev
-        have hmem := lit_mem (v := v) hs
+        have hmem : lit v s ∈ litCtx v ats := lit_mem (v := v) hs
         rw [lit, if_pos hvs] at hmem
         exact ND.hyp hmem
       · intro hev
         have hvs : ¬ v s := hev
-        have hmem := lit_mem (v := v) hs
+        have hmem : lit v s ∈ litCtx v ats := lit_mem (v := v) hs
         rw [lit, if_neg hvs] at hmem
         exact ND.hyp hmem
   | neg p ih =>
@@ -307,41 +322,75 @@ theorem kalmar (v : Valuation) (ats : List String) :
       have hsub' : atoms p ⊆ ats := hsub
       obtain ⟨ihpos, ihneg⟩ := ih hsub'
       refine ⟨?_, ?_⟩
-      · intro hev; exact ihneg hev
-      -- DNE_meta: not_not.1 convierte ¬¬ eval v p en eval v p.
-      -- dni_obj: introduce ~~p en la derivación ND.
-      · intro hev; exact dni (ihpos (not_not.1 hev))
+      · intro hev
+        have hNotP : ¬ eval v p := hev
+        exact ihneg hNotP
+      · intro hev
+        have hDoubleNeg : ¬ ¬ eval v p := hev
+        -- Eliminación de doble negación metateórica, mediante lógica clásica.
+        have hP : eval v p := Classical.byContradiction hDoubleNeg
+        have dP : ND (litCtx v ats) p := ihpos hP
+        -- Introducción de doble negación objeto; no es la eliminación anterior.
+        exact dni dP
   | impl p q ihp ihq =>
       intro hsub
       have hsp : atoms p ⊆ ats := by
-        intro a ha; exact hsub (by simp only [atoms, List.mem_append]; exact Or.inl ha)
+        intro a ha
+        have hUnion : a ∈ atoms p ++ atoms q := List.mem_append.mpr (Or.inl ha)
+        exact hsub hUnion
       have hsq : atoms q ⊆ ats := by
-        intro a ha; exact hsub (by simp only [atoms, List.mem_append]; exact Or.inr ha)
+        intro a ha
+        have hUnion : a ∈ atoms p ++ atoms q := List.mem_append.mpr (Or.inr ha)
+        exact hsub hUnion
       obtain ⟨ihp_pos, ihp_neg⟩ := ihp hsp
       obtain ⟨ihq_pos, ihq_neg⟩ := ihq hsq
       refine ⟨?_, ?_⟩
       · intro hev
+        -- Casos semánticos sobre eval v p; no se usa el lema objeto byCases.
         by_cases hp : eval v p
-        · exact ND.impI (weakening (ihq_pos (hev hp)) (Set.subset_insert _ _))
-        · apply ND.impI
+        · have hq : eval v q := hev hp
+          have dQ : ND (litCtx v ats) q := ihq_pos hq
+          have hSubset : litCtx v ats ⊆ insert p (litCtx v ats) := Set.subset_insert _ _
+          have dQExtended : ND (insert p (litCtx v ats)) q := weakening dQ hSubset
+          -- Se descarga p, aunque esta rama no necesita usarlo.
+          exact ND.impI dQExtended
+        · have dNotP : ND (litCtx v ats) (~p) := ihp_neg hp
+          have hSubset : litCtx v ats ⊆ insert p (litCtx v ats) := Set.subset_insert _ _
           have h1 : ND (insert p (litCtx v ats)) (~p) :=
-            weakening (ihp_neg hp) (Set.subset_insert _ _)
+            weakening dNotP hSubset
           have h2 : ND (insert p (litCtx v ats)) p := ND.hyp (Set.mem_insert _ _)
-          exact ND.botE (ND.negE h1 h2)
+          have dFalse : ND (insert p (litCtx v ats)) Bot := ND.negE h1 h2
+          have dQ : ND (insert p (litCtx v ats)) q := ND.botE dFalse
+          exact ND.impI dQ
       · intro hev
+        have hNotImp : ¬ (eval v p → eval v q) := hev
         have hp : eval v p := by
-          -- RAA_meta: se supone h : ¬ eval v p.
-          by_contra h
-          -- hev contradice la función eval v p → eval v q obtenida por ⊥E.
-          exact hev (fun hpp => absurd hpp h)
-        have hq : ¬ eval v q := fun hq => hev (fun _ => hq)
-        apply ND.negI
+          -- Por RAA metateórica, se supone que eval v p es falsa.
+          by_contra hNotP
+          have hImp : eval v p → eval v q := by
+            intro hP
+            have hFalse : False := hNotP hP
+            exact False.elim hFalse
+          exact hNotImp hImp
+        have hq : ¬ eval v q := by
+          intro hQ
+          have hImp : eval v p → eval v q := by
+            intro _
+            exact hQ
+          exact hNotImp hImp
+        have dP : ND (litCtx v ats) p := ihp_pos hp
+        have dNotQ : ND (litCtx v ats) (~q) := ihq_neg hq
+        have hSubset : litCtx v ats ⊆ insert (p ⟶ q) (litCtx v ats) :=
+          Set.subset_insert _ _
         have hpq : ND (insert (p ⟶ q) (litCtx v ats)) (p ⟶ q) := ND.hyp (Set.mem_insert _ _)
         have hpp : ND (insert (p ⟶ q) (litCtx v ats)) p :=
-          weakening (ihp_pos hp) (Set.subset_insert _ _)
+          weakening dP hSubset
         have hnq : ND (insert (p ⟶ q) (litCtx v ats)) (~q) :=
-          weakening (ihq_neg hq) (Set.subset_insert _ _)
-        exact ND.negE hnq (ND.impE hpq hpp)
+          weakening dNotQ hSubset
+        have dQ : ND (insert (p ⟶ q) (litCtx v ats)) q := ND.impE hpq hpp
+        have dFalse : ND (insert (p ⟶ q) (litCtx v ats)) Bot := ND.negE hnq dQ
+        -- negI descarga p ⟶ q y concluye su negación bajo el contexto original.
+        exact ND.negI dFalse
 ```
 
 El código sigue, rama por rama, la demostración anterior: las tres ramas de `induction φ`

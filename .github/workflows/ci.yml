@@ -33,3 +33,14 @@ jobs:
 
       - name: Test references and build
         run: npm run build
+
+      - name: Verify immutable public Lean source
+        run: |
+          node scripts/verify-explorer.mjs --remote
+          node scripts/verify-lean-snippets.mjs --remote
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser acceptance tests
+        run: npm run test:e2e

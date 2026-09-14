@@ -54,8 +54,10 @@ la perspectiva de Stansifer, pero en el marco de la *deducción natural* en luga
 Hilbert, y lleva a cabo el argumento de forma **interna**: la derivación de cada tautología se
 construye a partir de las reglas genuinas de introducción/eliminación, sin recurrir a un
 procedimiento de decisión externo ni a un teorema de completitud importado. La estrategia es el
-argumento clásico de Kalmár <Cita clave="Kalmar1935" />, que es naturalmente «ejecutable» en el
-sentido de Stansifer: dada la tabla de verdad de $\varphi$, produce una derivación concreta.
+argumento clásico de Kalmár <Cita clave="Kalmar1935" />. En el nivel metamatemático construye una
+derivación concreta a partir de una valuación; en la fuente Lean, `lit` y `litCtx` son
+`noncomputable` porque una valuación devuelve `Prop`. No debe confundirse ese contenido
+constructivo con una función que pueda evaluarse con `#eval` sobre toda valuación.
 
 ## Dos niveles de lógica
 

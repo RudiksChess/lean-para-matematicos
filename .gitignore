@@ -3,3 +3,7 @@ dist/
 .astro/
 .DS_Store
 .vercel
+playwright-report/
+test-results/
+output/playwright/
+.env*

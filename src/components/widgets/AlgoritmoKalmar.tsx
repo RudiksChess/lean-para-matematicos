@@ -1,9 +1,8 @@
 /**
- * AlgoritmoKalmar — «la completitud como programa», ejecutada de verdad.
- * Etapa 1: la tabla de verdad de φ. Etapa 2: la derivación del lema de
- * Kalmár (bilateral) para cada valuación. Etapa 3: el árbol de descarga
- * que funde las 2^k ramas en ⊢ φ. Las derivaciones las construye el motor
- * (lib/logica/kalmar.ts) y cada una pasa un verificador de reglas.
+ * AlgoritmoKalmar — una reconstrucción JavaScript, acotada y didáctica, del
+ * argumento. No ejecuta el teorema Lean: `lit` y `litCtx` de la fuente Lean
+ * son no computables por depender de valuaciones a Prop. El verificador local
+ * comprueba las reglas de los árboles que este widget construye.
  */
 import { useMemo, useState } from 'react';
 import {
@@ -33,7 +32,7 @@ const PRESETS = ['p -> p', '~~p -> p', '(p -> q) -> (~q -> ~p)', '((p -> q) -> p
 /** Nombre Lean de cada etapa (módulo 07): se muestra como subtítulo. */
 const ETIQUETAS_LEAN = {
   tabla: 'eval v φ',
-  lema: 'kalmar_lemma',
+  lema: 'kalmar',
   descarga: 'discharge / byCases',
 };
 
@@ -96,10 +95,10 @@ export default function AlgoritmoKalmar({ conNombresLean = false }: { conNombres
 
   return (
     <div className="my-6 rounded-md border border-gray-300 p-4 font-sans text-sm dark:border-gray-600">
-      <p className="mb-1 font-bold">El algoritmo de Kalmár, ejecutable</p>
+      <p className="mb-1 font-bold">El argumento de Kalmár, visualizado</p>
       <p className="mb-3 text-xs text-gray-500">
-        De la tabla de verdad a la derivación: el contenido constructivo del teorema de
-        completitud.
+        Reconstrucción JavaScript para fórmulas pequeñas. Ilustra el argumento; no ejecuta ni
+        certifica el teorema Lean, cuya derivación vive en <code>Prop</code>.
       </p>
 
       <div className="mb-2 flex flex-wrap gap-2 text-xs">
@@ -219,8 +218,8 @@ export default function AlgoritmoKalmar({ conNombresLean = false }: { conNombres
           </div>
 
           <p className="mt-3 text-xs font-semibold text-green-700 dark:text-green-400">
-            ✓ Verificador independiente: {analisis.erroresVerif.length === 0
-              ? `las ${analisis.filas.length + 1} derivaciones construidas son instancias correctas de las reglas.`
+            ✓ Verificador local: {analisis.erroresVerif.length === 0
+              ? `las ${analisis.filas.length + 1} derivaciones construidas respetan las reglas del modelo del widget.`
               : `ERRORES: ${analisis.erroresVerif.join('; ')}`}
           </p>
         </>

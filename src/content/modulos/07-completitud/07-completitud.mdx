@@ -55,21 +55,36 @@ Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/
 ```lean
 theorem lit_congr {w1 w2 : Valuation} {x : String} (h : w1 x ↔ w2 x) :
     lit w1 x = lit w2 x := by
+  -- A probar: igualdad de literales. Método: casos sobre w1 x.
   by_cases hx : w1 x
-  · rw [lit, lit, if_pos hx, if_pos (h.1 hx)]
-  · rw [lit, lit, if_neg hx, if_neg (fun hc => hx (h.2 hc))]
+  · have hx2 : w2 x := h.mp hx
+    rw [lit, lit, if_pos hx, if_pos hx2]
+  · have hx2 : ¬ w2 x := by
+      intro hTrue
+      have hx1 : w1 x := h.mpr hTrue
+      exact hx hx1
+    rw [lit, lit, if_neg hx, if_neg hx2]
 
 theorem litCtx_congr {w1 w2 : Valuation} :
     ∀ (ats : List String), (∀ x ∈ ats, (w1 x ↔ w2 x)) → litCtx w1 ats = litCtx w2 ats := by
+  -- A probar: igualdad de contextos. Método: inducción sobre ats.
   intro ats
   induction ats with
   | nil => intro _; rfl
   | cons a rest ih =>
       intro h
-      have ha : w1 a ↔ w2 a := h a (List.mem_cons.2 (Or.inl rfl))
+      have hHead : a ∈ a :: rest := List.mem_cons.mpr (Or.inl rfl)
+      have ha : w1 a ↔ w2 a := h a hHead
+      have hLiteral : lit w1 a = lit w2 a := lit_congr ha
+      have hTail : ∀ x ∈ rest, w1 x ↔ w2 x := by
+        intro x hx
+        have hInList : x ∈ a :: rest := List.mem_cons.mpr (Or.inr hx)
+        exact h x hInList
       have hr : litCtx w1 rest = litCtx w2 rest :=
-        ih (fun x hx => h x (List.mem_cons.2 (Or.inr hx)))
-      simp only [litCtx, lit_congr ha, hr]
+        ih hTail
+      -- Las igualdades de la cabeza y de la cola se sustituyen en insert.
+      change insert (lit w1 a) (litCtx w1 rest) = insert (lit w2 a) (litCtx w2 rest)
+      rw [hLiteral, hr]
 ```
 
 ## Descarga de los átomos
@@ -166,42 +181,61 @@ Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/
 ```lean
 theorem discharge {φ : Formula} :
     ∀ (ats : List String), ats.Nodup → (∀ v, ND (litCtx v ats) φ) → ND (∅ : Set Formula) φ := by
+  -- A probar: ND ∅ φ. Método: inducción en ats con Nodup y la premisa universal.
   intro ats
   induction ats with
   | nil =>
       intro _ H
-      have h := H (fun _ => True)
+      let v : Valuation := fun _ => True
+      have h : ND (litCtx v []) φ := H v
       simpa only [litCtx] using h
   | cons p rest ih =>
       intro hnd H
-      obtain ⟨hpr, hrest⟩ := List.nodup_cons.1 hnd
-      apply ih hrest
-      intro v
-      have hp_true : (Function.update v p True) p := by simp
-      have hp_false : ¬ (Function.update v p False) p := by simp
-      have hlit_t : lit (Function.update v p True) p = Formula.atom p := by
-        rw [lit, if_pos hp_true]
-      have hlit_f : lit (Function.update v p False) p = ~(Formula.atom p) := by
-        rw [lit, if_neg hp_false]
-      have hctx_t : litCtx (Function.update v p True) rest = litCtx v rest := by
-        apply litCtx_congr
-        intro x hx
-        have hxp : x ≠ p := fun h => hpr (h ▸ hx)
-        simp [hxp]
-      have hctx_f : litCtx (Function.update v p False) rest = litCtx v rest := by
-        apply litCtx_congr
-        intro x hx
-        have hxp : x ≠ p := fun h => hpr (h ▸ hx)
-        simp [hxp]
-      have d1 : ND (insert (Formula.atom p) (litCtx v rest)) φ := by
-        have h := H (Function.update v p True)
-        simp only [litCtx, hlit_t, hctx_t] at h
-        exact h
-      have d2 : ND (insert (~(Formula.atom p)) (litCtx v rest)) φ := by
-        have h := H (Function.update v p False)
-        simp only [litCtx, hlit_f, hctx_f] at h
-        exact h
-      exact byCases d1 d2
+      have hParts : p ∉ rest ∧ rest.Nodup := List.nodup_cons.mp hnd
+      have hpr : p ∉ rest := hParts.left
+      have hrest : rest.Nodup := hParts.right
+      -- La hipótesis inductiva exige una derivación para TODA valuación de rest.
+      have hAll : ∀ v, ND (litCtx v rest) φ := by
+        intro v
+        have hp_true : (Function.update v p True) p := by simp
+        have hp_false : ¬ (Function.update v p False) p := by simp
+        have hlit_t : lit (Function.update v p True) p = Formula.atom p := by
+          rw [lit, if_pos hp_true]
+        have hlit_f : lit (Function.update v p False) p = ~(Formula.atom p) := by
+          rw [lit, if_neg hp_false]
+        have hctx_t : litCtx (Function.update v p True) rest = litCtx v rest := by
+          apply litCtx_congr
+          intro x hx
+          have hxp : x ≠ p := by
+            intro hEq
+            have hpInRest : p ∈ rest := hEq ▸ hx
+            exact hpr hpInRest
+          -- Fuera de p, Function.update conserva v x.
+          simp only [Function.update_of_ne hxp]
+        have hctx_f : litCtx (Function.update v p False) rest = litCtx v rest := by
+          apply litCtx_congr
+          intro x hx
+          have hxp : x ≠ p := by
+            intro hEq
+            have hpInRest : p ∈ rest := hEq ▸ hx
+            exact hpr hpInRest
+          simp only [Function.update_of_ne hxp]
+        have d1 : ND (insert (Formula.atom p) (litCtx v rest)) φ := by
+          have h : ND (litCtx (Function.update v p True) (p :: rest)) φ :=
+            H (Function.update v p True)
+          -- Se reescribe primero la cabeza y después el contexto de rest.
+          rw [litCtx, hlit_t, hctx_t] at h
+          exact h
+        have d2 : ND (insert (~(Formula.atom p)) (litCtx v rest)) φ := by
+          have h : ND (litCtx (Function.update v p False) (p :: rest)) φ :=
+            H (Function.update v p False)
+          rw [litCtx, hlit_f, hctx_f] at h
+          exact h
+        -- byCases se instancia con Γ := litCtx v rest, fórmula := atom p, conclusión := φ.
+        -- Su RAA interno descarga ~φ; el resultado no contiene el literal de p.
+        exact byCases (Γ := litCtx v rest) (φ := Formula.atom p) (χ := φ) d1 d2
+      -- Se aplica la hipótesis inductiva después de construir su premisa universal.
+      exact ih hrest hAll
 ```
 
 `Function.update v p True` es $v[p{:=}\mathsf{V}]$; `hctx_t`/`hctx_f` son las aplicaciones del
@@ -242,9 +276,19 @@ Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/
 
 ```lean
 theorem completeness_ND (φ : Formula) (h : IsTautology φ) : ND (∅ : Set Formula) φ := by
-  refine discharge (atoms φ).dedup (List.nodup_dedup _) ?_
-  intro v
-  exact (kalmar v (atoms φ).dedup φ (fun a ha => List.mem_dedup.2 ha)).1 (h v)
+  -- A probar: ND ∅ φ. Método: Kalmár para cada valuación, seguido de descarga.
+  let ats := (atoms φ).dedup
+  have hNoDup : ats.Nodup := List.nodup_dedup _
+  have hCover : atoms φ ⊆ ats := by
+    intro a ha
+    exact List.mem_dedup.mpr ha
+  have hAll : ∀ v, ND (litCtx v ats) φ := by
+    intro v
+    have hTrue : eval v φ := h v
+    have hPositive : eval v φ → ND (litCtx v ats) φ :=
+      (kalmar v ats φ hCover).left
+    exact hPositive hTrue
+  exact discharge ats hNoDup hAll
 ```
 
 ## Corrección y completitud juntas
@@ -266,8 +310,15 @@ $$
 </Demostracion>
 
 ```lean
-theorem soundComplete (φ : Formula) : IsTautology φ ↔ ND (∅ : Set Formula) φ :=
-  ⟨completeness_ND φ, isTautology_of_provable⟩
+/-- **Soundness + completeness.** Derivability from the empty context coincides
+exactly with being a tautology. -/
+theorem soundComplete (φ : Formula) : IsTautology φ ↔ ND (∅ : Set Formula) φ := by
+  -- A probar: ambas direcciones. Método: introducción del bicondicional.
+  constructor
+  · intro hTaut
+    exact completeness_ND φ hTaut
+  · intro d
+    exact isTautology_of_provable d
 ```
 
 **Vista interna (CIC).** Los tipos finales son

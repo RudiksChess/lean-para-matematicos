@@ -55,8 +55,9 @@ Para la concatenación, inducción estructural sobre $\ell_1$.
    \wedge(\forall x\in a::r,\forall y\in\ell_2,\ R\,x\,y).
    \end{aligned}
    $$
-En Lean, $(\dagger)$ y la equivalencia para la concatenación son los lemas de biblioteca
-`List.pairwise_cons` y `List.pairwise_append`.
+La fuente actual demuestra ambas equivalencias localmente como `pairwise_cons_iff` y
+`pairwise_append_iff`; así el listado conserva explícitas las premisas usadas en el capítulo, en
+vez de delegarlas en un lema de biblioteca con una interfaz potencialmente distinta.
 </Demostracion>
 
 Para $A:=\mathsf{qsort}(\ell_{\leq})$ y $B:=\mathsf{qsort}(\ell_{>})$, la meta se reduce a
@@ -136,53 +137,91 @@ orden se cumple por la hipótesis de inducción; a través del pivote se cumple 
 partición $(\ast)$; y la cota de largo alcance de $A$ a $B$ se sigue encadenando por $p$, esto es,
 por transitividad. El widget de la
 <Ref a="prop-qs-term" texto="página del algoritmo" pagina="/modulos/08-quicksort/02-algoritmo" />
-verifica precisamente estas cotas en cada nodo del árbol de recursión.
+las comprueba para el ejemplo numérico mostrado; la demostración universal es el teorema Lean.
 </Nota>
 
 ## Lean
 
-La correspondencia con Lean es directa: `ih1`, `ih2` prueban $\mathsf{Sorted}(A)$ y
-$\mathsf{Sorted}(B)$; `hsmall`, `hlarge` son las cotas contra el pivote; `mem_quicksort`
+La correspondencia con Lean es directa: `ihSmall`, `ihLarge` prueban $\mathsf{Sorted}(A)$ y
+$\mathsf{Sorted}(B)$; `hSmallBound`, `hLargeBound` son las cotas contra el pivote; `mem_quicksort`
 (<Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />)
-transporta la pertenencia; `pairwise_append`, `pairwise_cons` ensamblan las listas; y `le_trans`
+transporta la pertenencia; `pairwise_append_iff`, `pairwise_cons_iff` ensamblan las listas; y `le_trans`
 resuelve la cota de $A$ a $B$.
 
 ```lean
 theorem quicksort_sorted : ∀ l : List α, Sorted (quicksort l)
-  | [] => by simp [Sorted]
+  | [] => by
+      -- A probar: Sorted (quicksort []). La lista vacía no tiene pares.
+      rw [quicksort_nil]
+      change List.Pairwise (· ≤ ·) ([] : List α)
+      exact List.Pairwise.nil
   | p :: rest => by
-      have ih1 : Sorted (quicksort (rest.filter (fun x => decide (x ≤ p)))) :=
-        quicksort_sorted _
-      have ih2 : Sorted (quicksort (rest.filter (fun x => ! decide (x ≤ p)))) :=
-        quicksort_sorted _
-      simp only [Sorted] at ih1 ih2 ⊢
+      -- A probar: Sorted (quicksort (p :: rest)).
+      -- Método: inducción por longitud, cotas del pivote y concatenación.
+      let small := rest.filter (fun x => decide (x ≤ p))
+      let large := rest.filter (fun x => ! decide (x ≤ p))
+      have hSmallLt : small.length < (p :: rest).length :=
+        filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
+      have hLargeLt : large.length < (p :: rest).length :=
+        filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
+      have ihSmall : Sorted (quicksort small) := quicksort_sorted small
+      have ihLarge : Sorted (quicksort large) := quicksort_sorted large
+      -- Cota izquierda: pertenencia en la salida → filtro → a ≤ p.
+      have hSmallBound : ∀ a ∈ quicksort small, a ≤ p := by
+        intro a hInOutput
+        have hInFilter : a ∈ small := mem_quicksort.mp hInOutput
+        have hParts : a ∈ rest ∧ decide (a ≤ p) = true :=
+          List.mem_filter.mp hInFilter
+        have hDecision : decide (a ≤ p) = true := hParts.right
+        exact of_decide_eq_true hDecision
+      -- Cota derecha: pertenencia → ¬(b ≤ p) → p < b → p ≤ b.
+      have hLargeBound : ∀ b ∈ quicksort large, p ≤ b := by
+        intro b hInOutput
+        have hInFilter : b ∈ large := mem_quicksort.mp hInOutput
+        have hParts : b ∈ rest ∧ (! decide (b ≤ p)) = true :=
+          List.mem_filter.mp hInFilter
+        have hNegated : (! decide (b ≤ p)) = true := hParts.right
+        have hFalse : decide (b ≤ p) = false := by
+          simpa only [Bool.not_eq_true'] using hNegated
+        have hNotLe : ¬ (b ≤ p) := of_decide_eq_false hFalse
+        have hStrict : p < b := lt_of_not_ge hNotLe
+        exact le_of_lt hStrict
+      -- Sorted se despliega para cambiar a su predicado Pairwise.
+      have hSmallPairs : List.Pairwise (· ≤ ·) (quicksort small) := ihSmall
+      have hLargePairs : List.Pairwise (· ≤ ·) (quicksort large) := ihLarge
+      -- pairwise_cons: cabeza ≤ cada elemento de la cola, y cola ordenada.
+      -- Se usa la dirección que construye Pairwise para p :: quicksort large.
+      have hRightPairs : List.Pairwise (· ≤ ·) (p :: quicksort large) := by
+        apply (pairwise_cons_iff _ _ _).mpr
+        constructor
+        · exact hLargeBound
+        · exact hLargePairs
+      -- Condición cruzada: salida izquierda frente a todo el bloque derecho.
+      have hCross : ∀ a ∈ quicksort small,
+          ∀ b ∈ p :: quicksort large, a ≤ b := by
+        intro a hInSmall b hInRight
+        have hCases : b = p ∨ b ∈ quicksort large := List.mem_cons.mp hInRight
+        rcases hCases with hIsPivot | hInLarge
+        · -- b es el pivote: se sustituye b por p en la meta.
+          subst b
+          exact hSmallBound a hInSmall
+        · -- b está en la salida derecha: a ≤ p y p ≤ b.
+          have hAP : a ≤ p := hSmallBound a hInSmall
+          have hPB : p ≤ b := hLargeBound b hInLarge
+          exact le_trans hAP hPB
+      -- pairwise_append exige tres pruebas: izquierda, derecha y cruce.
+      have hAllPairs : List.Pairwise (· ≤ ·)
+          (quicksort small ++ (p :: quicksort large)) := by
+        apply (pairwise_append_iff _ _ _).mpr
+        exact ⟨hSmallPairs, hRightPairs, hCross⟩
+      -- La ecuación de quicksort identifica esta concatenación con la salida.
       rw [quicksort_cons]
-      -- todo elemento de la mitad "pequeña" es ≤ p
-      have hsmall : ∀ a ∈ quicksort (rest.filter (fun x => decide (x ≤ p))), a ≤ p := by
-        intro a ha
-        have hmem : a ∈ rest.filter (fun x => decide (x ≤ p)) := mem_quicksort.1 ha
-        simp only [mem_filter, decide_eq_true_eq] at hmem
-        exact hmem.2
-      -- todo elemento de la mitad "grande" es ≥ p (de hecho > p)
-      have hlarge : ∀ b ∈ quicksort (rest.filter (fun x => ! decide (x ≤ p))), p ≤ b := by
-        intro b hb
-        have hmem : b ∈ rest.filter (fun x => ! decide (x ≤ p)) := mem_quicksort.1 hb
-        simp only [mem_filter, Bool.not_eq_true', decide_eq_false_iff_not] at hmem
-        exact le_of_lt (not_le.1 hmem.2)
-      rw [pairwise_append]
-      refine ⟨ih1, ?_, ?_⟩
-      · -- el bloque derecho `p :: grande` está ordenado
-        rw [pairwise_cons]
-        exact ⟨hlarge, ih2⟩
-      · -- condición cruzada: todo elemento pequeño ≤ todo elemento de `p :: grande`
-        intro a ha b hb
-        rcases List.mem_cons.1 hb with hbp | hb'
-        · subst hbp; exact hsmall a ha
-        · exact le_trans (hsmall a ha) (hlarge b hb')
+      change List.Pairwise (· ≤ ·) (quicksort small ++ (p :: quicksort large))
+      exact hAllPairs
   termination_by l => l.length
   decreasing_by
-    all_goals simp_wf
-    all_goals exact le_trans (length_filter_le _ _) (le_of_eq (by simp))
+    · exact hSmallLt
+    · exact hLargeLt
 ```
 
 ## El teorema principal
@@ -209,11 +248,15 @@ $$
 
 ```lean
 theorem quicksort_correct (l : List α) :
-    quicksort l ~ l ∧ Sorted (quicksort l) :=
-  ⟨quicksort_perm l, quicksort_sorted l⟩
+    quicksort l ~ l ∧ Sorted (quicksort l) := by
+  -- A probar: permutación ∧ ordenamiento para la misma lista l.
+  -- Método: introducción de la conjunción a partir de los dos teoremas.
+  have hPerm : quicksort l ~ l := quicksort_perm l
+  have hSorted : Sorted (quicksort l) := quicksort_sorted l
+  exact And.intro hPerm hSorted
 ```
 
-El término `⟨quicksort_perm l, quicksort_sorted l⟩` es el constructor anónimo de un par: la
+El término final `And.intro hPerm hSorted` es el constructor de un par: la
 conjunción es un *tipo producto* y su prueba, un par de pruebas, exactamente la lectura de
 $\land$ como $\times$ de la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de
 Curry–Howard</Glosa>. No queda obligación de prueba una vez que el núcleo verifica su tipo.
