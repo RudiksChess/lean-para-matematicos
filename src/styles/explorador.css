@@ -28,6 +28,8 @@
 .ep-branch button { font-size: .875rem; }
 .ep-lean .ep-muted { color: #cbd5e1; }
 @media (prefers-color-scheme: dark) {
+  .ep-notation { color: #e2e8f0; background: #172033; border-left-color: #60a5fa; }
+  .ep-notation strong { color: #93c5fd; }
   .ep-kicker { color: #cbd5e1; }
   .ep-added,.ep-closed { color: #86efac; }
   .ep-removed { color: #fca5a5; }
