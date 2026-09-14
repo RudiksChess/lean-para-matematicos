@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
 import { Mate } from '../widgets/Mate';
 import sources from '../../data/explorador/generated/sources.json';
@@ -108,6 +108,8 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
   const [codeWidth, setCodeWidth] = useState(28);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
+  const written = pilot?.writtenProof.find((section) => section.stepIds.includes(step.id));
+  const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
 
   const selectStep = (index: number, replace = false) => {
     const next = clampStepIndex(index, steps);
@@ -142,18 +144,28 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
     const line = window.document.querySelector<HTMLElement>('.ep-code-line.is-active');
     const panel = line?.closest<HTMLElement>('.ep-lean');
     if (line && panel) panel.scrollTop = line.offsetTop - panel.offsetTop - panel.clientHeight / 2 + line.clientHeight / 2;
-    if (stepIndex > 0) {
-      const section = window.document.querySelector<HTMLElement>('.ep-proof-sections button.is-active');
-      const mathPanel = section?.closest<HTMLElement>('.ep-math');
-      if (section && mathPanel) mathPanel.scrollTop = section.offsetTop - mathPanel.offsetTop - 18;
-    }
     const branchStep = window.document.querySelector<HTMLElement>('.ep-branch button.is-active');
     const branchPanel = branchStep?.closest<HTMLElement>('.ep-branches');
     if (branchStep && branchPanel) branchPanel.scrollTop = stepIndex === 0 ? 0 : Math.max(0, branchStep.offsetTop - branchPanel.offsetTop - branchPanel.clientHeight / 3);
   }, [proof?.id, step?.id, tab]);
 
+  useEffect(() => {
+    const previous = previousWritten.current;
+    previousWritten.current = { proofId: proof?.id, heading: written?.heading, tab };
+    // Several Lean tactics share one written block: do not restart its scroll.
+    if (previous?.proofId === proof?.id && previous?.heading === written?.heading && previous?.tab === tab) return;
+    // Keep the statement visible on first load and when changing theorem.
+    if (stepIndex === 0 && previous?.proofId !== proof?.id) return;
+    const section = window.document.querySelector<HTMLElement>('.ep-proof-sections button.is-active');
+    const panel = section?.closest<HTMLElement>('.ep-math');
+    if (!section || !panel || panel.clientHeight === 0) return;
+    const top = panel.scrollTop + section.getBoundingClientRect().top - panel.getBoundingClientRect().top - 18;
+    const animate = previous?.proofId === proof?.id && previous?.tab === tab
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.scrollTo({ top: Math.max(0, top), behavior: animate ? 'smooth' : 'instant' });
+  }, [proof?.id, written?.heading, tab, stepIndex]);
+
   const branches = useMemo(() => [...new Set(steps.map((candidate) => candidate.branch))], [steps]);
-  const written = pilot?.writtenProof.find((section) => section.stepIds.includes(step.id));
   if (!proof || !step) return <EmptyExplorer />;
 
   const startResize = (which: 'left' | 'middle' | 'code') => (event: ReactPointerEvent<HTMLButtonElement>) => {
