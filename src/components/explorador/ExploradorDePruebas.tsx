@@ -184,7 +184,17 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
           <h2>Ramas reales</h2>
           <p className="ep-muted">{branches.length} rama{branches.length === 1 ? '' : 's'} exportada{branches.length === 1 ? '' : 's'}</p>
           {branches.map((branch) => <section className="ep-branch" key={branch}><h3>{branch}</h3>{steps.map((candidate, index) => candidate.branch === branch && <button key={candidate.id} className={index === stepIndex ? 'is-active' : ''} onClick={() => selectStep(index)}><span>{candidate.label}</span><small>{candidate.kind === 'closure' ? 'cierre de rama' : candidate.kind === 'case' ? 'caso' : 'continuación'}</small></button>)}</section>)}
-          {pilot && <footer className="ep-references"><p>{pilot.summary}</p><a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>{pilot.thesis.label}</a><small>{pilot.thesis.citation}</small>{pilot.lemmaReferences.map((reference) => <section key={reference.name}><a href={reference.href}>{reference.name}: {reference.label}</a><Mate tex={reference.statement} bloque /><small>{reference.citation}</small></section>)}</footer>}
+          {pilot && <footer className="ep-references">
+            <p>{pilot.summary}</p>
+            <a href={pilot.id === 'weakening' ? '/modulos/07-completitud/04-estructurales' : '/modulos/08-quicksort/03-permutacion'}>{pilot.thesis.label}</a>
+            <small>{pilot.thesis.citation}</small>
+            <a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>Fuente TeX fijada (requiere acceso al repositorio privado)</a>
+            <a href="/referencias">Bibliografía completa</a>
+            {pilot.lemmaReferences.map((reference) => <section key={reference.name}>
+              <a href={reference.href}>{reference.name}: {reference.label}</a>
+              <Mate tex={reference.statement} bloque /><small>{reference.citation}</small>
+            </section>)}
+          </footer>}
         </aside>
         <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de ramas" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
         <section className="ep-panel ep-math">
