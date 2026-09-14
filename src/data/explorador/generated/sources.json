@@ -3,7 +3,7 @@
   "artifactSha256": "0488e1707d7f640c421e077783e5515fa46097750a2f55006e638214b77173ee",
   "lean": {
     "repository": "RudiksChess/lean_execution",
-    "artifactCommit": "7e9de4ed26543f79fb6431a06110736156f37dd5",
+    "artifactCommit": "5a7fe8f6a57bb408e7813ad5c066d62542ba41b0",
     "files": {
       "Thesis/Prop/NaturalDeduction.lean": {
         "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
