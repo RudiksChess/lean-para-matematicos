@@ -27,8 +27,8 @@ completitud y la corrección de Quicksort.
   natural, Kalmár, Lean y Quicksort.
 - Referencias cruzadas verificadas automáticamente entre definiciones, lemas y teoremas.
 - Un [explorador de pruebas](https://lean-para-matematicos.vercel.app/explorador) para
-  debilitamiento y permutación de Quicksort: argumento escrito, código original y estados
-  extraídos de Lean, con enlaces por paso y navegación por ramas.
+  los resultados de los capítulos 11 y 12: argumento escrito, código original y estados
+  extraídos de Lean, con enlaces por paso, menú numerado y navegación por subdemostraciones.
 
 El explorador muestra estados precalculados; no ejecuta Lean en el navegador. Los laboratorios
 son simulaciones educativas independientes y se identifican como tales.

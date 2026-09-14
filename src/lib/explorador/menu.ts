@@ -1,10 +1,16 @@
-import { pilotFor } from '../../data/explorador/pilotos';
+import { PILOTOS, pilotFor, chapterFor, sectionContains } from '../../data/explorador/pilotos';
 import type { ProofStep } from './types';
 
 export const CHAPTERS = [
-  { number: 11, title: 'Completitud', proofId: 'weakening' },
-  { number: 12, title: 'Quicksort', proofId: 'quicksort_perm' },
-] as const;
+  { number: 11, title: 'Completitud' },
+  { number: 12, title: 'Quicksort' },
+].map(chapter => ({ ...chapter, proofs: PILOTOS.filter(p => chapterFor(p.id) === chapter.number)
+  .sort((a,b) => Number(a.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99) - Number(b.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99)) }));
+
+export function navigationBranch(proofId: string, step: ProofStep): string {
+  const section = pilotFor(proofId)?.writtenProof.find(s => sectionContains(s, step));
+  return section?.sourceLines ? `${proofId}.section-${section.sourceLines[0]}` : step.branch;
+}
 
 export function theoremLabel(id: string): string {
   return pilotFor(id)?.thesis.label ?? id;
@@ -24,9 +30,25 @@ const cases: Record<string, string> = {
   'quicksort_perm.decrease-large': 'Lean · Disminución de R',
 };
 
-export function caseLabel(branch: string): string { return cases[branch] ?? branch; }
+export function caseLabel(branch: string): string {
+  const [proofId, section] = branch.split('.');
+  return cases[branch] ?? pilotFor(proofId)?.writtenProof.find(s => section === `section-${s.sourceLines?.[0]}`)?.heading ?? branch;
+}
 
 export function stepLabel(proofId: string, step: ProofStep): string {
+  if (!['weakening', 'quicksort_perm'].includes(proofId)) {
+    const text = step.sourceText.split('\n')[0];
+    const prefix = text.split(/\s/)[0];
+    const name = text.match(/^(?:have|let)\s+(\S+)/)?.[1];
+    if (name) return `${prefix === 'let' ? 'Definir' : 'Obtener'} ${name}`;
+    const labels: Record<string, string> = { intro: 'Introducir los supuestos', rintro: 'Separar e introducir los supuestos',
+      constructor: 'Separar las condiciones', refine: 'Preparar las condiciones', rcases: 'Distinguir los casos',
+      obtain: 'Extraer las hipótesis inductivas', rw: 'Reescribir con las igualdades', simp: 'Desplegar las definiciones',
+      simpa: 'Aplicar la propiedad y simplificar', change: 'Expresar la meta equivalente', subst: 'Sustituir la igualdad',
+      by_contra: 'Por RAA metateórica', by_cases: 'Distinguir por tercero excluido', rfl: 'Aplicar reflexividad',
+      exact: 'Aplicar la prueba indicada', apply: 'Aplicar la propiedad indicada' };
+    return labels[prefix] ?? text;
+  }
   const action = step.id.split('.').at(-1)!;
   const labels: Record<string, string> = {
     intro: 'Fijar Δ y Γ ⊆ Δ', membership: 'Transportar la pertenencia',
@@ -38,5 +60,5 @@ export function stepLabel(proofId: string, step: ProofStep): string {
     'recurse-large': 'Hipótesis inductiva en R',
   };
   if (action === 'close') return step.branch.includes('decrease-') ? 'Aplicar la cota de longitud' : 'Concluir el caso';
-  return labels[action] ?? pilotFor(proofId)?.writtenProof.find(section => section.stepIds.includes(step.id))?.heading ?? step.label;
+  return labels[action] ?? pilotFor(proofId)?.writtenProof.find(section => sectionContains(section, step))?.heading ?? step.label;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import exported from '../src/data/explorador/generated/proofs.json';
-import { PILOTOS } from '../src/data/explorador/pilotos';
+import { PILOTOS, sectionContains } from '../src/data/explorador/pilotos';
+import katex from 'katex';
 import { CHAPTERS, theoremLabel, caseLabel } from '../src/lib/explorador/menu';
 
 describe('mapeo editorial del explorador', () => {
@@ -15,10 +16,21 @@ describe('mapeo editorial del explorador', () => {
     for (const proof of exported.proofs) {
       const pilot = PILOTOS.find((candidate) => candidate.id === proof.id);
       expect(pilot, `piloto ${proof.id}`).toBeDefined();
-      const mapped = pilot!.writtenProof.flatMap((section) => section.stepIds);
+      const mapped = pilot!.writtenProof.flatMap((section) => {
+        const matches = proof.steps.filter(step => sectionContains(section, step));
+        expect(matches.length, `${proof.id}: sección sin táctica: ${section.heading}`).toBeGreaterThan(0);
+        return matches.map(step => step.id);
+      });
       const actual = proof.steps.map((step) => step.id);
       expect(new Set(mapped).size, `${proof.id}: IDs duplicados`).toBe(mapped.length);
       expect(mapped.sort()).toEqual([...actual].sort());
+    }
+  });
+  it('renderiza todas las expresiones y cubre todo el catálogo', () => {
+    expect(PILOTOS.map(p => p.id).sort()).toEqual(exported.proofs.map(p => p.id).sort());
+    expect(new Set(PILOTOS.map(p => p.route)).size).toBe(PILOTOS.length);
+    for (const proof of PILOTOS) for (const tex of [proof.claim, ...proof.writtenProof.flatMap(s => s.formulas)]) {
+      expect(() => katex.renderToString(tex, { throwOnError: true, strict: false })).not.toThrow();
     }
   });
 });

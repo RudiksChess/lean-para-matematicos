@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
+import { PILOTOS, pilotFor, sectionContains, chapterFor } from '../../data/explorador/pilotos';
 import { Mate } from '../widgets/Mate';
 import sources from '../../data/explorador/generated/sources.json';
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
-import { CHAPTERS, theoremLabel, caseLabel, stepLabel } from '../../lib/explorador/menu';
+import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -15,13 +15,13 @@ function presentationRole(step: ProofStep): string {
 }
 
 function NotationLegend({ proofId }: { proofId: string }) {
-  return proofId === 'weakening' ? (
+  return chapterFor(proofId) === 11 ? (
     <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ.</span>
+      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ. Se omite el subíndice ND en las fórmulas. <Mate tex={'\\llbracket\\varphi\\rrbracket_v'} /> es su interpretación semántica; <Mate tex={'v\\models\\Gamma'} /> significa que todas las fórmulas de Γ son verdaderas bajo v. <code>lit(v,p)</code> elige p o ¬p según v; <code>litCtx(v,A)</code> reúne esos literales. <code>False</code> es contradicción metateórica; <code>Bot</code>, la fórmula objeto. En la validación independiente se indica expresamente Foundation.</span>
     </aside>
   ) : (
     <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>rest</code>, L = <code>small</code>, R = <code>large</code>; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. Los filtros usan comparaciones booleanas decidibles <code>decide (x ≤ p)</code> y su negación.</span>
+      <strong>Notación</strong><span><Mate tex={'a::r'} /> antepone a a la lista r; <Mate tex={'++'} /> concatena listas; <Mate tex={'|\\ell|'} /> es su longitud; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. {proofId.startsWith('pairwise_') ? <>R es una relación entre elementos; <code>Pairwise R</code> exige R entre cada elemento y todos los que lo siguen.</> : <><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>rest</code>, L = <code>small</code>, R = <code>large</code>. Los predicados de los filtros son booleanos; en Quicksort se usa <code>decide (x ≤ p)</code> y su negación.</>}</span>
     </aside>
   );
 }
@@ -108,7 +108,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
   const [codeWidth, setCodeWidth] = useState(28);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
-  const written = pilot?.writtenProof.find((section) => section.stepIds.includes(step.id));
+  const written = pilot?.writtenProof.find((section) => step && sectionContains(section, step));
   const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
 
   const selectStep = (index: number, replace = false) => {
@@ -122,6 +122,11 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
       const parsed = parseStepFragment(window.location.hash);
       if (!parsed) return;
       const foundProof = proofs.find((candidate) => candidate.id === parsed.explorationId);
+      if (!foundProof) {
+        const destination = pilotFor(parsed.explorationId);
+        if (destination) window.location.replace(`/explorador/${destination.route}${window.location.hash}`);
+        return;
+      }
       const foundIndex = foundProof?.steps.findIndex((candidate) => candidate.id === parsed.stepId) ?? -1;
       if (foundProof && foundIndex >= 0) { setProofId(foundProof.id); setStepIndex(foundIndex); }
     };
@@ -165,7 +170,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
     panel.scrollTo({ top: Math.max(0, top), behavior: animate ? 'smooth' : 'instant' });
   }, [proof?.id, written?.heading, tab, stepIndex]);
 
-  const branches = useMemo(() => [...new Set(steps.map((candidate) => candidate.branch))], [steps]);
+  const branches = useMemo(() => [...new Set(steps.map((candidate) => navigationBranch(proof?.id ?? '', candidate)))], [steps, proof?.id]);
   if (!proof || !step) return <EmptyExplorer />;
 
   const startResize = (which: 'left' | 'middle' | 'code') => (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -186,35 +191,35 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
     <section className="ep-shell" style={{ '--ep-left': `${leftWidth}fr`, '--ep-middle': `${middleWidth}fr`, '--ep-code': `${codeWidth}fr` } as CSSProperties}>
       <header className="ep-header">
         <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{theoremLabel(proof.id)}</h1></div>
-        <label>Prueba <select value={proof.id} onChange={(event) => { const next = proofs.find((candidate) => candidate.id === event.target.value); setProofId(event.target.value); setStepIndex(0); if (next?.steps[0]) history.pushState(null, '', stepFragment(next.id, next.steps[0].id)); }}>
+        <label>Prueba <select value={proof.id} onChange={(event) => { const next = pilotFor(event.target.value); if (next) window.location.assign(`/explorador/${next.route}`); }}>
           {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`Capítulo ${chapter.number} · ${chapter.title}`}>
-            {proofs.filter(candidate => candidate.id === chapter.proofId).map(candidate => <option key={candidate.id} value={candidate.id}>{theoremLabel(candidate.id)}</option>)}
+            {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.id}>{theoremLabel(candidate.id)}</option>)}
           </optgroup>)}
         </select></label>
       </header>
       <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Ramas' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
-      <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">✓ Prueba completa verificada por Lean</span><span className="ep-local-status">{step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
+      <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">{proof.id === 'quicksort' ? '✓ Definición y terminación verificadas por Lean' : '✓ Prueba completa verificada por Lean'}</span><span className="ep-local-status">{step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
       <div className={`ep-grid ep-tab-${tab}`}>
         <aside className="ep-panel ep-branches">
           <nav className="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
             <h2>Índice de la tesis</h2>
-            {CHAPTERS.map(chapter => <div key={chapter.number}>
-              <p>Capítulo {chapter.number} · {chapter.title}</p>
-              <a href={`/explorador/${pilotFor(chapter.proofId)!.route}`} aria-current={proof.id === chapter.proofId ? 'page' : undefined}>{theoremLabel(chapter.proofId)}</a>
-            </div>)}
+            {CHAPTERS.map(chapter => <details key={chapter.number}>
+              <summary>Capítulo {chapter.number} · {chapter.title} <small>({chapter.proofs.length})</small></summary>
+              {chapter.proofs.map(item => <a key={item.id} href={`/explorador/${item.route}`} aria-current={proof.id === item.id ? 'page' : undefined}>{theoremLabel(item.id)}</a>)}
+            </details>)}
           </nav>
           <h2 className="ep-cases-heading">Casos de la demostración</h2>
           {branches.map(branch => <section className="ep-branch" key={branch}>
             <h3>{caseLabel(branch)}</h3>
-            <ol>{steps.map((candidate, index) => candidate.branch === branch && <li key={candidate.id}>
+            <ol>{steps.map((candidate, index) => navigationBranch(proof.id, candidate) === branch && <li key={candidate.id}>
               <button className={index === stepIndex ? 'is-active' : ''} aria-current={index === stepIndex ? 'step' : undefined} title={candidate.label} onClick={() => selectStep(index)}>
-                <span>{stepLabel(proof.id, candidate)}</span><small>Paso {index + 1}{candidate.kind === 'closure' ? ' · cierre del caso' : ''}</small>
+                <span>{stepLabel(proof.id, candidate)}</span><small>Paso {index + 1}{candidate.kind === 'closure' ? ' · cierre local' : ''}</small>
               </button>
             </li>)}</ol>
           </section>)}
           {pilot && <footer className="ep-references">
             <p>{pilot.summary}</p>
-            <a href={pilot.id === 'weakening' ? '/modulos/07-completitud/04-estructurales' : '/modulos/08-quicksort/03-permutacion'}>{pilot.thesis.label}</a>
+            <a href={chapterFor(pilot.id) === 11 ? '/modulos/07-completitud/01-panorama' : '/modulos/08-quicksort/01-especificacion'}>{pilot.thesis.label}</a>
             <small>{pilot.thesis.citation}</small>
             <a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>Fuente TeX fijada (requiere acceso al repositorio privado)</a>
             <a href="/referencias">Bibliografía completa</a>
@@ -232,8 +237,8 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
           <NotationLegend proofId={proof.id} />
           <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{pilot?.writtenProof.map((section) => {
             const active = section === written;
-            const target = steps.findIndex((candidate) => section.stepIds.includes(candidate.id));
-            return <button key={section.stepIds.join(':')} className={active ? 'is-active' : ''} onClick={() => target >= 0 && selectStep(target)}><strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>{section.formulas.map((formula) => <Mate key={formula} tex={formula} bloque />)}</button>;
+            const target = steps.findIndex((candidate) => sectionContains(section, candidate));
+            return <button key={section.heading} className={active ? 'is-active' : ''} onClick={() => target >= 0 && selectStep(target)}><strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>{section.formulas.map((formula) => <Mate key={formula} tex={formula} bloque />)}</button>;
           })}</div>
         </section>
         <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />

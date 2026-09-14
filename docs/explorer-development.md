@@ -52,11 +52,34 @@ sesión; por tanto, no se publican cifras de consumo ni porcentajes de ahorro.
 
 ## Publicación y reversión
 
-Publicar primero una preview de Vercel y comprobar ambos pilotos, navegación
+Publicar primero una preview de Vercel y comprobar el catálogo, navegación
 directa por paso, móvil y tema oscuro. Fusionar únicamente con CI aprobada y sin
 observaciones accionables pendientes. Comprobar después la URL de producción.
 Una reversión restaura el despliegue anterior y su pareja de artefactos y
 correspondencias; no hay base de datos ni migraciones.
+
+## Ampliación a los capítulos 11 y 12
+
+El catálogo contiene 27 declaraciones Lean. Los resultados numerados conservan
+los números de la tesis; el Lema 11.19 se divide en literales y contextos, y la
+Proposición 12.6 en la cota auxiliar y las obligaciones de la definición.
+La regla de `Pairwise.cons` está identificada como auxiliar del Lema 12.10.
+La validación con Foundation no recibe un número de teorema inventado.
+
+`restantes.ts` contiene las explicaciones y rangos revisados de los módulos
+originales. Cada transición debe corresponder a exactamente un bloque escrito;
+ningún bloque puede carecer de estados. Vitest comprueba esta cobertura, todas
+las fórmulas KaTeX y la igualdad entre catálogo editorial y catálogo exportado.
+Los rangos están ligados a módulos inmutables mediante los hashes de fuentes.
+
+Los estados de las tácticas hoja conservan las subdemostraciones locales: al
+cerrar una de ellas, el siguiente estado puede volver al contexto exterior con
+el resultado ya incorporado. Un cierre local no significa que todo el teorema
+haya terminado. No se interpolan estados entre tácticas.
+
+Cada ruta entrega únicamente los estados del resultado seleccionado. El selector
+cambia de ruta; los enlaces antiguos por fragmento siguen redirigiendo al resultado
+correspondiente. Las pruebas de la tesis y los módulos Lean originales no se editaron.
 
 ## Dependencias
 
