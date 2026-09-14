@@ -116,7 +116,7 @@ inductive ND : Set Formula → Formula → Prop
 | negI {Γ φ} : ND (insert φ Γ) Bot → ND Γ (~φ)
 | negE {Γ φ} : ND Γ (~φ) → ND Γ φ → ND Γ Bot
 | botE {Γ φ} : ND Γ Bot → ND Γ φ
-/-- Classical reductio: from Γ,¬φ ⊢ ⊥ infer Γ ⊢ φ. -/
+/-- Por RAA: de Γ,¬φ ⊢ ⊥ se concluye Γ ⊢ φ. -/
 | classical {Γ φ} : ND (insert (~φ) Γ) Bot → ND Γ φ
 ```
 

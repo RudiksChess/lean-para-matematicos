@@ -68,6 +68,7 @@
     }
   },
   "editorial": {
+    "src/data/explorador/comentarios.ts": "8ace4cf0ee03f4153242f250c2ba483fb6b656d1a2320041600814a23b54ed27",
     "src/data/explorador/pilotos.ts": "f296c281a364a331e7738e9ebe00320886112ac8b99af6dcffa8c08fa9ace6bf",
     "src/data/explorador/restantes.ts": "c0b8657b6e91a3d62bee4c5d8a857784f1a5e1b05a7058856e05828773dd35c7",
     "src/content/modulos/00-por-que-verificar/01-el-problema.mdx": "6fef92d9c4abd77a96e4cb9c303e1a3bcdd6b6d8d188363020ea3b388a068217",
@@ -103,11 +104,11 @@
     "src/content/modulos/06-cic-y-lean/05-tacticas.mdx": "8c2b1d3c14e5107d48f959a1c99527b5decca2db1e3762ed03e48832dec98adc",
     "src/content/modulos/07-completitud/01-panorama.mdx": "957dab0886b2d135d5360e486b8bf6ae18df8713253d963a5f2eadf94414337d",
     "src/content/modulos/07-completitud/02-sintaxis.mdx": "37803083e0adfd754646f9d90a0c1af15582d24a080f09ec544d030daff4a74e",
-    "src/content/modulos/07-completitud/03-deduccion.mdx": "260e75d0172107e5463530f6afffa469fa15d457974254b3f159989d604cfbe9",
+    "src/content/modulos/07-completitud/03-deduccion.mdx": "460120970b8fc806d783befbdceb86a75fe0d8bc7c1ef794d6972d1877a121dd",
     "src/content/modulos/07-completitud/04-estructurales.mdx": "e2ec97b1828b5914b224838b619ab467807cc036f3ec241e817494b29ec7275e",
     "src/content/modulos/07-completitud/05-correccion.mdx": "458232d3b3ce162ba6b0d3afc1b31d602d97cad38bb82023bb2f7f55123268ab",
-    "src/content/modulos/07-completitud/06-kalmar.mdx": "2bd35cbcc44eb34437e19dc6ec71b2d5e63070f8531aab8b316596a75fb433a4",
-    "src/content/modulos/07-completitud/07-completitud.mdx": "7cdd9db53d3be011d85127583e69b9e2d23b8e5a6b3fdc633d431fd229142670",
+    "src/content/modulos/07-completitud/06-kalmar.mdx": "ec96588eeda80cda15c0d545f3a963280f99f6e6fa130fb6a64715db206277dc",
+    "src/content/modulos/07-completitud/07-completitud.mdx": "16643ea97042908310a14743be6b242d504bcfcfa97d8d74394340cd4f8a3bc8",
     "src/content/modulos/07-completitud/08-auditoria.mdx": "9bd738390ee5c61a2e68792924d6e4036405d7d7ddf55691a8d1d16576fba8a2",
     "src/content/modulos/08-quicksort/01-especificacion.mdx": "2d9ff598d19429de9c795cdc505da7703910daddaf3a0d0808aa19a22d282be1",
     "src/content/modulos/08-quicksort/02-algoritmo.mdx": "ef7e9e5035aca36ad6f148247e0062a443cfb33481f0e3c0ab30d0281445690b",

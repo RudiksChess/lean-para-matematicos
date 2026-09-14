@@ -95,17 +95,17 @@ $p \in \mathit{ats}$. Por inducción sobre la lista $\mathit{ats}$.
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
-/-- The list of atoms occurring in a formula (with possible repetitions). -/
+/-- Lista de átomos de una fórmula, con posibles repeticiones. -/
 def atoms : Formula → List String
 | .atom s   => [s]
 | .neg p    => atoms p
 | .impl p q => atoms p ++ atoms q
 
-/-- The literal chosen for atom `p` under valuation `v`: `p` if true, `¬p` if false. -/
+/-- Literal de p bajo v: p si v(p) es verdadero; ¬p si es falso. -/
 noncomputable def lit (v : Valuation) (p : String) : Formula :=
   if v p then .atom p else ~(.atom p)
 
-/-- The literal context for `v` over a list of atoms. -/
+/-- Contexto de literales de v para una lista de átomos. -/
 noncomputable def litCtx (v : Valuation) : List String → Set Formula
 | []        => ∅
 | p :: rest => insert (lit v p) (litCtx v rest)
