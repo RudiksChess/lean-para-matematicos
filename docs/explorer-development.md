@@ -10,6 +10,16 @@ La versión inicial no ejecuta Lean en el navegador ni consulta modelos de IA. E
 usuario navega por estados extraídos durante la compilación. Los laboratorios
 educativos existentes se identifican como simulaciones, no como sesiones Lean.
 
+## Idioma de los comentarios
+
+Los comentarios de `lean_execution` pueden permanecer en inglés. El explorador
+aplica `src/data/explorador/comentarios.ts` solo al texto de comentarios mostrado;
+el artefacto original, sus hashes y sus estados no se modifican. Cada traducción
+conserva el número de líneas. Las pruebas comparan todo el código no comentado
+y comprueban que cada traducción corresponde a un comentario de la fuente fijada.
+El enlace a GitHub permite consultar el original. Los listados de las lecciones
+también usan comentarios españoles; su verificador sigue contrastando el código.
+
 ## Actualizar las fuentes
 
 1. Compilar y comprobar el exportador en `lean_execution`; revisar y fusionar su PR.

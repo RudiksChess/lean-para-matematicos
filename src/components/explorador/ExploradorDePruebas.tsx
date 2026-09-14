@@ -5,6 +5,7 @@ import sources from '../../data/explorador/generated/sources.json';
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
 import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
+import { localizedLeanLines } from '../../lib/explorador/comments';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -70,19 +71,22 @@ function StateDiff({ before, after }: { before: Goal[]; after: Goal[] }) {
 }
 
 function Code({ proof, step, onPickLine }: { proof: ExportedProof; step: ProofStep; onPickLine: (line: number) => void }) {
-  const lines = proof.source.code.split('\n');
+  const lines = localizedLeanLines(proof.source.code);
   return (
-    <pre className="ep-code" aria-label="Código Lean original">
+    <>
+    <p className="ep-muted">Comentarios en español; código y estados originales.</p>
+    <pre className="ep-code" aria-label="Código Lean con comentarios en español">
       <code>{lines.map((line, index) => {
         const number = proof.source.startLine + index;
         const active = number >= step.startLine && number <= step.endLine;
         return (
           <span className={`ep-code-line ${active ? 'is-active' : ''}`} key={number} onClick={() => onPickLine(number)}>
-            <span className="ep-line-number">{number}</span><span>{line.includes('--') ? <><span>{line.slice(0, line.indexOf('--'))}</span><span className="ep-comment">{line.slice(line.indexOf('--'))}</span></> : line || ' '}</span>{'\n'}
+            <span className="ep-line-number">{number}</span><span>{line.length ? line.map((token, part) => <span key={part} className={token.comment ? 'ep-comment' : undefined}>{token.text}</span>) : ' '}</span>{'\n'}
           </span>
         );
       })}</code>
     </pre>
+    </>
   );
 }
 

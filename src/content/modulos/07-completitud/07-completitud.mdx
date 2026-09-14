@@ -310,8 +310,8 @@ $$
 </Demostracion>
 
 ```lean
-/-- **Soundness + completeness.** Derivability from the empty context coincides
-exactly with being a tautology. -/
+/-- Corrección y completitud: una fórmula es derivable desde el contexto vacío
+si y solo si es una tautología. -/
 theorem soundComplete (φ : Formula) : IsTautology φ ↔ ND (∅ : Set Formula) φ := by
   -- A probar: ambas direcciones. Método: introducción del bicondicional.
   constructor
