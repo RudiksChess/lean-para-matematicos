@@ -27,6 +27,12 @@
 .ep-branch h3 { font-size: .875rem !important; font-weight: 600; }
 .ep-branch button { font-size: .875rem; }
 .ep-lean .ep-muted { color: #cbd5e1; }
+.ep-thesis-menu summary { cursor: pointer; padding: .55rem 0; font-size: .875rem; font-weight: 600; }
+.ep-thesis-menu details { border-bottom: 1px solid #64748b55; }
+.ep-thesis-menu details a { margin-left: .4rem; }
+.ep-header label { display: flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; }
+.ep-header label select { flex: 1; min-width: 0; max-width: 100%; margin-left: 0; }
+@media (max-width: 1050px) { .ep-header label { width: 100%; } }
 @media (prefers-color-scheme: dark) {
   .ep-notation { color: #e2e8f0; background: #172033; border-left-color: #60a5fa; }
   .ep-notation strong { color: #93c5fd; }

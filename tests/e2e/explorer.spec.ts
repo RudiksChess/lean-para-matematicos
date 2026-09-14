@@ -1,6 +1,39 @@
 import { expect, test } from '@playwright/test';
+import { PILOTOS } from '../../src/data/explorador/pilotos';
 
-for (const slug of ['debilitamiento', 'permutacion-quicksort']) {
+test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const result of PILOTOS) {
+    await page.goto(`/explorador/${result.route}`);
+    await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
+    await expect(page.locator('.ep-header h1')).toHaveText(result.thesis.label);
+    const header = await page.locator('.ep-header').boundingBox();
+    const selector = await page.locator('.ep-header select').boundingBox();
+    expect(selector!.x + selector!.width).toBeLessThanOrEqual(header!.x + header!.width);
+    await expect(page.locator('.ep-proof-sections button.is-active')).toHaveCount(1);
+    await expect(page.locator('.ep-code-line.is-active').first()).toBeAttached();
+    await expect(page.locator('.ep-empty, .katex-error')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('catálogo completo por capítulo y navegación entre resultados', async ({ page }, testInfo) => {
+  await page.goto('/explorador');
+  await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
+  await expect(page.locator('.ep-header select option')).toHaveCount(27);
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
+  const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
+  await menu.locator('summary').filter({ hasText: 'Capítulo 11' }).click();
+  await menu.getByRole('link', { name: 'Teorema 11.21: completitud de ND', exact: true }).click();
+  await expect(page).toHaveURL(/explorador\/completitud-nd/);
+  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.21: completitud de ND');
+  await page.locator('.ep-header select').selectOption('quicksort_correct');
+  await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
+  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
+});
+
+for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort', 'preservacion-semantica']) {
   test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));

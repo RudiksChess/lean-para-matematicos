@@ -1,7 +1,8 @@
 /** Editorial layer for the thesis; Lean states are exclusively exporter data. */
-export type WrittenSection = { stepIds: string[]; heading: string; text: string; formulas: string[] };
+import { EXTENDED_PROOFS } from './restantes';
+export type WrittenSection = { stepIds: string[]; sourceLines?: [number, number]; heading: string; text: string; formulas: string[] };
 export type PilotMetadata = {
-  id: 'weakening' | 'quicksort_perm'; route: 'debilitamiento' | 'permutacion-quicksort'; title: string;
+  id: string; route: string; title: string;
   summary: string; claim: string; method: string;
   thesis: { path: string; label: string; anchor: string; citation: string };
   lemmaReferences: { name: string; label: string; statement: string; citation: string; href: string }[];
@@ -59,6 +60,34 @@ export const PILOTOS: PilotMetadata[] = [
       { stepIds: ['quicksort_perm.decrease-small.close', 'quicksort_perm.decrease-large.close'], heading: 'Obligaciones de disminución', text: 'No son llamadas de quicksort: son las dos obligaciones de terminación de la definición recursiva del teorema quicksort_perm, cerradas con las cotas ya obtenidas.', formulas: ['|L|<|p::r|,\\qquad |R|<|p::r|'] },
     ],
   },
+  ...EXTENDED_PROOFS,
 ];
+
+const dependencies: Record<string, string[]> = {
+  dni: ['weakening'], byCases: ['weakening'], soundness: ['sat_insert', 'eval_Bot'],
+  isTautology_of_provable: ['soundness'], not_provable_Bot: ['isTautology_of_provable', 'eval_Bot'],
+  kalmar: ['lit_mem', 'dni', 'weakening'], litCtx_congr: ['lit_congr'],
+  discharge: ['litCtx_congr', 'byCases'], completeness_ND: ['kalmar', 'discharge'],
+  soundComplete: ['completeness_ND', 'isTautology_of_provable'],
+  provable_tr_of_tautology: ['eval_tr'], filter_length_lt_cons: ['filter_length_le'],
+  quicksort: ['filter_length_lt_cons'], mem_quicksort: ['quicksort_perm'],
+  pairwise_append_iff: ['pairwise_cons_iff'],
+  quicksort_sorted: ['filter_length_lt_cons', 'mem_quicksort', 'pairwise_cons_iff', 'pairwise_append_iff'],
+  quicksort_correct: ['quicksort_perm', 'quicksort_sorted'],
+};
+for (const proof of EXTENDED_PROOFS) {
+  proof.lemmaReferences = (dependencies[proof.id] ?? []).map(id => {
+    const dependency = PILOTOS.find(p => p.id === id);
+    if (!dependency) throw new Error(`Missing proof dependency: ${id}`);
+    return { name: id, label: dependency.thesis.label, statement: dependency.claim,
+      citation: dependency.thesis.citation, href: `/explorador/${dependency.route}` };
+  });
+}
+
+export function sectionContains(section: WrittenSection, step: { id: string; startLine: number; endLine: number }): boolean {
+  return section.stepIds.includes(step.id) || !!section.sourceLines && step.startLine >= section.sourceLines[0] && step.endLine <= section.sourceLines[1];
+}
+
+export function chapterFor(id: string): number { return pilotFor(id)?.thesis.path.includes('5_practica') ? 12 : 11; }
 
 export function pilotFor(theoremOrId: string): PilotMetadata | undefined { return PILOTOS.find((pilot) => pilot.id === theoremOrId); }

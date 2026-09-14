@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "artifactSha256": "0488e1707d7f640c421e077783e5515fa46097750a2f55006e638214b77173ee",
+  "artifactSha256": "257a4dacfcacfc95d921930b9e03dfe8f3a317357313f843104e81ebf412539a",
   "lean": {
     "repository": "RudiksChess/lean_execution",
-    "artifactCommit": "5a7fe8f6a57bb408e7813ad5c066d62542ba41b0",
+    "artifactCommit": "07b5e84bad9261a0d58a623076aa5e30b785a9f7",
     "files": {
       "Thesis/Prop/NaturalDeduction.lean": {
         "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
@@ -12,6 +12,18 @@
       "Thesis/Sort/Quicksort.lean": {
         "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
         "sha256": "e7910c46302d6d85571735c531847d781c0a54ded7f0f00beb63227edc201e1e"
+      },
+      "Thesis/Prop/Completeness.lean": {
+        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
+        "sha256": "88cf7225086433c9a917ad1efeded4d29e71f248cb374a8b34a3391c83dc83c1"
+      },
+      "Thesis/Prop/BridgeLemma.lean": {
+        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
+        "sha256": "368c5a64f5f2cbec81693210bc47316767343f8d268906e8343392e7f50e74bc"
+      },
+      "Thesis/Prop/CompletenessViaFoundation.lean": {
+        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
+        "sha256": "62d9847686b6a0c8920173135cf9d3c0f306d838be0c9ac0492b3924faebcfd8"
       }
     }
   },
@@ -56,7 +68,8 @@
     }
   },
   "editorial": {
-    "src/data/explorador/pilotos.ts": "995eee2bd2926cda8da34c7ce26b15bdd8bc6e1c31664c767e8ae69026a05767",
+    "src/data/explorador/pilotos.ts": "f296c281a364a331e7738e9ebe00320886112ac8b99af6dcffa8c08fa9ace6bf",
+    "src/data/explorador/restantes.ts": "c0b8657b6e91a3d62bee4c5d8a857784f1a5e1b05a7058856e05828773dd35c7",
     "src/content/modulos/00-por-que-verificar/01-el-problema.mdx": "6fef92d9c4abd77a96e4cb9c303e1a3bcdd6b6d8d188363020ea3b388a068217",
     "src/content/modulos/00-por-que-verificar/02-historia.mdx": "9f43caf3aba0766c691fd3adac32e43dee1ab643e506b526215acda434d80580",
     "src/content/modulos/00-por-que-verificar/03-que-es-lean.mdx": "0928efe9bc1e8740a88918e0db414ca32045bc44aefaa17f6f4a7a6dc6c296ad",
