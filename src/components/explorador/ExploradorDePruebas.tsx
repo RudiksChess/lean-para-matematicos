@@ -6,6 +6,7 @@ import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } fro
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
 import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
 import { localizedLeanLines } from '../../lib/explorador/comments';
+import { PREPARACION } from '../../data/explorador/preparacion';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -239,11 +240,18 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
           <h2>A probar</h2><div className="ep-claim"><Mate tex={pilot?.claim ?? proof.declaration} bloque /></div>
           <h3>Método</h3><p className="ep-written">{pilot?.method}</p>
           <NotationLegend proofId={proof.id} />
+          <section className="ep-preparation" aria-label="Hipótesis y preparación de la prueba">
+            {PREPARACION[proof.id]?.map((paragraph, index) => <div key={index}>
+              <p className="ep-written">{paragraph.text}</p>
+              {paragraph.formulas.map(formula => <Mate key={formula} tex={formula} bloque />)}
+            </div>)}
+          </section>
           <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{pilot?.writtenProof.map((section) => {
             const active = section === written;
             const target = steps.findIndex((candidate) => sectionContains(section, candidate));
             return <button key={section.heading} className={active ? 'is-active' : ''} onClick={() => target >= 0 && selectStep(target)}><strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>{section.formulas.map((formula) => <Mate key={formula} tex={formula} bloque />)}</button>;
           })}</div>
+          {pilot && <div className="ep-conclusion" aria-label="Conclusión de la demostración"><Mate tex={`\\therefore\\quad ${pilot.claim}`} bloque /></div>}
         </section>
         <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />
         <aside className="ep-panel ep-lean"><h2>Lean original</h2><p className="ep-muted">{presentationRole(step)} · <a href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} title={proof.source.commit}>fuente {proof.source.commit.slice(0, 12)}</a> · Lean {proof.leanVersion} · <abbr title={proof.source.sha256}>SHA-256 {proof.source.sha256.slice(0, 12)}…</abbr></p><Code proof={proof} step={step} onPickLine={(line) => { const candidates = steps.map((candidate, index) => ({ candidate, index })).filter(({ candidate }) => line >= candidate.startLine && line <= candidate.endLine).sort((a, b) => (a.candidate.endLine - a.candidate.startLine) - (b.candidate.endLine - b.candidate.startLine)); if (candidates[0]) selectStep(candidates[0].index); }} /></aside>
