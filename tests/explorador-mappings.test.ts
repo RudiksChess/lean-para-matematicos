@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import exported from '../src/data/explorador/generated/proofs.json';
 import { PILOTOS, sectionContains } from '../src/data/explorador/pilotos';
 import katex from 'katex';
+import { PREPARACION } from '../src/data/explorador/preparacion';
 import { CHAPTERS, theoremLabel, caseLabel } from '../src/lib/explorador/menu';
 
 describe('mapeo editorial del explorador', () => {
@@ -29,7 +30,8 @@ describe('mapeo editorial del explorador', () => {
   it('renderiza todas las expresiones y cubre todo el catálogo', () => {
     expect(PILOTOS.map(p => p.id).sort()).toEqual(exported.proofs.map(p => p.id).sort());
     expect(new Set(PILOTOS.map(p => p.route)).size).toBe(PILOTOS.length);
-    for (const proof of PILOTOS) for (const tex of [proof.claim, ...proof.writtenProof.flatMap(s => s.formulas)]) {
+    expect(Object.keys(PREPARACION).sort()).toEqual(PILOTOS.map(p => p.id).sort());
+    for (const proof of PILOTOS) for (const tex of [proof.claim, ...PREPARACION[proof.id].flatMap(p => p.formulas), ...proof.writtenProof.flatMap(s => s.formulas)]) {
       expect(() => katex.renderToString(tex, { throwOnError: true, strict: false })).not.toThrow();
     }
   });
