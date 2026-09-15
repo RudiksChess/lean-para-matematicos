@@ -42,12 +42,12 @@ Lean correspondientes, pero no las ejecuta.
 
 ## Átomos, literales y contextos de literales
 
-<Definicion num="11.15" titulo="Átomos de una fórmula" id="def-atoms">
-$\mathrm{atoms}(\varphi)$ es la lista de átomos que aparecen en $\varphi$ (con repetición):
+<Definicion num="11.15" titulo="Átomos de una fórmula" id="def-atomos">
+$\mathrm{atomos}(\varphi)$ es la lista de átomos que aparecen en $\varphi$ (con repetición):
 $$
-\mathrm{atoms}(p) = [p], \quad
-\mathrm{atoms}(\neg\varphi) = \mathrm{atoms}(\varphi), \quad
-\mathrm{atoms}(\varphi \to \psi) = \mathrm{atoms}(\varphi) \mathbin{+\!\!+} \mathrm{atoms}(\psi).
+\mathrm{atomos}(p) = [p], \quad
+\mathrm{atomos}(\neg\varphi) = \mathrm{atomos}(\varphi), \quad
+\mathrm{atomos}(\varphi \to \psi) = \mathrm{atomos}(\varphi) \mathbin{+\!\!+} \mathrm{atomos}(\psi).
 $$
 </Definicion>
 
@@ -61,90 +61,90 @@ Así, $a$ es la cabeza, $r$ la cola y $[\,]$ la lista vacía.
 <Definicion num="11.16" titulo="Literal y contexto de literales" id="def-litctx">
 Para una valuación $v$ y un átomo $p$,
 $$
-\mathrm{lit}_v(p) =
+\mathrm{literal}_v(p) =
 \begin{cases}
 p & \text{si } v(p) = \mathsf{V},\\
 \neg p & \text{si } v(p) = \mathsf{F}.
 \end{cases}
 $$
-Para una lista de átomos $\mathit{ats}$, el **contexto de literales** es
+Para una lista de átomos $\mathit{listaAtomos}$, el **contexto de literales** es
 $$
-\Gamma_v(\mathit{ats}) = \{\, \mathrm{lit}_v(p) : p \in \mathit{ats} \,\},
+\Gamma_v(\mathit{listaAtomos}) = \{\, \mathrm{literal}_v(p) : p \in \mathit{listaAtomos} \,\},
 $$
 definido por recursión: $\Gamma_v([\,]) = \emptyset$ y
-$\Gamma_v(p :: \mathit{rest}) = \{\mathrm{lit}_v(p)\} \cup \Gamma_v(\mathit{rest})$.
+$\Gamma_v(p :: \mathit{cola}) = \{\mathrm{literal}_v(p)\} \cup \Gamma_v(\mathit{cola})$.
 </Definicion>
 
 <Lema num="11.17" titulo="Pertenencia del literal" id="lem-litmem">
-Si $p \in \mathit{ats}$ entonces $\mathrm{lit}_v(p) \in \Gamma_v(\mathit{ats})$.
+Si $p \in \mathit{listaAtomos}$ entonces $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{listaAtomos})$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\mathrm{lit}_v(p) \in \Gamma_v(\mathit{ats})$, bajo la hipótesis
-$p \in \mathit{ats}$. Por inducción sobre la lista $\mathit{ats}$.
+**A probar:** $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{listaAtomos})$, bajo la hipótesis
+$p \in \mathit{listaAtomos}$. Por inducción sobre la lista $\mathit{listaAtomos}$.
 
-1. **$\mathit{ats} = [\,]$.** La hipótesis $p \in [\,]$ es imposible, así que el caso es vacuo.
-2. **$\mathit{ats} = a :: \mathit{rest}$.** Por definición,
-   $\Gamma_v(a :: \mathit{rest}) = \{\mathrm{lit}_v(a)\} \cup \Gamma_v(\mathit{rest})$. De
-   $p \in a :: \mathit{rest}$ hay dos posibilidades: si $p = a$, entonces
-   $\mathrm{lit}_v(p) = \mathrm{lit}_v(a)$ es el elemento insertado; si $p \in \mathit{rest}$, la
-   hipótesis de inducción da $\mathrm{lit}_v(p) \in \Gamma_v(\mathit{rest})$, y como
-   $\Gamma_v(\mathit{rest}) \subseteq \Gamma_v(a :: \mathit{rest})$, se concluye.
+1. **$\mathit{listaAtomos} = [\,]$.** La hipótesis $p \in [\,]$ es imposible, así que el caso es vacuo.
+2. **$\mathit{listaAtomos} = a :: \mathit{cola}$.** Por definición,
+   $\Gamma_v(a :: \mathit{cola}) = \{\mathrm{literal}_v(a)\} \cup \Gamma_v(\mathit{cola})$. De
+   $p \in a :: \mathit{cola}$ hay dos posibilidades: si $p = a$, entonces
+   $\mathrm{literal}_v(p) = \mathrm{literal}_v(a)$ es el elemento insertado; si $p \in \mathit{cola}$, la
+   hipótesis de inducción da $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{cola})$, y como
+   $\Gamma_v(\mathit{cola}) \subseteq \Gamma_v(a :: \mathit{cola})$, se concluye.
 </Demostracion>
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
 /-- Lista de átomos de una fórmula, con posibles repeticiones. -/
-def atoms : Formula → List String
+def atomos : Formula → List String
 | .atom s   => [s]
-| .neg p    => atoms p
-| .impl p q => atoms p ++ atoms q
+| .neg p    => atomos p
+| .impl p q => atomos p ++ atomos q
 
 /-- Literal de p bajo v: p si v(p) es verdadero; ¬p si es falso. -/
-noncomputable def lit (v : Valuation) (p : String) : Formula :=
+noncomputable def literal (v : Valuacion) (p : String) : Formula :=
   if v p then .atom p else ~(.atom p)
 
 /-- Contexto de literales de v para una lista de átomos. -/
-noncomputable def litCtx (v : Valuation) : List String → Set Formula
+noncomputable def contextoLiterales (v : Valuacion) : List String → Set Formula
 | []        => ∅
-| p :: rest => insert (lit v p) (litCtx v rest)
+| p :: cola => insert (literal v p) (contextoLiterales v cola)
 
-theorem lit_mem {v : Valuation} {p : String} {ats : List String}
-    (h : p ∈ ats) : lit v p ∈ litCtx v ats := by
+theorem pertenencia_literal {v : Valuacion} {p : String} {listaAtomos : List String}
+    (h : p ∈ listaAtomos) : literal v p ∈ contextoLiterales v listaAtomos := by
   -- A probar: pertenencia del literal correspondiente al átomo p.
-  -- Método: inducción en ats; la premisa p ∈ ats se conserva en la hipótesis inductiva.
-  induction ats with
+  -- Método: inducción en listaAtomos; la premisa p ∈ listaAtomos se conserva en la hipótesis inductiva.
+  induction listaAtomos with
   | nil =>
-      have hFalse : False := List.not_mem_nil h
-      exact False.elim hFalse
-  | cons a rest ih =>
-      have hCases : p = a ∨ p ∈ rest := List.mem_cons.mp h
-      rcases hCases with hEq | hTail
+      have hFalso : False := List.not_mem_nil h
+      exact False.elim hFalso
+  | cons a cola hipInd =>
+      have hCasos : p = a ∨ p ∈ cola := List.mem_cons.mp h
+      rcases hCasos with hIgualdad | hCola
       · subst p
         exact Set.mem_insert _ _
-      · have hLiteralTail : lit v p ∈ litCtx v rest := ih hTail
-        exact Set.mem_insert_of_mem (lit v a) hLiteralTail
+      · have hLiteralCola : literal v p ∈ contextoLiterales v cola := hipInd hCola
+        exact Set.mem_insert_of_mem (literal v a) hLiteralCola
 ```
 
-(`lit` y `litCtx` son `noncomputable` porque el test «$v\,p$» es una proposición; bajo la
+(`literal` y `contextoLiterales` son `noncomputable` porque el test «$v\,p$» es una proposición; bajo la
 instancia local `Classical.propDecidable` el `if` está bien definido. Por ello el teorema en
 `Prop` se verifica al compilar, pero no se exporta como un programa `#eval`.)
 
 ## El lema de Kalmár
 
 <Lema num="11.18" titulo="Kalmár" id="lem-kalmar">
-Fíjense una valuación $v$ y una lista $\mathit{ats}$ con
-$\mathrm{atoms}(\varphi) \subseteq \mathit{ats}$. Entonces
+Fíjense una valuación $v$ y una lista $\mathit{listaAtomos}$ con
+$\mathrm{atomos}(\varphi) \subseteq \mathit{listaAtomos}$. Entonces
 $$
-\big(\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{ats}) \Provnd \varphi\big)
+\big(\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{listaAtomos}) \Provnd \varphi\big)
 \quad\text{y}\quad
-\big(\neg\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{ats}) \Provnd \neg\varphi\big).
+\big(\neg\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{listaAtomos}) \Provnd \neg\varphi\big).
 $$
 </Lema>
 
 <Demostracion>
-**A probar:** para $\Gamma := \Gamma_v(\mathit{ats})$, las dos implicaciones
+**A probar:** para $\Gamma := \Gamma_v(\mathit{listaAtomos})$, las dos implicaciones
 $$
 \text{(P)}\quad \llbracket \varphi \rrbracket_v \Rightarrow \Gamma \Provnd \varphi,
 \qquad
@@ -157,26 +157,26 @@ $$
 \begin{aligned}
 \mathrm{DNE}_{\mathrm{meta}} &: \neg\neg A\Rightarrow A
   &&\text{(eliminación; clásica)},\\
-\texttt{dni}_{\mathrm{obj}} &: \Gamma\Provnd A\Rightarrow\Gamma\Provnd\neg\neg A
+\texttt{introduccion_doble_negacion}_{\mathrm{obj}} &: \Gamma\Provnd A\Rightarrow\Gamma\Provnd\neg\neg A
   &&\text{(introducción; Lema 11.9).}
 \end{aligned}
 $$
 En Lean, $\mathrm{DNE}_{\mathrm{meta}}$ es `not_not.1`, mientras que
-`dni` es la regla derivada del cálculo objeto; no son la misma regla.
+`introduccion_doble_negacion` es la regla derivada del cálculo objeto; no son la misma regla.
 
-**Caso átomo $\varphi = s$.** Como $\mathrm{atoms}(s) = [s] \subseteq \mathit{ats}$, se tiene
-$s \in \mathit{ats}$, y por el <Ref a="lem-litmem" texto="Lema 11.17" />,
-$\mathrm{lit}_v(s) \in \Gamma$.
+**Caso átomo $\varphi = s$.** Como $\mathrm{atomos}(s) = [s] \subseteq \mathit{listaAtomos}$, se tiene
+$s \in \mathit{listaAtomos}$, y por el <Ref a="lem-litmem" texto="Lema 11.17" />,
+$\mathrm{literal}_v(s) \in \Gamma$.
 
 - (P) Si $\llbracket s \rrbracket_v$ (esto es, $v(s) = \mathsf{V}$): entonces
-  $\mathrm{lit}_v(s) = s$, luego $s \in \Gamma$ y
+  $\mathrm{literal}_v(s) = s$, luego $s \in \Gamma$ y
   $$ \frac{s \in \Gamma}{\Gamma \Provnd s}\ \text{(hip.).} $$
-- (N) Si $\neg\llbracket s \rrbracket_v$: entonces $\mathrm{lit}_v(s) = \neg s$, luego
+- (N) Si $\neg\llbracket s \rrbracket_v$: entonces $\mathrm{literal}_v(s) = \neg s$, luego
   $\neg s \in \Gamma$ y
   $$ \frac{\neg s \in \Gamma}{\Gamma \Provnd \neg s}\ \text{(hip.).} $$
 
 **Caso negación $\varphi = \neg p$.** Como
-$\mathrm{atoms}(\neg p) = \mathrm{atoms}(p) \subseteq \mathit{ats}$, valen las dos hipótesis de
+$\mathrm{atomos}(\neg p) = \mathrm{atomos}(p) \subseteq \mathit{listaAtomos}$, valen las dos hipótesis de
 inducción para $p$: (P$_p$) y (N$_p$).
 
 - (P) Si $\llbracket \neg p \rrbracket_v$, es decir $\neg\llbracket p \rrbracket_v$: por (N$_p$)
@@ -184,12 +184,12 @@ inducción para $p$: (P$_p$) y (N$_p$).
 - (N) Si $\neg\llbracket \neg p \rrbracket_v$, entonces
   $\neg\neg\llbracket p \rrbracket_v$. Por $\mathrm{DNE}_{\mathrm{meta}}$ se obtiene
   $\llbracket p \rrbracket_v$; (P$_p$) da $\Gamma\Provnd p$ y
-  `dni`$_{\rm obj}$ (<Ref a="lem-dni" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />)
+  `introduccion_doble_negacion`$_{\rm obj}$ (<Ref a="lem-introduccion_doble_negacion" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />)
   da la meta:
-  $$ \frac{\Gamma \Provnd p}{\Gamma \Provnd \neg\neg p}\ (\text{dni}). $$
+  $$ \frac{\Gamma \Provnd p}{\Gamma \Provnd \neg\neg p}\ (\text{introduccion_doble_negacion}). $$
 
 **Caso implicación $\varphi = p \to q$.** Como
-$\mathrm{atoms}(p \to q) = \mathrm{atoms}(p) \mathbin{+\!\!+} \mathrm{atoms}(q) \subseteq \mathit{ats}$,
+$\mathrm{atomos}(p \to q) = \mathrm{atomos}(p) \mathbin{+\!\!+} \mathrm{atomos}(q) \subseteq \mathit{listaAtomos}$,
 valen las hipótesis de inducción para $p$ y para $q$.
 
 *(P) $\llbracket p \to q \rrbracket_v \Rightarrow \Gamma \Provnd p \to q$.* Se distingue según
@@ -295,102 +295,102 @@ $\neg\llbracket q \rrbracket_v$ (si no, también lo sería). Por (P$_p$), $\Gamm
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
-theorem kalmar (v : Valuation) (ats : List String) :
-    ∀ φ : Formula, atoms φ ⊆ ats →
-      (eval v φ → ND (litCtx v ats) φ) ∧ (¬ eval v φ → ND (litCtx v ats) (~φ)) := by
+theorem kalmar (v : Valuacion) (listaAtomos : List String) :
+    ∀ φ : Formula, atomos φ ⊆ listaAtomos →
+      (evaluar v φ → ND (contextoLiterales v listaAtomos) φ) ∧ (¬ evaluar v φ → ND (contextoLiterales v listaAtomos) (~φ)) := by
   -- A probar: las conclusiones positiva y negativa, bajo cobertura de átomos.
-  -- Método: inducción en la fórmula; v y ats están fijos, la cobertura no.
+  -- Método: inducción en la fórmula; v y listaAtomos están fijos, la cobertura no.
   intro φ
   induction φ with
   | atom s =>
       intro hsub
-      have hAtom : s ∈ atoms (.atom s) := List.mem_singleton_self s
-      have hs : s ∈ ats := hsub hAtom
+      have hAtomo : s ∈ atomos (.atom s) := List.mem_singleton_self s
+      have hs : s ∈ listaAtomos := hsub hAtomo
       refine ⟨?_, ?_⟩
       · intro hev
         have hvs : v s := hev
-        have hmem : lit v s ∈ litCtx v ats := lit_mem (v := v) hs
-        rw [lit, if_pos hvs] at hmem
+        have hmem : literal v s ∈ contextoLiterales v listaAtomos := pertenencia_literal (v := v) hs
+        rw [literal, if_pos hvs] at hmem
         exact ND.hyp hmem
       · intro hev
         have hvs : ¬ v s := hev
-        have hmem : lit v s ∈ litCtx v ats := lit_mem (v := v) hs
-        rw [lit, if_neg hvs] at hmem
+        have hmem : literal v s ∈ contextoLiterales v listaAtomos := pertenencia_literal (v := v) hs
+        rw [literal, if_neg hvs] at hmem
         exact ND.hyp hmem
-  | neg p ih =>
+  | neg p hipInd =>
       intro hsub
-      have hsub' : atoms p ⊆ ats := hsub
-      obtain ⟨ihpos, ihneg⟩ := ih hsub'
+      have hsub' : atomos p ⊆ listaAtomos := hsub
+      obtain ⟨hipIndPos, hipIndNeg⟩ := hipInd hsub'
       refine ⟨?_, ?_⟩
       · intro hev
-        have hNotP : ¬ eval v p := hev
-        exact ihneg hNotP
+        have hNoP : ¬ evaluar v p := hev
+        exact hipIndNeg hNoP
       · intro hev
-        have hDoubleNeg : ¬ ¬ eval v p := hev
+        have hDobleNeg : ¬ ¬ evaluar v p := hev
         -- Eliminación de doble negación metateórica, mediante lógica clásica.
-        have hP : eval v p := Classical.byContradiction hDoubleNeg
-        have dP : ND (litCtx v ats) p := ihpos hP
+        have hP : evaluar v p := Classical.byContradiction hDobleNeg
+        have dP : ND (contextoLiterales v listaAtomos) p := hipIndPos hP
         -- Introducción de doble negación objeto; no es la eliminación anterior.
-        exact dni dP
-  | impl p q ihp ihq =>
+        exact introduccion_doble_negacion dP
+  | impl p q hipIndP hipIndQ =>
       intro hsub
-      have hsp : atoms p ⊆ ats := by
+      have hsp : atomos p ⊆ listaAtomos := by
         intro a ha
-        have hUnion : a ∈ atoms p ++ atoms q := List.mem_append.mpr (Or.inl ha)
+        have hUnion : a ∈ atomos p ++ atomos q := List.mem_append.mpr (Or.inl ha)
         exact hsub hUnion
-      have hsq : atoms q ⊆ ats := by
+      have hsq : atomos q ⊆ listaAtomos := by
         intro a ha
-        have hUnion : a ∈ atoms p ++ atoms q := List.mem_append.mpr (Or.inr ha)
+        have hUnion : a ∈ atomos p ++ atomos q := List.mem_append.mpr (Or.inr ha)
         exact hsub hUnion
-      obtain ⟨ihp_pos, ihp_neg⟩ := ihp hsp
-      obtain ⟨ihq_pos, ihq_neg⟩ := ihq hsq
+      obtain ⟨hipIndPPos, hipIndPNeg⟩ := hipIndP hsp
+      obtain ⟨hipIndQPos, hipIndQNeg⟩ := hipIndQ hsq
       refine ⟨?_, ?_⟩
       · intro hev
-        -- Casos semánticos sobre eval v p; no se usa el lema objeto byCases.
-        by_cases hp : eval v p
-        · have hq : eval v q := hev hp
-          have dQ : ND (litCtx v ats) q := ihq_pos hq
-          have hSubset : litCtx v ats ⊆ insert p (litCtx v ats) := Set.subset_insert _ _
-          have dQExtended : ND (insert p (litCtx v ats)) q := weakening dQ hSubset
+        -- Casos semánticos sobre evaluar v p; no se usa el lema objeto analisis_por_casos.
+        by_cases hp : evaluar v p
+        · have hq : evaluar v q := hev hp
+          have dQ : ND (contextoLiterales v listaAtomos) q := hipIndQPos hq
+          have hInclusion : contextoLiterales v listaAtomos ⊆ insert p (contextoLiterales v listaAtomos) := Set.subset_insert _ _
+          have dQAmpliada : ND (insert p (contextoLiterales v listaAtomos)) q := debilitamiento dQ hInclusion
           -- Se descarga p, aunque esta rama no necesita usarlo.
-          exact ND.impI dQExtended
-        · have dNotP : ND (litCtx v ats) (~p) := ihp_neg hp
-          have hSubset : litCtx v ats ⊆ insert p (litCtx v ats) := Set.subset_insert _ _
-          have h1 : ND (insert p (litCtx v ats)) (~p) :=
-            weakening dNotP hSubset
-          have h2 : ND (insert p (litCtx v ats)) p := ND.hyp (Set.mem_insert _ _)
-          have dFalse : ND (insert p (litCtx v ats)) Bot := ND.negE h1 h2
-          have dQ : ND (insert p (litCtx v ats)) q := ND.botE dFalse
+          exact ND.impI dQAmpliada
+        · have dNoP : ND (contextoLiterales v listaAtomos) (~p) := hipIndPNeg hp
+          have hInclusion : contextoLiterales v listaAtomos ⊆ insert p (contextoLiterales v listaAtomos) := Set.subset_insert _ _
+          have h1 : ND (insert p (contextoLiterales v listaAtomos)) (~p) :=
+            debilitamiento dNoP hInclusion
+          have h2 : ND (insert p (contextoLiterales v listaAtomos)) p := ND.hyp (Set.mem_insert _ _)
+          have dFalsedad : ND (insert p (contextoLiterales v listaAtomos)) Falsedad := ND.negE h1 h2
+          have dQ : ND (insert p (contextoLiterales v listaAtomos)) q := ND.botE dFalsedad
           exact ND.impI dQ
       · intro hev
-        have hNotImp : ¬ (eval v p → eval v q) := hev
-        have hp : eval v p := by
-          -- Por RAA metateórica, se supone que eval v p es falsa.
-          by_contra hNotP
-          have hImp : eval v p → eval v q := by
+        have hNoImp : ¬ (evaluar v p → evaluar v q) := hev
+        have hp : evaluar v p := by
+          -- Por RAA metateórica, se supone que evaluar v p es falsa.
+          by_contra hNoP
+          have hImp : evaluar v p → evaluar v q := by
             intro hP
-            have hFalse : False := hNotP hP
-            exact False.elim hFalse
-          exact hNotImp hImp
-        have hq : ¬ eval v q := by
+            have hFalso : False := hNoP hP
+            exact False.elim hFalso
+          exact hNoImp hImp
+        have hq : ¬ evaluar v q := by
           intro hQ
-          have hImp : eval v p → eval v q := by
+          have hImp : evaluar v p → evaluar v q := by
             intro _
             exact hQ
-          exact hNotImp hImp
-        have dP : ND (litCtx v ats) p := ihp_pos hp
-        have dNotQ : ND (litCtx v ats) (~q) := ihq_neg hq
-        have hSubset : litCtx v ats ⊆ insert (p ⟶ q) (litCtx v ats) :=
+          exact hNoImp hImp
+        have dP : ND (contextoLiterales v listaAtomos) p := hipIndPPos hp
+        have dNoQ : ND (contextoLiterales v listaAtomos) (~q) := hipIndQNeg hq
+        have hInclusion : contextoLiterales v listaAtomos ⊆ insert (p ⟶ q) (contextoLiterales v listaAtomos) :=
           Set.subset_insert _ _
-        have hpq : ND (insert (p ⟶ q) (litCtx v ats)) (p ⟶ q) := ND.hyp (Set.mem_insert _ _)
-        have hpp : ND (insert (p ⟶ q) (litCtx v ats)) p :=
-          weakening dP hSubset
-        have hnq : ND (insert (p ⟶ q) (litCtx v ats)) (~q) :=
-          weakening dNotQ hSubset
-        have dQ : ND (insert (p ⟶ q) (litCtx v ats)) q := ND.impE hpq hpp
-        have dFalse : ND (insert (p ⟶ q) (litCtx v ats)) Bot := ND.negE hnq dQ
+        have hpq : ND (insert (p ⟶ q) (contextoLiterales v listaAtomos)) (p ⟶ q) := ND.hyp (Set.mem_insert _ _)
+        have hpp : ND (insert (p ⟶ q) (contextoLiterales v listaAtomos)) p :=
+          debilitamiento dP hInclusion
+        have hnq : ND (insert (p ⟶ q) (contextoLiterales v listaAtomos)) (~q) :=
+          debilitamiento dNoQ hInclusion
+        have dQ : ND (insert (p ⟶ q) (contextoLiterales v listaAtomos)) q := ND.impE hpq hpp
+        have dFalsedad : ND (insert (p ⟶ q) (contextoLiterales v listaAtomos)) Falsedad := ND.negE hnq dQ
         -- negI descarga p ⟶ q y concluye su negación bajo el contexto original.
-        exact ND.negI dFalse
+        exact ND.negI dFalsedad
 ```
 
 El código sigue, rama por rama, la demostración anterior: las tres ramas de `induction φ`
@@ -402,7 +402,7 @@ línea de Lean.
 temporal $[\neg A]^{(a)}$, obtiene una contradicción con la premisa y descarga esa hipótesis. La
 premisa $\neg\neg A$ no se descarga.
 
-`by_cases hp : eval v p` separa los casos $\llbracket p\rrbracket_v$ y
+`by_cases hp : evaluar v p` separa los casos $\llbracket p\rrbracket_v$ y
 $\neg\llbracket p\rrbracket_v$. En la rama negativa de una implicación,
 `by_contra h` abre $[\neg\llbracket p\rrbracket_v]^{(b)}$ para probar
 $\llbracket p\rrbracket_v$: con ella se construye la función
@@ -414,14 +414,14 @@ Equivale a usar clásicamente $\neg(P\to Q)\Leftrightarrow P\wedge\neg Q$.
 **Vista interna (CIC).** Aquí `induction φ` es `Formula.rec` (no `ND.rec`): se recurre sobre la
 *sintaxis*, con motivo
 $$
-C\,\varphi \;:=\; \texttt{atoms}\ \varphi \subseteq \mathit{ats} \to
-\big(\texttt{eval}\ v\ \varphi \to \texttt{ND}\ \Gamma\ \varphi\big) \wedge
-\big(\neg\,\texttt{eval}\ v\ \varphi \to \texttt{ND}\ \Gamma\ (\neg\varphi)\big).
+C\,\varphi \;:=\; \texttt{atomos}\ \varphi \subseteq \mathit{listaAtomos} \to
+\big(\texttt{evaluar}\ v\ \varphi \to \texttt{ND}\ \Gamma\ \varphi\big) \wedge
+\big(\neg\,\texttt{evaluar}\ v\ \varphi \to \texttt{ND}\ \Gamma\ (\neg\varphi)\big).
 $$
 En las ramas `neg` e `impl` el <Glosa termino="Recursor (eliminador)">recursor</Glosa> proporciona
-las hipótesis de inducción `ih`, `ihp`, `ihq` para las subfórmulas inmediatas; la demostración
+las hipótesis de inducción `hipInd`, `hipIndP`, `hipIndQ` para las subfórmulas inmediatas; la demostración
 *consume* esas hipótesis (a nivel meta) y *produce* términos `ND` con constructores (`ND.impI`,
-`ND.negI`, `ND.botE`, `ND.negE`, …) y la regla derivada `dni`. Así, una sola ejecución de
+`ND.negI`, `ND.botE`, `ND.negE`, …) y la regla derivada `introduccion_doble_negacion`. Así, una sola ejecución de
 `Formula.rec` convierte el valor de verdad de $\varphi$ bajo $v$ en un árbol de derivación
 efectivo: este es el contenido de «completitud como programa» del
 <Ref a="lem-kalmar" texto="Lema 11.18" /> hecho literal.

@@ -19,7 +19,7 @@ import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
 
 El <Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" /> entrega,
 para cada valuación $v$, una derivación de $\varphi$ desde el contexto de literales
-$\Gamma_v(\mathit{ats})$. Falta plegar todas esas derivaciones en una sola desde $\emptyset$:
+$\Gamma_v(\mathit{listaAtomos})$. Falta plegar todas esas derivaciones en una sola desde $\emptyset$:
 eliminar los átomos uno a uno.
 
 ## El contexto de literales depende solo de los valores de verdad
@@ -29,78 +29,78 @@ contexto construido a partir de los *demás* átomos.
 
 <Lema num="11.19" titulo="Congruencia de literales y contextos" id="lem-congr">
 Si dos valuaciones $w_1, w_2$ coinciden en un átomo $x$ (es decir,
-$w_1(x) \leftrightarrow w_2(x)$), entonces $\mathrm{lit}_{w_1}(x) = \mathrm{lit}_{w_2}(x)$. En
-consecuencia, si $w_1, w_2$ coinciden en todos los átomos de una lista $\mathit{ats}$, entonces
-$\Gamma_{w_1}(\mathit{ats}) = \Gamma_{w_2}(\mathit{ats})$.
+$w_1(x) \leftrightarrow w_2(x)$), entonces $\mathrm{literal}_{w_1}(x) = \mathrm{literal}_{w_2}(x)$. En
+consecuencia, si $w_1, w_2$ coinciden en todos los átomos de una lista $\mathit{listaAtomos}$, entonces
+$\Gamma_{w_1}(\mathit{listaAtomos}) = \Gamma_{w_2}(\mathit{listaAtomos})$.
 </Lema>
 
 <Demostracion>
 **A probar:** (a) la igualdad de literales bajo la coincidencia en $x$; (b) la igualdad de
-contextos bajo la coincidencia en todos los átomos de $\mathit{ats}$.
+contextos bajo la coincidencia en todos los átomos de $\mathit{listaAtomos}$.
 
-*(a)* Por definición, $\mathrm{lit}_w(x) = x$ si $w(x) = \mathsf{V}$ y
-$\mathrm{lit}_w(x) = \neg x$ si $w(x) = \mathsf{F}$. Como $w_1(x) \leftrightarrow w_2(x)$, ambas
-valuaciones caen en el mismo caso, luego $\mathrm{lit}_{w_1}(x) = \mathrm{lit}_{w_2}(x)$.
+*(a)* Por definición, $\mathrm{literal}_w(x) = x$ si $w(x) = \mathsf{V}$ y
+$\mathrm{literal}_w(x) = \neg x$ si $w(x) = \mathsf{F}$. Como $w_1(x) \leftrightarrow w_2(x)$, ambas
+valuaciones caen en el mismo caso, luego $\mathrm{literal}_{w_1}(x) = \mathrm{literal}_{w_2}(x)$.
 
-*(b)* Por inducción sobre $\mathit{ats}$. Si $\mathit{ats} = [\,]$, ambos contextos son
-$\emptyset$. Si $\mathit{ats} = a :: \mathit{rest}$: por (a) aplicada a $a$,
-$\mathrm{lit}_{w_1}(a) = \mathrm{lit}_{w_2}(a)$, y por la hipótesis de inducción sobre
-$\mathit{rest}$, $\Gamma_{w_1}(\mathit{rest}) = \Gamma_{w_2}(\mathit{rest})$. Insertando el
+*(b)* Por inducción sobre $\mathit{listaAtomos}$. Si $\mathit{listaAtomos} = [\,]$, ambos contextos son
+$\emptyset$. Si $\mathit{listaAtomos} = a :: \mathit{cola}$: por (a) aplicada a $a$,
+$\mathrm{literal}_{w_1}(a) = \mathrm{literal}_{w_2}(a)$, y por la hipótesis de inducción sobre
+$\mathit{cola}$, $\Gamma_{w_1}(\mathit{cola}) = \Gamma_{w_2}(\mathit{cola})$. Insertando el
 literal común se concluye
-$\Gamma_{w_1}(a :: \mathit{rest}) = \Gamma_{w_2}(a :: \mathit{rest})$.
+$\Gamma_{w_1}(a :: \mathit{cola}) = \Gamma_{w_2}(a :: \mathit{cola})$.
 </Demostracion>
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
-theorem lit_congr {w1 w2 : Valuation} {x : String} (h : w1 x ↔ w2 x) :
-    lit w1 x = lit w2 x := by
+theorem congruencia_literal {w1 w2 : Valuacion} {x : String} (h : w1 x ↔ w2 x) :
+    literal w1 x = literal w2 x := by
   -- A probar: igualdad de literales. Método: casos sobre w1 x.
   by_cases hx : w1 x
   · have hx2 : w2 x := h.mp hx
-    rw [lit, lit, if_pos hx, if_pos hx2]
+    rw [literal, literal, if_pos hx, if_pos hx2]
   · have hx2 : ¬ w2 x := by
-      intro hTrue
-      have hx1 : w1 x := h.mpr hTrue
+      intro hVerdadero
+      have hx1 : w1 x := h.mpr hVerdadero
       exact hx hx1
-    rw [lit, lit, if_neg hx, if_neg hx2]
+    rw [literal, literal, if_neg hx, if_neg hx2]
 
-theorem litCtx_congr {w1 w2 : Valuation} :
-    ∀ (ats : List String), (∀ x ∈ ats, (w1 x ↔ w2 x)) → litCtx w1 ats = litCtx w2 ats := by
-  -- A probar: igualdad de contextos. Método: inducción sobre ats.
-  intro ats
-  induction ats with
+theorem congruencia_contextoLiterales {w1 w2 : Valuacion} :
+    ∀ (listaAtomos : List String), (∀ x ∈ listaAtomos, (w1 x ↔ w2 x)) → contextoLiterales w1 listaAtomos = contextoLiterales w2 listaAtomos := by
+  -- A probar: igualdad de contextos. Método: inducción sobre listaAtomos.
+  intro listaAtomos
+  induction listaAtomos with
   | nil => intro _; rfl
-  | cons a rest ih =>
+  | cons a cola hipInd =>
       intro h
-      have hHead : a ∈ a :: rest := List.mem_cons.mpr (Or.inl rfl)
-      have ha : w1 a ↔ w2 a := h a hHead
-      have hLiteral : lit w1 a = lit w2 a := lit_congr ha
-      have hTail : ∀ x ∈ rest, w1 x ↔ w2 x := by
+      have hCabeza : a ∈ a :: cola := List.mem_cons.mpr (Or.inl rfl)
+      have ha : w1 a ↔ w2 a := h a hCabeza
+      have hLiteral : literal w1 a = literal w2 a := congruencia_literal ha
+      have hCola : ∀ x ∈ cola, w1 x ↔ w2 x := by
         intro x hx
-        have hInList : x ∈ a :: rest := List.mem_cons.mpr (Or.inr hx)
-        exact h x hInList
-      have hr : litCtx w1 rest = litCtx w2 rest :=
-        ih hTail
+        have hEnLista : x ∈ a :: cola := List.mem_cons.mpr (Or.inr hx)
+        exact h x hEnLista
+      have hr : contextoLiterales w1 cola = contextoLiterales w2 cola :=
+        hipInd hCola
       -- Las igualdades de la cabeza y de la cola se sustituyen en insert.
-      change insert (lit w1 a) (litCtx w1 rest) = insert (lit w2 a) (litCtx w2 rest)
+      change insert (literal w1 a) (contextoLiterales w1 cola) = insert (literal w2 a) (contextoLiterales w2 cola)
       rw [hLiteral, hr]
 ```
 
 ## Descarga de los átomos
 
 <Lema num="11.20" titulo="Descarga" id="lem-descarga">
-Sea $\mathit{ats}$ una lista de átomos sin repeticiones. Si
-$\Gamma_v(\mathit{ats}) \Provnd \varphi$ se cumple para *toda* valuación $v$, entonces
+Sea $\mathit{listaAtomos}$ una lista de átomos sin repeticiones. Si
+$\Gamma_v(\mathit{listaAtomos}) \Provnd \varphi$ se cumple para *toda* valuación $v$, entonces
 $\emptyset \Provnd \varphi$.
 </Lema>
 
 <Demostracion>
-Inducción estructural sobre $\mathit{ats}$ con el motivo
+Inducción estructural sobre $\mathit{listaAtomos}$ con el motivo
 $$
-D(\mathit{ats})\;:\Longleftrightarrow\;
-\mathrm{Nodup}(\mathit{ats})\Rightarrow
-\bigl(\forall v,\ \Gamma_v(\mathit{ats})\Provnd\varphi\bigr)
+D(\mathit{listaAtomos})\;:\Longleftrightarrow\;
+\mathrm{Nodup}(\mathit{listaAtomos})\Rightarrow
+\bigl(\forall v,\ \Gamma_v(\mathit{listaAtomos})\Provnd\varphi\bigr)
 \Rightarrow \emptyset\Provnd\varphi. \tag{$D$}
 $$
 
@@ -127,10 +127,10 @@ $$
 \quad\text{y}\quad
 \Gamma_{v_{\mathsf F}}(r)=\Gamma_v(r). \tag{$\dagger$}
 $$
-Además, $\mathrm{lit}_{v_{\mathsf V}}(p)=p$ y
-$\mathrm{lit}_{v_{\mathsf F}}(p)=\neg p$. De $H(v_{\mathsf V})$, $H(v_{\mathsf F})$, la
+Además, $\mathrm{literal}_{v_{\mathsf V}}(p)=p$ y
+$\mathrm{literal}_{v_{\mathsf F}}(p)=\neg p$. De $H(v_{\mathsf V})$, $H(v_{\mathsf F})$, la
 ecuación
-$\Gamma_w(p::r)=\{\mathrm{lit}_w(p)\}\cup\Gamma_w(r)$ y $(\dagger)$ se obtienen
+$\Gamma_w(p::r)=\{\mathrm{literal}_w(p)\}\cup\Gamma_w(r)$ y $(\dagger)$ se obtienen
 $$
 d_1:\{p\}\cup\Gamma_v(r)\Provnd\varphi,
 \qquad
@@ -152,7 +152,7 @@ $(\ast)$:
     ],
   }}
 />
-La última regla interna de `byCases` también es explícita: para la meta
+La última regla interna de `analisis_por_casos` también es explícita: para la meta
 $\Gamma_v(r)\Provnd\varphi$, RAA abre $[\neg\varphi]^{(a)}$ y trabaja en
 $$
 \Gamma_{\mathrm R}:=\Gamma_v(r)\cup\{\neg\varphi\}.
@@ -179,68 +179,68 @@ $\emptyset\Provnd\varphi$.
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
-theorem discharge {φ : Formula} :
-    ∀ (ats : List String), ats.Nodup → (∀ v, ND (litCtx v ats) φ) → ND (∅ : Set Formula) φ := by
-  -- A probar: ND ∅ φ. Método: inducción en ats con Nodup y la premisa universal.
-  intro ats
-  induction ats with
+theorem descarga {φ : Formula} :
+    ∀ (listaAtomos : List String), listaAtomos.Nodup → (∀ v, ND (contextoLiterales v listaAtomos) φ) → ND (∅ : Set Formula) φ := by
+  -- A probar: ND ∅ φ. Método: inducción en listaAtomos con Nodup y la premisa universal.
+  intro listaAtomos
+  induction listaAtomos with
   | nil =>
       intro _ H
-      let v : Valuation := fun _ => True
-      have h : ND (litCtx v []) φ := H v
-      simpa only [litCtx] using h
-  | cons p rest ih =>
+      let v : Valuacion := fun _ => True
+      have h : ND (contextoLiterales v []) φ := H v
+      simpa only [contextoLiterales] using h
+  | cons p cola hipInd =>
       intro hnd H
-      have hParts : p ∉ rest ∧ rest.Nodup := List.nodup_cons.mp hnd
-      have hpr : p ∉ rest := hParts.left
-      have hrest : rest.Nodup := hParts.right
-      -- La hipótesis inductiva exige una derivación para TODA valuación de rest.
-      have hAll : ∀ v, ND (litCtx v rest) φ := by
+      have hPartes : p ∉ cola ∧ cola.Nodup := List.nodup_cons.mp hnd
+      have hpr : p ∉ cola := hPartes.left
+      have hColaSinRepeticiones : cola.Nodup := hPartes.right
+      -- La hipótesis inductiva exige una derivación para TODA valuación de cola.
+      have hUniversal : ∀ v, ND (contextoLiterales v cola) φ := by
         intro v
-        have hp_true : (Function.update v p True) p := by simp
-        have hp_false : ¬ (Function.update v p False) p := by simp
-        have hlit_t : lit (Function.update v p True) p = Formula.atom p := by
-          rw [lit, if_pos hp_true]
-        have hlit_f : lit (Function.update v p False) p = ~(Formula.atom p) := by
-          rw [lit, if_neg hp_false]
-        have hctx_t : litCtx (Function.update v p True) rest = litCtx v rest := by
-          apply litCtx_congr
+        have hp_verdadero : (Function.update v p True) p := by simp
+        have hp_falso : ¬ (Function.update v p False) p := by simp
+        have hLiteralVerdadero : literal (Function.update v p True) p = Formula.atom p := by
+          rw [literal, if_pos hp_verdadero]
+        have hLiteralFalso : literal (Function.update v p False) p = ~(Formula.atom p) := by
+          rw [literal, if_neg hp_falso]
+        have hContextoVerdadero : contextoLiterales (Function.update v p True) cola = contextoLiterales v cola := by
+          apply congruencia_contextoLiterales
           intro x hx
           have hxp : x ≠ p := by
-            intro hEq
-            have hpInRest : p ∈ rest := hEq ▸ hx
-            exact hpr hpInRest
+            intro hIgualdad
+            have hpEnCola : p ∈ cola := hIgualdad ▸ hx
+            exact hpr hpEnCola
           -- Fuera de p, Function.update conserva v x.
           simp only [Function.update_of_ne hxp]
-        have hctx_f : litCtx (Function.update v p False) rest = litCtx v rest := by
-          apply litCtx_congr
+        have hContextoFalso : contextoLiterales (Function.update v p False) cola = contextoLiterales v cola := by
+          apply congruencia_contextoLiterales
           intro x hx
           have hxp : x ≠ p := by
-            intro hEq
-            have hpInRest : p ∈ rest := hEq ▸ hx
-            exact hpr hpInRest
+            intro hIgualdad
+            have hpEnCola : p ∈ cola := hIgualdad ▸ hx
+            exact hpr hpEnCola
           simp only [Function.update_of_ne hxp]
-        have d1 : ND (insert (Formula.atom p) (litCtx v rest)) φ := by
-          have h : ND (litCtx (Function.update v p True) (p :: rest)) φ :=
+        have d1 : ND (insert (Formula.atom p) (contextoLiterales v cola)) φ := by
+          have h : ND (contextoLiterales (Function.update v p True) (p :: cola)) φ :=
             H (Function.update v p True)
-          -- Se reescribe primero la cabeza y después el contexto de rest.
-          rw [litCtx, hlit_t, hctx_t] at h
+          -- Se reescribe primero la cabeza y después el contexto de cola.
+          rw [contextoLiterales, hLiteralVerdadero, hContextoVerdadero] at h
           exact h
-        have d2 : ND (insert (~(Formula.atom p)) (litCtx v rest)) φ := by
-          have h : ND (litCtx (Function.update v p False) (p :: rest)) φ :=
+        have d2 : ND (insert (~(Formula.atom p)) (contextoLiterales v cola)) φ := by
+          have h : ND (contextoLiterales (Function.update v p False) (p :: cola)) φ :=
             H (Function.update v p False)
-          rw [litCtx, hlit_f, hctx_f] at h
+          rw [contextoLiterales, hLiteralFalso, hContextoFalso] at h
           exact h
-        -- byCases se instancia con Γ := litCtx v rest, fórmula := atom p, conclusión := φ.
+        -- analisis_por_casos se instancia con Γ := contextoLiterales v cola, fórmula := atom p, conclusión := φ.
         -- Su RAA interno descarga ~φ; el resultado no contiene el literal de p.
-        exact byCases (Γ := litCtx v rest) (φ := Formula.atom p) (χ := φ) d1 d2
+        exact analisis_por_casos (Γ := contextoLiterales v cola) (φ := Formula.atom p) (χ := φ) d1 d2
       -- Se aplica la hipótesis inductiva después de construir su premisa universal.
-      exact ih hrest hAll
+      exact hipInd hColaSinRepeticiones hUniversal
 ```
 
-`Function.update v p True` es $v[p{:=}\mathsf{V}]$; `hctx_t`/`hctx_f` son las aplicaciones del
+`Function.update v p True` es $v[p{:=}\mathsf{V}]$; `hContextoVerdadero`/`hContextoFalso` son las aplicaciones del
 <Ref a="lem-congr" texto="Lema 11.19" /> (la condición lateral $x \neq p$ proviene de
-$p \notin \mathit{rest}$, es decir `hpr`); el `byCases d1 d2` final es el análisis por casos y
+$p \notin \mathit{cola}$, es decir `hpr`); el `analisis_por_casos d1 d2` final es el análisis por casos y
 su `ND.classical` interno descarga $\neg\varphi$.
 
 ## El teorema de completitud
@@ -253,11 +253,11 @@ $\;\mathrm{Taut}(\varphi) \Rightarrow \emptyset \Provnd \varphi$.
 <Demostracion>
 Se componen el <Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />
 y el <Ref a="lem-descarga" texto="Lema 11.20" />. Sea
-$A:=\mathrm{dedup}(\mathrm{atoms}(\varphi))$. Entonces
+$A:=\mathrm{dedup}(\mathrm{atomos}(\varphi))$. Entonces
 $$
 \mathrm{Nodup}(A),
 \qquad
-\mathrm{atoms}(\varphi)\subseteq A.
+\mathrm{atomos}(\varphi)\subseteq A.
 $$
 Estas propiedades son, respectivamente, `List.nodup_dedup` y `List.mem_dedup` de Mathlib. Para
 toda valuación $v$,
@@ -275,20 +275,20 @@ $\emptyset\Provnd\varphi$.
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
 ```lean
-theorem completeness_ND (φ : Formula) (h : IsTautology φ) : ND (∅ : Set Formula) φ := by
+theorem completitud_ND (φ : Formula) (h : EsTautologia φ) : ND (∅ : Set Formula) φ := by
   -- A probar: ND ∅ φ. Método: Kalmár para cada valuación, seguido de descarga.
-  let ats := (atoms φ).dedup
-  have hNoDup : ats.Nodup := List.nodup_dedup _
-  have hCover : atoms φ ⊆ ats := by
+  let listaAtomos := (atomos φ).dedup
+  have hSinRepeticiones : listaAtomos.Nodup := List.nodup_dedup _
+  have hCobertura : atomos φ ⊆ listaAtomos := by
     intro a ha
     exact List.mem_dedup.mpr ha
-  have hAll : ∀ v, ND (litCtx v ats) φ := by
+  have hUniversal : ∀ v, ND (contextoLiterales v listaAtomos) φ := by
     intro v
-    have hTrue : eval v φ := h v
-    have hPositive : eval v φ → ND (litCtx v ats) φ :=
-      (kalmar v ats φ hCover).left
-    exact hPositive hTrue
-  exact discharge ats hNoDup hAll
+    have hVerdadero : evaluar v φ := h v
+    have hPositiva : evaluar v φ → ND (contextoLiterales v listaAtomos) φ :=
+      (kalmar v listaAtomos φ hCobertura).left
+    exact hPositiva hVerdadero
+  exact descarga listaAtomos hSinRepeticiones hUniversal
 ```
 
 ## Corrección y completitud juntas
@@ -312,25 +312,25 @@ $$
 ```lean
 /-- Corrección y completitud: una fórmula es derivable desde el contexto vacío
 si y solo si es una tautología. -/
-theorem soundComplete (φ : Formula) : IsTautology φ ↔ ND (∅ : Set Formula) φ := by
+theorem correccion_completitud (φ : Formula) : EsTautologia φ ↔ ND (∅ : Set Formula) φ := by
   -- A probar: ambas direcciones. Método: introducción del bicondicional.
   constructor
-  · intro hTaut
-    exact completeness_ND φ hTaut
+  · intro hTautologia
+    exact completitud_ND φ hTautologia
   · intro d
-    exact isTautology_of_provable d
+    exact tautologia_de_derivable d
 ```
 
 **Vista interna (CIC).** Los tipos finales son
 $$
 \begin{aligned}
-\texttt{completeness\_ND}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\to\emptyset\Provnd\varphi),\\
-\texttt{isTautology\_of\_provable}&:\prod_{\varphi:\mathrm{Formula}}(\emptyset\Provnd\varphi\to\mathrm{Taut}(\varphi)),\\
-\texttt{soundComplete}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\leftrightarrow\emptyset\Provnd\varphi).
+\texttt{completitud\_ND}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\to\emptyset\Provnd\varphi),\\
+\texttt{tautologia\_de\_derivable}&:\prod_{\varphi:\mathrm{Formula}}(\emptyset\Provnd\varphi\to\mathrm{Taut}(\varphi)),\\
+\texttt{correccion_completitud}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\leftrightarrow\emptyset\Provnd\varphi).
 \end{aligned}
 $$
-Para cada $\varphi$, `soundComplete φ` es
-`⟨completeness_ND φ, isTautology_of_provable⟩`; `Iff` contiene precisamente esas dos implicaciones.
+Para cada $\varphi$, `correccion_completitud φ` es
+`⟨completitud_ND φ, tautologia_de_derivable⟩`; `Iff` contiene precisamente esas dos implicaciones.
 
 ## Dos habitantes del mismo tipo
 
@@ -341,60 +341,60 @@ con las reglas de ND. Extracto de
 ```lean
 def P : Formula := .atom "P"
 def Q : Formula := .atom "Q"
-def taut1 : Formula := P ⟶ P
+def tautologiaIdentidad : Formula := P ⟶ P
 
-theorem taut1_is_taut : IsTautology taut1 := by
+theorem identidad_es_tautologia : EsTautologia tautologiaIdentidad := by
   intro v
-  simp [taut1, eval]
+  simp [tautologiaIdentidad, evaluar]
 
 -- Completitud.
-theorem taut1_complete_ND : ND (∅ : Set Formula) taut1 :=
-  completeness_ND taut1 taut1_is_taut
+theorem identidad_por_completitud : ND (∅ : Set Formula) tautologiaIdentidad :=
+  completitud_ND tautologiaIdentidad identidad_es_tautologia
 
 -- →I + hipótesis.
-theorem ex_id : ND (∅ : Set Formula) (P ⟶ P) :=
+theorem ej_identidad : ND (∅ : Set Formula) (P ⟶ P) :=
   ND.impI (ND.hyp (Set.mem_insert _ _))
 
 -- →I + →I + hipótesis.
-theorem ex_k : ND (∅ : Set Formula) (P ⟶ (Q ⟶ P)) :=
+theorem ej_k : ND (∅ : Set Formula) (P ⟶ (Q ⟶ P)) :=
   ND.impI (ND.impI (ND.hyp (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
 
 -- →I + RAA + ¬E.
-theorem ex_dne : ND (∅ : Set Formula) ((~~P) ⟶ P) := by
+theorem ej_eliminacion_doble_negacion : ND (∅ : Set Formula) ((~~P) ⟶ P) := by
   apply ND.impI
   apply ND.classical
   exact ND.negE (ND.hyp (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
                 (ND.hyp (Set.mem_insert _ _))
 ```
 
-En `ex_id` y `ex_k`, cada `ND.impI` corresponde a $\to$I y `ND.hyp` cierra la meta con una fórmula
-del contexto. En `ex_dne`, $P$ se obtiene desde $\neg\neg P$ mediante RAA.
+En `ej_identidad` y `ej_k`, cada `ND.impI` corresponde a $\to$I y `ND.hyp` cierra la meta con una fórmula
+del contexto. En `ej_eliminacion_doble_negacion`, $P$ se obtiene desde $\neg\neg P$ mediante RAA.
 
-**Descargas en `ex_dne`.** La meta inicial es $\emptyset\Provnd\neg\neg P\to P$. $\to$I$(a)$
+**Descargas en `ej_eliminacion_doble_negacion`.** La meta inicial es $\emptyset\Provnd\neg\neg P\to P$. $\to$I$(a)$
 abre $[\neg\neg P]^{(a)}$ y RAA$(b)$ abre $[\neg P]^{(b)}$. En el contexto resultante están
 disponibles $\neg\neg P$ y $\neg P$; $\neg$E da la contradicción. RAA descarga $(b)$ y $\to$I
 descarga $(a)$.
 
 <Ejemplo num="11.23" titulo="La completitud como ejecución: P → P" id="ej-kalmar-ejecucion">
 El juicio $\emptyset\Provnd P\to P$ también se obtiene mediante completitud. El procedimiento
-considera las dos valuaciones de $P$; como $\mathrm{atoms}(P\to P)=[P]$:
+considera las dos valuaciones de $P$; como $\mathrm{atomos}(P\to P)=[P]$:
 
 1. **Una rama por valuación (lema de Kalmár).** Para cada valuación $v$ sobre $\{P\}$ construye
-   una derivación de $P \to P$ a partir de `litCtx v [P]`, que es $\{P\}$ si $v(P)$ y
+   una derivación de $P \to P$ a partir de `contextoLiterales v [P]`, que es $\{P\}$ si $v(P)$ y
    $\{\neg P\}$ en caso contrario. En la rama falsa, el supuesto temporal $P$ contradice
    $\neg P$, y $\bot$E permite concluir $P$.
 2. **Descarga del átomo.** El paso de descarga elimina $P$ combinando las dos ramas con la regla
-   derivada `byCases` (reducción al absurdo), y deja una derivación desde el contexto vacío,
+   derivada `analisis_por_casos` (reducción al absurdo), y deja una derivación desde el contexto vacío,
    `ND ∅ (P ⟶ P)`.
 
-Por tanto, ambos términos certifican el mismo juicio. `taut1_complete_ND` es la construcción
-uniforme producida desde la tabla de verdad; `ex_id` es el árbol directo mínimo.
+Por tanto, ambos términos certifican el mismo juicio. `identidad_por_completitud` es la construcción
+uniforme producida desde la tabla de verdad; `ej_identidad` es el árbol directo mínimo.
 </Ejemplo>
 
 **Vista interna (CIC).** Por Curry--Howard, cada teorema habita el tipo declarado. En particular,
 $$
-\texttt{ex\_id} = \texttt{ND.impI}\ (\texttt{ND.hyp}\ (\texttt{Set.mem\_insert}\ \_\ \_)),
+\texttt{ej\_identidad} = \texttt{ND.impI}\ (\texttt{ND.hyp}\ (\texttt{Set.mem\_insert}\ \_\ \_)),
 $$
 es un árbol de constructores que habita `ND ∅ (P ⟶ P)`. La
-<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ex_id` y `ex_dne`
+<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ej_identidad` y `ej_eliminacion_doble_negacion`
 no dependen de ningún axioma.

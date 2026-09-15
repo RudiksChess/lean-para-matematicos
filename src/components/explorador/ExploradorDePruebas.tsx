@@ -19,7 +19,7 @@ function presentationRole(step: ProofStep): string {
 function NotationLegend({ proofId }: { proofId: string }) {
   return chapterFor(proofId) === 11 ? (
     <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ. Se omite el subíndice ND en las fórmulas. <Mate tex={'\\llbracket\\varphi\\rrbracket_v'} /> es su interpretación semántica; <Mate tex={'v\\models\\Gamma'} /> significa que todas las fórmulas de Γ son verdaderas bajo v. <code>lit(v,p)</code> elige p o ¬p según v; <code>litCtx(v,A)</code> reúne esos literales. <code>False</code> es contradicción metateórica; <code>Bot</code>, la fórmula objeto. En la validación independiente se indica expresamente Foundation.</span>
+      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ. Se omite el subíndice ND en las fórmulas. <Mate tex={'\\llbracket\\varphi\\rrbracket_v'} /> es su interpretación semántica; <Mate tex={'v\\models\\Gamma'} /> significa que todas las fórmulas de Γ son verdaderas bajo v. <code>literal(v,p)</code> elige p o ¬p según v; <code>contextoLiterales(v,A)</code> reúne esos literales. <code>False</code> es contradicción metateórica; <code>Falsedad</code>, la fórmula objeto. En la validación independiente se indica expresamente Foundation.</span>
     </aside>
   ) : (
     <aside className="ep-notation" aria-label="Notación de la demostración">

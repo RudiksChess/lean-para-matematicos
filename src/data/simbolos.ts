@@ -29,7 +29,7 @@ export const SIMBOLOS: Simbolo[] = [
   { tex: '\\vec{x}', significado: 'Secuencia finita (notación vectorial) de variables o términos.' },
   { tex: '\\mathrm{qs}', significado: 'La función quicksort.' },
   { tex: '\\mathrm{Perm}(xs, ys)', significado: 'ys es una permutación de xs.' },
-  { tex: '\\mathrm{Sorted}(xs)', significado: 'La lista xs está ordenada de forma no decreciente.' },
+  { tex: '\\mathrm{Ordenada}(xs)', significado: 'La lista xs está ordenada de forma no decreciente.' },
   { tex: '|xs|', significado: 'Longitud de la lista xs.' },
   { tex: 'x :: xs,\\ \\ xs \\mathbin{+\\!\\!+} ys', significado: 'Constructor «cons» y concatenación de listas.' },
 ];

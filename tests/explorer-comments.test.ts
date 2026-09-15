@@ -2,6 +2,14 @@ import { expect, it } from 'vitest';
 import exported from '../src/data/explorador/generated/proofs.json';
 import { COMENTARIOS_ES } from '../src/data/explorador/comentarios';
 import { commentTokens, localizedLeanLines } from '../src/lib/explorador/comments';
+import { NOMBRES_LEAN } from '../src/data/explorador/nombres';
+
+it('muestra los nombres españoles de la fuente real sin traducir estados a mano', () => {
+  for (const proof of exported.proofs) {
+    expect(proof.declaration.split('.').at(-1)).toBe(NOMBRES_LEAN[proof.id] ?? proof.id);
+    expect(localizedLeanLines(proof.source.code).map(line => line.map(t => t.text).join('')).join('\n')).toBe(proof.source.code);
+  }
+});
 
 it('traduce los comentarios sin alterar código, líneas ni artefactos originales', () => {
   const seen = new Set<string>();

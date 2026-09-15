@@ -23,16 +23,16 @@ aparecería por su nombre. Ejecutarlo sobre los resultados principales arroja lo
 Extracto de [`Audit.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Audit.lean).
 
 ```lean
-#print axioms completeness_ND
--- 'completeness_ND' depends on axioms: [propext, Classical.choice, Quot.sound]
-#print axioms soundComplete
--- 'soundComplete' depends on axioms: [propext, Classical.choice, Quot.sound]
-#print axioms soundness
--- 'soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
-#print axioms ex_id
--- 'ex_id' does not depend on any axioms
-#print axioms ex_dne
--- 'ex_dne' does not depend on any axioms
+#print axioms completitud_ND
+-- 'completitud_ND' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms correccion_completitud
+-- 'correccion_completitud' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms correccion
+-- 'correccion' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms ej_identidad
+-- 'ej_identidad' does not depend on any axioms
+#print axioms ej_eliminacion_doble_negacion
+-- 'ej_eliminacion_doble_negacion' does not depend on any axioms
 ```
 
 ## Qué es cada axioma
@@ -52,7 +52,7 @@ En particular:
 - No aparece ningún `sorryAx`: no hay lagunas admitidas.
 - No aparece ninguna constante llamada `oracle` (ni ningún teorema de completitud de biblioteca):
   la completitud es genuinamente interna.
-- Las derivaciones construidas a mano `ex_id` y `ex_dne` no dependen de *ningún* axioma, pues son
+- Las derivaciones construidas a mano `ej_identidad` y `ej_eliminacion_doble_negacion` no dependen de *ningún* axioma, pues son
   términos de prueba finitos del <Glosa termino="Tipo inductivo">tipo inductivo</Glosa> `ND`.
 
 ## Dónde entra la lógica clásica
@@ -63,12 +63,12 @@ todos en pasos ya señalados en las páginas anteriores.
 - En la **corrección**
   (<Ref a="teo-correccion" texto="Teorema 11.12" pagina="/modulos/07-completitud/05-correccion" />),
   el caso de la RAA valida $\neg\neg\varphi \to \varphi$ en el metanivel mediante `by_contra`
-  (bivalencia); por eso `soundness` depende de `Classical.choice`/`propext`.
+  (bivalencia); por eso `correccion` depende de `Classical.choice`/`propext`.
 - En el **lema de Kalmár**
   (<Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />), el caso
   de la negación usa la eliminación de la doble negación (`not_not`) y el de la implicación la
   equivalencia $\neg(P \to Q) \Leftrightarrow P \wedge \neg Q$; ambos son clásicos.
-- La semántica `eval` sobre `Prop` y el condicional de `lit` se deciden con
+- La semántica `evaluar` sobre `Prop` y el condicional de `literal` se deciden con
   `Classical.propDecidable`, que reposa en `Classical.choice`.
 - `Quot.sound` proviene de las estructuras de cociente de Mathlib (conjuntos, listas), no de un
   paso clásico del propio argumento.
@@ -103,12 +103,12 @@ Extracto de [`BridgeToFoundation.lean`](https://github.com/RudiksChess/lean_exec
 ```lean
 abbrev F : Type := LO.Propositional.NNFormula String
 
-def tr : Formula → F
+def traducir : Formula → F
 | .atom s   => LO.Propositional.NNFormula.atom s
-| .neg p    => (∼ (tr p))
-| .impl p q => (∼ (tr p)) ⋎ (tr q)
+| .neg p    => (∼ (traducir p))
+| .impl p q => (∼ (traducir p)) ⋎ (traducir q)
 
-abbrev Sat (v : Valuation) (ψ : F) : Prop :=
+abbrev Satisface (v : Valuacion) (ψ : F) : Prop :=
   v ⊧ ψ
 ```
 
@@ -116,72 +116,72 @@ abbrev Sat (v : Valuation) (ψ : F) : Prop :=
 
 <Lema num="11.24" titulo="Preservación de la semántica" id="lem-puente">
 Para toda valuación $v$ y toda fórmula de superficie $\varphi$,
-$\;\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Sat}(v, t(\varphi))$.
+$\;\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\varphi))$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Sat}(v, t(\varphi))$, para
+**A probar:** $\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\varphi))$, para
 toda $v$ y toda fórmula de superficie $\varphi$. Por inducción estructural sobre $\varphi$.
 
 1. **Átomo $\varphi = s$.** $t(s)$ es la variable correspondiente, y por definición de
-   $\mathrm{Sat}$, $\;\mathrm{Sat}(v, t(s)) = v(s) = \llbracket s \rrbracket_v$.
+   $\mathrm{Satisface}$, $\;\mathrm{Satisface}(v, t(s)) = v(s) = \llbracket s \rrbracket_v$.
 2. **Negación $\varphi = \neg p$.** Como $t(\neg p)$ es la negación de $t(p)$,
-   $\mathrm{Sat}(v, t(\neg p)) = \neg\,\mathrm{Sat}(v, t(p))$. Por la hipótesis de inducción
-   $\llbracket p \rrbracket_v \leftrightarrow \mathrm{Sat}(v, t(p))$, se sigue
-   $\llbracket \neg p \rrbracket_v \leftrightarrow \mathrm{Sat}(v, t(\neg p))$.
+   $\mathrm{Satisface}(v, t(\neg p)) = \neg\,\mathrm{Satisface}(v, t(p))$. Por la hipótesis de inducción
+   $\llbracket p \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(p))$, se sigue
+   $\llbracket \neg p \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\neg p))$.
 3. **Implicación $\varphi = p \to q$.** La traducción codifica la implicación como
    $t(p \to q) = (\neg\,t(p)) \lor t(q)$, de modo que
-   $\mathrm{Sat}(v, t(p \to q)) = \neg\,\mathrm{Sat}(v, t(p)) \lor \mathrm{Sat}(v, t(q))$. Usando
+   $\mathrm{Satisface}(v, t(p \to q)) = \neg\,\mathrm{Satisface}(v, t(p)) \lor \mathrm{Satisface}(v, t(q))$. Usando
    las hipótesis de inducción y la tautología clásica
    $(P \to Q) \leftrightarrow (\neg P \lor Q)$:
    $$
    \llbracket p \to q \rrbracket_v = (\llbracket p \rrbracket_v \to \llbracket q \rrbracket_v)
    \leftrightarrow (\neg\llbracket p \rrbracket_v \lor \llbracket q \rrbracket_v)
-   \leftrightarrow (\neg\,\mathrm{Sat}(v, t(p)) \lor \mathrm{Sat}(v, t(q)))
-   = \mathrm{Sat}(v, t(p \to q)).
+   \leftrightarrow (\neg\,\mathrm{Satisface}(v, t(p)) \lor \mathrm{Satisface}(v, t(q)))
+   = \mathrm{Satisface}(v, t(p \to q)).
    $$
 </Demostracion>
 
 El lema que sigue pertenece a [`BridgeLemma.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/BridgeLemma.lean):
 
 ```lean
-theorem eval_tr (v : Valuation) : ∀ φ : Formula, eval v φ ↔ Sat v (tr φ) := by
+theorem evaluar_traduccion (v : Valuacion) : ∀ φ : Formula, evaluar v φ ↔ Satisface v (traducir φ) := by
   -- A probar: equivalencia de ambas semánticas. Método: inducción sobre φ.
   intro φ
   induction φ with
   | atom s =>
       -- Ambas semánticas interpretan el átomo s como v s.
-      simp only [eval, tr, Sat, LO.Propositional.NNFormula.models_atom]
-  | neg p ih =>
-      have hNeg : Sat v (tr (~p)) ↔ ¬ Sat v (tr p) := by
-        simp only [tr, Sat, LO.Semantics.Not.models_not]
-      change (¬ eval v p) ↔ Sat v (tr (~p))
+      simp only [evaluar, traducir, Satisface, LO.Propositional.NNFormula.models_atom]
+  | neg p hipInd =>
+      have hNeg : Satisface v (traducir (~p)) ↔ ¬ Satisface v (traducir p) := by
+        simp only [traducir, Satisface, LO.Semantics.Not.models_not]
+      change (¬ evaluar v p) ↔ Satisface v (traducir (~p))
       rw [hNeg]
       constructor
-      · intro hNotEval hSat
-        exact hNotEval (ih.mpr hSat)
-      · intro hNotSat hEval
-        exact hNotSat (ih.mp hEval)
-  | impl p q ihp ihq =>
-      have hImp : Sat v (tr (p ⟶ q)) ↔ (¬ Sat v (tr p) ∨ Sat v (tr q)) := by
-        simp only [tr, Sat, LO.Semantics.Or.models_or, LO.Semantics.Not.models_not]
-      change (eval v p → eval v q) ↔ Sat v (tr (p ⟶ q))
+      · intro hNoEvaluacion hSatisfaccion
+        exact hNoEvaluacion (hipInd.mpr hSatisfaccion)
+      · intro hNoSatisfaccion hEvaluacion
+        exact hNoSatisfaccion (hipInd.mp hEvaluacion)
+  | impl p q hipIndP hipIndQ =>
+      have hImp : Satisface v (traducir (p ⟶ q)) ↔ (¬ Satisface v (traducir p) ∨ Satisface v (traducir q)) := by
+        simp only [traducir, Satisface, LO.Semantics.Or.models_or, LO.Semantics.Not.models_not]
+      change (evaluar v p → evaluar v q) ↔ Satisface v (traducir (p ⟶ q))
       rw [hImp]
       constructor
-      · intro hEvalImp
+      · intro hEvaluacionImp
         -- Tercero excluido metateórico para construir la disyunción.
-        by_cases hP : eval v p
-        · have hQ : eval v q := hEvalImp hP
-          exact Or.inr (ihq.mp hQ)
-        · have hNotSat : ¬ Sat v (tr p) := by
-            intro hSat
-            exact hP (ihp.mpr hSat)
-          exact Or.inl hNotSat
-      · intro hCases hP
-        rcases hCases with hNotP | hQ
-        · have hSatP : Sat v (tr p) := ihp.mp hP
-          exact False.elim (hNotP hSatP)
-        · exact ihq.mpr hQ
+        by_cases hP : evaluar v p
+        · have hQ : evaluar v q := hEvaluacionImp hP
+          exact Or.inr (hipIndQ.mp hQ)
+        · have hNoSatisfaccion : ¬ Satisface v (traducir p) := by
+            intro hSatisfaccion
+            exact hP (hipIndP.mpr hSatisfaccion)
+          exact Or.inl hNoSatisfaccion
+      · intro hCasos hP
+        rcases hCasos with hNoP | hQ
+        · have hSatisfaccionP : Satisface v (traducir p) := hipIndP.mp hP
+          exact False.elim (hNoP hSatisfaccionP)
+        · exact hipIndQ.mpr hQ
 ```
 
 ### Importación de la completitud de Foundation
@@ -194,19 +194,19 @@ adecuación. Extracto de
 [`CompletenessViaFoundation.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/CompletenessViaFoundation.lean).
 
 ```lean
-theorem provable_tr_of_tautology (φ : Formula) :
-    IsTautology φ → Provable (∅ : Theory) (tr φ) := by
+theorem traduccion_derivable_de_tautologia (φ : Formula) :
+    EsTautologia φ → Derivable (∅ : Teoria) (traducir φ) := by
   -- A probar: derivabilidad en Foundation, no en el cálculo ND.
   -- Método: preservación semántica y completitud de Foundation.
-  intro hTaut
+  intro hTautologia
   -- La completitud de Foundation exige consecuencia semántica desde la teoría vacía.
   apply LO.Propositional.Boolean.completeness!
   intro v hvT
-  -- hvT expresa satisfacción de la teoría vacía; hTaut vale sin usarla.
-  have hEval : eval v φ := hTaut v
-  have hBridge : eval v φ ↔ Sat v (tr φ) := eval_tr v φ
-  have hSat : Sat v (tr φ) := hBridge.mp hEval
-  exact hSat
+  -- hvT expresa satisfacción de la teoría vacía; hTautologia vale sin usarla.
+  have hEvaluacion : evaluar v φ := hTautologia v
+  have hPuente : evaluar v φ ↔ Satisface v (traducir φ) := evaluar_traduccion v φ
+  have hSatisfaccion : Satisface v (traducir φ) := hPuente.mp hEvaluacion
+  exact hSatisfaccion
 ```
 
 ## Reproducir la auditoría

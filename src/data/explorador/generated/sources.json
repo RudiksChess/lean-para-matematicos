@@ -1,39 +1,39 @@
 {
   "schemaVersion": 1,
-  "artifactSha256": "257a4dacfcacfc95d921930b9e03dfe8f3a317357313f843104e81ebf412539a",
+  "artifactSha256": "6e1a7c28a270da5e1fa26ac4ab5612c62a4685a13c9320f1d2cc49db17d8dc46",
   "lean": {
     "repository": "RudiksChess/lean_execution",
-    "artifactCommit": "07b5e84bad9261a0d58a623076aa5e30b785a9f7",
+    "artifactCommit": "41081176e0d8469594a9892c02022b461d96dcae",
     "files": {
       "Thesis/Prop/NaturalDeduction.lean": {
-        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
-        "sha256": "9606cf9f1be1373970d0ca638b8d01da16869c195e53865a67c3a2847afb0af7"
+        "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
+        "sha256": "ef2f6445126c2cf4a0da42954761a90b1f2f242a84cec20d8d2f47b702b0c6f7"
       },
       "Thesis/Sort/Quicksort.lean": {
-        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
-        "sha256": "e7910c46302d6d85571735c531847d781c0a54ded7f0f00beb63227edc201e1e"
+        "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
+        "sha256": "5550b8920ad25af97b971e8bbcf0da8cc16edb1b75a84a1ab6120f214f9395fd"
       },
       "Thesis/Prop/Completeness.lean": {
-        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
-        "sha256": "88cf7225086433c9a917ad1efeded4d29e71f248cb374a8b34a3391c83dc83c1"
+        "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
+        "sha256": "35bb98144e6d4c4bdf4ab1029f24ee9986d290d726ed9ea30df086ba4d04ebb7"
       },
       "Thesis/Prop/BridgeLemma.lean": {
-        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
-        "sha256": "368c5a64f5f2cbec81693210bc47316767343f8d268906e8343392e7f50e74bc"
+        "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
+        "sha256": "ce0af76e82c16620f8d70014f9f4f44276d2e38f279a8899f4cd4c0d0930a964"
       },
       "Thesis/Prop/CompletenessViaFoundation.lean": {
-        "commit": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77",
-        "sha256": "62d9847686b6a0c8920173135cf9d3c0f306d838be0c9ac0492b3924faebcfd8"
+        "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
+        "sha256": "901815b9198bc5e7dc4d3134ac2e272160a8b33d9249e34c0e10da255f48dac1"
       }
     }
   },
   "thesis": {
     "repository": "RudiksChess/tesis-mate",
-    "commit": "1a4440e7cb9ca7453a933e96e072005220573dff",
+    "commit": "7d9fff5a81d72aa155e47ac01daa04d2bc18c81c",
     "files": {
       "documento/agradecimientos.tex": "afee5edefba0f172586b5193470a34e5a20eb0cf8c4ee4b04a2dec2e1ed30c9e",
       "documento/alcance.tex": "9507d7ac2d66aaf95b336945c4705f3ea632fe48ff45e7f436755a80311c21c7",
-      "documento/anexos.tex": "f52798443f0a56679e681fe604650b2845311d1c1e5c2be993343da0d531315b",
+      "documento/anexos.tex": "b2e1b7bb04724aeb3034c0f9a0cb622bb62b4ac9c9ae92dcd5a6755a169eabb9",
       "documento/antecedentes.tex": "f223a7565301e796470acc23ebfb0728546bafb26ecc241d1f94222eaa9b0093",
       "documento/bibliografia.bib": "11642ea94da60782b11d3d9fc6625095f11ad014557884f3be6521ae3bf82e19",
       "documento/capitulos.tex": "1931b5c5e7993c7a25a65b89d27fc4b8a484a78b75d5b090bda25ac5c8e67e10",
@@ -43,8 +43,8 @@
       "documento/capitulos/1_contextohistorico_matematico_3.tex": "10571e13d923e1209e07ded15ab575b458038ee09aa881fad731ae886786c368",
       "documento/capitulos/2_linkeo.tex": "ac555db5ae3ba65f2c786883b3136953bdf63490676d7d1b72d5b62de73507c2",
       "documento/capitulos/3_linkeo.tex": "dcabbf8d251820681d537161b56e6cd272addce295344b571e0def4bc452bf9d",
-      "documento/capitulos/4_practica.tex": "d4ff67291a820c16ed68a2efef042fabaf4f35c6323af0b6d5439f3492c50620",
-      "documento/capitulos/5_practica.tex": "42e6a9a43ab4ee1f872d2bbc28ae03b3f53c0e95d6fe16be1e875d7f2b6c28be",
+      "documento/capitulos/4_practica.tex": "b67db22f576406de2d00823eaf4ec2675878319e407aa5f320eb20395b6e6dd4",
+      "documento/capitulos/5_practica.tex": "45df9ac7d122433af11fd82f830b280690a57744974e7b103b98b532429d7b06",
       "documento/capitulos/apendice_aristotle.tex": "5a8e57d010707cf45695afd2c626c310ac638c142bc7e60f977d9bc9471abb5a",
       "documento/conclusiones.tex": "b652ceec4fd43d385f09d3a41d1aaa1d6451ff43ad1ec6d0d9ce7bd1a4947059",
       "documento/datos_estudiante.tex": "6bcfbd1837bcece49bbe3c8d7c3a66d36fd379511f74e8a266463e87fa2b1b08",
@@ -68,10 +68,11 @@
     }
   },
   "editorial": {
-    "src/data/explorador/comentarios.ts": "8ace4cf0ee03f4153242f250c2ba483fb6b656d1a2320041600814a23b54ed27",
-    "src/data/explorador/pilotos.ts": "4be6f9676ada97580db883357b9fa39c0d8bf6a7a8c41e32c1651b2b7864ea75",
-    "src/data/explorador/preparacion.ts": "260a91dab954ed395b2e54b260f6c13ee43afb827e84d51ffc32fe1db51fceab",
-    "src/data/explorador/restantes.ts": "cb2306e1f03f6dfa41eb2dc8f016b3069c504e46b3a9a87af9f0d36e1019ebf5",
+    "src/data/explorador/comentarios.ts": "daf154426b4afbabcdd33af931f8eabd009ba59774917dba197d10937e295fa9",
+    "src/data/explorador/nombres.ts": "725b4d2071980a7edf544e9dbaf2c4d6047d98daa45595711371ad34b75861e2",
+    "src/data/explorador/pilotos.ts": "22d498d611b651511a0b5e550b8a2fdb6ba71c8800407f10133296db5f6977b0",
+    "src/data/explorador/preparacion.ts": "61ae691331df6d011315b765e67025623cd7a171c01d572fc7303028dcd1e4e9",
+    "src/data/explorador/restantes.ts": "8eabb490a0f36cff9955686c0b479887c82247de5845d64c62957f0276caa8ba",
     "src/content/modulos/00-por-que-verificar/01-el-problema.mdx": "6fef92d9c4abd77a96e4cb9c303e1a3bcdd6b6d8d188363020ea3b388a068217",
     "src/content/modulos/00-por-que-verificar/02-historia.mdx": "9f43caf3aba0766c691fd3adac32e43dee1ab643e506b526215acda434d80580",
     "src/content/modulos/00-por-que-verificar/03-que-es-lean.mdx": "0928efe9bc1e8740a88918e0db414ca32045bc44aefaa17f6f4a7a6dc6c296ad",
@@ -103,19 +104,19 @@
     "src/content/modulos/06-cic-y-lean/03-recursores.mdx": "13970573f6a1a42b049cb19fe059f27fbae869cc076dff84a225b033af8a22d0",
     "src/content/modulos/06-cic-y-lean/04-universos.mdx": "23bea1c7da461d361e75ee7e5e3fa6ff318419e25846506589d9ae71e54697d9",
     "src/content/modulos/06-cic-y-lean/05-tacticas.mdx": "8c2b1d3c14e5107d48f959a1c99527b5decca2db1e3762ed03e48832dec98adc",
-    "src/content/modulos/07-completitud/01-panorama.mdx": "957dab0886b2d135d5360e486b8bf6ae18df8713253d963a5f2eadf94414337d",
-    "src/content/modulos/07-completitud/02-sintaxis.mdx": "37803083e0adfd754646f9d90a0c1af15582d24a080f09ec544d030daff4a74e",
-    "src/content/modulos/07-completitud/03-deduccion.mdx": "460120970b8fc806d783befbdceb86a75fe0d8bc7c1ef794d6972d1877a121dd",
-    "src/content/modulos/07-completitud/04-estructurales.mdx": "e2ec97b1828b5914b224838b619ab467807cc036f3ec241e817494b29ec7275e",
-    "src/content/modulos/07-completitud/05-correccion.mdx": "458232d3b3ce162ba6b0d3afc1b31d602d97cad38bb82023bb2f7f55123268ab",
-    "src/content/modulos/07-completitud/06-kalmar.mdx": "ec96588eeda80cda15c0d545f3a963280f99f6e6fa130fb6a64715db206277dc",
-    "src/content/modulos/07-completitud/07-completitud.mdx": "16643ea97042908310a14743be6b242d504bcfcfa97d8d74394340cd4f8a3bc8",
-    "src/content/modulos/07-completitud/08-auditoria.mdx": "9bd738390ee5c61a2e68792924d6e4036405d7d7ddf55691a8d1d16576fba8a2",
-    "src/content/modulos/08-quicksort/01-especificacion.mdx": "2d9ff598d19429de9c795cdc505da7703910daddaf3a0d0808aa19a22d282be1",
-    "src/content/modulos/08-quicksort/02-algoritmo.mdx": "ef7e9e5035aca36ad6f148247e0062a443cfb33481f0e3c0ab30d0281445690b",
-    "src/content/modulos/08-quicksort/03-permutacion.mdx": "f428df1d05f9840af51444c8aa737c260595cbf74219aabbb412d431760fad68",
-    "src/content/modulos/08-quicksort/04-ordenamiento.mdx": "c4ccb1aa05cfe1abc330aa1b497bd9ca88aefc89d2d842ca5dd6fc0b3c81a63d",
-    "src/content/modulos/08-quicksort/05-auditoria.mdx": "0d59ce5254ce20efdb2d8b60e0d8fb54511952cf157d944511ffd3508cccfd88",
+    "src/content/modulos/07-completitud/01-panorama.mdx": "80e64659e2d24577e4c1b5135d02f0a60b33eab39745ec16e432db1beba4bcb5",
+    "src/content/modulos/07-completitud/02-sintaxis.mdx": "dc74b470e4d2341908cca54bd7657c5f8c53b73bd45b13e522fdc9a2d15ea45c",
+    "src/content/modulos/07-completitud/03-deduccion.mdx": "e38b4b84447069151e076c389b62c84c94a0aae54a2df09dc757e8fb63dff063",
+    "src/content/modulos/07-completitud/04-estructurales.mdx": "36259b7913d63d4b37ab80bb5f9bbc595d5469701ed5cc4fb04162a46a999161",
+    "src/content/modulos/07-completitud/05-correccion.mdx": "8cf108b69a86e45f394a12aa526afcc9bb48f41e3db12eeb0b14b716b79aeea3",
+    "src/content/modulos/07-completitud/06-kalmar.mdx": "4484831ea6d31f95e0e93dd703bdedf9de5f7801e8bc45596444a381a896f58f",
+    "src/content/modulos/07-completitud/07-completitud.mdx": "8e292aaf5f4a97905940c7e7ba861513d1ee89035d6bfe748a01d39e4acc6cac",
+    "src/content/modulos/07-completitud/08-auditoria.mdx": "af72b140d13880ebc33474e6d49e5f3178c4d85b713c153096f08cd5dbe182de",
+    "src/content/modulos/08-quicksort/01-especificacion.mdx": "c390480cc7f827dca07007de2bf9c4377a27b740a4fb0b0f98176f94bcd2a852",
+    "src/content/modulos/08-quicksort/02-algoritmo.mdx": "34491a715d3fc9c15eb9d7d8a5c01070e9a8b88890af66b601619c698ddbfbba",
+    "src/content/modulos/08-quicksort/03-permutacion.mdx": "c85940bff79ee6402e87b57bd8ffa01c94973cb945778811f748ba6a4d43bae0",
+    "src/content/modulos/08-quicksort/04-ordenamiento.mdx": "3cd621ff35f05fcf32992a5ea95da4bbcc318aaf5a143e66f8b2e41195d1ea3f",
+    "src/content/modulos/08-quicksort/05-auditoria.mdx": "3017ad6744bbba03fe962cfd5d5051bcc3bb3a366f079c5f562a2c85f3957505",
     "src/content/modulos/preambulo/01-expresiones.mdx": "01b6bfafeb695f0ab8e829101bef43523bc3d05af020ae30d2e7868d7606c981",
     "src/content/modulos/preambulo/02-funciones.mdx": "d4c6b779245986729b86697c371df4044fda686be80e82f81f9b6b8df06968cc",
     "src/content/modulos/preambulo/03-currificacion.mdx": "15935657bb49a45fb75d5a28106037c07341572a89a24363ed6cd57c4d8cbff0",
@@ -126,6 +127,6 @@
     "src/content/modulos/preambulo/08-leyendo-la-tesis.mdx": "dc56822f69e2b21922f989ff56c6d6d5726a838c7c1afbab131a85d2c0c03a54",
     "src/data/glosario.ts": "d3cd20ba6a46cf9613afc352daa6eabfa87b64594745a19a27d72568325f5441",
     "src/data/referencias.ts": "91927fce6090163f8aeb1996ed8fba488690805ed852bc770aad9900d721008b",
-    "src/data/simbolos.ts": "545a462da24f07861b9f3787a55902b96021893fe70d045ae8d23e456286f243"
+    "src/data/simbolos.ts": "f1a34c2e9d8b099f74ea6f7eae107d7cb5785270ba58dc2442cc6ea6c10ab2ae"
   }
 }

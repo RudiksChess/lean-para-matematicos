@@ -119,71 +119,71 @@ la prueba del filtro da las cotas contra el pivote.
 
 La prueba en
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean)
-sigue la matemática línea por línea. Las cotas `hSmallLt` y `hLargeLt` justifican las instancias
-recursivas; `ihSmall.append hRight` es la congruencia de la concatenación; `List.perm_middle`
-lleva el pivote al frente; y `filter_partition_perm` es el
+sigue la matemática línea por línea. Las cotas `hMenoresIgualesLt` y `hMayoresLt` justifican las instancias
+recursivas; `hipIndMenoresIguales.append hDerecha` es la congruencia de la concatenación; `List.perm_middle`
+lleva el pivote al frente; y `particion_filtros_permutacion` es el
 <Ref a="lem-qs-filter-perm" texto="Lema 12.7" />.
 
 ```lean
-theorem quicksort_perm : ∀ l : List α, quicksort l ~ l
+theorem quicksort_permutacion : ∀ l : List α, quicksort l ~ l
   | [] => by
       -- A probar: quicksort [] ~ []. Reescritura y reflexividad.
-      simpa only [quicksort_nil] using (List.Perm.refl ([] : List α))
-  | p :: rest => by
-      -- A probar: quicksort (p :: rest) ~ p :: rest.
+      simpa only [quicksort_vacia] using (List.Perm.refl ([] : List α))
+  | p :: cola => by
+      -- A probar: quicksort (p :: cola) ~ p :: cola.
       -- Método: inducción por longitud; las particiones son menores.
-      let small := rest.filter (fun x => decide (x ≤ p))
-      let large := rest.filter (fun x => ! decide (x ≤ p))
-      have hSmallLt : small.length < (p :: rest).length :=
-        filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
-      have hLargeLt : large.length < (p :: rest).length :=
-        filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
+      let menoresIguales := cola.filter (fun x => decide (x ≤ p))
+      let mayores := cola.filter (fun x => ! decide (x ≤ p))
+      have hMenoresIgualesLt : menoresIguales.length < (p :: cola).length :=
+        longitud_filtro_lt_cons (fun x => decide (x ≤ p)) p cola
+      have hMayoresLt : mayores.length < (p :: cola).length :=
+        longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
       -- Las cotas anteriores legitiman estas dos instancias inductivas.
-      have ihSmall : quicksort small ~ small := quicksort_perm small
-      have ihLarge : quicksort large ~ large := quicksort_perm large
-      have hPartition : small ++ large ~ rest :=
-        filter_partition_perm (fun x => decide (x ≤ p)) rest
+      have hipIndMenoresIguales : quicksort menoresIguales ~ menoresIguales := quicksort_permutacion menoresIguales
+      have hipIndMayores : quicksort mayores ~ mayores := quicksort_permutacion mayores
+      have hParticion : menoresIguales ++ mayores ~ cola :=
+        particion_filtros_permutacion (fun x => decide (x ≤ p)) cola
       -- 1. Añadir el mismo pivote conserva la permutación derecha.
-      have hRight : p :: quicksort large ~ p :: large := ihLarge.cons p
+      have hDerecha : p :: quicksort mayores ~ p :: mayores := hipIndMayores.cons p
       -- 2. Concatenar las dos permutaciones conserva ambas listas.
-      have hAppend : quicksort small ++ (p :: quicksort large)
-          ~ small ++ (p :: large) := ihSmall.append hRight
+      have hConcatenacion : quicksort menoresIguales ++ (p :: quicksort mayores)
+          ~ menoresIguales ++ (p :: mayores) := hipIndMenoresIguales.append hDerecha
       -- 3. perm_middle desplaza el pivote al principio.
-      have hPivot : small ++ (p :: large) ~ p :: (small ++ large) :=
+      have hPivote : menoresIguales ++ (p :: mayores) ~ p :: (menoresIguales ++ mayores) :=
         List.perm_middle
       -- 4. La congruencia de :: se aplica a la partición anterior.
-      have hCons : p :: (small ++ large) ~ p :: rest := hPartition.cons p
+      have hCons : p :: (menoresIguales ++ mayores) ~ p :: cola := hParticion.cons p
       -- Reescritura de quicksort, seguida de las tres permutaciones.
       rw [quicksort_cons]
-      change quicksort small ++ (p :: quicksort large) ~ p :: rest
+      change quicksort menoresIguales ++ (p :: quicksort mayores) ~ p :: cola
       calc
-        quicksort small ++ (p :: quicksort large)
-            ~ small ++ (p :: large) := hAppend
-        _ ~ p :: (small ++ large) := hPivot
-        _ ~ p :: rest := hCons
+        quicksort menoresIguales ++ (p :: quicksort mayores)
+            ~ menoresIguales ++ (p :: mayores) := hConcatenacion
+        _ ~ p :: (menoresIguales ++ mayores) := hPivote
+        _ ~ p :: cola := hCons
   termination_by l => l.length
   decreasing_by
-    · exact hSmallLt
-    · exact hLargeLt
+    · exact hMenoresIgualesLt
+    · exact hMayoresLt
 
 /-- La pertenencia es invariante bajo la permutación ya demostrada. -/
-theorem mem_quicksort {a : α} {l : List α} : a ∈ quicksort l ↔ a ∈ l := by
+theorem pertenencia_quicksort {a : α} {l : List α} : a ∈ quicksort l ↔ a ∈ l := by
   -- A probar: las dos direcciones de la equivalencia de pertenencia.
-  -- Método: aplicar mem_iff a quicksort_perm, sin nueva inducción.
-  have hPerm : quicksort l ~ l := quicksort_perm l
-  have hMembership : a ∈ quicksort l ↔ a ∈ l := hPerm.mem_iff
+  -- Método: aplicar mem_iff a quicksort_permutacion, sin nueva inducción.
+  have hPermutacion : quicksort l ~ l := quicksort_permutacion l
+  have hPertenencia : a ∈ quicksort l ↔ a ∈ l := hPermutacion.mem_iff
   constructor
-  · intro hInOutput
-    exact hMembership.mp hInOutput
-  · intro hInInput
-    exact hMembership.mpr hInInput
+  · intro hEnSalida
+    exact hPertenencia.mp hEnSalida
+  · intro hEnEntrada
+    exact hPertenencia.mpr hEnEntrada
 ```
 
 <Nota titulo="La inducción sigue a la recursión">
-Obsérvese que `quicksort_perm` lleva sus propias cláusulas `termination_by` y `decreasing_by`,
+Obsérvese que `quicksort_permutacion` lleva sus propias cláusulas `termination_by` y `decreasing_by`,
 idénticas a las de la definición: el teorema se prueba por la misma
 <Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa> con la que se
-definió la función, y las llamadas `quicksort_perm _` sobre las mitades son exactamente las
+definió la función, y las llamadas `quicksort_permutacion _` sobre las mitades son exactamente las
 hipótesis de inducción del argumento matemático. En Lean, «inducción bien fundamentada siguiendo
 la recursión» no es una metáfora: es literalmente el mismo mecanismo.
 </Nota>

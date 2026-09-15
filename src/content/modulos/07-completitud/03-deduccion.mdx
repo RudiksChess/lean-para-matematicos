@@ -32,7 +32,7 @@ $$
 $$
 </Definicion>
 
-<Lema num="11.7" titulo="⊥ es semánticamente falsa" id="lem-eval-bot">
+<Lema num="11.7" titulo="⊥ es semánticamente falsa" id="lem-evaluar-bot">
 Para toda valuación $v$, $\;\llbracket \bot \rrbracket_v \leftrightarrow \mathrm{Falso}$.
 </Lema>
 
@@ -51,20 +51,20 @@ $\bot \equiv \neg(p_0 \to p_0)$.
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
 ```lean
-def Bot : Formula := ~(.atom "⊥" ⟶ .atom "⊥")
+def Falsedad : Formula := ~(.atom "⊥" ⟶ .atom "⊥")
 
-theorem eval_Bot (v : Valuation) : eval v Bot ↔ False := by
-  -- A probar: las dos implicaciones de eval v Bot ↔ False.
+theorem evaluar_falsedad (v : Valuacion) : evaluar v Falsedad ↔ False := by
+  -- A probar: las dos implicaciones de evaluar v Falsedad ↔ False.
   -- Método: desplegar la semántica y aplicar la identidad P → P.
-  have hIdentity : v "⊥" → v "⊥" := by
-    intro hAtom
-    exact hAtom
+  have hIdentidad : v "⊥" → v "⊥" := by
+    intro hAtomo
+    exact hAtomo
   constructor
   · intro h
-    have hNotIdentity : ¬ (v "⊥" → v "⊥") := h
-    exact hNotIdentity hIdentity
-  · intro hFalse
-    exact False.elim hFalse
+    have hNoIdentidad : ¬ (v "⊥" → v "⊥") := h
+    exact hNoIdentidad hIdentidad
+  · intro hFalso
+    exact False.elim hFalso
 ```
 
 ## Matemática: las reglas
@@ -113,11 +113,11 @@ inductive ND : Set Formula → Formula → Prop
 | hyp {Γ φ} : φ ∈ Γ → ND Γ φ
 | impI {Γ φ ψ} : ND (insert φ Γ) ψ → ND Γ (φ ⟶ ψ)
 | impE {Γ φ ψ} : ND Γ (φ ⟶ ψ) → ND Γ φ → ND Γ ψ
-| negI {Γ φ} : ND (insert φ Γ) Bot → ND Γ (~φ)
-| negE {Γ φ} : ND Γ (~φ) → ND Γ φ → ND Γ Bot
-| botE {Γ φ} : ND Γ Bot → ND Γ φ
+| negI {Γ φ} : ND (insert φ Γ) Falsedad → ND Γ (~φ)
+| negE {Γ φ} : ND Γ (~φ) → ND Γ φ → ND Γ Falsedad
+| botE {Γ φ} : ND Γ Falsedad → ND Γ φ
 /-- Por RAA: de Γ,¬φ ⊢ ⊥ se concluye Γ ⊢ φ. -/
-| classical {Γ φ} : ND (insert (~φ) Γ) Bot → ND Γ φ
+| classical {Γ φ} : ND (insert (~φ) Γ) Falsedad → ND Γ φ
 ```
 
 Cada constructor es una de las reglas anteriores, leída de arriba abajo como
