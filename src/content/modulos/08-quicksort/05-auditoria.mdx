@@ -17,10 +17,10 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 
 Para una lista concreta $\ell_0$, se pueden ejecutar y especializar los teoremas generales:
 $$
-\#\mathrm{eval}\ \mathsf{qsort}(\ell_0)=\ell_1,
+\#\mathrm{evaluar}\ \mathsf{qsort}(\ell_0)=\ell_1,
 \qquad
 \text{Teorema 12.12}(\ell_0):\
-\mathsf{qsort}(\ell_0)\sim\ell_0\wedge\mathsf{Sorted}(\mathsf{qsort}(\ell_0)).
+\mathsf{qsort}(\ell_0)\sim\ell_0\wedge\mathsf{Ordenada}(\mathsf{qsort}(\ell_0)).
 $$
 De
 [`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean):
@@ -39,12 +39,12 @@ open List
 #eval quicksort [2, 1, 2, 1]         -- [1, 1, 2, 2]  (duplicates kept)
 
 -- The general theorems specialise to any concrete list, with no extra work.
-example : quicksort [3, 1, 2] ~ [3, 1, 2] := quicksort_perm _
-example : Sorted (quicksort [5, 5, 1, 4, 1, 3]) := quicksort_sorted _
+example : quicksort [3, 1, 2] ~ [3, 1, 2] := quicksort_permutacion _
+example : Ordenada (quicksort [5, 5, 1, 4, 1, 3]) := quicksort_ordenada _
 
 -- Both halves of the specification at once, on an already-sorted input.
-example : quicksort [1, 2, 3, 4] ~ [1, 2, 3, 4] ∧ Sorted (quicksort [1, 2, 3, 4]) :=
-  quicksort_correct _
+example : quicksort [1, 2, 3, 4] ~ [1, 2, 3, 4] ∧ Ordenada (quicksort [1, 2, 3, 4]) :=
+  quicksort_correcto _
 ```
 
 Los `example` merecen atención: la prueba de cada hecho concreto es el teorema general aplicado a
@@ -70,20 +70,20 @@ Ejecutado sobre el resultado principal, en
 arroja:
 
 ```lean
-#print axioms quicksort_correct
--- 'quicksort_correct' depends on axioms: [propext, Quot.sound]
-#print axioms quicksort_perm
--- 'quicksort_perm' depends on axioms: [propext, Quot.sound]
-#print axioms quicksort_sorted
--- 'quicksort_sorted' depends on axioms: [propext, Quot.sound]
+#print axioms quicksort_correcto
+-- 'quicksort_correcto' depends on axioms: [propext, Quot.sound]
+#print axioms quicksort_permutacion
+-- 'quicksort_permutacion' depends on axioms: [propext, Quot.sound]
+#print axioms quicksort_ordenada
+-- 'quicksort_ordenada' depends on axioms: [propext, Quot.sound]
 ```
 
 El resultado es
 $$
-\operatorname{Ax}(\texttt{quicksort\_correct})=
+\operatorname{Ax}(\texttt{quicksort\_correcto})=
 \{\texttt{propext},\texttt{Quot.sound}\},
 \qquad
-\texttt{sorryAx}\notin\operatorname{Ax}(\texttt{quicksort\_correct}).
+\texttt{sorryAx}\notin\operatorname{Ax}(\texttt{quicksort\_correcto}).
 $$
 Estas dependencias provienen transitivamente de los lemas de orden y permutación de Mathlib; no
 de la definición computable de `quicksort`. El informe de quicksort no incluye
@@ -107,7 +107,7 @@ corolario de pertenencia y la auditoría final son idénticos.
 Se ha dado una demostración completa, verificada por el núcleo, de que el quicksort funcional
 cumple la especificación:
 $$
-\mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Sorted}(\mathsf{qsort}(\ell))
+\mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Ordenada}(\mathsf{qsort}(\ell))
 \qquad\text{para toda lista }\ell.
 $$
 La estructura queda resumida así:

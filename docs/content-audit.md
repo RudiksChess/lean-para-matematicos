@@ -1,5 +1,20 @@
 # Auditoría editorial y de trazabilidad del contenido
 
+## Actualización de nombres (2026-09-15)
+
+Los nombres propios y comentarios proceden ahora de la fuente Lean en español
+`6eecf5afeba4af39280bd98d2667f295baa94973`. Se regeneraron los 27 recorridos con
+estados reales; los 412 identificadores de pasos y las rutas permanecen iguales.
+Los comentarios ya no requieren traducción de presentación. Los 22 listados anclados
+y sus referencias se cotejaron de nuevo. La tesis actualiza exclusivamente los listados
+y su nomenclatura, sin modificar título ni objetivos. Las anotaciones siguientes
+documentan la auditoría anterior, no la revisión vigente de las fuentes.
+
+La tabla `src/data/explorador/nombres.ts` separa los nombres de declaraciones de los
+identificadores de navegación. Las claves de esos identificadores no se traducen.
+
+## Auditoría anterior
+
 Fecha de auditoría: 2026-09-14. La referencia documental fue la tesis en el commit
 `1a4440e` (`documento/capitulos/4_practica.tex`, `5_practica.tex`, `glosario.tex`,
 `simbolos.tex`, `bibliografia.bib` y `main.aux`). Para los listados se leyó la fuente pública

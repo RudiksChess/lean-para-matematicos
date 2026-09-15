@@ -82,23 +82,23 @@ es la definición literal.
 ```lean
 def quicksort : List α → List α
   | [] => []
-  | p :: rest =>
-      quicksort (rest.filter (fun x => decide (x ≤ p)))
-        ++ p :: quicksort (rest.filter (fun x => ! decide (x ≤ p)))
+  | p :: cola =>
+      quicksort (cola.filter (fun x => decide (x ≤ p)))
+        ++ p :: quicksort (cola.filter (fun x => ! decide (x ≤ p)))
   termination_by l => l.length
   decreasing_by
-    -- Cada meta compara una partición con p :: rest, no con rest.
+    -- Cada meta compara una partición con p :: cola, no con cola.
     -- Lean añade pruebas de pertenencia con attach; se eliminan de las listas.
-    · rw [List.unattach_filter (l := rest.attach)
+    · rw [List.unattach_filter (l := cola.attach)
           (f := fun x => decide (x.val ≤ p))
           (g := fun x => decide (x ≤ p)) (hf := fun _ _ => rfl),
           List.unattach_attach]
-      exact filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
-    · rw [List.unattach_filter (l := rest.attach)
+      exact longitud_filtro_lt_cons (fun x => decide (x ≤ p)) p cola
+    · rw [List.unattach_filter (l := cola.attach)
           (f := fun x => ! decide (x.val ≤ p))
           (g := fun x => ! decide (x ≤ p)) (hf := fun _ _ => rfl),
           List.unattach_attach]
-      exact filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
+      exact longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
 ```
 
 Las dos líneas finales justifican una recursión que no es estructural: las mitades se calculan
@@ -160,7 +160,7 @@ $\mathsf{qsort}$ es total.
 La anotación `termination_by l => l.length` genera, para cada mitad $L$, la obligación
 $|L|<|p::r|$. La fuente actual deshace explícitamente las listas `attach` que Lean usa al
 elaborar la recursión bien fundamentada; después aplica el lema auxiliar
-`filter_length_lt_cons` a la cadena
+`longitud_filtro_lt_cons` a la cadena
 $$
 L=\mathsf{filter}(q)(r)\quad\Longrightarrow\quad
 \underbrace{|L|\leq|r|}_{\texttt{length\_filter\_le}}<|r|+1=|p::r|.
@@ -168,16 +168,16 @@ $$
 
 ```lean
   decreasing_by
-    · rw [List.unattach_filter (l := rest.attach)
+    · rw [List.unattach_filter (l := cola.attach)
           (f := fun x => decide (x.val ≤ p))
           (g := fun x => decide (x ≤ p)) (hf := fun _ _ => rfl),
           List.unattach_attach]
-      exact filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
-    · rw [List.unattach_filter (l := rest.attach)
+      exact longitud_filtro_lt_cons (fun x => decide (x ≤ p)) p cola
+    · rw [List.unattach_filter (l := cola.attach)
           (f := fun x => ! decide (x.val ≤ p))
           (g := fun x => ! decide (x ≤ p)) (hf := fun _ _ => rfl),
           List.unattach_attach]
-      exact filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
+      exact longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
 ```
 
 <Nota titulo="Las ecuaciones no son definicionales">
@@ -188,15 +188,15 @@ páginas siguientes. También de
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
 
 ```lean
-@[simp] theorem quicksort_nil : quicksort ([] : List α) = [] := by
+@[simp] theorem quicksort_vacia : quicksort ([] : List α) = [] := by
   -- A probar: la ecuación del caso vacío. Se despliega quicksort.
   rw [quicksort]
 
 /-- Ecuación de reescritura para la lista no vacía. -/
-theorem quicksort_cons (p : α) (rest : List α) :
-    quicksort (p :: rest) =
-      quicksort (rest.filter (fun x => decide (x ≤ p)))
-        ++ p :: quicksort (rest.filter (fun x => ! decide (x ≤ p))) := by
+theorem quicksort_cons (p : α) (cola : List α) :
+    quicksort (p :: cola) =
+      quicksort (cola.filter (fun x => decide (x ≤ p)))
+        ++ p :: quicksort (cola.filter (fun x => ! decide (x ≤ p))) := by
   rw [quicksort]
 ```
 </Nota>

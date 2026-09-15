@@ -1,6 +1,6 @@
 ---
 titulo: 'Corrección II: ordenamiento'
-descripcion: 'La segunda mitad de la especificación: Pairwise sobre la concatenación, las cotas de separación de la partición, Sorted(qsort l) y el teorema principal.'
+descripcion: 'La segunda mitad de la especificación: Pairwise sobre la concatenación, las cotas de separación de la partición, Ordenada(qsort l) y el teorema principal.'
 nivel: 8
 orden: 4
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -55,8 +55,8 @@ Para la concatenación, inducción estructural sobre $\ell_1$.
    \wedge(\forall x\in a::r,\forall y\in\ell_2,\ R\,x\,y).
    \end{aligned}
    $$
-La fuente actual demuestra ambas equivalencias localmente como `pairwise_cons_iff` y
-`pairwise_append_iff`; así el listado conserva explícitas las premisas usadas en el capítulo, en
+La fuente actual demuestra ambas equivalencias localmente como `relacion_pares_cons_iff` y
+`relacion_pares_concatenacion_iff`; así el listado conserva explícitas las premisas usadas en el capítulo, en
 vez de delegarlas en un lema de biblioteca con una interfaz potencialmente distinta.
 </Demostracion>
 
@@ -78,7 +78,7 @@ $$
 ## El teorema de ordenamiento
 
 <Teorema num="12.11" titulo="Ordenamiento" id="teo-qs-sorted">
-Para toda lista $\ell$, $\ \mathsf{Sorted}(\mathsf{qsort}(\ell))$.
+Para toda lista $\ell$, $\ \mathsf{Ordenada}(\mathsf{qsort}(\ell))$.
 </Teorema>
 
 <Demostracion>
@@ -95,9 +95,9 @@ $|\ell|$.
    La <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
    y la hipótesis inductiva dan
    $$
-   h_A:\mathsf{Sorted}(A),
+   h_A:\mathsf{Ordenada}(A),
    \qquad
-   h_B:\mathsf{Sorted}(B). \tag{1}
+   h_B:\mathsf{Ordenada}(B). \tag{1}
    $$
    El <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
    y las condiciones de los filtros implican
@@ -117,17 +117,17 @@ $|\ell|$.
    $$
    Por (1), (2), transitividad y la ecuación $(\dagger)$ para $::$,
    $$
-   \mathsf{Sorted}(A),
+   \mathsf{Ordenada}(A),
    \qquad
-   \mathsf{Sorted}(p::B),
+   \mathsf{Ordenada}(p::B),
    \qquad
    \forall a\in A\ \forall c\in p::B,\ a\leq c. \tag{3}
    $$
    Para la tercera obligación, si $c=p$ se usa $h_{A,p}$; si $c\in B$, se encadenan
    $a\leq p$ y $p\leq c$. El
    <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> aplicado a (3) concluye
-   $\mathsf{Sorted}(A+\!\!+(p::B))$ y, por la ecuación recursiva,
-   $\mathsf{Sorted}(\mathsf{qsort}(p::r))$.
+   $\mathsf{Ordenada}(A+\!\!+(p::B))$ y, por la ecuación recursiva,
+   $\mathsf{Ordenada}(\mathsf{qsort}(p::r))$.
 </Demostracion>
 
 <Nota titulo="Las tres zonas de la salida">
@@ -142,86 +142,86 @@ las comprueba para el ejemplo numérico mostrado; la demostración universal es 
 
 ## Lean
 
-La correspondencia con Lean es directa: `ihSmall`, `ihLarge` prueban $\mathsf{Sorted}(A)$ y
-$\mathsf{Sorted}(B)$; `hSmallBound`, `hLargeBound` son las cotas contra el pivote; `mem_quicksort`
+La correspondencia con Lean es directa: `hipIndMenoresIguales`, `hipIndMayores` prueban $\mathsf{Ordenada}(A)$ y
+$\mathsf{Ordenada}(B)$; `hCotaMenoresIguales`, `hCotaMayores` son las cotas contra el pivote; `pertenencia_quicksort`
 (<Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />)
-transporta la pertenencia; `pairwise_append_iff`, `pairwise_cons_iff` ensamblan las listas; y `le_trans`
+transporta la pertenencia; `relacion_pares_concatenacion_iff`, `relacion_pares_cons_iff` ensamblan las listas; y `le_trans`
 resuelve la cota de $A$ a $B$.
 
 ```lean
-theorem quicksort_sorted : ∀ l : List α, Sorted (quicksort l)
+theorem quicksort_ordenada : ∀ l : List α, Ordenada (quicksort l)
   | [] => by
-      -- A probar: Sorted (quicksort []). La lista vacía no tiene pares.
-      rw [quicksort_nil]
+      -- A probar: Ordenada (quicksort []). La lista vacía no tiene pares.
+      rw [quicksort_vacia]
       change List.Pairwise (· ≤ ·) ([] : List α)
       exact List.Pairwise.nil
-  | p :: rest => by
-      -- A probar: Sorted (quicksort (p :: rest)).
+  | p :: cola => by
+      -- A probar: Ordenada (quicksort (p :: cola)).
       -- Método: inducción por longitud, cotas del pivote y concatenación.
-      let small := rest.filter (fun x => decide (x ≤ p))
-      let large := rest.filter (fun x => ! decide (x ≤ p))
-      have hSmallLt : small.length < (p :: rest).length :=
-        filter_length_lt_cons (fun x => decide (x ≤ p)) p rest
-      have hLargeLt : large.length < (p :: rest).length :=
-        filter_length_lt_cons (fun x => ! decide (x ≤ p)) p rest
-      have ihSmall : Sorted (quicksort small) := quicksort_sorted small
-      have ihLarge : Sorted (quicksort large) := quicksort_sorted large
+      let menoresIguales := cola.filter (fun x => decide (x ≤ p))
+      let mayores := cola.filter (fun x => ! decide (x ≤ p))
+      have hMenoresIgualesLt : menoresIguales.length < (p :: cola).length :=
+        longitud_filtro_lt_cons (fun x => decide (x ≤ p)) p cola
+      have hMayoresLt : mayores.length < (p :: cola).length :=
+        longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
+      have hipIndMenoresIguales : Ordenada (quicksort menoresIguales) := quicksort_ordenada menoresIguales
+      have hipIndMayores : Ordenada (quicksort mayores) := quicksort_ordenada mayores
       -- Cota izquierda: pertenencia en la salida → filtro → a ≤ p.
-      have hSmallBound : ∀ a ∈ quicksort small, a ≤ p := by
-        intro a hInOutput
-        have hInFilter : a ∈ small := mem_quicksort.mp hInOutput
-        have hParts : a ∈ rest ∧ decide (a ≤ p) = true :=
-          List.mem_filter.mp hInFilter
-        have hDecision : decide (a ≤ p) = true := hParts.right
+      have hCotaMenoresIguales : ∀ a ∈ quicksort menoresIguales, a ≤ p := by
+        intro a hEnSalida
+        have hEnFiltro : a ∈ menoresIguales := pertenencia_quicksort.mp hEnSalida
+        have hPartes : a ∈ cola ∧ decide (a ≤ p) = true :=
+          List.mem_filter.mp hEnFiltro
+        have hDecision : decide (a ≤ p) = true := hPartes.right
         exact of_decide_eq_true hDecision
       -- Cota derecha: pertenencia → ¬(b ≤ p) → p < b → p ≤ b.
-      have hLargeBound : ∀ b ∈ quicksort large, p ≤ b := by
-        intro b hInOutput
-        have hInFilter : b ∈ large := mem_quicksort.mp hInOutput
-        have hParts : b ∈ rest ∧ (! decide (b ≤ p)) = true :=
-          List.mem_filter.mp hInFilter
-        have hNegated : (! decide (b ≤ p)) = true := hParts.right
-        have hFalse : decide (b ≤ p) = false := by
-          simpa only [Bool.not_eq_true'] using hNegated
-        have hNotLe : ¬ (b ≤ p) := of_decide_eq_false hFalse
-        have hStrict : p < b := lt_of_not_ge hNotLe
-        exact le_of_lt hStrict
-      -- Sorted se despliega para cambiar a su predicado Pairwise.
-      have hSmallPairs : List.Pairwise (· ≤ ·) (quicksort small) := ihSmall
-      have hLargePairs : List.Pairwise (· ≤ ·) (quicksort large) := ihLarge
+      have hCotaMayores : ∀ b ∈ quicksort mayores, p ≤ b := by
+        intro b hEnSalida
+        have hEnFiltro : b ∈ mayores := pertenencia_quicksort.mp hEnSalida
+        have hPartes : b ∈ cola ∧ (! decide (b ≤ p)) = true :=
+          List.mem_filter.mp hEnFiltro
+        have hNegado : (! decide (b ≤ p)) = true := hPartes.right
+        have hFalso : decide (b ≤ p) = false := by
+          simpa only [Bool.not_eq_true'] using hNegado
+        have hNoLe : ¬ (b ≤ p) := of_decide_eq_false hFalso
+        have hEstricto : p < b := lt_of_not_ge hNoLe
+        exact le_of_lt hEstricto
+      -- Ordenada se despliega para cambiar a su predicado Pairwise.
+      have hParesMenoresIguales : List.Pairwise (· ≤ ·) (quicksort menoresIguales) := hipIndMenoresIguales
+      have hParesMayores : List.Pairwise (· ≤ ·) (quicksort mayores) := hipIndMayores
       -- pairwise_cons: cabeza ≤ cada elemento de la cola, y cola ordenada.
-      -- Se usa la dirección que construye Pairwise para p :: quicksort large.
-      have hRightPairs : List.Pairwise (· ≤ ·) (p :: quicksort large) := by
-        apply (pairwise_cons_iff _ _ _).mpr
+      -- Se usa la dirección que construye Pairwise para p :: quicksort mayores.
+      have hParesDerecha : List.Pairwise (· ≤ ·) (p :: quicksort mayores) := by
+        apply (relacion_pares_cons_iff _ _ _).mpr
         constructor
-        · exact hLargeBound
-        · exact hLargePairs
+        · exact hCotaMayores
+        · exact hParesMayores
       -- Condición cruzada: salida izquierda frente a todo el bloque derecho.
-      have hCross : ∀ a ∈ quicksort small,
-          ∀ b ∈ p :: quicksort large, a ≤ b := by
-        intro a hInSmall b hInRight
-        have hCases : b = p ∨ b ∈ quicksort large := List.mem_cons.mp hInRight
-        rcases hCases with hIsPivot | hInLarge
+      have hCruce : ∀ a ∈ quicksort menoresIguales,
+          ∀ b ∈ p :: quicksort mayores, a ≤ b := by
+        intro a hEnMenoresIguales b hEnDerecha
+        have hCasos : b = p ∨ b ∈ quicksort mayores := List.mem_cons.mp hEnDerecha
+        rcases hCasos with hEsPivote | hEnMayores
         · -- b es el pivote: se sustituye b por p en la meta.
           subst b
-          exact hSmallBound a hInSmall
+          exact hCotaMenoresIguales a hEnMenoresIguales
         · -- b está en la salida derecha: a ≤ p y p ≤ b.
-          have hAP : a ≤ p := hSmallBound a hInSmall
-          have hPB : p ≤ b := hLargeBound b hInLarge
+          have hAP : a ≤ p := hCotaMenoresIguales a hEnMenoresIguales
+          have hPB : p ≤ b := hCotaMayores b hEnMayores
           exact le_trans hAP hPB
       -- pairwise_append exige tres pruebas: izquierda, derecha y cruce.
-      have hAllPairs : List.Pairwise (· ≤ ·)
-          (quicksort small ++ (p :: quicksort large)) := by
-        apply (pairwise_append_iff _ _ _).mpr
-        exact ⟨hSmallPairs, hRightPairs, hCross⟩
+      have hTodosPares : List.Pairwise (· ≤ ·)
+          (quicksort menoresIguales ++ (p :: quicksort mayores)) := by
+        apply (relacion_pares_concatenacion_iff _ _ _).mpr
+        exact ⟨hParesMenoresIguales, hParesDerecha, hCruce⟩
       -- La ecuación de quicksort identifica esta concatenación con la salida.
       rw [quicksort_cons]
-      change List.Pairwise (· ≤ ·) (quicksort small ++ (p :: quicksort large))
-      exact hAllPairs
+      change List.Pairwise (· ≤ ·) (quicksort menoresIguales ++ (p :: quicksort mayores))
+      exact hTodosPares
   termination_by l => l.length
   decreasing_by
-    · exact hSmallLt
-    · exact hLargeLt
+    · exact hMenoresIgualesLt
+    · exact hMayoresLt
 ```
 
 ## El teorema principal
@@ -232,7 +232,7 @@ Reuniendo las dos mitades se obtiene la especificación de la
 <Teorema num="12.12" titulo="Corrección de quicksort" id="teo-qs-correct">
 Para toda lista $\ell$ sobre un tipo linealmente ordenado,
 $$
-\mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Sorted}(\mathsf{qsort}(\ell)).
+\mathsf{qsort}(\ell)\sim\ell \quad\text{y}\quad \mathsf{Ordenada}(\mathsf{qsort}(\ell)).
 $$
 Es decir, quicksort devuelve una permutación ordenada de su entrada.
 </Teorema>
@@ -242,21 +242,21 @@ Por introducción de la conjunción, usando los dos teoremas anteriores:
 $$
 \underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{Teorema 12.8}}
 \quad\wedge\quad
-\underbrace{\mathsf{Sorted}(\mathsf{qsort}(\ell))}_{\text{Teorema 12.11}}.
+\underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{Teorema 12.11}}.
 $$
 </Demostracion>
 
 ```lean
-theorem quicksort_correct (l : List α) :
-    quicksort l ~ l ∧ Sorted (quicksort l) := by
+theorem quicksort_correcto (l : List α) :
+    quicksort l ~ l ∧ Ordenada (quicksort l) := by
   -- A probar: permutación ∧ ordenamiento para la misma lista l.
   -- Método: introducción de la conjunción a partir de los dos teoremas.
-  have hPerm : quicksort l ~ l := quicksort_perm l
-  have hSorted : Sorted (quicksort l) := quicksort_sorted l
-  exact And.intro hPerm hSorted
+  have hPermutacion : quicksort l ~ l := quicksort_permutacion l
+  have hOrdenada : Ordenada (quicksort l) := quicksort_ordenada l
+  exact And.intro hPermutacion hOrdenada
 ```
 
-El término final `And.intro hPerm hSorted` es el constructor de un par: la
+El término final `And.intro hPermutacion hOrdenada` es el constructor de un par: la
 conjunción es un *tipo producto* y su prueba, un par de pruebas, exactamente la lectura de
 $\land$ como $\times$ de la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de
 Curry–Howard</Glosa>. No queda obligación de prueba una vez que el núcleo verifica su tipo.

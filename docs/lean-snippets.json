@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "remote": "https://github.com/RudiksChess/lean_execution.git",
-    "revision": "9c0d16cc9f662de8a0b0bad69f3b3a3359c47b77"
+    "revision": "6eecf5afeba4af39280bd98d2667f295baa94973"
   },
   "snippets": [
     { "page": "07-completitud/02-sintaxis.mdx", "fence": 1, "source": "Thesis/Prop/Syntax.lean", "mode": "whole" },

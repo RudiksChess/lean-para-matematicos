@@ -98,7 +98,7 @@ test('selección bidireccional de matemática y código', async ({ page }, testI
   await page.locator('.ep-proof-sections button').filter({ hasText: 'Congruencia de concatenación' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.append$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean', exact: true }).click();
-  await page.locator('.ep-code-line').filter({ hasText: 'have hRight :' }).click();
+  await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
   await expect(page.locator('.ep-proof-sections button.is-active')).toContainText('Congruencia a la derecha');

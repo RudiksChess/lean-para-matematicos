@@ -1,6 +1,6 @@
 ---
 titulo: 'Qué significa «correcto»'
-descripcion: 'La especificación de un algoritmo de ordenamiento: Sorted como predicado por pares, Perm como igualdad de multiconjuntos, y por qué se necesitan ambas mitades.'
+descripcion: 'La especificación de un algoritmo de ordenamiento: Ordenada como predicado por pares, Perm como igualdad de multiconjuntos, y por qué se necesitan ambas mitades.'
 nivel: 8
 orden: 1
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -27,7 +27,7 @@ $$
 \forall\ell:\mathrm{List}\,\alpha,\qquad
 \underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{mismos elementos y multiplicidades}}
 \ \wedge\
-\underbrace{\mathsf{Sorted}(\mathsf{qsort}(\ell))}_{\text{orden no decreciente}}.
+\underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{orden no decreciente}}.
 $$
 La dependencia del desarrollo es: terminación $\Longrightarrow$ permutación y ordenamiento
 $\Longrightarrow$ corrección.
@@ -46,7 +46,7 @@ de ordenamiento no puede inventar, descartar ni duplicar elementos. Por ello la 
 En forma compacta,
 $$
 \operatorname{Correcta}(f)\ :\Longleftrightarrow\
-\forall\ell,\quad \mathsf{Sorted}(f(\ell))\wedge f(\ell)\sim\ell.
+\forall\ell,\quad \mathsf{Ordenada}(f(\ell))\wedge f(\ell)\sim\ell.
 $$
 Las dos componentes son independientes: $f(\ell)=[\,]$ cumple solo la primera y $f=\mathrm{id}$
 cumple solo la segunda.
@@ -55,9 +55,9 @@ cumple solo la segunda.
 Sea $(\alpha,\leq)$ un tipo linealmente ordenado. Una función
 $f:\mathrm{List}\,\alpha\to\mathrm{List}\,\alpha$ **ordena** si para toda lista $\ell$,
 $$
-f(\ell)\ \sim\ \ell \qquad\text{y}\qquad \mathsf{Sorted}\big(f(\ell)\big),
+f(\ell)\ \sim\ \ell \qquad\text{y}\qquad \mathsf{Ordenada}\big(f(\ell)\big),
 $$
-donde $\sim$ denota «es una permutación de» y $\mathsf{Sorted}$ «está en orden no decreciente».
+donde $\sim$ denota «es una permutación de» y $\mathsf{Ordenada}$ «está en orden no decreciente».
 El objetivo del módulo es probar que quicksort satisface ambas condiciones.
 </Definicion>
 
@@ -68,7 +68,7 @@ ordenada, pero no es una permutación de la entrada: satisface la mitad de orden
 de permutación. La función identidad devuelve siempre una permutación de la entrada (la trivial),
 pero no la ordena: satisface la mitad de permutación y viola la de ordenamiento. Solo la
 *conjunción* de las dos mitades caracteriza «ordenar». Una especificación incompleta es una
-especificación falsa: un teorema que probara únicamente $\mathsf{Sorted}(f(\ell))$ sería
+especificación falsa: un teorema que probara únicamente $\mathsf{Ordenada}(f(\ell))$ sería
 verificado por el núcleo con la misma solemnidad para la función constante $[\,]$.
 </Nota>
 
@@ -81,7 +81,7 @@ ordenada cuando *cada elemento precede (o iguala) a todo elemento posterior*.
 Una lista $\ell=[a_0,a_1,\dots,a_{n-1}]$ está **ordenada** si $a_i\leq a_j$ siempre que
 $i<j$. De forma equivalente,
 $$
-\mathsf{Sorted}(\ell)
+\mathsf{Ordenada}(\ell)
 \ \Longleftrightarrow\ \mathrm{Pairwise}\,(\leq)\,\ell
 \ \Longleftrightarrow\ \forall i<j<n,\ a_i\leq a_j.
 $$
@@ -94,7 +94,7 @@ En Lean la definición es un traslado literal, en
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
 
 ```lean
-def Sorted (l : List α) : Prop := l.Pairwise (· ≤ ·)
+def Ordenada (l : List α) : Prop := l.Pairwise (· ≤ ·)
 ```
 
 ## «Permutación», con precisión

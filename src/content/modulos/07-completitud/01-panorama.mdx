@@ -55,7 +55,7 @@ Hilbert, y lleva a cabo el argumento de forma **interna**: la derivación de cad
 construye a partir de las reglas genuinas de introducción/eliminación, sin recurrir a un
 procedimiento de decisión externo ni a un teorema de completitud importado. La estrategia es el
 argumento clásico de Kalmár <Cita clave="Kalmar1935" />. En el nivel metamatemático construye una
-derivación concreta a partir de una valuación; en la fuente Lean, `lit` y `litCtx` son
+derivación concreta a partir de una valuación; en la fuente Lean, `literal` y `contextoLiterales` son
 `noncomputable` porque una valuación devuelve `Prop`. No debe confundirse ese contenido
 constructivo con una función que pueda evaluarse con `#eval` sobre toda valuación.
 
@@ -95,7 +95,7 @@ operaciones del núcleo es la siguiente.
 | Juicio de derivabilidad $\Gamma \Provnd \varphi$ | la proposición `ND Γ φ` (en $\mathsf{Prop}$) |
 | Una derivación concreta | un *término* `d : ND Γ φ` (árbol de constructores) |
 | Una regla de inferencia | un constructor (tipo $\Pi$ que devuelve `ND …`) |
-| Un metateorema (lema, corrección, completitud) | un tipo $\Pi$, p. ej. $\forall \varphi,\ \texttt{IsTautology}\ \varphi \to \texttt{ND}\ \emptyset\ \varphi$ |
+| Un metateorema (lema, corrección, completitud) | un tipo $\Pi$, p. ej. $\forall \varphi,\ \texttt{EsTautologia}\ \varphi \to \texttt{ND}\ \emptyset\ \varphi$ |
 | Una prueba de un metateorema | un término que habita ese tipo $\Pi$ |
 | «Inducción sobre una derivación» | aplicación del <Glosa termino="Recursor (eliminador)">eliminador</Glosa> `ND.rec` |
 | «Inducción sobre una fórmula» | aplicación de `Formula.rec` |
@@ -132,13 +132,13 @@ usa ningún `sorry` (ninguna laguna admitida) ni ninguna regla «oráculo» ad h
 exactamente a tres axiomas,
 
 ```lean
-#print axioms completeness_ND
--- 'completeness_ND' depends on axioms: [propext, Classical.choice, Quot.sound]
+#print axioms completitud_ND
+-- 'completitud_ND' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 `propext` (extensionalidad proposicional), `Classical.choice` (el axioma de elección) y
 `Quot.sound` (corrección de los cocientes): los fundamentos clásicos estándar sobre los que se
 construye todo Mathlib, no supuestos específicos de este desarrollo. Los principios clásicos que
 el argumento usa (el tercero excluido en los análisis por casos y una elección al definir el
-literal `lit`) se reducen exactamente a esos tres axiomas; dónde entra cada uno se señala en el
+literal `literal`) se reducen exactamente a esos tres axiomas; dónde entra cada uno se señala en el
 punto preciso en que ocurre.

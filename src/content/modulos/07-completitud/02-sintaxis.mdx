@@ -50,13 +50,13 @@ $\mathrm{Taut}(\varphi)$, si y solo si $\llbracket \varphi \rrbracket_v$ se cump
 valuación $v$.
 </Definicion>
 
-<Nota num="11.5" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-eval-prop">
-Se toma `Valuation := String → Prop`, de modo que el valor de un átomo es una proposición de Lean
+<Nota num="11.5" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-evaluar-prop">
+Se toma `Valuacion := String → Prop`, de modo que el valor de un átomo es una proposición de Lean
 en lugar de un booleano. Ambas presentaciones coinciden bajo lógica clásica, que se activa
 localmente con `Classical.propDecidable`; las cláusulas recursivas para $\neg$ y $\to$ usan
-entonces los propios $\neg$ y $\to$ de Lean a nivel meta. Esto mantiene `eval` definicionalmente
+entonces los propios $\neg$ y $\to$ de Lean a nivel meta. Esto mantiene `evaluar` definicionalmente
 transparente para `simp`. Para el lector que no usa Lean, lo único que importa es la identidad:
-para toda $v$ y $\varphi$, `eval v φ` se cumple *si y solo si* la valuación de tablas de verdad
+para toda $v$ y $\varphi$, `evaluar v φ` se cumple *si y solo si* la valuación de tablas de verdad
 $\llbracket \varphi \rrbracket_v$ es verdadera. La definición de arriba **es** la tabla de verdad
 leída cláusula por cláusula ($\neg$ es la negación booleana y $\to$ la implicación material), y no
 una semántica alternativa.
@@ -78,22 +78,22 @@ deriving DecidableEq, Repr
 prefix:60 "~" => Formula.neg
 infixr:55 " ⟶ " => Formula.impl
 
-abbrev Valuation : Type := String → Prop
+abbrev Valuacion : Type := String → Prop
 
-def eval (v : Valuation) : Formula → Prop
+def evaluar (v : Valuacion) : Formula → Prop
 | .atom s   => v s
-| .neg p    => ¬ eval v p
-| .impl p q => eval v p → eval v q
+| .neg p    => ¬ evaluar v p
+| .impl p q => evaluar v p → evaluar v q
 
-def IsTautology (φ : Formula) : Prop :=
-  ∀ v : Valuation, eval v φ
+def EsTautologia (φ : Formula) : Prop :=
+  ∀ v : Valuacion, evaluar v φ
 
 end Thesis.Prop
 ```
 
 Los tres constructores de `Formula` son las tres producciones de la gramática de la
-<Ref a="def-formulas" texto="Definición 11.2" />; `eval` es la recursión que define la
-<Ref a="def-valuacion" texto="Definición 11.3" />; `IsTautology` es el cuantificador universal
+<Ref a="def-formulas" texto="Definición 11.2" />; `evaluar` es la recursión que define la
+<Ref a="def-valuacion" texto="Definición 11.3" />; `EsTautologia` es el cuantificador universal
 sobre valuaciones de la <Ref a="def-tautologia" texto="Definición 11.4" />. Las notaciones `~` y
 `⟶` (implicación objeto, distinta de la flecha `→` de los tipos de Lean) permiten escribir las
 fórmulas objeto de manera legible.
@@ -103,5 +103,5 @@ en $\mathsf{Type}$: sus habitantes cerrados son exactamente los árboles sintác
 generados por `atom`, `neg` e `impl`, es decir, las fórmulas del nivel objeto como *datos*. El
 núcleo genera automáticamente el <Glosa termino="Recursor (eliminador)">recursor</Glosa>
 `Formula.rec`, que es el principio de inducción estructural sobre fórmulas; las definiciones
-recursivas `eval` y (más adelante) `atoms` se compilan a él, y la «inducción sobre $\varphi$» de
+recursivas `evaluar` y (más adelante) `atomos` se compilan a él, y la «inducción sobre $\varphi$» de
 las páginas siguientes es exactamente su aplicación.

@@ -194,45 +194,45 @@ $h_{\Gamma\Delta}$ fueron arbitrarios, se establece $P(\Gamma,\varphi,d)$.
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
 ```lean
-theorem weakening {Γ φ} (d : ND Γ φ) : ∀ {Δ}, Γ ⊆ Δ → ND Δ φ := by
+theorem debilitamiento {Γ φ} (d : ND Γ φ) : ∀ {Δ}, Γ ⊆ Δ → ND Δ φ := by
   -- A probar: la misma conclusión bajo cualquier contexto mayor Δ.
   -- Método: inducción sobre d; Δ permanece cuantificado en cada hipótesis inductiva.
   induction d with
   | @hyp Γ φ hmem =>
       intro Δ hsub
-      have hInDelta : φ ∈ Δ := hsub hmem
-      exact ND.hyp hInDelta
-  | @impI Γ φ ψ _ ih =>
+      have hEnDelta : φ ∈ Δ := hsub hmem
+      exact ND.hyp hEnDelta
+  | @impI Γ φ ψ _ hipInd =>
       intro Δ hsub
-      have hExtended : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
-      have dBody : ND (insert φ Δ) ψ := ih hExtended
+      have hAmpliado : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
+      have dCuerpo : ND (insert φ Δ) ψ := hipInd hAmpliado
       -- impI descarga φ; las fórmulas de Δ permanecen.
-      exact ND.impI dBody
-  | @impE Γ φ ψ _ _ ihImp ihArg =>
+      exact ND.impI dCuerpo
+  | @impE Γ φ ψ _ _ hipIndImp hipIndAntecedente =>
       intro Δ hsub
-      have dImp : ND Δ (φ ⟶ ψ) := ihImp hsub
-      have dArg : ND Δ φ := ihArg hsub
-      exact ND.impE dImp dArg
-  | @negI Γ φ _ ih =>
+      have dImp : ND Δ (φ ⟶ ψ) := hipIndImp hsub
+      have dAntecedente : ND Δ φ := hipIndAntecedente hsub
+      exact ND.impE dImp dAntecedente
+  | @negI Γ φ _ hipInd =>
       intro Δ hsub
-      have hExtended : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
-      have dFalse : ND (insert φ Δ) Bot := ih hExtended
-      exact ND.negI dFalse
-  | @negE Γ φ _ _ ihNeg ihPos =>
+      have hAmpliado : insert φ Γ ⊆ insert φ Δ := Set.insert_subset_insert hsub
+      have dFalsedad : ND (insert φ Δ) Falsedad := hipInd hAmpliado
+      exact ND.negI dFalsedad
+  | @negE Γ φ _ _ hipIndNeg hipIndPos =>
       intro Δ hsub
-      have dNeg : ND Δ (~φ) := ihNeg hsub
-      have dPos : ND Δ φ := ihPos hsub
+      have dNeg : ND Δ (~φ) := hipIndNeg hsub
+      have dPos : ND Δ φ := hipIndPos hsub
       exact ND.negE dNeg dPos
-  | @botE Γ φ _ ih =>
+  | @botE Γ φ _ hipInd =>
       intro Δ hsub
-      have dFalse : ND Δ Bot := ih hsub
-      exact ND.botE dFalse
-  | @classical Γ φ _ ih =>
+      have dFalsedad : ND Δ Falsedad := hipInd hsub
+      exact ND.botE dFalsedad
+  | @classical Γ φ _ hipInd =>
       intro Δ hsub
-      have hExtended : insert (~φ) Γ ⊆ insert (~φ) Δ := Set.insert_subset_insert hsub
-      have dFalse : ND (insert (~φ) Δ) Bot := ih hExtended
+      have hAmpliado : insert (~φ) Γ ⊆ insert (~φ) Δ := Set.insert_subset_insert hsub
+      have dFalsedad : ND (insert (~φ) Δ) Falsedad := hipInd hAmpliado
       -- Por RAA objeto, se descarga ~φ y se concluye φ bajo Δ.
-      exact ND.classical dFalse
+      exact ND.classical dFalsedad
 ```
 
 Las siete ramas `|` reflejan exactamente los siete casos de la demostración;
@@ -246,14 +246,14 @@ C\,\Gamma\,\varphi\,(\_ : \texttt{ND}\ \Gamma\ \varphi) \;:=\; \forall\,\Delta,\
 $$
 Obsérvese que el motivo es a su vez un tipo $\Pi$ (cuantifica sobre $\Delta$); por eso la
 demostración «generaliza sobre $\Delta$» antes de inducir. Cada rama proporciona la premisa menor
-correspondiente de `ND.rec` y, al poder usar las hipótesis de inducción `ih`, reconstruye la
+correspondiente de `ND.rec` y, al poder usar las hipótesis de inducción `hipInd`, reconstruye la
 conclusión con el mismo constructor sobre el contexto mayor. Todo el bloque de tácticas se elabora
 a un único término cerrado de tipo
 `∀ {Γ φ}, ND Γ φ → ∀ {Δ}, Γ ⊆ Δ → ND Δ φ`.
 
 ## Introducción de doble negación
 
-<Lema num="11.9" titulo="Introducción de doble negación" id="lem-dni">
+<Lema num="11.9" titulo="Introducción de doble negación" id="lem-introduccion_doble_negacion">
 Si $\Gamma \Provnd \varphi$ entonces $\Gamma \Provnd \neg\neg\varphi$.
 </Lema>
 
@@ -302,16 +302,16 @@ El árbol completo es:
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
 ```lean
-theorem dni {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
+theorem introduccion_doble_negacion {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
   -- A probar: ND Γ (~~φ). Método: introducción de negación, no RAA.
   let Δ := insert (~φ) Γ
   have hNeg : (~φ) ∈ Δ := Set.mem_insert _ _
-  have hSubset : Γ ⊆ Δ := Set.subset_insert _ _
+  have hInclusion : Γ ⊆ Δ := Set.subset_insert _ _
   have dNeg : ND Δ (~φ) := ND.hyp hNeg
-  have dPos : ND Δ φ := weakening d hSubset
-  have dFalse : ND Δ Bot := ND.negE dNeg dPos
+  have dPos : ND Δ φ := debilitamiento d hInclusion
+  have dFalsedad : ND Δ Falsedad := ND.negE dNeg dPos
   -- negI descarga el supuesto ~φ, no la premisa d.
-  exact ND.negI dFalse
+  exact ND.negI dFalsedad
 ```
 
 ## Demostración por casos clásica
@@ -409,44 +409,44 @@ Las fórmulas de $\Gamma$ permanecen: solo se descarga la hipótesis marcada.
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
 ```lean
-theorem byCases {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (insert (~φ) Γ) χ) :
+theorem analisis_por_casos {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (insert (~φ) Γ) χ) :
     ND Γ χ := by
-  -- A probar: ND Γ χ. Método: Por RAA objeto, basta Bot bajo Γ, ~χ.
+  -- A probar: ND Γ χ. Método: Por RAA objeto, basta Falsedad bajo Γ, ~χ.
   let Δ := insert (~χ) Γ
   have dNeg : ND Δ (~φ) := by
     let Θ := insert φ Δ
-    have hNotChi : (~χ) ∈ Θ :=
+    have hNoChi : (~χ) ∈ Θ :=
       Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    have hSubset : insert φ Γ ⊆ Θ :=
+    have hInclusion : insert φ Γ ⊆ Θ :=
       Set.insert_subset_insert (Set.subset_insert _ _)
-    have dNotChi : ND Θ (~χ) := ND.hyp hNotChi
-    have dChi : ND Θ χ := weakening d1 hSubset
-    have dFalse : ND Θ Bot := ND.negE dNotChi dChi
+    have dNoChi : ND Θ (~χ) := ND.hyp hNoChi
+    have dChi : ND Θ χ := debilitamiento d1 hInclusion
+    have dFalsedad : ND Θ Falsedad := ND.negE dNoChi dChi
     -- Se descarga φ; ~χ permanece en Δ.
-    exact ND.negI dFalse
-  have dDoubleNeg : ND Δ (~~φ) := by
+    exact ND.negI dFalsedad
+  have dDobleNeg : ND Δ (~~φ) := by
     let Θ := insert (~φ) Δ
-    have hNotChi : (~χ) ∈ Θ :=
+    have hNoChi : (~χ) ∈ Θ :=
       Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    have hSubset : insert (~φ) Γ ⊆ Θ :=
+    have hInclusion : insert (~φ) Γ ⊆ Θ :=
       Set.insert_subset_insert (Set.subset_insert _ _)
-    have dNotChi : ND Θ (~χ) := ND.hyp hNotChi
-    have dChi : ND Θ χ := weakening d2 hSubset
-    have dFalse : ND Θ Bot := ND.negE dNotChi dChi
+    have dNoChi : ND Θ (~χ) := ND.hyp hNoChi
+    have dChi : ND Θ χ := debilitamiento d2 hInclusion
+    have dFalsedad : ND Θ Falsedad := ND.negE dNoChi dChi
     -- Se descarga ~φ; ~χ permanece en Δ.
-    exact ND.negI dFalse
-  have dFalse : ND Δ Bot := ND.negE dDoubleNeg dNeg
+    exact ND.negI dFalsedad
+  have dFalsedad : ND Δ Falsedad := ND.negE dDobleNeg dNeg
   -- Por RAA, se descarga únicamente el supuesto adicional ~χ.
-  exact ND.classical dFalse
+  exact ND.classical dFalsedad
 ```
 
-**Vista interna (CIC).** `dni` y `byCases` *no* son inducciones: cada uno ensambla directamente un
-término `ND` a partir de constructores. Por ejemplo, `dni d` se elabora a
+**Vista interna (CIC).** `introduccion_doble_negacion` y `analisis_por_casos` *no* son inducciones: cada uno ensambla directamente un
+término `ND` a partir de constructores. Por ejemplo, `introduccion_doble_negacion d` se elabora a
 $$
-\texttt{ND.negI}\ \big(\texttt{ND.negE}\ (\texttt{ND.hyp}\ \dots)\ (\texttt{weakening}\ d\ \dots)\big),
+\texttt{ND.negI}\ \big(\texttt{ND.negE}\ (\texttt{ND.hyp}\ \dots)\ (\texttt{debilitamiento}\ d\ \dots)\big),
 $$
 un árbol de constructores cuyas hojas son la hipótesis y el debilitamiento (construido
-recursivamente) de $d$. Los bloques `have e1 … := by …` en `byCases` construyen las dos
+recursivamente) de $d$. Los bloques `have e1 … := by …` en `analisis_por_casos` construyen las dos
 subderivaciones como subtérminos nombrados, y `exact ND.negE e2 e1` los inserta en el constructor
 $\neg$E y produce $\bot$ bajo $\Gamma,\neg\chi$. El `apply ND.classical` inicial descarga después
 $\neg\chi$ y concluye $\chi$. Así, estas «reglas derivadas» son admisibles *por construcción*: cada una es una función
