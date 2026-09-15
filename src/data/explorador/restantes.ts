@@ -131,7 +131,7 @@ export const EXTENDED_PROOFS: PilotMetadata[] = [
     m`\operatorname{Taut}(\varphi)\Rightarrow\varnothing\vdash\varphi`,
     'Kalmár para cada valuación, seguido de descarga sobre la lista de átomos sin repeticiones.',
     'Mendelson (2015), Proposición 1.14, p. 35; Huth y Ryan (2004), Teorema 1.37, pp. 50–53.',[
-      section(258,262,'Lista finita sin repeticiones','Se toma A := dedup(atoms φ). nodup_dedup da Nodup(A); mem_dedup conserva todos los átomos.',m`A:=\operatorname{dedup}(\operatorname{atoms}(\varphi)),\quad\operatorname{Nodup}(A),\quad\operatorname{atoms}(\varphi)\subseteq A`),
+      section(258,262,'Lista finita sin repeticiones','Se toma A := dedup(atoms φ). nodup_dedup da Nodup(A); mem_dedup conserva todos los átomos.',m`A:=\operatorname{dedup}(\operatorname{atoms}(\varphi))`,m`\operatorname{Nodup}(A),\quad\operatorname{atoms}(\varphi)\subseteq A`),
       section(263,268,'Derivación para cada valuación','Se fija v; la tautología da ⟦φ⟧ᵥ. La componente positiva de Kalmár, con la cobertura anterior, produce la derivación.',m`\llbracket\varphi\rrbracket_v\xRightarrow{11.18}\operatorname{litCtx}(v,A)\vdash\varphi`),
       section(269,269,'Descarga final','Se aplica el Lema 11.20 a A, su ausencia de repeticiones y la familia de derivaciones.',m`\operatorname{Nodup}(A),\quad\forall v,\operatorname{litCtx}(v,A)\vdash\varphi\xRightarrow{11.20}\varnothing\vdash\varphi`,m`\therefore\ \varnothing\vdash\varphi`),
     ]),
