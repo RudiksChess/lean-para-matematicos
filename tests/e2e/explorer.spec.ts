@@ -11,7 +11,10 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
     const header = await page.locator('.ep-header').boundingBox();
     const selector = await page.locator('.ep-header select').boundingBox();
     expect(selector!.x + selector!.width).toBeLessThanOrEqual(header!.x + header!.width);
-    await expect(page.locator('.ep-proof-sections button.is-active')).toHaveCount(1);
+    await expect(page.locator('.ep-math [data-math-active="true"], .ep-math .ep-formula-linked')).toHaveCount(1);
+    await expect(page.locator('.ep-math')).not.toContainText('Resultado intermedio:');
+    await expect(page.locator('.ep-math')).not.toContainText('Metas pendientes después de esta instrucción:');
+    await expect(page.locator('.ep-proof-sections > button')).toHaveCount(result.writtenProof.length);
     await expect(page.locator('.ep-code-line.is-active').first()).toBeAttached();
     await expect(page.locator('.ep-empty, .katex-error')).toHaveCount(0);
   }

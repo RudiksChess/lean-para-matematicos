@@ -1,36 +1,20 @@
-# Correspondencia por instrucción
+# Correspondencia con la demostración matemática
 
-El texto matemático por caso se conserva. Dentro de cada caso, cada instrucción
-tiene una ficha seleccionable propia: acción, referencias al contexto, término
-justificativo cuando corresponde y resultado o metas pendientes. Los nombres y
-tipos se toman literalmente de Lean, sin traducir ni reconstruir estados.
+La columna escrita conserva los párrafos y las fórmulas editoriales originales.
+No se generan explicaciones de tácticas ni fichas técnicas. La Guía de Lean
+contiene las explicaciones del lenguaje; el panel de metas, los estados reales.
 
-Se distinguen tres clases de selección:
+Cada instrucción seleccionable apunta al enunciado, al método o al fragmento
+matemático que justifica. Una fórmula se resalta individualmente cuando su
+correspondencia está identificada. Varias tácticas pueden compartir una misma
+expresión, sin duplicar el texto. Los pasajes de varias fórmulas se mantienen
+íntegros si no se ha establecido un vínculo más fino; no se adivina una fórmula.
 
-- `tactic`: una de las 412 transiciones originales. Sus identificadores y
-  estados se conservan, incluidos los enlaces compartidos anteriormente.
-- `block`: instantáneas reales antes y después de ejecutar un bloque completo
-  (por ejemplo, `have h : P := by …`). No representan el estado inmediatamente
-  posterior a leer su encabezado. Las instrucciones internas conservan fichas
-  separadas. Hay 50 bloques adicionales en esta exportación.
-- `syntax`: firmas, patrones de casos y anotaciones de terminación. Su
-  explicación procede del código original; no se presentan estados inventados.
+Se conservan las 412 transiciones originales y sus enlaces, más los 50 bloques
+con estados reales antes y después de ejecutarse completos. Las estructuras
+sintácticas no reciben estados inventados. En `have h := by simp`, la línea
+selecciona el resultado; la navegación conserva también la táctica interior.
 
-Al pulsar una línea se selecciona la instrucción más específica. En
-`have h := by simp`, el clic en la línea selecciona la declaración; `simp`
-mantiene su ficha y su enlace propios para examinar su transición. La ficha
-escrita también permite volver a la instrucción. Los comentarios no son
-inferencias y no reciben estados.
-
-La explicación puntual es una lectura técnica de la instrucción; no sustituye
-la argumentación matemática ni la bibliografía del caso. Las referencias al
-contexto se identifican por nombres presentes en el código, no por una supuesta
-traza de dependencias del núcleo. La interfaz no afirma que esa lista sea una
-auditoría exhaustiva de dependencias axiomáticas o de lemas transitivos.
-
-Comprobaciones: cobertura de todas las líneas no comentadas en las 27 pruebas,
-selección propia de cada `have` y `let`, igualdad de los estados con la
-exportación, separación de bloques anidados y mantenimiento de identificadores.
-El contrato valida los bloques con los mismos requisitos que las transiciones:
-fuente original, rangos, hipótesis y metas. El exportador de `lean_execution`
-debe reproducir el artefacto con `--check` antes de actualizar las fuentes fijadas.
+`math-targets.ts` contiene solo referencias al contenido existente. Las pruebas
+comprueban que los destinos e índices de fórmula existen. La presentación no
+modifica las fuentes, las demostraciones ni los estados exportados.

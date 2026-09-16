@@ -8,6 +8,7 @@
 .ep-shell .ep-math .katex-display .base { margin-block: .2em; }
 .ep-proof-sections, .ep-proof-sections > button { min-width: 0; }
 .ep-preparation { margin-bottom: 1.25rem; }
+.ep-formula-linked, .ep-math-linked { display: block; outline: 2px solid #15803d; outline-offset: 4px; border-radius: .2rem; }
 .ep-proof-sections article { min-width: 0; }
 .ep-proof-sections article > button { width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .ep-proof-sections button small { display: block; margin-bottom: .4rem; }

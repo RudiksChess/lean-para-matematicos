@@ -7,7 +7,8 @@ import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/ex
 import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
 import { localizedLeanLines } from '../../lib/explorador/comments';
 import { PREPARACION } from '../../data/explorador/preparacion';
-import { readingSteps, indexForLine, explainStep, type ReadingStep } from '../../lib/explorador/correspondence';
+import { readingSteps, indexForLine, type ReadingStep } from '../../lib/explorador/correspondence';
+import { mathTarget } from '../../lib/explorador/math-targets';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -115,6 +116,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
   const [codeWidth, setCodeWidth] = useState(28);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
+  const math = proof && step ? mathTarget(proof.id, step) : undefined;
   const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
 
   const selectStep = (index: number, replace = false) => {
@@ -166,7 +168,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
     if (previous?.proofId === proof?.id && previous?.heading === step?.id && previous?.tab === tab) return;
     // Keep the statement visible on first load and when changing theorem.
     if (stepIndex === 0 && previous?.proofId !== proof?.id) return;
-    const section = window.document.querySelector<HTMLElement>('.ep-proof-sections button.is-active');
+    const section = window.document.querySelector<HTMLElement>('.ep-math .ep-formula-linked, .ep-math [data-math-active="true"]');
     const panel = section?.closest<HTMLElement>('.ep-math');
     if (!section || !panel || panel.clientHeight === 0) return;
     const top = panel.scrollTop + section.getBoundingClientRect().top - panel.getBoundingClientRect().top - 18;
@@ -238,8 +240,8 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
         <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de ramas" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
         <section className="ep-panel ep-math">
           <p className="ep-step-label">Demostración escrita</p>
-          <h2>A probar</h2><div className="ep-claim"><Mate tex={pilot?.claim ?? proof.declaration} bloque /></div>
-          <h3>Método</h3><p className="ep-written">{pilot?.method}</p>
+          <h2>A probar</h2><div className={`ep-claim ${math?.area === 'claim' ? 'ep-math-linked' : ''}`} data-math-active={math?.area === 'claim'}><Mate tex={pilot?.claim ?? proof.declaration} bloque /></div>
+          <h3>Método</h3><p className={`ep-written ${math?.area === 'method' ? 'ep-math-linked' : ''}`} data-math-active={math?.area === 'method'}>{pilot?.method}</p>
           <NotationLegend proofId={proof.id} />
           <section className="ep-preparation" aria-label="Hipótesis y preparación de la prueba">
             {PREPARACION[proof.id]?.map((paragraph, index) => <div key={index}>
@@ -247,22 +249,16 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
               {paragraph.formulas.map(formula => <Mate key={formula} tex={formula} bloque />)}
             </div>)}
           </section>
-          <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{steps.map((item, index) => {
-            const detail = explainStep(item);
-            const section = item.section;
-            const firstInSection = section && !steps.slice(0, index).some(previous => previous.section === section);
-            return <article key={item.id}>
-              {firstInSection && <div className="ep-section-context"><h3>{section.heading}</h3><p className="ep-written">{section.text}</p>{section.formulas.map(formula => <Mate key={formula} tex={formula} bloque />)}</div>}
-              <button data-step-id={item.id} className={item.id === step.id ? 'is-active' : ''} aria-pressed={item.id === step.id} onClick={() => selectStep(index)}>
-                <small>{section?.heading ? `${section.heading} · ` : ''}Línea {item.startLine}{item.endLine !== item.startLine ? `–${item.endLine}` : ''} · {item.origin === 'syntax' ? 'Declaración o estructura' : item.origin === 'block' ? 'Bloque completo' : 'Instrucción'}</small>
-                <strong>{detail.title}</strong><span className="ep-section-text">{detail.text}</span>
-                {detail.premises.length > 0 && <span className="ep-correspondence-math">{detail.premises.map(h => `${h.name} : ${h.type}`).join('\n')}</span>}
-                {detail.justification && <span className="ep-section-text">Justificación: <code>{detail.justification}</code></span>}
-                {detail.result.length > 0 && <><span className="ep-section-text">{detail.resultLabel}</span><span className="ep-correspondence-math">{detail.result.join('\n')}</span></>}
-                {item.origin === 'syntax' && <span className="ep-correspondence-math">{item.sourceText}</span>}
-                {item.origin === 'block' && <span className="ep-section-text">Los estados antes/después abarcan todo este bloque. Las instrucciones interiores tienen enlaces propios.</span>}
-              </button>
-            </article>;
+          <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{pilot?.writtenProof.map(section => {
+            const active = math?.area === 'section' && step.section === section;
+            const related = steps.map((item, index) => ({ item, index })).filter(({item}) => item.section === section && mathTarget(proof.id, item).area === 'section');
+            return <button key={section.heading} className={active ? 'is-active' : ''} data-math-active={active && math?.formula === undefined} aria-pressed={active} onClick={() => { if (related[0]) selectStep(related[0].index); }}>
+              <strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>
+              {section.formulas.map((formula, formulaIndex) => <span key={formula} className={active && math?.formula === formulaIndex ? 'ep-formula-linked' : undefined} onClick={event => {
+                const match = related.find(({item}) => mathTarget(proof.id, item).formula === formulaIndex);
+                if (match) { event.stopPropagation(); selectStep(match.index); }
+              }}><Mate tex={formula} bloque /></span>)}
+            </button>;
           })}</div>
           {pilot && <div className="ep-conclusion" aria-label="Conclusión de la demostración"><Mate tex={`\\therefore\\quad ${pilot.claim}`} bloque /></div>}
         </section>

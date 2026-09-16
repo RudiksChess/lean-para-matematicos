@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import exported from '../src/data/explorador/generated/proofs.json';
-import { readingSteps, indexForLine, explainStep } from '../src/lib/explorador/correspondence';
+import { readingSteps, indexForLine } from '../src/lib/explorador/correspondence';
+import { mathTarget } from '../src/lib/explorador/math-targets';
 import { localizedLeanLines } from '../src/lib/explorador/comments';
 import type { ExportedProof } from '../src/lib/explorador/types';
 
@@ -20,10 +21,14 @@ describe('correspondencia por instrucción', () => {
         if (!code) return;
         const index = indexForLine(steps, proof.source.startLine + offset);
         expect(index, `${proof.id}:${offset}: ${code}`).toBeGreaterThanOrEqual(0);
-        expect(explainStep(steps[index]).text.length).toBeGreaterThan(0);
+        const target = mathTarget(proof.id, steps[index]);
+        if (target.area === 'section') {
+          expect(steps[index].section).toBeDefined();
+          if (target.formula !== undefined) expect(steps[index].section!.formulas[target.formula]).toBeTruthy();
+        }
         if (/^(?:·\s*)?(have|let)\s/.test(code)) {
           expect(steps[index].origin, `${proof.id}: ${code}`).not.toBe('syntax');
-          expect(explainStep(steps[index]).title, `${proof.id}:${proof.source.startLine + offset}: ${code}`).toMatch(/Resultado intermedio|Definición/);
+          expect(steps[index].sourceText).toMatch(/^(have|let)\s/);
         }
       });
     }
@@ -37,7 +42,8 @@ describe('correspondencia por instrucción', () => {
     expect(header.sourceText).toContain('have hCobertura');
     expect(inner.origin).toBe('tactic');
     expect(inner.id).not.toBe(header.id);
-    expect(explainStep(header).result.join()).toContain('hCobertura');
+    expect(mathTarget(proof.id, header)).toEqual({ area: 'section', formula: 1 });
+    expect(header.section!.formulas[1]).toContain('\\subseteq A');
     const declaration = steps[indexForLine(steps, 256)];
     expect(declaration.origin).toBe('syntax');
     expect(declaration.before).toEqual([]);
@@ -47,7 +53,8 @@ describe('correspondencia por instrucción', () => {
     const steps = readingSteps(proof);
     const left = steps.find(s => s.id === 'quicksort_perm.cons.recurse-small')!;
     const right = steps.find(s => s.id === 'quicksort_perm.cons.recurse-large')!;
-    expect(explainStep(left).result).not.toEqual(explainStep(right).result);
-    expect(explainStep(left).justification).not.toEqual(explainStep(right).justification);
+    expect(left.id).not.toBe(right.id);
+    expect(left.section).toBe(right.section);
+    expect(mathTarget(proof.id, left)).toEqual(mathTarget(proof.id, right));
   });
 });
