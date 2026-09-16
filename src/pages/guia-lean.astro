@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Code from '../components/GuiaCodigo.astro';
+import ejemplos from '../../public/lean/GuiaLectura.lean?raw';
+
+const manual = 'https://lean-lang.org/doc/reference/latest/';
+const temas = [
+  { id: 'simbolos', titulo: 'Símbolos y declaraciones' },
+  { id: 'have', titulo: 'have, := y una prueba completa' },
+  { id: 'metas', titulo: 'Hipótesis y metas' },
+  { id: 'tacticas', titulo: 'Aplicar, reescribir y simplificar' },
+  { id: 'ramas', titulo: 'Casos e inducción' },
+  { id: 'terminacion', titulo: 'Listas y terminación' },
+  { id: 'internamente', titulo: 'Qué comprueba Lean' },
+];
+const simbolos = [
+  [':', 'h : P', 'Declara el tipo. Si P es una proposición, h es una prueba de P; n : Nat declara un número natural.'],
+  [':=', 'have hQ : Q := hPQ hP', 'Introduce el término que define el nombre o prueba el enunciado. No expresa igualdad ni modifica una variable. En (nombre := valor), proporciona un argumento por su nombre.'],
+  ['=', 'a = b', 'Es una proposición: afirma que a y b son iguales. A diferencia de :=, puede ser la meta de una demostración.'],
+  ['→ y ∀', 'P → Q; ∀ n : Nat, n = n', 'Entre proposiciones, → es implicación; entre tipos, es el tipo de una función. ∀ expresa que el resultado vale para cada argumento.'],
+  ['fun y =>', 'fun hP => hPQ hP', 'Construye una función. => separa el parámetro del cuerpo; también separa un patrón de su rama en match o cases. No es el símbolo de implicación.'],
+  ['Aplicación', 'hPQ hP', 'Aplica hPQ a hP. Si hPQ : P → Q y hP : P, el resultado tiene tipo Q. f a b significa (f a) b.'],
+  ['Parámetros', '(n : Nat), {α : Type}, [LinearOrder α]', 'Los paréntesis indican un argumento explícito; las llaves, uno implícito que Lean intenta inferir; los corchetes, una instancia que busca mediante resolución de clases. LinearOrder proporciona un orden lineal.'],
+  ['⟨…⟩ y proyecciones', '⟨hP, hQ⟩; h.1; h.2', 'El tipo esperado determina el constructor. Para P ∧ Q, se suministran ambas pruebas; para ∃ x, P x, un testigo y su prueba. En una conjunción, .1 y .2 seleccionan sus componentes.'],
+  ['.mp y .mpr', 'h.mp hP; h.mpr hQ', 'Si h : P ↔ Q, h.mp : P → Q y h.mpr : Q → P. Son aplicaciones de las dos direcciones, no tácticas de búsqueda.'],
+  ['Nombres y comentarios', 'List.Perm; -- comentario; /-- documentación -/', 'El punto puede delimitar un espacio de nombres; no siempre es una proyección. Los comentarios explican el código, pero no aportan premisas ni pruebas.'],
+];
+const tacticas = [
+  ['exact y apply', 'exact hQR hQ\n-- Alternativa cuando la meta es R:\napply hQR\n-- Ahora queda probar Q.', 'exact entrega una prueba de la meta. apply ajusta la conclusión del lema a la meta y deja sus premisas pendientes como nuevas metas.'],
+  ['refine y constructor', 'refine ⟨?_, ?_⟩', 'Para una meta P ∧ Q, este patrón deja P y Q pendientes. constructor elige un constructor aplicable; no demuestra automáticamente sus argumentos. ?_ es un hueco de prueba, no una prueba aceptada.'],
+  ['rw', 'rw [h]\n-- Dirección inversa:\nrw [← h]\n-- En una hipótesis:\nrw [h] at hOtra', 'Con h : a = b, rw [h] reemplaza coincidencias de a por b. ← invierte la igualdad. Lean justifica el cambio mediante eliminación de la igualdad; rw intenta además cerrar por reflexividad.'],
+  ['rfl y change', 'change cabeza :: (cola ++ []) = cabeza :: cola', 'change exige igualdad definicional con la meta anterior. rfl prueba una igualdad cuyos lados coinciden tras reducción definicional; no demuestra cualquier igualdad matemática.'],
+  ['simp y simpa', 'simp only [List.nil_append]\n-- Usar una prueba tras simplificar:\nsimpa using h', 'simp reescribe con reglas de simplificación; only limita los lemas empleados, aunque conserva reducciones básicas. simpa using h simplifica el tipo de h y la meta para comprobar que coinciden. No equivale a buscar cualquier teorema.'],
+  ['calc', 'calc\n  a = b := hAB\n  _ = c := hBC', 'Cada línea proporciona una prueba de una relación. Lean compone los pasos usando transitividad; aquí _ representa b, el extremo de la línea anterior.'],
+];
+const ejemplo = ejemplos.slice(ejemplos.indexOf('-- La implicación'), ejemplos.indexOf('-- La misma conclusión')).trim();
+---
+
+<Base titulo="Guía de lectura de Lean" descripcion="Símbolos, tácticas y funcionamiento de las pruebas de Lean, con ejemplos y documentación oficial.">
+  <article class="prosa guia">
+    <p><a href="/explorador">← Explorador de pruebas</a></p>
+    <h1>Guía de lectura de Lean</h1>
+    <p>Una prueba escrita indica qué se deduce. El código indica, además, qué término justifica cada deducción. Esta guía explica la notación usada en el explorador: no todo es una función; también hay declaraciones, símbolos y tácticas.</p>
+    <nav aria-label="Contenido de la guía"><ul>{temas.map(t => <li><a href={`#${t.id}`}>{t.titulo}</a></li>)}</ul></nav>
+    <p class="nota">Ejemplos comprobados con Lean 4.29.0. Los fragmentos aislados son esquemas que requieren las hipótesis indicadas; no se ejecutan en esta página. Los enlaces al manual apuntan a su edición actual, que puede describir versiones posteriores.</p>
+
+    <section id="simbolos">
+      <h2>Símbolos y declaraciones</h2>
+      {simbolos.map(([nombre, codigo, texto]) => <div class="entrada"><h3>{nombre}</h3><code>{codigo}</code><p>{texto}</p></div>)}
+      <p><code>def</code> introduce una definición; <code>theorem</code> y <code>lemma</code>, resultados con prueba. <code>example</code> comprueba un enunciado sin darle un nombre reutilizable. <code>by</code> inicia un bloque de tácticas que construye el término esperado. <code>import</code> carga un módulo; <code>open</code> permite abreviar nombres, sin añadir axiomas.</p>
+      <p>Documentación: <a href={`${manual}Terms/`}>términos</a> y <a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">proposiciones y pruebas</a>.</p>
+    </section>
+
+    <section id="have">
+      <h2>have, := y una prueba completa</h2>
+      <Code code={ejemplo} lang="lean" />
+      <ol>
+        <li><code>(P Q R : Prop)</code> declara proposiciones. Las hipótesis son <code>hPQ : P → Q</code> y <code>hQR : Q → R</code>; la conclusión es <code>P → R</code>.</li>
+        <li><code>:= by</code> introduce la prueba del teorema mediante tácticas.</li>
+        <li><code>intro hP</code> introduce <code>hP : P</code>. La meta pasa de <code>P → R</code> a <code>R</code>.</li>
+        <li><code>have hQ : Q := hPQ hP</code> comprueba que <code>hPQ hP</code> tiene tipo <code>Q</code> y añade <code>hQ : Q</code> al contexto. La meta principal sigue siendo <code>R</code>; <code>Q</code> no se supone gratuitamente.</li>
+        <li><code>exact hQR hQ</code> proporciona una prueba de <code>R</code> y cierra la única meta pendiente.</li>
+      </ol>
+      <p>También se puede demostrar el resultado intermedio con un bloque propio:</p>
+      <Code code={'have hQ : Q := by\n  apply hPQ\n  exact hP'} lang="lean" />
+      <p>Dentro de ese bloque la meta es primero <code>Q</code> y después <code>P</code>. Solo al terminar se incorpora <code>hQ</code> a la prueba exterior. Sin nombre, <code>have : Q := …</code> permite referirse al resultado como <code>this</code>.</p>
+      <h3>¿En qué se diferencia de let?</h3>
+      <p><code>let siguiente := n + 1</code> conserva una definición local que puede desplegarse durante la reducción. <code>have</code> se usa habitualmente para resultados intermedios; el razonamiento posterior dispone de su tipo, sin depender de desplegar su valor como una definición local. La distinción no es «números frente a pruebas»: ambas construcciones admiten otros tipos.</p>
+      <p>Documentación: <a href={`${manual}Tactic-Proofs/The-Tactic-Language/`}>definiciones y pruebas locales: have y let</a>.</p>
+    </section>
+
+    <section id="metas">
+      <h2>Hipótesis y metas</h2>
+      <pre aria-label="Esquema explicativo de un estado"><code>{'P Q R : Prop\nhPQ : P → Q\nhQR : Q → R\nhP : P\nhQ : Q\n⊢ R'}</code></pre>
+      <p>Esquema del punto anterior a <code>exact hQR hQ</code>: encima de <code>⊢</code> aparece el contexto disponible; después, lo que queda por demostrar. El contexto incluye variables, pruebas y, a veces, definiciones locales. Una meta es internamente un término pendiente con ese contexto y tipo esperado.</p>
+      <p>Una táctica puede crear varias metas. Cerrar la seleccionada no cierra necesariamente la demostración: deben resolverse todas, incluidas las de otras ramas. El explorador distingue cierre local de prueba completa.</p>
+      <p>En la tesis, <code>ND Γ φ</code> es además un tipo que representa una derivación del sistema formalizado. No se debe confundir ese juicio objeto con el <code>⊢</code> que la interfaz de Lean utiliza para mostrar su propia meta.</p>
+      <p>Documentación: <a href={`${manual}Tactic-Proofs/Reading-Proof-States/`}>lectura de estados de prueba</a>.</p>
+    </section>
+
+    <section id="tacticas">
+      <h2>Aplicar, reescribir y simplificar</h2>
+      {tacticas.map(([titulo, codigo, texto]) => <div class="entrada"><h3>{titulo}</h3><p>{texto}</p><Code code={codigo} lang="lean" /></div>)}
+      <p>Documentación: <a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/">introducción a las tácticas</a>, <a href={`${manual}Tactic-Proofs/Tactic-Reference/`}>referencia de tácticas</a> y <a href={`${manual}The-Simplifier/`}>simplificador</a>.</p>
+    </section>
+
+    <section id="ramas">
+      <h2>Casos e inducción</h2>
+      <p><code>cases h</code> separa los constructores posibles de <code>h</code>. <code>rcases h with ⟨hP, hQ⟩</code> descompone una conjunción mediante un patrón; <code>rintro ⟨hP, hQ⟩</code> combina introducción y descomposición.</p>
+      <p><code>induction lista with</code> utiliza un principio de inducción y proporciona hipótesis inductivas para las partes recursivas. <code>cases</code> por sí solo no las proporciona. <code>generalizing Δ</code> mantiene <code>Δ</code> cuantificado en la hipótesis inductiva, para poder aplicarla después a otro contexto.</p>
+      <p><code>| cons cabeza cola hipInd =></code> identifica el caso no vacío y da nombres a sus datos e hipótesis inductiva. <code>·</code> enfoca una meta; <code>case nombre =></code> selecciona una rama etiquetada. La sangría delimita el bloque. <code>t₁ &lt;;&gt; t₂</code> aplica <code>t₂</code> a cada meta producida por <code>t₁</code>.</p>
+      <p><code>cases hq : q a with</code> conserva una ecuación: si <code>q a : Bool</code>, las ramas disponen de <code>hq : q a = false</code> o <code>hq : q a = true</code>. No es lo mismo que <code>by_cases h : P</code>, que separa una proposición en <code>h : P</code> y <code>h : ¬P</code>.</p>
+      <p><code>classical</code> habilita recursos clásicos, como decidir proposiciones de manera no computable; no cierra una meta. <code>by_contra h</code> permite probar por contradicción, y <code>exfalso</code> reduce la meta a <code>False</code>. La regla <code>ND.classical</code> es, en cambio, el constructor de RAA del sistema objeto de la tesis.</p>
+      <p>Documentación: <a href="https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/">tipos inductivos</a> y <a href={`${manual}Tactic-Proofs/Tactic-Reference/`}>casos, inducción y lógica clásica</a>. Aplicación: <a href="/explorador/debilitamiento">debilitamiento</a>.</p>
+    </section>
+
+    <section id="terminacion">
+      <h2>Listas y terminación</h2>
+      <p><code>[]</code> es la lista vacía; <code>a :: r</code> añade una cabeza a la cola; <code>L ++ R</code> concatena listas. <code>List.filter q r</code> conserva los elementos cuyo predicado booleano vale <code>true</code>. <code>List.Perm L R</code> expresa permutación, incluidas multiplicidades; no igualdad de listas.</p>
+      <p><code>termination_by lista => lista.length</code> propone la longitud como medida. Lean debe comprobar que cada llamada recursiva disminuye respecto de la relación bien fundada correspondiente; la anotación sola no demuestra esa disminución. <code>decreasing_by</code> contiene las tácticas que prueban esas obligaciones.</p>
+      <p>En Quicksort, cada sublista filtrada de la cola tiene longitud a lo sumo igual a la de esa cola, y estrictamente menor que la lista con pivote. Internamente, Lean justifica la recursión con una relación bien fundada. Las ecuaciones de esa definición pueden necesitar lemas de reescritura: no se presupone que <code>rfl</code> las cierre.</p>
+      <p>Documentación: <a href={`${manual}Definitions/Recursive-Definitions/`}>definiciones recursivas</a>. Aplicación: <a href="/explorador/permutacion-quicksort">permutación de Quicksort</a>.</p>
+    </section>
+
+    <section id="internamente">
+      <h2>Qué comprueba Lean</h2>
+      <ol>
+        <li>El análisis sintáctico reconoce símbolos, bloques y declaraciones; las macros expanden abreviaturas sintácticas.</li>
+        <li>La elaboración resuelve nombres, infiere argumentos y tipos implícitos, busca instancias y ejecuta las tácticas para construir términos de prueba.</li>
+        <li>El núcleo comprueba el tipo del término resultante. Una táctica no sustituye esta comprobación: produce el objeto que se comprueba.</li>
+      </ol>
+      <p>La comprobación es relativa a los axiomas utilizados. <code>#check nombre</code> muestra un tipo; <code>#print nombre</code> permite inspeccionar la declaración; <code>#print axioms nombre</code> informa sus dependencias axiomáticas. <code>sorry</code> introduce una prueba pendiente mediante un axioma: que un archivo compile con él no significa que la demostración esté completa.</p>
+      <p>Documentación: <a href={`${manual}Elaboration-and-Compilation/`}>elaboración y compilación</a>. Esta página explica el proceso; los estados del explorador proceden de la exportación de Lean, no de esta explicación.</p>
+      <details><summary>Ejemplos completos comprobados en Lean 4.29.0</summary><p><a href="/lean/GuiaLectura.lean" download>Descargar GuiaLectura.lean</a>. Requiere Mathlib; se comprueba con <code>lake env lean</code> en el entorno de <code>lean_execution</code>.</p><Code code={ejemplos} lang="lean" /></details>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .guia section { scroll-margin-top: 1.5rem; }
+  .guia code { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+  .guia nav { border-block: 1px solid #64748b66; padding-block: .5rem; }
+  .guia nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .2rem 1rem; }
+  .entrada { padding-bottom: .5rem; border-bottom: 1px solid #64748b33; }
+  .nota { border-left: 3px solid #64748b; padding-left: 1rem; }
+  pre { white-space: pre-wrap; padding: 1rem; border: 1px solid #64748b66; border-radius: .4rem; }
+  summary { cursor: pointer; font-family: var(--font-sans); margin-top: 2rem; }
+  @media (prefers-color-scheme: dark) { .guia :global(a) { color: #93bbff; } }
+</style>

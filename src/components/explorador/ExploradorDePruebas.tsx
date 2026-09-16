@@ -208,6 +208,7 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
         <aside className="ep-panel ep-branches">
           <nav className="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
             <h2>Índice de la tesis</h2>
+            <a href="/guia-lean">Guía de Lean: símbolos y tácticas</a>
             {CHAPTERS.map(chapter => <details key={chapter.number}>
               <summary>Capítulo {chapter.number} · {chapter.title} <small>({chapter.proofs.length})</small></summary>
               {chapter.proofs.map(item => <a key={item.id} href={`/explorador/${item.route}`} aria-current={proof.id === item.id ? 'page' : undefined}>{theoremLabel(item.id)}</a>)}
