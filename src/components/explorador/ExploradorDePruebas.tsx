@@ -24,7 +24,7 @@ function NotationLegend({ proofId }: { proofId: string }) {
     </aside>
   ) : (
     <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'a::r'} /> antepone a a la lista r; <Mate tex={'++'} /> concatena listas; <Mate tex={'|\\ell|'} /> es su longitud; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. {proofId.startsWith('pairwise_') ? <>R es una relación entre elementos; <code>Pairwise R</code> exige R entre cada elemento y todos los que lo siguen.</> : <><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>rest</code>, L = <code>small</code>, R = <code>large</code>. Los predicados de los filtros son booleanos; en Quicksort se usa <code>decide (x ≤ p)</code> y su negación.</>}</span>
+      <strong>Notación</strong><span><Mate tex={'a::r'} /> antepone a a la lista r; <Mate tex={'++'} /> concatena listas; <Mate tex={'|\\ell|'} /> es su longitud; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. {proofId.startsWith('pairwise_') ? <>R es una relación entre elementos; <code>Pairwise R</code> exige R entre cada elemento y todos los que lo siguen.</> : <><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>cola</code>, L = <code>menoresIguales</code>, R = <code>mayores</code>. Los predicados de los filtros son booleanos; en Quicksort se usa <code>decide (x ≤ p)</code> y su negación.</>}</span>
     </aside>
   );
 }
