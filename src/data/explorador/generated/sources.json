@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "artifactSha256": "6e1a7c28a270da5e1fa26ac4ab5612c62a4685a13c9320f1d2cc49db17d8dc46",
+  "artifactSha256": "788fd90eca926bc82f2079058a5681b5e285532410503ef5e41cd22028b94114",
   "lean": {
     "repository": "RudiksChess/lean_execution",
-    "artifactCommit": "41081176e0d8469594a9892c02022b461d96dcae",
+    "artifactCommit": "0f768f9ca94fb2632c2cf94b0ec90b2739130bf6",
     "files": {
       "Thesis/Prop/NaturalDeduction.lean": {
         "commit": "6eecf5afeba4af39280bd98d2667f295baa94973",
@@ -29,7 +29,7 @@
   },
   "thesis": {
     "repository": "RudiksChess/tesis-mate",
-    "commit": "7d9fff5a81d72aa155e47ac01daa04d2bc18c81c",
+    "commit": "f845dc246713907ed2c623ee243ac2bd38ca6be0",
     "files": {
       "documento/agradecimientos.tex": "afee5edefba0f172586b5193470a34e5a20eb0cf8c4ee4b04a2dec2e1ed30c9e",
       "documento/alcance.tex": "9507d7ac2d66aaf95b336945c4705f3ea632fe48ff45e7f436755a80311c21c7",

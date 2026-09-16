@@ -8,6 +8,12 @@
 .ep-shell .ep-math .katex-display .base { margin-block: .2em; }
 .ep-proof-sections, .ep-proof-sections > button { min-width: 0; }
 .ep-preparation { margin-bottom: 1.25rem; }
+.ep-proof-sections article { min-width: 0; }
+.ep-proof-sections article > button { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ep-proof-sections button small { display: block; margin-bottom: .4rem; }
+.ep-correspondence-math { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.6 var(--font-mono); margin-block: .6rem; }
+.ep-section-context { margin-block: 1rem; }
+.ep-code-line:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
 .ep-preparation .katex-display { font-size: .9em; margin: .75rem 0; }
 .ep-conclusion { margin-top: 1.25rem; padding-top: .75rem; border-top: 1px solid #94a3b8; }
 .ep-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid #cbd5e1; background: #fff; }

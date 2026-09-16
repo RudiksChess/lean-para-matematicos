@@ -26,7 +26,8 @@ export function validateProofDocument(doc) {
     assert(Number.isInteger(s.startLine) && s.startLine > 0 && Number.isInteger(s.endLine) && s.endLine >= s.startLine, 'Invalid source range');
     assert(Array.isArray(proof.steps) && proof.steps.length > 0, 'Missing extracted steps');
     const stepIds = new Set();
-    for (const step of proof.steps) {
+    assert(proof.blocks === undefined || Array.isArray(proof.blocks), 'Invalid enclosing blocks');
+    for (const step of [...proof.steps, ...(proof.blocks ?? [])]) {
       assert(text(step.id) && !stepIds.has(step.id), 'Duplicate/missing step id');
       stepIds.add(step.id);
       assert(text(step.branch) && text(step.label), 'Missing branch/label');

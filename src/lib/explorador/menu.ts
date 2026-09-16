@@ -31,6 +31,8 @@ const cases: Record<string, string> = {
 };
 
 export function caseLabel(branch: string): string {
+  if (branch.endsWith('.syntax')) return 'Declaraciones y estructura';
+  if (branch.endsWith('.blocks')) return 'Bloques completos y resultados auxiliares';
   const [proofId, section] = branch.split('.');
   return cases[branch] ?? pilotFor(proofId)?.writtenProof.find(s => section === `section-${s.sourceLines?.[0]}`)?.heading ?? branch;
 }
