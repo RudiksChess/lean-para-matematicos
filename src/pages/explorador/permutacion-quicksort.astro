@@ -2,10 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
 import exported from '../../data/explorador/generated/proofs.json';
+import thesis from '../../data/explorador/generated/thesis-proofs.json';
 import type { ProofDocument } from '../../lib/explorador/types';
 import '../../styles/explorador.css';
 const document = { ...exported, proofs: exported.proofs.filter(p => p.id === 'quicksort_perm') } as ProofDocument;
 ---
 <Base titulo="Permutación de Quicksort" descripcion="Exploración de los estados Lean del Teorema 12.8.">
-  <ExploradorDePruebas document={document} initialProofId="quicksort_perm" client:load />
+  <ExploradorDePruebas document={document} initialProofId="quicksort_perm" thesisProof={thesis.proofs.quicksort_perm} thesisCommit={thesis.commit} client:load />
 </Base>

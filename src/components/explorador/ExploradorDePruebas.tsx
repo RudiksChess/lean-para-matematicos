@@ -6,9 +6,9 @@ import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } fro
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
 import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
 import { localizedLeanLines } from '../../lib/explorador/comments';
-import { PREPARACION } from '../../data/explorador/preparacion';
+import PruebaDeLaTesis from './PruebaDeLaTesis';
+import type { ThesisProof } from '../../lib/explorador/thesis-targets';
 import { readingSteps, indexForLine, type ReadingStep } from '../../lib/explorador/correspondence';
-import { mathTarget } from '../../lib/explorador/math-targets';
 
 type Tab = 'ramas' | 'prueba' | 'lean' | 'metas';
 
@@ -18,17 +18,6 @@ function presentationRole(step: ProofStep): string {
   return 'Paso matemático de la demostración';
 }
 
-function NotationLegend({ proofId }: { proofId: string }) {
-  return chapterFor(proofId) === 11 ? (
-    <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'\\Gamma,\\varphi:=\\Gamma\\cup\\{\\varphi\\}'} />; <Mate tex={'\\Gamma\\vdash_{\\mathrm{ND}}\\varphi'} /> significa que existe una derivación de φ desde Γ. Se omite el subíndice ND en las fórmulas. <Mate tex={'\\llbracket\\varphi\\rrbracket_v'} /> es su interpretación semántica; <Mate tex={'v\\models\\Gamma'} /> significa que todas las fórmulas de Γ son verdaderas bajo v. <code>literal(v,p)</code> elige p o ¬p según v; <code>contextoLiterales(v,A)</code> reúne esos literales. <code>False</code> es contradicción metateórica; <code>Falsedad</code>, la fórmula objeto. En la validación independiente se indica expresamente Foundation.</span>
-    </aside>
-  ) : (
-    <aside className="ep-notation" aria-label="Notación de la demostración">
-      <strong>Notación</strong><span><Mate tex={'a::r'} /> antepone a a la lista r; <Mate tex={'++'} /> concatena listas; <Mate tex={'|\\ell|'} /> es su longitud; <Mate tex={'\\sim'} /> = <code>List.Perm</code>. {proofId.startsWith('pairwise_') ? <>R es una relación entre elementos; <code>Pairwise R</code> exige R entre cada elemento y todos los que lo siguen.</> : <><Mate tex={'\\operatorname{qs}'} /> = <code>quicksort</code>, r = <code>cola</code>, L = <code>menoresIguales</code>, R = <code>mayores</code>. Los predicados de los filtros son booleanos; en Quicksort se usa <code>decide (x ≤ p)</code> y su negación.</>}</span>
-    </aside>
-  );
-}
 
 function GoalView({ goal, emphasis }: { goal: Goal; emphasis?: 'before' | 'after' }) {
   return (
@@ -104,7 +93,7 @@ function EmptyExplorer() {
   );
 }
 
-export default function ExploradorDePruebas({ document, initialProofId }: { document?: ProofDocument; initialProofId?: string }) {
+export default function ExploradorDePruebas({ document, initialProofId, thesisProof, thesisCommit }: { document?: ProofDocument; initialProofId?: string; thesisProof?: ThesisProof; thesisCommit?: string }) {
   const proofs = document?.proofs ?? [];
   const [proofId, setProofId] = useState(initialProofId ?? proofs[0]?.id ?? '');
   const proof = proofs.find((candidate) => candidate.id === proofId) ?? proofs[0];
@@ -116,7 +105,6 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
   const [codeWidth, setCodeWidth] = useState(28);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
-  const math = proof && step ? mathTarget(proof.id, step) : undefined;
   const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
 
   const selectStep = (index: number, replace = false) => {
@@ -240,27 +228,10 @@ export default function ExploradorDePruebas({ document, initialProofId }: { docu
         <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de ramas" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
         <section className="ep-panel ep-math">
           <p className="ep-step-label">Demostración escrita</p>
-          <h2>A probar</h2><div className={`ep-claim ${math?.area === 'claim' ? 'ep-math-linked' : ''}`} data-math-active={math?.area === 'claim'}><Mate tex={pilot?.claim ?? proof.declaration} bloque /></div>
-          <h3>Método</h3><p className={`ep-written ${math?.area === 'method' ? 'ep-math-linked' : ''}`} data-math-active={math?.area === 'method'}>{pilot?.method}</p>
-          <NotationLegend proofId={proof.id} />
-          <section className="ep-preparation" aria-label="Hipótesis y preparación de la prueba">
-            {PREPARACION[proof.id]?.map((paragraph, index) => <div key={index}>
-              <p className="ep-written">{paragraph.text}</p>
-              {paragraph.formulas.map(formula => <Mate key={formula} tex={formula} bloque />)}
-            </div>)}
-          </section>
-          <div className="ep-proof-sections" aria-label="Secciones de la demostración escrita">{pilot?.writtenProof.map(section => {
-            const active = math?.area === 'section' && step.section === section;
-            const related = steps.map((item, index) => ({ item, index })).filter(({item}) => item.section === section && mathTarget(proof.id, item).area === 'section');
-            return <button key={section.heading} className={active ? 'is-active' : ''} data-math-active={active && math?.formula === undefined} aria-pressed={active} onClick={() => { if (related[0]) selectStep(related[0].index); }}>
-              <strong>{section.heading}</strong><span className="ep-section-text">{section.text}</span>
-              {section.formulas.map((formula, formulaIndex) => <span key={formula} className={active && math?.formula === formulaIndex ? 'ep-formula-linked' : undefined} onClick={event => {
-                const match = related.find(({item}) => mathTarget(proof.id, item).formula === formulaIndex);
-                if (match) { event.stopPropagation(); selectStep(match.index); }
-              }}><Mate tex={formula} bloque /></span>)}
-            </button>;
-          })}</div>
-          {pilot && <div className="ep-conclusion" aria-label="Conclusión de la demostración"><Mate tex={`\\therefore\\quad ${pilot.claim}`} bloque /></div>}
+          {thesisProof ? <>
+            <p className="ep-muted">Texto de la tesis · <a href={`https://github.com/RudiksChess/tesis-mate/blob/${thesisCommit}/${thesisProof.path}#L${thesisProof.startLine}`}>{thesisCommit?.slice(0,7)}</a></p>
+            <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} steps={steps} onSelect={selectStep} />
+          </> : <p>No se dispone del texto original de esta prueba.</p>}
         </section>
         <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />
         <aside className="ep-panel ep-lean"><h2>Lean original</h2><p className="ep-muted">{step.origin === 'syntax' ? 'Declaración o estructura del código' : presentationRole(step)} · <a href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} title={proof.source.commit}>fuente {proof.source.commit.slice(0, 12)}</a> · Lean {proof.leanVersion} · <abbr title={proof.source.sha256}>SHA-256 {proof.source.sha256.slice(0, 12)}…</abbr></p><Code proof={proof} step={step} steps={steps} onPickLine={(line) => { const index = indexForLine(steps, line); if (index >= 0) selectStep(index); }} /></aside>

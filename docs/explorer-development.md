@@ -22,6 +22,30 @@ también usan comentarios españoles; su verificador sigue contrastando el códi
 
 ## Actualizar las fuentes
 
+### Texto escrito: una sola versión
+
+La columna escrita se genera desde las demostraciones TeX de `tesis-mate`, no desde
+las paráfrasis históricas de `pilotos.ts` o `restantes.ts`. Estas últimas conservan
+los rangos de navegación Lean, pero no se muestran como demostración. Tampoco se
+añaden una leyenda, un método o una conclusión redactados aparte del documento.
+
+`scripts/import-thesis-proofs.mjs /ruta/tesis-mate origin/main` extrae los enunciados
+y las demostraciones completas de la revisión fusionada. Requiere el `main.aux`
+de esa versión compilada para conservar la numeración. El adaptador representa
+los entornos TeX, incluidas las inferencias de bussproofs, sin resumir sus textos.
+Un comando no soportado detiene la importación. Las notas al pie se mantienen
+desplegables; las fórmulas pueden ampliarse sin cambiar su contenido.
+
+`thesis-targets.ts` asocia los rangos Lean con los párrafos y expresiones originales.
+Los resultados auxiliares que comparten una demostración en la tesis conservan
+esa prueba conjunta. No se afirma una biyección entre líneas de código y fórmulas:
+varias instrucciones pueden realizar una misma inferencia matemática.
+
+Al actualizar la tesis hay que revisar los rangos y `THESIS_MAPPING_COMMIT`, importar
+el manifiesto con la misma revisión y ejecutar el build. El verificador contrasta
+el texto completo, los hashes, la representación HTML y los fragmentos de origen.
+Los cambios de redacción se hacen en la tesis; no en el JSON generado.
+
 1. Compilar y comprobar el exportador en `lean_execution`; revisar y fusionar su PR.
 2. Actualizar el checkout local al commit fusionado.
 3. Revisar las correspondencias españolas contra la tesis y los nuevos estados.

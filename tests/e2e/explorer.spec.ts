@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
+import thesis from '../../src/data/explorador/generated/thesis-proofs.json' with { type: 'json' };
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
   const errors: string[] = [];
@@ -14,7 +15,7 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
     await expect(page.locator('.ep-math [data-math-active="true"], .ep-math .ep-formula-linked')).toHaveCount(1);
     await expect(page.locator('.ep-math')).not.toContainText('Resultado intermedio:');
     await expect(page.locator('.ep-math')).not.toContainText('Metas pendientes después de esta instrucción:');
-    await expect(page.locator('.ep-proof-sections > button')).toHaveCount(result.writtenProof.length);
+    await expect(page.locator('.ep-thesis-block')).toHaveCount(thesis.proofs[result.id as keyof typeof thesis.proofs].blocks.length);
     await expect(page.locator('.ep-code-line.is-active').first()).toBeAttached();
     await expect(page.locator('.ep-empty, .katex-error')).toHaveCount(0);
   }
@@ -68,7 +69,7 @@ for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descar
       await page.getByRole('button', { name: 'Prueba', exact: true }).click();
       await expect(page.locator('.ep-math')).toBeVisible();
       const panel = await page.locator('.ep-math').boundingBox();
-      for (const section of await page.locator('.ep-proof-sections > button').all()) {
+      for (const section of await page.locator('.ep-thesis-block').all()) {
         const box = await section.boundingBox();
         expect(box!.x + box!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
       }
@@ -98,13 +99,13 @@ for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descar
 test('selección bidireccional de matemática y código', async ({ page }, testInfo) => {
   await page.goto('/explorador/permutacion-quicksort');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await page.locator('.ep-proof-sections button').filter({ hasText: 'Congruencia de concatenación' }).click();
-  await expect(page).toHaveURL(/quicksort_perm.cons.append$/);
+  await page.getByRole('button', {name:'Ver correspondencia Lean del pasaje 10',exact:true}).click();
+  await expect(page).toHaveURL(/quicksort_perm.cons.recurse-small$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean', exact: true }).click();
   await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
-  await expect(page.locator('.ep-proof-sections button.is-active')).toContainText('Congruencia a la derecha');
+  await expect(page.locator('.ep-thesis-block.is-active')).toContainText('En la segunda línea');
 });
 
 test('fragmento mal formado no rompe la página', async ({ page }) => {

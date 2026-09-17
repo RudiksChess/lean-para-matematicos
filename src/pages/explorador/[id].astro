@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
 import { EXTENDED_PROOFS } from '../../data/explorador/restantes';
 import exported from '../../data/explorador/generated/proofs.json';
+import thesis from '../../data/explorador/generated/thesis-proofs.json';
 import type { ProofDocument } from '../../lib/explorador/types';
 import '../../styles/explorador.css';
 export function getStaticPaths() {
@@ -12,5 +13,5 @@ const { proof } = Astro.props;
 const document = { ...exported, proofs: exported.proofs.filter(p => p.id === proof.id) } as ProofDocument;
 ---
 <Base titulo={proof.title} descripcion={proof.method}>
-  <ExploradorDePruebas document={document} initialProofId={proof.id} client:load />
+  <ExploradorDePruebas document={document} initialProofId={proof.id} thesisProof={thesis.proofs[proof.id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
 </Base>

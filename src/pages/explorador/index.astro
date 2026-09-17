@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
 import exported from '../../data/explorador/generated/proofs.json';
+import thesis from '../../data/explorador/generated/thesis-proofs.json';
 import type { ProofDocument } from '../../lib/explorador/types';
 import '../../styles/explorador.css';
 
@@ -10,5 +11,5 @@ const document = { ...exported, proofs: exported.proofs.filter(p => p.id === 'we
 ---
 
 <Base titulo="Explorador de pruebas" descripcion="Estados de prueba exportados de Lean, con trazabilidad a su fuente.">
-  <ExploradorDePruebas document={document} client:load />
+  <ExploradorDePruebas document={document} thesisProof={thesis.proofs.weakening} thesisCommit={thesis.commit} client:load />
 </Base>
