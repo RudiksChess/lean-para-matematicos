@@ -6,14 +6,14 @@ import { execFileSync } from 'node:child_process';
 import { sha256, validateProofDocument } from './explorer-contract.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const [leanArg, thesisArg] = process.argv.slice(2);
+const [leanArg, thesisArg, thesisRef = 'HEAD'] = process.argv.slice(2);
 if (!leanArg || !thesisArg) throw new Error('Usage: npm run explorer:import -- /absolute/lean_execution /absolute/tesis-mate');
 const lean = resolve(leanArg), thesis = resolve(thesisArg);
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
 const raw = readFileSync(join(lean, 'artifacts/explorer/proofs.json'), 'utf8');
 const doc = validateProofDocument(JSON.parse(raw));
 const leanCommit = git(lean, 'rev-parse', 'HEAD').trim();
-const thesisCommit = git(thesis, 'rev-parse', 'HEAD').trim();
+const thesisCommit = git(thesis, 'rev-parse', thesisRef).trim();
 const sourceFiles = {};
 for (const proof of doc.proofs) {
   const s = proof.source;

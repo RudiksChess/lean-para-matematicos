@@ -39,6 +39,8 @@ export type ExportedProof = {
   };
   leanVersion: string;
   steps: ProofStep[];
+  /** Actual Lean snapshots before/after an entire enclosing tactic block. */
+  blocks?: ProofStep[];
 };
 
 export type ProofDocument = {
