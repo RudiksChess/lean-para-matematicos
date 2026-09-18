@@ -230,7 +230,7 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
           <p className="ep-step-label">Demostración escrita</p>
           {thesisProof ? <>
             <p className="ep-muted">Texto de la tesis · <a href={`https://github.com/RudiksChess/tesis-mate/blob/${thesisCommit}/${thesisProof.path}#L${thesisProof.startLine}`}>{thesisCommit?.slice(0,7)}</a></p>
-            <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} steps={steps} onSelect={selectStep} />
+            <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} />
           </> : <p>No se dispone del texto original de esta prueba.</p>}
         </section>
         <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />

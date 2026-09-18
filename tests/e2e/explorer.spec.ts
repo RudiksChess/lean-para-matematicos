@@ -96,11 +96,11 @@ for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descar
   });
 }
 
-test('selección bidireccional de matemática y código', async ({ page }, testInfo) => {
+test('el código resalta la prueba escrita sin añadir botones', async ({ page }, testInfo) => {
   await page.goto('/explorador/permutacion-quicksort');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await page.getByRole('button', {name:'Ver correspondencia Lean del pasaje 10',exact:true}).click();
-  await expect(page).toHaveURL(/quicksort_perm.cons.recurse-small$/);
+  await expect(page.locator('.ep-math button')).toHaveCount(0);
+  await expect(page.locator('.ep-math dialog')).toHaveCount(0);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean', exact: true }).click();
   await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
