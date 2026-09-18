@@ -2,12 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
 import { EXTENDED_PROOFS } from '../../data/explorador/restantes';
+import { pruebaVisible } from '../../data/explorador/visibilidad';
 import exported from '../../data/explorador/generated/proofs.json';
 import thesis from '../../data/explorador/generated/thesis-proofs.json';
 import type { ProofDocument } from '../../lib/explorador/types';
 import '../../styles/explorador.css';
 export function getStaticPaths() {
-  return EXTENDED_PROOFS.map(proof => ({ params: { id: proof.route }, props: { proof } }));
+  return EXTENDED_PROOFS.filter(pruebaVisible).map(proof => ({ params: { id: proof.route }, props: { proof } }));
 }
 const { proof } = Astro.props;
 const document = { ...exported, proofs: exported.proofs.filter(p => p.id === proof.id) } as ProofDocument;

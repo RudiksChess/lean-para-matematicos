@@ -1,10 +1,11 @@
 import { PILOTOS, pilotFor, chapterFor, sectionContains } from '../../data/explorador/pilotos';
+import { pruebaVisible } from '../../data/explorador/visibilidad';
 import type { ProofStep } from './types';
 
 export const CHAPTERS = [
   { number: 11, title: 'Completitud' },
   { number: 12, title: 'Quicksort' },
-].map(chapter => ({ ...chapter, proofs: PILOTOS.filter(p => chapterFor(p.id) === chapter.number)
+].map(chapter => ({ ...chapter, proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
   .sort((a,b) => Number(a.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99) - Number(b.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99)) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {
