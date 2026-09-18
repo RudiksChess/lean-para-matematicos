@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
+import { pruebaVisible } from '../../src/data/explorador/visibilidad';
 import thesis from '../../src/data/explorador/generated/thesis-proofs.json' with { type: 'json' };
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  for (const result of PILOTOS) {
+  for (const result of PILOTOS.filter(pruebaVisible)) {
     await page.goto(`/explorador/${result.route}`);
     await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
     await expect(page.locator('.ep-header h1')).toHaveText(result.thesis.label);
@@ -25,7 +26,8 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
 test('catálogo completo por capítulo y navegación entre resultados', async ({ page }, testInfo) => {
   await page.goto('/explorador');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await expect(page.locator('.ep-header select option')).toHaveCount(27);
+  await expect(page.locator('.ep-header select option')).toHaveCount(25);
+  await expect(page.locator('.ep-header select')).not.toContainText('Foundation');
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
   await menu.locator('summary').filter({ hasText: 'Capítulo 11' }).click();
