@@ -47,14 +47,8 @@
 .ep-thesis-block.is-active, .ep-thesis-statement[data-math-active="true"] { border-left-color: #16a34a; background: #16a34a12; }
 .ep-thesis-statement { padding: .7rem; margin-bottom: 1rem; border-left: 3px solid #94a3b8; line-height: 1.65; }
 .ep-thesis-marker { float: left; margin-right: .5rem; }
-.ep-verbatim .ep-thesis-select { display: block; margin-top: .35rem; padding: .15rem .4rem; border: 1px solid #94a3b8; font: .7rem var(--font-sans); background: transparent; color: inherit; }
 .ep-thesis-footnote { margin: .5rem 0; font-size: .85rem; }
 .ep-thesis-footnote summary { cursor: pointer; font-family: var(--font-sans); }
-.ep-thesis-dialog { margin: auto; max-width: 95vw; padding: 1.5rem; border: 1px solid #64748b; border-radius: .4rem; color: inherit; background: inherit; background-color: #fff; }
-.ep-thesis-dialog::backdrop { background: #0009; }
-.ep-thesis-dialog .katex-display { overflow: auto !important; font-size: 1.1rem; }
-.ep-thesis-dialog > button { margin-bottom: 1rem; padding: .4rem .8rem; cursor: pointer; }
-@media (prefers-color-scheme: dark) { .ep-thesis-dialog { background-color: #111827; } }
 @media (max-width: 1050px) { .ep-header label { width: 100%; } }
 @media (prefers-color-scheme: dark) {
   .ep-notation { color: #e2e8f0; background: #172033; border-left-color: #60a5fa; }

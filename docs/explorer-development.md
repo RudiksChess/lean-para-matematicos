@@ -34,7 +34,8 @@ y las demostraciones completas de la revisión fusionada. Requiere el `main.aux`
 de esa versión compilada para conservar la numeración. El adaptador representa
 los entornos TeX, incluidas las inferencias de bussproofs, sin resumir sus textos.
 Un comando no soportado detiene la importación. Las notas al pie se mantienen
-desplegables; las fórmulas pueden ampliarse sin cambiar su contenido.
+desplegables. La columna escrita no añade botones; la selección del código
+resalta el pasaje correspondiente y las fórmulas se ajustan al ancho disponible.
 
 `thesis-targets.ts` asocia los rangos Lean con los párrafos y expresiones originales.
 Los resultados auxiliares que comparten una demostración en la tesis conservan
