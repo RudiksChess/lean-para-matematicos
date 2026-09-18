@@ -111,7 +111,7 @@
     "src/content/modulos/07-completitud/05-correccion.mdx": "8cf108b69a86e45f394a12aa526afcc9bb48f41e3db12eeb0b14b716b79aeea3",
     "src/content/modulos/07-completitud/06-kalmar.mdx": "4484831ea6d31f95e0e93dd703bdedf9de5f7801e8bc45596444a381a896f58f",
     "src/content/modulos/07-completitud/07-completitud.mdx": "8e292aaf5f4a97905940c7e7ba861513d1ee89035d6bfe748a01d39e4acc6cac",
-    "src/content/modulos/07-completitud/08-auditoria.mdx": "af72b140d13880ebc33474e6d49e5f3178c4d85b713c153096f08cd5dbe182de",
+    "src/content/modulos/07-completitud/08-auditoria.mdx": "8d43a2f7b35478037e4ce8210166605a586bd655cfeac8d5ca1bfbe4eb686325",
     "src/content/modulos/08-quicksort/01-especificacion.mdx": "c390480cc7f827dca07007de2bf9c4377a27b740a4fb0b0f98176f94bcd2a852",
     "src/content/modulos/08-quicksort/02-algoritmo.mdx": "34491a715d3fc9c15eb9d7d8a5c01070e9a8b88890af66b601619c698ddbfbba",
     "src/content/modulos/08-quicksort/03-permutacion.mdx": "c85940bff79ee6402e87b57bd8ffa01c94973cb945778811f748ba6a4d43bae0",
@@ -127,6 +127,7 @@
     "src/content/modulos/preambulo/08-leyendo-la-tesis.mdx": "dc56822f69e2b21922f989ff56c6d6d5726a838c7c1afbab131a85d2c0c03a54",
     "src/data/glosario.ts": "d3cd20ba6a46cf9613afc352daa6eabfa87b64594745a19a27d72568325f5441",
     "src/data/referencias.ts": "91927fce6090163f8aeb1996ed8fba488690805ed852bc770aad9900d721008b",
-    "src/data/simbolos.ts": "f1a34c2e9d8b099f74ea6f7eae107d7cb5785270ba58dc2442cc6ea6c10ab2ae"
+    "src/data/simbolos.ts": "f1a34c2e9d8b099f74ea6f7eae107d7cb5785270ba58dc2442cc6ea6c10ab2ae",
+    "src/data/explorador/visibilidad.ts": "ada2849d1b32c0def37fc13e6957ecf955c623726ce8cb98650996121174ee03"
   }
 }
