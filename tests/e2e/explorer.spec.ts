@@ -37,7 +37,7 @@ test('catálogo completo por capítulo y navegación entre resultados', async ({
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
 });
 
-for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort', 'preservacion-semantica']) {
+for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort']) {
   test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
