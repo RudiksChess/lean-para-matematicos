@@ -1,6 +1,6 @@
 ---
 titulo: 'El lema de Kalmár constructivo'
-descripcion: 'Átomos, literales y contextos de literales; el lema bilateral de Kalmár con sus tres casos y su realización en Lean como recursión sobre la sintaxis.'
+descripcion: 'Notación de listas, átomos, literales y contextos de literales, la cobertura de una fórmula; el lema bilateral de Kalmár (11.15) con sus tres casos, sus figuras y su realización en Lean como recursión sobre la sintaxis.'
 nivel: 7
 orden: 6
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -13,36 +13,60 @@ import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
-import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 import AlgoritmoKalmar from '../../../components/widgets/AlgoritmoKalmar.tsx';
 
 # El lema de Kalmár constructivo
 
-Se demuestra que toda tautología es derivable a partir de $\emptyset$. El argumento clásico de
+Se demuestra que toda tautología es derivable a partir de $\varnothing$. El argumento clásico de
 Kalmár <Cita clave="Kalmar1935" />, esbozado en el
 <Ref a="teo-completitud" texto="Teorema 9.12" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />,
 procede en dos etapas.
 
-1. **Derivación por valuación (lema de Kalmár).** Se fija una valuación $v$ y sea $\Gamma_v$ el
-   *contexto de literales* de $v$: para cada átomo $p$ relevante para $\varphi$, se incluye el
-   literal $p$ si $v(p) = \mathsf{V}$ y $\neg p$ si $v(p) = \mathsf{F}$. Se demuestra, por
-   inducción sobre $\varphi$, que $\Gamma_v$ *demuestra* $\varphi$ cuando
+1. **Derivación por valuación (lema de Kalmár).** Se fija una valuación $v$ y sea $\Gamma_v(A)$ el
+   *contexto de literales* de $v$: para cada átomo $p$ de una lista $A$ que cubre $\varphi$, se
+   incluye el literal $p$ si $v(p) = \mathsf{V}$ y $\neg p$ si $v(p) = \mathsf{F}$. Se demuestra,
+   por inducción sobre $\varphi$, que $\Gamma_v(A)$ *demuestra* $\varphi$ cuando
    $\llbracket \varphi \rrbracket_v$ es verdadera, y demuestra $\neg\varphi$ cuando es falsa.
    Intuitivamente, la derivación «sigue la fila $v$ de la tabla de verdad».
 2. **Descarga de los átomos.** Si $\varphi$ es una tautología, *todo* contexto de literales
    demuestra $\varphi$; los átomos se eliminan entonces uno a uno con el análisis por casos
    derivado. Esta etapa es el contenido de la página siguiente.
 
-No se necesita maquinaria de conjuntos maximales consistentes / Lindenbaum: el argumento es
+No se necesitan conjuntos maximales consistentes (Lindenbaum, Henkin): el argumento es
 finitario, guiado por la lista finita de átomos que aparecen en $\varphi$. El diagrama siguiente
 es una reconstrucción JavaScript acotada de esas dos etapas; muestra los nombres de las funciones
 Lean correspondientes, pero no las ejecuta.
 
 <AlgoritmoKalmar conNombresLean client:visible />
 
+## Notación de listas
+
+<Nota titulo="Listas, pertenencia, concatenación e inclusión" id="nota-listas">
+Una lista es una sucesión finita ordenada que puede contener repeticiones:
+$a::r:=\operatorname{cons}(a,r)$ y $a::[r_1,\ldots,r_n]=[a,r_1,\ldots,r_n]$; $a$ es la cabeza, $r$
+la cola y $[\,]$ la lista vacía. La pertenencia y la concatenación $s\mathbin{++}t$ se caracterizan
+por
+$$
+p\in[]\Longleftrightarrow\mathrm{Falso},\qquad
+p\in a::r\Longleftrightarrow(p=a\vee p\in r),\qquad
+p\in s\mathbin{++}t\Longleftrightarrow(p\in s\vee p\in t),
+$$
+$$
+[]\mathbin{++}t:=t,\qquad (a::r)\mathbin{++}t:=a::(r\mathbin{++}t).
+$$
+Concatenar conserva el orden y las repeticiones: $[p,q]\mathbin{++}[p]=[p,q,p]$. Para listas, la
+**inclusión** se define por pertenencia,
+$s\subseteq t:=\forall p,\ p\in s\Rightarrow p\in t$; no exige que $s$ sea sublista de $t$ ni
+compara el orden o las repeticiones. En Lean, `List String` es el tipo de listas de átomos;
+`listaAtomos` y `cola` son nombres de variables para una lista y su cola.
+</Nota>
+
 ## Átomos, literales y contextos de literales
 
-<Definicion num="11.15" titulo="Átomos de una fórmula" id="def-atomos">
+<Definicion num="11.12" titulo="Átomos de una fórmula" id="def-atomos">
 $\mathrm{atomos}(\varphi)$ es la lista de átomos que aparecen en $\varphi$ (con repetición):
 $$
 \mathrm{atomos}(p) = [p], \quad
@@ -51,14 +75,9 @@ $$
 $$
 </Definicion>
 
-**Notación de listas.**
-$$
-a::r:=\operatorname{cons}(a,r),\qquad
-a::[r_1,\ldots,r_n]=[a,r_1,\ldots,r_n].
-$$
-Así, $a$ es la cabeza, $r$ la cola y $[\,]$ la lista vacía.
+<FigurasDelResultado id="def:atoms" />
 
-<Definicion num="11.16" titulo="Literal y contexto de literales" id="def-litctx">
+<Definicion num="11.13" titulo="Literal y contexto de literales" id="def-litctx">
 Para una valuación $v$ y un átomo $p$,
 $$
 \mathrm{literal}_v(p) =
@@ -67,30 +86,15 @@ p & \text{si } v(p) = \mathsf{V},\\
 \neg p & \text{si } v(p) = \mathsf{F}.
 \end{cases}
 $$
-Para una lista de átomos $\mathit{listaAtomos}$, el **contexto de literales** es
+Para una lista de átomos $A$ (`listaAtomos` en Lean), el **contexto de literales** es
 $$
-\Gamma_v(\mathit{listaAtomos}) = \{\, \mathrm{literal}_v(p) : p \in \mathit{listaAtomos} \,\},
+\Gamma_v(A) = \{\, \mathrm{literal}_v(p) : p \in A \,\},
 $$
-definido por recursión: $\Gamma_v([\,]) = \emptyset$ y
-$\Gamma_v(p :: \mathit{cola}) = \{\mathrm{literal}_v(p)\} \cup \Gamma_v(\mathit{cola})$.
+definido por recursión: $\Gamma_v([\,]) = \varnothing$ y
+$\Gamma_v(p :: r) = \{\mathrm{literal}_v(p)\} \cup \Gamma_v(r)$.
 </Definicion>
 
-<Lema num="11.17" titulo="Pertenencia del literal" id="lem-litmem">
-Si $p \in \mathit{listaAtomos}$ entonces $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{listaAtomos})$.
-</Lema>
-
-<Demostracion>
-**A probar:** $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{listaAtomos})$, bajo la hipótesis
-$p \in \mathit{listaAtomos}$. Por inducción sobre la lista $\mathit{listaAtomos}$.
-
-1. **$\mathit{listaAtomos} = [\,]$.** La hipótesis $p \in [\,]$ es imposible, así que el caso es vacuo.
-2. **$\mathit{listaAtomos} = a :: \mathit{cola}$.** Por definición,
-   $\Gamma_v(a :: \mathit{cola}) = \{\mathrm{literal}_v(a)\} \cup \Gamma_v(\mathit{cola})$. De
-   $p \in a :: \mathit{cola}$ hay dos posibilidades: si $p = a$, entonces
-   $\mathrm{literal}_v(p) = \mathrm{literal}_v(a)$ es el elemento insertado; si $p \in \mathit{cola}$, la
-   hipótesis de inducción da $\mathrm{literal}_v(p) \in \Gamma_v(\mathit{cola})$, y como
-   $\Gamma_v(\mathit{cola}) \subseteq \Gamma_v(a :: \mathit{cola})$, se concluye.
-</Demostracion>
+<FigurasDelResultado id="def:litctx" />
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
@@ -127,168 +131,161 @@ theorem pertenencia_literal {v : Valuacion} {p : String} {listaAtomos : List Str
         exact Set.mem_insert_of_mem (literal v a) hLiteralCola
 ```
 
-(`literal` y `contextoLiterales` son `noncomputable` porque el test «$v\,p$» es una proposición; bajo la
-instancia local `Classical.propDecidable` el `if` está bien definido. Por ello el teorema en
-`Prop` se verifica al compilar, pero no se exporta como un programa `#eval`.)
+(`literal` y `contextoLiterales` son `noncomputable` porque el test «$v\,p$» es una
+proposición; bajo la instancia local `Classical.propDecidable` el `if` está bien definido. Por
+ello el teorema en `Prop` se verifica al compilar, pero no se exporta como un programa `#eval`.)
+
+<Lema num="11.14" titulo="Pertenencia del literal" id="lem-litmem">
+Si $p \in A$ entonces $\mathrm{literal}_v(p) \in \Gamma_v(A)$.
+</Lema>
+
+<Demostracion>
+**A probar:** $\mathrm{literal}_v(p)\in\Gamma_v(A)$.
+
+Por inducción sobre $A$, con $p$ y $v$ fijos. La premisa $p\in A$ se conserva en el predicado
+$P(s):=p\in s\Rightarrow\mathrm{literal}_v(p)\in\Gamma_v(s)$.
+
+1. **Caso $A=[\,]$.** Por <Regla n="1" />, se supone $p\in[\,]$. Ninguna cadena pertenece a la
+   lista vacía, así que $p\in[\,]$ da $\mathrm{Falso}$; la eliminación de falsedad
+   <Regla n="11" /> da $\mathrm{literal}_v(p)\in\Gamma_v([\,])$. Se descarga el supuesto.
+2. **Caso $A=a::r$.** Por <Regla n="1" />, se supone $p\in a::r$, es decir, $p=a\vee p\in r$; por la
+   <Ref a="def-litctx" texto="Definición 11.13" />,
+   $\Gamma_v(a::r)=\{\mathrm{literal}_v(a)\}\cup\Gamma_v(r)$. Por casos <Regla n="6" />:
+   - **Caso $p=a$.** Por sustitución <Regla n="17" />,
+     $\mathrm{literal}_v(p)=\mathrm{literal}_v(a)$, que pertenece a la unión por su primer miembro.
+   - **Caso $p\in r$.** La hipótesis inductiva $P(r)$, aplicada <Regla n="2" /> a $p\in r$, da
+     $\mathrm{literal}_v(p)\in\Gamma_v(r)$, que pertenece a la unión por su segundo miembro.
+
+   Los dos casos agotan la disyunción. Se descarga el supuesto $p\in a::r$.
+
+La inducción da $P(A)$; aplicada <Regla n="2" /> a la premisa $p\in A$ queda la meta.
+$$
+\therefore\quad \mathrm{literal}_v(p)\in\Gamma_v(A).
+$$
+</Demostracion>
+
+<FigurasDelResultado id="lit_mem" />
+
+<EnlaceExplorador id="lit_mem" />
 
 ## El lema de Kalmár
 
-<Lema num="11.18" titulo="Kalmár" id="lem-kalmar">
-Fíjense una valuación $v$ y una lista $\mathit{listaAtomos}$ con
-$\mathrm{atomos}(\varphi) \subseteq \mathit{listaAtomos}$. Entonces
+La siguiente formulación adapta el lema 1.13 de Mendelson y la proposición 1.38 de Huth y Ryan al
+contexto $\Gamma_v(A)$. Los $B'_j$ de Mendelson y los $\hat p_i$ de Huth y Ryan corresponden a
+$\mathrm{literal}_v(p)$; sus listas de premisas, a $\Gamma_v(A)$.
+
+<Nota titulo="Cobertura" id="def-cobertura">
+Se dice que una lista $A$ **cubre** a $\varphi$, o que $A$ es una **cobertura** de $\varphi$,
+cuando $\mathrm{atomos}(\varphi)\subseteq A$ (inclusión por pertenencia). La cobertura admite
+átomos adicionales en $A$: sus literales quedan en el contexto sin usarse, pues la regla de
+hipótesis solo exige pertenencia. En la prueba, la cobertura es la premisa que cambia en el paso
+inductivo y por eso se conserva en el predicado $K$.
+</Nota>
+
+<Lema num="11.15" titulo="Kalmár" id="lem-kalmar">
+Sean $v$ una valuación, $\varphi$ una fórmula y $A$ una lista con
+$\mathrm{atomos}(\varphi) \subseteq A$. Entonces
 $$
-\big(\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{listaAtomos}) \Provnd \varphi\big)
+\big(\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(A) \Provnd \varphi\big)
 \quad\text{y}\quad
-\big(\neg\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(\mathit{listaAtomos}) \Provnd \neg\varphi\big).
+\big(\neg\llbracket \varphi \rrbracket_v \Rightarrow \Gamma_v(A) \Provnd \neg\varphi\big).
 $$
 </Lema>
 
 <Demostracion>
-**A probar:** para $\Gamma := \Gamma_v(\mathit{listaAtomos})$, las dos implicaciones
+**A probar:**
+$(\llbracket\varphi\rrbracket_v\Rightarrow\Gamma_v(A)\Provnd\varphi)\wedge(\neg\llbracket\varphi\rrbracket_v\Rightarrow\Gamma_v(A)\Provnd\neg\varphi)$.
+
+Por inducción estructural sobre $\varphi$, con $v$ y $A$ fijos.
+
+Sea $\Gamma:=\Gamma_v(A)$, con la premisa de cobertura conservada en el predicado:
 $$
-\text{(P)}\quad \llbracket \varphi \rrbracket_v \Rightarrow \Gamma \Provnd \varphi,
-\qquad
-\text{(N)}\quad \neg\llbracket \varphi \rrbracket_v \Rightarrow \Gamma \Provnd \neg\varphi.
+K(\theta):=
+\mathrm{atomos}(\theta)\subseteq A\Rightarrow
+\bigl((\llbracket\theta\rrbracket_v\Rightarrow\Gamma\Provnd\theta)
+\wedge(\neg\llbracket\theta\rrbracket_v\Rightarrow\Gamma\Provnd\neg\theta)\bigr).
 $$
-Por inducción sobre la estructura de $\varphi$.
+Las cláusulas semánticas provienen de la Definición 11.4; los pasos *debil.* usan el
+<Ref a="lem-debilitamiento" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />.
+En cada caso, por <Regla n="1" /> se supone la cobertura y por <Regla n="3" /> se reúnen las dos
+partes.
 
-**Terminología.** Estas dos operaciones tienen direcciones y niveles distintos:
+**Caso $\varphi=s$.** $\mathrm{atomos}(s)=[s]$ y $s\in[s]$; la cobertura, instanciada en $s$
+<Regla n="16" /> y aplicada <Regla n="2" />, da $s\in A$.
+
+- *Parte positiva.* A probar: $\llbracket s\rrbracket_v\Rightarrow\Gamma\Provnd s$. Se supone
+  $\llbracket s\rrbracket_v$, que es $v(s)$. El <Ref a="lem-litmem" texto="Lema 11.14" /> da
+  $\mathrm{literal}_v(s)\in\Gamma$; con $v(s)$, $\mathrm{literal}_v(s)=s$; por sustitución
+  <Regla n="17" />, $s\in\Gamma$; la regla de hipótesis da $\Gamma\Provnd s$.
+  $\therefore\ \llbracket s\rrbracket_v\Rightarrow\Gamma\Provnd s$.
+- *Parte negativa.* A probar: $\neg\llbracket s\rrbracket_v\Rightarrow\Gamma\Provnd\neg s$. Se
+  supone $\neg v(s)$; el Lema 11.14 da $\mathrm{literal}_v(s)\in\Gamma$ con
+  $\mathrm{literal}_v(s)=\neg s$; por <Regla n="17" />, $\neg s\in\Gamma$; la regla de hipótesis da
+  $\Gamma\Provnd\neg s$. $\therefore\ \neg\llbracket s\rrbracket_v\Rightarrow\Gamma\Provnd\neg s$.
+
+**Caso $\varphi=\neg p$.** $\mathrm{atomos}(\neg p)=\mathrm{atomos}(p)$, así que la hipótesis
+inductiva $K(p)$, por <Regla n="2" /> y <Regla n="4" />, da sus dos partes.
+
+- *Parte positiva.* Se supone $\llbracket\neg p\rrbracket_v$, que es $\neg\llbracket p\rrbracket_v$;
+  la parte negativa de $K(p)$ <Regla n="2" /> da $\Gamma\Provnd\neg p$.
+- *Parte negativa.* Se supone $\neg\llbracket\neg p\rrbracket_v$, que es
+  $\neg\neg\llbracket p\rrbracket_v$. La eliminación clásica de doble negación <Regla n="14" /> da
+  $\llbracket p\rrbracket_v$; la parte positiva de $K(p)$ da $\Gamma\Provnd p$; el
+  <Ref a="lem-introduccion_doble_negacion" texto="Lema 11.10" pagina="/modulos/07-completitud/04-estructurales" />
+  da $\Gamma\Provnd\neg\neg p$, que es $\Gamma\Provnd\neg(\neg p)$.
+
+**Caso $\varphi=p\to q$.** $\mathrm{atomos}(p\to q)=\mathrm{atomos}(p)\mathbin{++}\mathrm{atomos}(q)$.
+Sea $a$ arbitrario; de $a\in\mathrm{atomos}(p)$ se sigue $a\in\mathrm{atomos}(p)\mathbin{++}\mathrm{atomos}(q)$ y la
+cobertura da $a\in A$; se cuantifica <Regla n="15" />: $\mathrm{atomos}(p)\subseteq A$, y del
+mismo modo $\mathrm{atomos}(q)\subseteq A$. Las hipótesis inductivas $K(p)$ y $K(q)$ dan
 $$
-\begin{aligned}
-\mathrm{DNE}_{\mathrm{meta}} &: \neg\neg A\Rightarrow A
-  &&\text{(eliminación; clásica)},\\
-\texttt{introduccion_doble_negacion}_{\mathrm{obj}} &: \Gamma\Provnd A\Rightarrow\Gamma\Provnd\neg\neg A
-  &&\text{(introducción; Lema 11.9).}
-\end{aligned}
+\begin{array}{c|cc}
+&\text{parte positiva}&\text{parte negativa}\\ \hline
+K(p)&\llbracket p\rrbracket_v\Rightarrow\Gamma\Provnd p&\neg\llbracket p\rrbracket_v\Rightarrow\Gamma\Provnd\neg p\\
+K(q)&\llbracket q\rrbracket_v\Rightarrow\Gamma\Provnd q&\neg\llbracket q\rrbracket_v\Rightarrow\Gamma\Provnd\neg q.
+\end{array}
 $$
-En Lean, $\mathrm{DNE}_{\mathrm{meta}}$ es `not_not.1`, mientras que
-`introduccion_doble_negacion` es la regla derivada del cálculo objeto; no son la misma regla.
 
-**Caso átomo $\varphi = s$.** Como $\mathrm{atomos}(s) = [s] \subseteq \mathit{listaAtomos}$, se tiene
-$s \in \mathit{listaAtomos}$, y por el <Ref a="lem-litmem" texto="Lema 11.17" />,
-$\mathrm{literal}_v(s) \in \Gamma$.
+- *Parte positiva.* A probar: $\llbracket p\to q\rrbracket_v\Rightarrow\Gamma\Provnd p\to q$. Se
+  supone $\llbracket p\rrbracket_v\Rightarrow\llbracket q\rrbracket_v$. Por casos sobre
+  $\llbracket p\rrbracket_v$ (<Regla n="13" />, <Regla n="6" />):
+  - **Caso $\llbracket p\rrbracket_v$.** La implicación supuesta da $\llbracket q\rrbracket_v$; la
+    parte positiva de $K(q)$ da $\Gamma\Provnd q$; el Lema 11.9, con
+    $\Gamma\subseteq\Gamma\cup\{p\}$, lo transporta a $\Gamma,p\Provnd q$; $\to\mathrm I(a)$
+    descarga $[p]^{(a)}$ y concluye $\Gamma\Provnd p\to q$.
+  - **Caso $\neg\llbracket p\rrbracket_v$.** La parte negativa de $K(p)$ da $\Gamma\Provnd\neg p$. En
+    $\Gamma\cup\{p\}$: $\neg p$ por debilitamiento y $p$ por hipótesis; $\neg\mathrm E$ da $\bot$;
+    $\bot\mathrm E$ da $q$; $\to\mathrm I(a)$ descarga $[p]^{(a)}$ y concluye $\Gamma\Provnd p\to q$.
 
-- (P) Si $\llbracket s \rrbracket_v$ (esto es, $v(s) = \mathsf{V}$): entonces
-  $\mathrm{literal}_v(s) = s$, luego $s \in \Gamma$ y
-  $$ \frac{s \in \Gamma}{\Gamma \Provnd s}\ \text{(hip.).} $$
-- (N) Si $\neg\llbracket s \rrbracket_v$: entonces $\mathrm{literal}_v(s) = \neg s$, luego
-  $\neg s \in \Gamma$ y
-  $$ \frac{\neg s \in \Gamma}{\Gamma \Provnd \neg s}\ \text{(hip.).} $$
+  Los dos casos agotan la disyunción. $\therefore\ \llbracket p\to q\rrbracket_v\Rightarrow\Gamma\Provnd p\to q$.
+- *Parte negativa.* A probar: $\neg\llbracket p\to q\rrbracket_v\Rightarrow\Gamma\Provnd\neg(p\to q)$.
+  Se supone $\neg(P\Rightarrow Q)$ con $P:=\llbracket p\rrbracket_v$ y $Q:=\llbracket q\rrbracket_v$.
+  - **Subprueba 1 ($P$).** Por reducción al absurdo clásica <Regla n="12" />, se supone $\neg P$.
+    Se supone $P$ <Regla n="1" />; $\neg\mathrm e$ <Regla n="10" /> sobre $P$ y $\neg P$ da
+    $\mathrm{Falso}$ y $\bot\mathrm e$ <Regla n="11" /> da $Q$; se descarga $P$ y queda
+    $P\Rightarrow Q$, que contradice $\neg(P\Rightarrow Q)$ $(\Rightarrow\mkern-3mu\Leftarrow)$. Se
+    descarga $\neg P$ y RAA concluye $P$.
+  - **Subprueba 2 ($\neg Q$).** Por reducción al absurdo <Regla n="9" />, se supone $Q$. Se supone
+    $P$; la conclusión $Q$ es el supuesto anterior; se descarga $P$ y queda $P\Rightarrow Q$, que
+    contradice $\neg(P\Rightarrow Q)$ $(\Rightarrow\mkern-3mu\Leftarrow)$. Se descarga $Q$ y queda $\neg Q$.
 
-**Caso negación $\varphi = \neg p$.** Como
-$\mathrm{atomos}(\neg p) = \mathrm{atomos}(p) \subseteq \mathit{listaAtomos}$, valen las dos hipótesis de
-inducción para $p$: (P$_p$) y (N$_p$).
+  **Cierre.** La parte positiva de $K(p)$ aplicada a $P$ da $\Gamma\Provnd p$; la parte negativa de
+  $K(q)$ aplicada a $\neg Q$ da $\Gamma\Provnd\neg q$. Se abre $[p\to q]^{(b)}$; en
+  $\Delta:=\Gamma\cup\{p\to q\}$, $p\to q$ por hipótesis, $p$ y $\neg q$ por debilitamiento;
+  $\to\mathrm E$ da $q$; $\neg\mathrm E$ da $\bot$; $\neg\mathrm I(b)$ descarga $[p\to q]^{(b)}$ y
+  concluye $\Gamma\Provnd\neg(p\to q)$.
+  $\therefore\ \neg\llbracket p\to q\rrbracket_v\Rightarrow\Gamma\Provnd\neg(p\to q)$.
 
-- (P) Si $\llbracket \neg p \rrbracket_v$, es decir $\neg\llbracket p \rrbracket_v$: por (N$_p$)
-  se obtiene directamente la meta $\Gamma \Provnd \neg p$.
-- (N) Si $\neg\llbracket \neg p \rrbracket_v$, entonces
-  $\neg\neg\llbracket p \rrbracket_v$. Por $\mathrm{DNE}_{\mathrm{meta}}$ se obtiene
-  $\llbracket p \rrbracket_v$; (P$_p$) da $\Gamma\Provnd p$ y
-  `introduccion_doble_negacion`$_{\rm obj}$ (<Ref a="lem-introduccion_doble_negacion" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />)
-  da la meta:
-  $$ \frac{\Gamma \Provnd p}{\Gamma \Provnd \neg\neg p}\ (\text{introduccion_doble_negacion}). $$
-
-**Caso implicación $\varphi = p \to q$.** Como
-$\mathrm{atomos}(p \to q) = \mathrm{atomos}(p) \mathbin{+\!\!+} \mathrm{atomos}(q) \subseteq \mathit{listaAtomos}$,
-valen las hipótesis de inducción para $p$ y para $q$.
-
-*(P) $\llbracket p \to q \rrbracket_v \Rightarrow \Gamma \Provnd p \to q$.* Se distingue según
-$\llbracket p \rrbracket_v$.
-
-Si $\llbracket p \rrbracket_v$: de
-$\llbracket p \to q \rrbracket_v = (\llbracket p \rrbracket_v \to \llbracket q \rrbracket_v)$ se
-sigue $\llbracket q \rrbracket_v$; por (P$_q$), $\Gamma \Provnd q$. Entonces:
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma \\vdash_{\\mathrm{ND}} p \\to q',
-    regla: '→I',
-    hijos: [
-      {
-        concl: '\\Gamma, p \\vdash_{\\mathrm{ND}} q',
-        regla: 'debil.',
-        hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} q' }],
-      },
-    ],
-  }}
-/>
-
-Si $\neg\llbracket p \rrbracket_v$: por (N$_p$), $\Gamma \Provnd \neg p$. Se deriva
-$\Gamma, p \Provnd q$ y se cierra con $\to$I:
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma \\vdash_{\\mathrm{ND}} p \\to q',
-    regla: '→I',
-    hijos: [
-      {
-        concl: '\\Gamma, p \\vdash_{\\mathrm{ND}} q',
-        regla: '⊥E',
-        hijos: [
-          {
-            concl: '\\Gamma, p \\vdash_{\\mathrm{ND}} \\bot',
-            regla: '¬E',
-            hijos: [
-              {
-                concl: '\\Gamma, p \\vdash_{\\mathrm{ND}} \\neg p',
-                regla: 'debil.',
-                hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\neg p' }],
-              },
-              {
-                concl: '\\Gamma, p \\vdash_{\\mathrm{ND}} p',
-                regla: 'hip.',
-                hijos: [{ concl: 'p \\in \\Gamma, p' }],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  }}
-/>
-
-*(N) $\neg\llbracket p \to q \rrbracket_v \Rightarrow \Gamma \Provnd \neg(p \to q)$.* De
-$\neg(\llbracket p \rrbracket_v \to \llbracket q \rrbracket_v)$ se obtiene clásicamente
-$\llbracket p \rrbracket_v$ (si no, la implicación sería vacuamente verdadera) y
-$\neg\llbracket q \rrbracket_v$ (si no, también lo sería). Por (P$_p$), $\Gamma \Provnd p$; por
-(N$_q$), $\Gamma \Provnd \neg q$. Se cierra con $\neg$I, descargando el supuesto $p \to q$:
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\neg(p \\to q)',
-    regla: '¬I',
-    hijos: [
-      {
-        concl: '\\Gamma, (p \\to q) \\vdash_{\\mathrm{ND}} \\bot',
-        regla: '¬E',
-        hijos: [
-          {
-            concl: '\\Gamma, (p \\to q) \\vdash_{\\mathrm{ND}} \\neg q',
-            regla: 'debil.',
-            hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\neg q' }],
-          },
-          {
-            concl: '\\Gamma, (p \\to q) \\vdash_{\\mathrm{ND}} q',
-            regla: '→E',
-            hijos: [
-              {
-                concl: '\\Gamma, (p \\to q) \\vdash_{\\mathrm{ND}} p \\to q',
-                regla: 'hip.',
-                hijos: [{ concl: '(p \\to q) \\in \\Gamma, (p \\to q)' }],
-              },
-              {
-                concl: '\\Gamma, (p \\to q) \\vdash_{\\mathrm{ND}} p',
-                regla: 'debil.',
-                hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} p' }],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  }}
-/>
+La inducción da $K(\varphi)$. Con $K(\varphi)$ y la premisa $\mathrm{atomos}(\varphi)\subseteq A$,
+la eliminación de implicación <Regla n="2" /> da la meta.
+$$
+\therefore\quad (\llbracket\varphi\rrbracket_v\Rightarrow\Gamma_v(A)\Provnd\varphi)\wedge(\neg\llbracket\varphi\rrbracket_v\Rightarrow\Gamma_v(A)\Provnd\neg\varphi).
+$$
 </Demostracion>
+
+<FigurasDelResultado id="kalmar" />
+
+<EnlaceExplorador id="kalmar" />
 
 ## Código de Lean (tal como se implementa)
 
@@ -398,30 +395,29 @@ El código sigue, rama por rama, la demostración anterior: las tres ramas de `i
 línea de Lean.
 
 <Nota titulo="Traducción de tácticas a contenido lógico" id="nota-tacticas-clasicas">
-`not_not.1` es DNE metateórica. Parte de $\neg\neg A$; para alcanzar $A$, RAA abre la hipótesis
-temporal $[\neg A]^{(a)}$, obtiene una contradicción con la premisa y descarga esa hipótesis. La
-premisa $\neg\neg A$ no se descarga.
+`Classical.byContradiction` realiza la eliminación clásica de doble negación <Regla n="14" />:
+supone $\neg A$, obtiene una contradicción con la premisa $\neg\neg A$ y concluye $A$. No debe
+confundirse con `introduccion_doble_negacion`, que *introduce* $\neg\neg$ en el cálculo objeto
+(Lema 11.10); son operaciones de dirección y nivel distintos.
 
-`by_cases hp : evaluar v p` separa los casos $\llbracket p\rrbracket_v$ y
-$\neg\llbracket p\rrbracket_v$. En la rama negativa de una implicación,
-`by_contra h` abre $[\neg\llbracket p\rrbracket_v]^{(b)}$ para probar
-$\llbracket p\rrbracket_v$: con ella se construye la función
-$\llbracket p\rrbracket_v\to\llbracket q\rrbracket_v$ por explosión, que contradice
-$\neg(\llbracket p\rrbracket_v\to\llbracket q\rrbracket_v)$. RAA descarga $(b)$.
-Equivale a usar clásicamente $\neg(P\to Q)\Leftrightarrow P\wedge\neg Q$.
+`by_cases hp : evaluar v p` es «por casos sobre $\llbracket p\rrbracket_v$» (<Regla n="13" />
+seguido de <Regla n="6" />). En la parte negativa de la implicación, `by_contra hNoP` es la
+reducción al absurdo clásica <Regla n="12" /> de la Subprueba 1: supone $\neg P$, construye
+$P\Rightarrow Q$ por explosión y lo contradice con $\neg(P\Rightarrow Q)$; obtener $\neg Q$ solo
+requiere la reducción al absurdo <Regla n="9" />, que no es clásica.
 </Nota>
 
 **Vista interna (CIC).** Aquí `induction φ` es `Formula.rec` (no `ND.rec`): se recurre sobre la
 *sintaxis*, con motivo
 $$
-C\,\varphi \;:=\; \texttt{atomos}\ \varphi \subseteq \mathit{listaAtomos} \to
+C\,\varphi \;:=\; \texttt{atomos}\ \varphi \subseteq A \to
 \big(\texttt{evaluar}\ v\ \varphi \to \texttt{ND}\ \Gamma\ \varphi\big) \wedge
 \big(\neg\,\texttt{evaluar}\ v\ \varphi \to \texttt{ND}\ \Gamma\ (\neg\varphi)\big).
 $$
 En las ramas `neg` e `impl` el <Glosa termino="Recursor (eliminador)">recursor</Glosa> proporciona
-las hipótesis de inducción `hipInd`, `hipIndP`, `hipIndQ` para las subfórmulas inmediatas; la demostración
-*consume* esas hipótesis (a nivel meta) y *produce* términos `ND` con constructores (`ND.impI`,
-`ND.negI`, `ND.botE`, `ND.negE`, …) y la regla derivada `introduccion_doble_negacion`. Así, una sola ejecución de
-`Formula.rec` convierte el valor de verdad de $\varphi$ bajo $v$ en un árbol de derivación
-efectivo: este es el contenido de «completitud como programa» del
-<Ref a="lem-kalmar" texto="Lema 11.18" /> hecho literal.
+las hipótesis de inducción `hipInd`, `hipIndP`, `hipIndQ` para las subfórmulas inmediatas; la
+demostración *consume* esas hipótesis (a nivel meta) y *produce* términos `ND` con constructores
+(`ND.impI`, `ND.negI`, `ND.botE`, `ND.negE`, …) y la regla derivada `introduccion_doble_negacion`.
+Así, una sola ejecución de `Formula.rec` convierte el valor de verdad de $\varphi$ bajo $v$ en un
+árbol de derivación efectivo: este es el contenido de «completitud como programa» del
+<Ref a="lem-kalmar" texto="Lema 11.15" /> hecho literal.

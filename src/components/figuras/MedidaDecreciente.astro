@@ -1,0 +1,40 @@
+---
+/**
+ * La medida de terminación μ(ℓ) = |ℓ| decrece estrictamente en cada llamada
+ * recursiva (Proposición 12.6): |L| ≤ |r| < |p :: r| y |R| ≤ |r| < |p :: r|
+ * por el Lema 12.5 y n < n + 1.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { lista: number[]; titulo?: string; enlace?: string; id?: string }
+const { lista, titulo, enlace, id } = Astro.props;
+const W = 760;
+const partes: string[] = [];
+type Llamada = { xs: number[]; nivel: number; etiqueta: string };
+const llamadas: Llamada[] = [];
+const recorrer = (xs: number[], nivel: number, etiqueta: string) => {
+  llamadas.push({ xs, nivel, etiqueta });
+  if (xs.length === 0) return;
+  const [p, ...r] = xs;
+  recorrer(r.filter((x) => x <= p), nivel + 1, `L de ${p}`);
+  recorrer(r.filter((x) => !(x <= p)), nivel + 1, `R de ${p}`);
+};
+recorrer(lista, 0, 'ℓ');
+const escala = 46, filaH = 22;
+const maxFilas = Math.min(llamadas.length, 12);
+llamadas.slice(0, maxFilas).forEach((c, i) => {
+  const y = 30 + i * filaH;
+  partes.push(texto(10 + c.nivel * 14, y + 14, `${c.etiqueta}: [${c.xs.join(', ')}]`, { size: 11.5, sans: true, clase: 'fg-suave' }));
+  partes.push(caja(300, y + 2, Math.max(2, c.xs.length * escala), 17, c.xs.length === 0 ? 'ok' : c.nivel === 0 ? 'neutro' : 'def', { rx: 3 }));
+  partes.push(texto(306 + c.xs.length * escala, y + 14, `|·| = ${c.xs.length}`, { size: 12 }));
+});
+const yFin = 30 + maxFilas * filaH + 10;
+partes.push(texto(10, 16, 'Cada llamada recursiva recibe una lista estrictamente más corta que la de su padre (sangría = profundidad):', { size: 12.5 }));
+partes.push(texto(10, yFin + 10, 'Lema 12.5: |filtrar(q)(r)| ≤ |r|;  (L): |p :: r| = 1 + |r|;  luego |L| < |p :: r| y |R| < |p :: r|.  (ℕ, <) es bien fundado: no hay cadena infinita.', { size: 12 }));
+const svg = raiz(W, yFin + 22, partes.join(''), { titulo: titulo ?? 'Medida decreciente', minWidth: 560 });
+---
+
+<Figura id={id} titulo={titulo ?? `La medida μ(ℓ) = |ℓ| a lo largo de las llamadas de qsort([${lista.join(', ')}]): cada barra es más corta que la de la llamada que la produce, que es exactamente lo que exigen las dos obligaciones de decreasing_by.`} resultado="Proposición 12.6" enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

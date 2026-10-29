@@ -1,0 +1,42 @@
+---
+/**
+ * Partición, recursión y recombinación alrededor del pivote p (Figura 12.2 de
+ * la tesis), con una lista concreta opcional (Definición 12.4).
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { lista?: number[]; titulo?: string; resultado?: string; enlace?: string; id?: string; fuente?: string }
+const { lista, titulo, resultado = 'Definición 12.4', enlace, id, fuente = 'Figura 12.2 de la tesis' } = Astro.props;
+const W = 760;
+const p = lista?.[0];
+const r = lista?.slice(1) ?? [];
+const L = r.filter((x) => x <= (p as number));
+const R = r.filter((x) => !(x <= (p as number)));
+const qs = (xs: number[]): number[] => (xs.length === 0 ? [] : [...qs(xs.slice(1).filter((x: number) => x <= xs[0])), xs[0], ...qs(xs.slice(1).filter((x: number) => !(x <= xs[0])))]);
+const etiqueta = (base: string, xs?: number[]) => (lista ? `${base} = [${(xs ?? []).join(', ')}]` : base);
+const partes: string[] = [];
+const etapa = (y: number, l1: string, l2: string) => { partes.push(texto(118, y - 4, l1, { anchor: 'end', size: 11.5, sans: true, cursiva: true, clase: 'fg-suave' }), texto(118, y + 11, l2, { anchor: 'end', size: 11.5, sans: true, cursiva: true, clase: 'fg-suave' })); };
+// fila 1
+etapa(40, 'entrada', 'p :: r');
+partes.push(caja(130, 24, 46, 32, 'pivote'), texto(153, 45, lista ? String(p) : 'p', { anchor: 'middle', peso: 'bold' }));
+partes.push(caja(186, 24, 560, 32, 'neutro'), texto(466, 45, lista ? `cola r = [${r.join(', ')}] (sin ordenar)` : 'cola r (sin ordenar)', { anchor: 'middle' }));
+// fila 2
+etapa(126, 'partición de r', 'por «≤ p»');
+partes.push(caja(130, 110, 290, 32, 'ok'), texto(275, 131, etiqueta('L = filtrar(q≤p)(r)', L), { anchor: 'middle' }));
+partes.push(caja(456, 110, 290, 32, 'mal'), texto(601, 131, etiqueta('R = filtrar(q>p)(r)', R), { anchor: 'middle' }));
+partes.push(flecha(466, 56, 466, 80, { sinPunta: true }), flecha(466, 80, 275, 80, { sinPunta: true }), flecha(275, 80, 275, 110), flecha(466, 80, 601, 80, { sinPunta: true }), flecha(601, 80, 601, 110));
+// fila 3
+etapa(212, 'recursión y', 'concatenación');
+partes.push(caja(130, 196, 262, 32, 'ok'), texto(261, 217, lista ? `qsort(L) = [${qs(L).join(', ')}]` : 'qsort(L)  (ordenada, todos ≤ p)', { anchor: 'middle' }));
+partes.push(caja(404, 196, 46, 32, 'pivote'), texto(427, 217, lista ? String(p) : 'p', { anchor: 'middle', peso: 'bold' }));
+partes.push(caja(462, 196, 284, 32, 'mal'), texto(604, 217, lista ? `qsort(R) = [${qs(R).join(', ')}]` : 'qsort(R)  (ordenada, todos > p)', { anchor: 'middle' }));
+partes.push(flecha(275, 142, 275, 196), flecha(601, 142, 601, 196));
+partes.push(`<rect class="fg-caja fg-ext" x="122" y="188" width="632" height="48" rx="8"/>`);
+partes.push(texto(438, 258, lista ? `la salida qsort(p :: r) = [${qs(lista!).join(', ')}] está ordenada` : 'la salida qsort(p :: r) está ordenada', { anchor: 'middle', size: 12, sans: true, clase: 'fg-suave' }));
+const svg = raiz(W, 272, partes.join(''), { titulo: titulo ?? 'Partición, recursión y recombinación', minWidth: 560 });
+---
+
+<Figura id={id} titulo={titulo ?? 'Partición, recursión y recombinación alrededor del pivote p: la cola r se separa en L (≤ p) y R (> p), cada parte se ordena recursivamente y el pivote queda en medio.'} resultado={resultado} enlace={enlace} fuente={fuente}>
+  <Fragment set:html={svg} />
+</Figura>

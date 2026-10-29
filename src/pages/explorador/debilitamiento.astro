@@ -1,12 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
-import exported from '../../data/explorador/generated/proofs.json';
-import thesis from '../../data/explorador/generated/thesis-proofs.json';
-import type { ProofDocument } from '../../lib/explorador/types';
-import '../../styles/explorador.css';
-const document = { ...exported, proofs: exported.proofs.filter(p => p.id === 'weakening') } as ProofDocument;
+import PaginaExplorador from '../../components/explorador/PaginaExplorador.astro';
 ---
-<Base titulo="Debilitamiento" descripcion="Exploración de los estados Lean del Lema 11.8.">
-  <ExploradorDePruebas document={document} initialProofId="weakening" thesisProof={thesis.proofs.weakening} thesisCommit={thesis.commit} client:load />
+<Base titulo="Lema 11.9: debilitamiento" descripcion="Exploración de los estados Lean del Lema 11.9 junto a la demostración de la tesis y sus figuras.">
+  <PaginaExplorador id="weakening" />
 </Base>

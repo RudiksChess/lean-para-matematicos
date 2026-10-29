@@ -1,0 +1,36 @@
+---
+/**
+ * Paso inductivo del Lema 11.17 (descarga) para A = p :: r: las dos valuaciones
+ * u = v[p := V] y w = v[p := F] coinciden con v fuera de p (Lema 11.16), de
+ * modo que Γ_u(p :: r) = {p} ∪ Δ y Γ_w(p :: r) = {¬p} ∪ Δ con Δ := Γᵥ(r); el
+ * Lema 11.11 elimina el literal de p y deja Δ ⊢ φ.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha, cajaTexto } from '../../lib/figuras/svg';
+
+interface Props { titulo?: string; enlace?: string; id?: string }
+const { titulo, enlace, id } = Astro.props;
+const W = 760;
+const partes: string[] = [];
+const top = cajaTexto({ x: 10, y: 10, w: W - 20, titulo: 'Premisa universal H : ∀v, Γᵥ(p :: r) ⊢ φ,  con  Nodup(p :: r)  ⇒  p ∉ r  y  Nodup(r)', lineas: ['Sea v arbitraria. Dos valuaciones que solo cambian el valor de p:'], estilo: 'neutro', centrar: true });
+partes.push(top.svg);
+let y = 10 + top.h + 16;
+const u = cajaTexto({ x: 10, y, w: 360, titulo: 'u(x) := Verdadero si x = p, v(x) si x ≠ p', lineas: ['literal_u(p) = p', 'x ∈ r ⇒ x ≠ p (p ∉ r) ⇒ u(x) ⟺ v(x)', 'Lema 11.16: Γ_u(r) = Γᵥ(r) =: Δ', 'H en u:  Γ_u(p :: r) = {p} ∪ Δ ⊢ φ'], estilo: 'ok' });
+const w = cajaTexto({ x: 390, y, w: 360, titulo: 'w(x) := Falso si x = p, v(x) si x ≠ p', lineas: ['literal_w(p) = ¬p', 'x ∈ r ⇒ x ≠ p (p ∉ r) ⇒ w(x) ⟺ v(x)', 'Lema 11.16: Γ_w(r) = Γᵥ(r) = Δ', 'H en w:  Γ_w(p :: r) = {¬p} ∪ Δ ⊢ φ'], estilo: 'mal' });
+partes.push(flecha(W / 2, y - 16, 190, y), flecha(W / 2, y - 16, 570, y));
+partes.push(u.svg, w.svg);
+y += Math.max(u.h, w.h) + 18;
+const by = cajaTexto({ x: 150, y, w: W - 300, titulo: 'Lema 11.11 (análisis por casos) con contexto Δ, fórmula p, conclusión φ', lineas: ['Δ, p ⊢ φ        Δ, ¬p ⊢ φ', '——————————————————', 'Δ ⊢ φ,  es decir,  Γᵥ(r) ⊢ φ'], estilo: 'res', centrar: true });
+partes.push(flecha(190, y - 18, 300, y), flecha(570, y - 18, 460, y));
+partes.push(by.svg);
+y += by.h + 18;
+const fin = cajaTexto({ x: 150, y, w: W - 300, lineas: ['Como v era arbitraria: ∀v, Γᵥ(r) ⊢ φ.', 'Hipótesis inductiva D(r) con Nodup(r):  ∅ ⊢ φ'], estilo: 'acento', centrar: true });
+partes.push(flecha(W / 2, y - 18, W / 2, y));
+partes.push(fin.svg);
+y += fin.h + 10;
+const svg = raiz(W, y, partes.join(''), { titulo: titulo ?? 'Paso inductivo de la descarga', minWidth: 560 });
+---
+
+<Figura id={id} titulo={titulo ?? 'Paso inductivo del Lema 11.17 para A = p :: r: las valuaciones u y w perturban v solo en p; el Lema 11.16 conserva el contexto de la cola, y el Lema 11.11 elimina el literal de p de las dos derivaciones que da la premisa universal.'} resultado="Lema 11.17" enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

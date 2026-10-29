@@ -1,17 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ExploradorDePruebas from '../../components/explorador/ExploradorDePruebas';
+import PaginaExplorador from '../../components/explorador/PaginaExplorador.astro';
 import { EXTENDED_PROOFS } from '../../data/explorador/restantes';
-import exported from '../../data/explorador/generated/proofs.json';
-import thesis from '../../data/explorador/generated/thesis-proofs.json';
-import type { ProofDocument } from '../../lib/explorador/types';
-import '../../styles/explorador.css';
+import { pruebaVisible } from '../../data/explorador/visibilidad';
 export function getStaticPaths() {
-  return EXTENDED_PROOFS.map(proof => ({ params: { id: proof.route }, props: { proof } }));
+  return EXTENDED_PROOFS.filter(pruebaVisible).map(proof => ({ params: { id: proof.route }, props: { proof } }));
 }
 const { proof } = Astro.props;
-const document = { ...exported, proofs: exported.proofs.filter(p => p.id === proof.id) } as ProofDocument;
 ---
+
 <Base titulo={proof.title} descripcion={proof.method}>
-  <ExploradorDePruebas document={document} initialProofId={proof.id} thesisProof={thesis.proofs[proof.id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
+  <PaginaExplorador id={proof.id} />
 </Base>

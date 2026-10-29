@@ -1,0 +1,47 @@
+---
+/**
+ * Construcción paso a paso de Γᵥ(A) por la recursión de la Definición 11.13:
+ * Γᵥ([]) = ∅ y Γᵥ(p :: r) = {literalᵥ(p)} ∪ Γᵥ(r), para una valuación concreta.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha, ancho } from '../../lib/figuras/svg';
+import { literal, type Valuacion } from '../../lib/figuras/formulas';
+
+interface Props {
+  atomos: string[];
+  valuacion: Valuacion;
+  titulo?: string;
+  resultado?: string;
+  enlace?: string;
+  id?: string;
+}
+const { atomos: A, valuacion: v, titulo, resultado = 'Definición 11.13', enlace, id } = Astro.props;
+const filaH = 54, W = 640;
+const partes: string[] = [];
+partes.push(texto(10, 18, `v: ${A.map((a) => `${a} ↦ ${v[a] ? 'V' : 'F'}`).join(', ')}`, { sans: true, size: 12, clase: 'fg-suave' }));
+partes.push(texto(10, 36, `A = [${A.join(', ')}]`, { peso: 'bold' }));
+// De la lista vacía hacia la lista completa, como la recursión.
+let ctx: string[] = [];
+let y = 52;
+const pasos = [...A].reverse();
+partes.push(caja(10, y, 200, 34, 'def'), texto(110, y + 21, 'Γᵥ([]) = ∅', { anchor: 'middle' }));
+y += filaH;
+pasos.forEach((p, i) => {
+  const lit = literal(v, p);
+  ctx = [lit, ...ctx];
+  const cola = pasos.slice(0, i).reverse();
+  const wLit = ancho(`literalᵥ(${p}) = ${lit}`, 13) + 20;
+  partes.push(caja(10, y, wLit, 34, v[p] ? 'ok' : 'mal'), texto(10 + wLit / 2, y + 21, `literalᵥ(${p}) = ${lit}`, { anchor: 'middle' }));
+  partes.push(texto(10 + wLit + 12, y + 21, `(${v[p] ? `v(${p}) = V` : `v(${p}) = F`})`, { size: 12, sans: true, clase: 'fg-suave' }));
+  const res = `Γᵥ([${[p, ...cola].join(', ')}]) = {${lit}} ∪ Γᵥ([${cola.join(', ')}]) = {${ctx.join(', ')}}`;
+  const wRes = ancho(res, 13) + 20;
+  partes.push(flecha(110, y - filaH + 34, 110, y + filaH - 4, { sinPunta: false }));
+  partes.push(caja(W - wRes - 10, y + 44, wRes, 34, 'def'), texto(W - 10 - wRes / 2, y + 65, res, { anchor: 'middle' }));
+  y += filaH + 44;
+});
+const svg = raiz(W, y + 10, partes.join(''), { titulo: titulo ?? 'Contexto de literales', minWidth: 480 });
+---
+
+<Figura id={id} titulo={titulo ?? `Construcción de Γᵥ(A) para A = [${A.join(', ')}] y la valuación indicada: cada átomo aporta su literal (p si v(p) = V, ¬p si v(p) = F) y el contexto crece por inserción, siguiendo la recursión de la Definición 11.13.`} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

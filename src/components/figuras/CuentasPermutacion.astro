@@ -1,0 +1,41 @@
+---
+/**
+ * El argumento de permutación como conservación de cuentas (Definición 12.3,
+ * Lema 12.7, Teorema 12.8): cuenta(a, ·) se conserva al partir una lista con
+ * filtrar(q) y filtrar(qᶜ) y al concatenar de nuevo.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { lista: number[]; pivote: number; titulo?: string; resultado?: string; enlace?: string; id?: string; modo?: 'filtro' | 'quicksort' }
+const { lista, pivote, titulo, resultado = 'Lema 12.7', enlace, id, modo = 'filtro' } = Astro.props;
+const q = (x: number) => x <= pivote;
+const L = lista.filter(q), R = lista.filter((x) => !q(x));
+const qs = (xs: number[]): number[] => (xs.length === 0 ? [] : [...qs(xs.slice(1).filter((x: number) => x <= xs[0])), xs[0], ...qs(xs.slice(1).filter((x: number) => !(x <= xs[0])))]);
+const valores = [...new Set(lista)].sort((a, b) => a - b);
+const cuenta = (a: number, xs: number[]) => xs.filter((x) => x === a).length;
+const W = 760;
+const partes: string[] = [];
+const listas: [string, number[], 'neutro' | 'ok' | 'mal' | 'def'][] = modo === 'filtro'
+  ? [['ℓ', lista, 'neutro'], [`filtrar(q)(ℓ), q(x) := x ≤ ${pivote}`, L, 'ok'], ['filtrar(qᶜ)(ℓ)', R, 'mal'], ['filtrar(q)(ℓ) ++ filtrar(qᶜ)(ℓ)', [...L, ...R], 'def']]
+  : [['ℓ', lista, 'neutro'], [`L ++ R  (Lema 12.7)`, [...L, ...R], 'def'], [`qsort(L) ++ (${pivote} :: qsort(R))`, [...qs(L), pivote, ...qs(R)], 'ok']];
+const colX = 300, colW = 44;
+partes.push(texto(colX + (valores.length * colW) / 2, 18, 'cuenta(a, ·)', { anchor: 'middle', size: 12, sans: true, clase: 'fg-suave' }));
+valores.forEach((a, i) => partes.push(texto(colX + i * colW + colW / 2, 36, `a = ${a}`, { anchor: 'middle', size: 12, sans: true })));
+let y = 48;
+listas.forEach(([nombre, xs, estilo], idx) => {
+  partes.push(texto(10, y + 12, nombre, { size: 12, sans: true, clase: 'fg-suave' }));
+  const celda = 26;
+  xs.forEach((x, i) => { partes.push(caja(10 + i * (celda + 3), y + 18, celda, 24, q(x) ? 'ok' : 'mal', { rx: 3 }), texto(10 + i * (celda + 3) + celda / 2, y + 34, String(x), { anchor: 'middle', size: 12 })); });
+  if (xs.length === 0) partes.push(texto(10, y + 34, '[]', { size: 12 }));
+  valores.forEach((a, i) => { partes.push(`<rect class="fg-celda" x="${colX + i * colW}" y="${y + 18}" width="${colW}" height="24"/>`, texto(colX + i * colW + colW / 2, y + 34, String(cuenta(a, xs)), { anchor: 'middle', peso: idx === 0 || idx === listas.length - 1 ? 'bold' : 'normal' })); });
+  if (idx > 0) partes.push(flecha(270, y - 14, 270, y + 16));
+  y += 60;
+});
+partes.push(texto(10, y + 4, modo === 'filtro' ? 'Las cuentas de ℓ y de la concatenación coinciden en cada a: filtrar(q)(ℓ) ++ filtrar(qᶜ)(ℓ) ∼ ℓ.' : 'Las cuentas de la entrada y de la salida coinciden en cada a: qsort(ℓ) ∼ ℓ.', { size: 12.5 }));
+const svg = raiz(W, y + 18, partes.join(''), { titulo: titulo ?? 'Cuentas conservadas', minWidth: 520 });
+---
+
+<Figura id={id} titulo={titulo ?? `Las multiplicidades cuenta(a, ·) de ℓ = [${lista.join(', ')}] se reparten entre los dos filtros complementarios y se recuperan al concatenar: es la permutación ∼ de la Definición 12.3 vista como igualdad de cuentas.`} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

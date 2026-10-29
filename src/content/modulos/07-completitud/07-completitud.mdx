@@ -1,6 +1,6 @@
 ---
 titulo: 'Descarga y completitud'
-descripcion: 'La descarga de los átomos uno a uno, el teorema de completitud, la adecuación como bicondicional y los dos habitantes de ND ∅ (P → P).'
+descripcion: 'La congruencia de literales y contextos, las listas sin repeticiones, la descarga de los átomos uno a uno (Lema 11.17), el teorema de completitud (11.18), la adecuación (A.6) y los dos habitantes de ND ∅ (P → P).'
 nivel: 7
 orden: 7
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -13,42 +13,81 @@ import Ejemplo from '../../../components/matematica/Ejemplo.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
-import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # Descarga y completitud
 
-El <Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" /> entrega,
-para cada valuación $v$, una derivación de $\varphi$ desde el contexto de literales
-$\Gamma_v(\mathit{listaAtomos})$. Falta plegar todas esas derivaciones en una sola desde $\emptyset$:
-eliminar los átomos uno a uno.
+El <Ref a="lem-kalmar" texto="Lema 11.15" pagina="/modulos/07-completitud/06-kalmar" /> entrega,
+para cada valuación $v$, una derivación de $\varphi$ desde el contexto de literales $\Gamma_v(A)$.
+Falta plegar todas esas derivaciones en una sola desde $\varnothing$: eliminar los átomos uno a
+uno. Esta es la etapa de eliminación sucesiva de literales del argumento de Kalmár (Mendelson,
+proposición 1.14; Huth y Ryan, teorema 1.37). Mendelson elimina $B'_k,\ldots,B'_1$ mediante el
+teorema de deducción y el lema 1.11(g); aquí se elimina la cabeza de una lista sin repeticiones
+mediante el <Ref a="lem-bycases" texto="Lema 11.11" pagina="/modulos/07-completitud/04-estructurales" />.
 
 ## El contexto de literales depende solo de los valores de verdad
 
-Para descargar un átomo se perturba la valuación en ese átomo; hay que saber que esto no altera el
-contexto construido a partir de los *demás* átomos.
+Para descargar un átomo se modifica la valuación en ese átomo; hay que verificar que esto no
+altera el contexto construido a partir de los *demás* átomos.
 
-<Lema num="11.19" titulo="Congruencia de literales y contextos" id="lem-congr">
-Si dos valuaciones $w_1, w_2$ coinciden en un átomo $x$ (es decir,
-$w_1(x) \leftrightarrow w_2(x)$), entonces $\mathrm{literal}_{w_1}(x) = \mathrm{literal}_{w_2}(x)$. En
-consecuencia, si $w_1, w_2$ coinciden en todos los átomos de una lista $\mathit{listaAtomos}$, entonces
-$\Gamma_{w_1}(\mathit{listaAtomos}) = \Gamma_{w_2}(\mathit{listaAtomos})$.
+<Lema num="11.16" titulo="Congruencia de literales y contextos" id="lem-congr">
+Si dos valuaciones $v, w$ coinciden en un átomo $x$ (es decir,
+$v(x) \Longleftrightarrow w(x)$), entonces $\mathrm{literal}_{v}(x) = \mathrm{literal}_{w}(x)$. En
+consecuencia, si $v, w$ coinciden en todos los átomos de una lista $A$, entonces
+$\Gamma_{v}(A) = \Gamma_{w}(A)$.
 </Lema>
 
 <Demostracion>
-**A probar:** (a) la igualdad de literales bajo la coincidencia en $x$; (b) la igualdad de
-contextos bajo la coincidencia en todos los átomos de $\mathit{listaAtomos}$.
+**A probar:** $\mathrm{literal}_v(x)=\mathrm{literal}_w(x)$ y $\Gamma_v(A)=\Gamma_w(A)$.
 
-*(a)* Por definición, $\mathrm{literal}_w(x) = x$ si $w(x) = \mathsf{V}$ y
-$\mathrm{literal}_w(x) = \neg x$ si $w(x) = \mathsf{F}$. Como $w_1(x) \leftrightarrow w_2(x)$, ambas
-valuaciones caen en el mismo caso, luego $\mathrm{literal}_{w_1}(x) = \mathrm{literal}_{w_2}(x)$.
+Por casos sobre $v(x)$ para los literales y por inducción sobre $A$ para los contextos.
 
-*(b)* Por inducción sobre $\mathit{listaAtomos}$. Si $\mathit{listaAtomos} = [\,]$, ambos contextos son
-$\emptyset$. Si $\mathit{listaAtomos} = a :: \mathit{cola}$: por (a) aplicada a $a$,
-$\mathrm{literal}_{w_1}(a) = \mathrm{literal}_{w_2}(a)$, y por la hipótesis de inducción sobre
-$\mathit{cola}$, $\Gamma_{w_1}(\mathit{cola}) = \Gamma_{w_2}(\mathit{cola})$. Insertando el
-literal común se concluye
-$\Gamma_{w_1}(a :: \mathit{cola}) = \Gamma_{w_2}(a :: \mathit{cola})$.
+**Parte 1.** A probar: $\mathrm{literal}_v(x)=\mathrm{literal}_w(x)$. Por casos sobre $v(x)$
+(<Regla n="13" />, <Regla n="6" />). Sea $h:v(x)\Longleftrightarrow w(x)$ la premisa.
+
+- **Caso $v(x)$.** La dirección $(\Rightarrow)$ de $h$ <Regla n="8" />, aplicada <Regla n="2" />
+  a $v(x)$, da $w(x)$. Por la Definición 11.13, $\mathrm{literal}_v(x)=x=\mathrm{literal}_w(x)$.
+- **Caso $\neg v(x)$.** Por reducción al absurdo <Regla n="9" />, se supone $w(x)$; la dirección
+  $(\Leftarrow)$ de $h$ da $v(x)$: $v(x),\ \neg v(x)$ $(\Rightarrow\mkern-3mu\Leftarrow)$. La
+  eliminación de negación <Regla n="10" /> da $\mathrm{Falso}$; se descarga $w(x)$ y queda
+  $\neg w(x)$. Por la Definición 11.13, $\mathrm{literal}_v(x)=\neg x=\mathrm{literal}_w(x)$.
+
+Los dos casos agotan la disyunción. $\therefore\ \mathrm{literal}_v(x)=\mathrm{literal}_w(x)$.
+
+**Parte 2.** A probar: $\Gamma_v(A)=\Gamma_w(A)$. Por inducción sobre $A$, con la premisa
+$H:\forall x\in A,\ v(x)\Longleftrightarrow w(x)$ conservada en el predicado
+$$
+P(s):=(\forall x\in s,\ v(x)\Longleftrightarrow w(x))\Rightarrow\Gamma_v(s)=\Gamma_w(s).
+$$
+
+1. **Caso $A=[\,]$.** Se supone la premisa <Regla n="1" />, que no se usa. Por la Definición
+   11.13, $\Gamma_v([\,])=\varnothing=\Gamma_w([\,])$.
+2. **Caso $A=a::r$.** Se supone $H$ <Regla n="1" />. Como $a\in a::r$, $H$ instanciada en $a$
+   <Regla n="16" /> da $v(a)\Longleftrightarrow w(a)$; la Parte 1 da
+   $\mathrm{literal}_v(a)=\mathrm{literal}_w(a)$. Para $x\in r$ se tiene $x\in a::r$, y $H$ da
+   $v(x)\Longleftrightarrow w(x)$; se cuantifica <Regla n="15" /> y la hipótesis inductiva $P(r)$
+   da $\Gamma_v(r)=\Gamma_w(r)$. La Definición 11.13 y dos sustituciones <Regla n="17" /> dan
+   $$
+   \Gamma_v(a::r)=\{\mathrm{literal}_v(a)\}\cup\Gamma_v(r)=\{\mathrm{literal}_w(a)\}\cup\Gamma_v(r)=\{\mathrm{literal}_w(a)\}\cup\Gamma_w(r)=\Gamma_w(a::r).
+   $$
+   Se descarga $H$.
+
+La inducción da $P(A)$; aplicada <Regla n="2" /> a la premisa $H$ queda la meta.
+$\therefore\ \Gamma_v(A)=\Gamma_w(A)$.
+$$
+\therefore\quad \mathrm{literal}_v(x)=\mathrm{literal}_w(x),\qquad \Gamma_v(A)=\Gamma_w(A).
+$$
 </Demostracion>
+
+<FigurasDelResultado id="lit_congr" />
+
+<FigurasDelResultado id="litCtx_congr" />
+
+<EnlaceExplorador id="lit_congr" texto="Explorador: Lema 11.16, congruencia de literales (Parte 1)" />
+
+<EnlaceExplorador id="litCtx_congr" texto="Explorador: Lema 11.16, congruencia de contextos (Parte 2)" />
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
@@ -89,92 +128,79 @@ theorem congruencia_contextoLiterales {w1 w2 : Valuacion} :
 
 ## Descarga de los átomos
 
-<Lema num="11.20" titulo="Descarga" id="lem-descarga">
-Sea $\mathit{listaAtomos}$ una lista de átomos sin repeticiones. Si
-$\Gamma_v(\mathit{listaAtomos}) \Provnd \varphi$ se cumple para *toda* valuación $v$, entonces
-$\emptyset \Provnd \varphi$.
+<Nota titulo="Listas sin repeticiones" id="nota-nodup">
+$\mathrm{Nodup}(s)$ significa que ningún elemento aparece más de una vez en $s$:
+$$
+\mathrm{Nodup}([\,])\Longleftrightarrow\mathrm{Verdadero},\qquad
+\mathrm{Nodup}(p::r)\Longleftrightarrow\bigl(p\notin r\wedge\mathrm{Nodup}(r)\bigr).
+$$
+Así, $\mathrm{Nodup}([p])$ se cumple y $\mathrm{Nodup}([p,p])$ no. En Lean se escribe `s.Nodup`;
+el lema `List.nodup_cons` expresa la segunda equivalencia, por lo que una hipótesis
+`hnd : (p :: r).Nodup` proporciona tanto $p\notin r$ como $\mathrm{Nodup}(r)$.
+</Nota>
+
+<Lema num="11.17" titulo="Descarga" id="lem-descarga">
+Sea $A$ una lista de átomos sin repeticiones. Si $\Gamma_v(A) \Provnd \varphi$ se cumple para
+*toda* valuación $v$, entonces $\varnothing \Provnd \varphi$.
 </Lema>
 
 <Demostracion>
-Inducción estructural sobre $\mathit{listaAtomos}$ con el motivo
+**A probar:** $\varnothing\Provnd\varphi$.
+
+Por inducción sobre $A$, con las premisas $\mathrm{Nodup}(A)$ y la universal conservadas en el
+predicado
 $$
-D(\mathit{listaAtomos})\;:\Longleftrightarrow\;
-\mathrm{Nodup}(\mathit{listaAtomos})\Rightarrow
-\bigl(\forall v,\ \Gamma_v(\mathit{listaAtomos})\Provnd\varphi\bigr)
-\Rightarrow \emptyset\Provnd\varphi. \tag{$D$}
+D(s):=\mathrm{Nodup}(s)\Rightarrow\bigl(\forall v,\ \Gamma_v(s)\Provnd\varphi\bigr)\Rightarrow\varnothing\Provnd\varphi.
 $$
 
-**Caso $[\,]$.** Por definición, $\Gamma_v([\,])=\emptyset$; cualquier instancia de la premisa
-universal concluye $\emptyset\Provnd\varphi$.
+1. **Caso $A=[\,]$.** Se suponen <Regla n="1" /> $\mathrm{Nodup}([\,])$, que no se usa, y la
+   premisa universal $H:\forall v,\ \Gamma_v([\,])\Provnd\varphi$. $H$, instanciada <Regla n="16" />
+   en la valuación constante $v(x):=\mathrm{Verdadero}$, da $\Gamma_v([\,])\Provnd\varphi$; por la
+   Definición 11.13, $\Gamma_v([\,])=\varnothing$, y por sustitución <Regla n="17" /> queda
+   $\varnothing\Provnd\varphi$. Se descargan $H$ y $\mathrm{Nodup}([\,])$.
+2. **Caso $A=p::r$.** Se suponen $\mathrm{Nodup}(p::r)$ y $H:\forall v,\ \Gamma_v(p::r)\Provnd\varphi$.
+   La ecuación de $\mathrm{Nodup}$ <Regla n="8" /> da $p\notin r\wedge\mathrm{Nodup}(r)$, y
+   <Regla n="4" /> separa ambas. La hipótesis inductiva es
+   $D(r):\mathrm{Nodup}(r)\Rightarrow(\forall v,\ \Gamma_v(r)\Provnd\varphi)\Rightarrow\varnothing\Provnd\varphi$.
 
-**Caso $p::r$.** Sean
-$$
-\mathrm{Nodup}(p::r),
-\qquad
-H:\forall w,\ \Gamma_w(p::r)\Provnd\varphi.
-$$
-La primera hipótesis implica $p\notin r$ y $\mathrm{Nodup}(r)$. Para aplicar la hipótesis
-inductiva a $r$ basta probar
-$$
-\forall v,\ \Gamma_v(r)\Provnd\varphi. \tag{$\ast$}
-$$
-Fijada $v$, sean $v_{\mathsf V}:=v[p:=\mathsf V]$ y
-$v_{\mathsf F}:=v[p:=\mathsf F]$. Como $p\notin r$, ambas valuaciones coinciden con $v$ en todos
-los átomos de $r$. El <Ref a="lem-congr" texto="Lema 11.19" /> da las dos igualdades que
-permiten conservar el contexto restante:
-$$
-\Gamma_{v_{\mathsf V}}(r)=\Gamma_v(r)
-\quad\text{y}\quad
-\Gamma_{v_{\mathsf F}}(r)=\Gamma_v(r). \tag{$\dagger$}
-$$
-Además, $\mathrm{literal}_{v_{\mathsf V}}(p)=p$ y
-$\mathrm{literal}_{v_{\mathsf F}}(p)=\neg p$. De $H(v_{\mathsf V})$, $H(v_{\mathsf F})$, la
-ecuación
-$\Gamma_w(p::r)=\{\mathrm{literal}_w(p)\}\cup\Gamma_w(r)$ y $(\dagger)$ se obtienen
-$$
-d_1:\{p\}\cup\Gamma_v(r)\Provnd\varphi,
-\qquad
-d_2:\{\neg p\}\cup\Gamma_v(r)\Provnd\varphi.
-$$
+   Sea $v$ una valuación arbitraria y se definen dos valuaciones:
+   $$
+   u(x):=\begin{cases}\mathrm{Verdadero},&x=p,\\v(x),&x\ne p,\end{cases}
+   \qquad
+   w(x):=\begin{cases}\mathrm{Falso},&x=p,\\v(x),&x\ne p.\end{cases}
+   $$
+   En la cabeza, $\mathrm{literal}_u(p)=p$ y $\mathrm{literal}_w(p)=\neg p$. Sea $x$ arbitrario; se
+   supone $x\in r$. Por reducción al absurdo <Regla n="9" /> se prueba $x\ne p$: si $x=p$, la
+   sustitución <Regla n="17" /> da $p\in r$, que contradice $p\notin r$
+   $(\Rightarrow\mkern-3mu\Leftarrow)$. Con $x\ne p$, $u(x)=v(x)$ y $w(x)=v(x)$; se cuantifica
+   <Regla n="15" /> y el <Ref a="lem-congr" texto="Lema 11.16" />, aplicado con la lista $r$, da
+   $$
+   \Gamma_u(r)=\Gamma_v(r)=\Gamma_w(r).
+   $$
+   Con $\Delta:=\Gamma_v(r)$, la Definición 11.13 y las sustituciones anteriores dan
+   $\Gamma_u(p::r)=\{p\}\cup\Delta$ y $\Gamma_w(p::r)=\{\neg p\}\cup\Delta$. La premisa universal
+   $H$, instanciada <Regla n="16" /> en $u$ y en $w$, da $\Delta,p\Provnd\varphi$ y
+   $\Delta,\neg p\Provnd\varphi$: las dos premisas del
+   <Ref a="lem-bycases" texto="Lema 11.11" pagina="/modulos/07-completitud/04-estructurales" />,
+   que con contexto $\Delta$, fórmula $p$ y conclusión $\varphi$ da
+   $$
+   \frac{\Delta,p\Provnd\varphi\qquad\Delta,\neg p\Provnd\varphi}{\Delta\Provnd\varphi}\;\text{(Lema 11.11)},
+   $$
+   es decir, $\Gamma_v(r)\Provnd\varphi$. Como $v$ era arbitraria, se cuantifica <Regla n="15" />:
+   $\forall v,\ \Gamma_v(r)\Provnd\varphi$. La hipótesis inductiva $D(r)$, por <Regla n="2" /> dos
+   veces, con $\mathrm{Nodup}(r)$ y con esta premisa universal, da $\varnothing\Provnd\varphi$. Se
+   descargan $H$ y $\mathrm{Nodup}(p::r)$.
 
-El análisis por casos derivado
-(<Ref a="lem-bycases" texto="Lema 11.10" pagina="/modulos/07-completitud/04-estructurales" />)
-sobre $d_1$ y $d_2$ (contexto $\Gamma_v(r)$, fórmula $p$) produce la instancia requerida de
-$(\ast)$:
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi',
-    regla: 'Lema 11.10',
-    hijos: [
-      { concl: '\\{p\\} \\cup \\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi' },
-      { concl: '\\{\\neg p\\} \\cup \\Gamma_v(r) \\vdash_{\\mathrm{ND}} \\varphi' },
-    ],
-  }}
-/>
-La última regla interna de `analisis_por_casos` también es explícita: para la meta
-$\Gamma_v(r)\Provnd\varphi$, RAA abre $[\neg\varphi]^{(a)}$ y trabaja en
+La inducción da $D(A)$; aplicada <Regla n="2" /> a las premisas $\mathrm{Nodup}(A)$ y
+$\forall v,\ \Gamma_v(A)\Provnd\varphi$ queda la meta.
 $$
-\Gamma_{\mathrm R}:=\Gamma_v(r)\cup\{\neg\varphi\}.
+\therefore\quad \varnothing\Provnd\varphi.
 $$
-Dentro de este contexto, las dos ramas construidas a partir de $d_1$ y $d_2$ dan
-$$
-\Gamma_{\mathrm R}\Provnd\neg p,
-\qquad
-\Gamma_{\mathrm R}\Provnd\neg\neg p,
-\qquad
-\Gamma_{\mathrm R}\Provnd\bot
-$$
-por $\neg\mathrm E$. Por tanto,
-$$
-\frac{\Gamma_{\mathrm R}\Provnd\bot}
-     {\Gamma_v(r)\Provnd\varphi}
-\;\mathrm{RAA}(a).
-$$
-Esta última regla descarga solo $[\neg\varphi]^{(a)}$; ninguna fórmula de $\Gamma_v(r)$ se
-elimina. Así se obtiene $(\ast)$, y la hipótesis inductiva aplicada a $r$ concluye
-$\emptyset\Provnd\varphi$.
 </Demostracion>
+
+<FigurasDelResultado id="discharge" />
+
+<EnlaceExplorador id="discharge" />
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
@@ -238,39 +264,58 @@ theorem descarga {φ : Formula} :
       exact hipInd hColaSinRepeticiones hUniversal
 ```
 
-`Function.update v p True` es $v[p{:=}\mathsf{V}]$; `hContextoVerdadero`/`hContextoFalso` son las aplicaciones del
-<Ref a="lem-congr" texto="Lema 11.19" /> (la condición lateral $x \neq p$ proviene de
-$p \notin \mathit{cola}$, es decir `hpr`); el `analisis_por_casos d1 d2` final es el análisis por casos y
-su `ND.classical` interno descarga $\neg\varphi$.
+`Function.update v p True` y `Function.update v p False` son las valuaciones $u$ y $w$ de la
+demostración; `hContextoVerdadero`/`hContextoFalso` son las aplicaciones del
+<Ref a="lem-congr" texto="Lema 11.16" /> (la condición lateral $x \neq p$ proviene de
+$p \notin r$, es decir `hpr`); el `analisis_por_casos d1 d2` final es el análisis por casos del
+Lema 11.11, y su `ND.classical` interno descarga $\neg\varphi$.
 
 ## El teorema de completitud
 
-<Teorema num="11.21" titulo="Completitud de ND" id="teo-completitud-nd">
+<Nota titulo="Eliminación de repeticiones" id="nota-dedup">
+La operación $\mathrm{dedup}$ elimina las apariciones anteriores de un elemento si este también
+pertenece a la cola:
+$$
+\mathrm{dedup}([\,]):=[\,],\qquad
+\mathrm{dedup}(p::r)=\begin{cases}\mathrm{dedup}(r),&p\in r,\\p::\mathrm{dedup}(r),&p\notin r.\end{cases}
+$$
+Por ejemplo, si $p\ne q$, $\mathrm{dedup}([p,q,p])=[q,p]$. Las propiedades utilizadas son
+$\mathrm{Nodup}(\mathrm{dedup}(s))$ y $p\in\mathrm{dedup}(s)\Longleftrightarrow p\in s$,
+formalizadas en `List.nodup_dedup` y `List.mem_dedup` de Mathlib.
+</Nota>
+
+<Teorema num="11.18" titulo="Completitud de ND" id="teo-completitud-nd">
 Toda tautología es derivable a partir del contexto vacío:
-$\;\mathrm{Taut}(\varphi) \Rightarrow \emptyset \Provnd \varphi$.
+$\;\mathrm{Taut}(\varphi) \Rightarrow \varnothing \Provnd \varphi$.
 </Teorema>
 
 <Demostracion>
-Se componen el <Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />
-y el <Ref a="lem-descarga" texto="Lema 11.20" />. Sea
-$A:=\mathrm{dedup}(\mathrm{atomos}(\varphi))$. Entonces
+**A probar:** $\operatorname{Taut}(\varphi)\Rightarrow\varnothing\Provnd\varphi$.
+
+Por introducción de implicación <Regla n="1" />, se supone $h:\operatorname{Taut}(\varphi)$; sea
+$A:=\mathrm{dedup}(\mathrm{atomos}(\varphi))$. Por la primera propiedad de $\mathrm{dedup}$,
+$\mathrm{Nodup}(A)$. Sea $a$ arbitrario; se supone $a\in\mathrm{atomos}(\varphi)$; la dirección
+$(\Leftarrow)$ de la segunda propiedad <Regla n="8" />, aplicada <Regla n="2" />, da $a\in A$. Se
+descarga el supuesto y se cuantifica <Regla n="15" />: $\mathrm{atomos}(\varphi)\subseteq A$.
+
+Sea $v$ una valuación arbitraria. Por la Definición 11.5, $h$ es
+$\forall w,\ \llbracket\varphi\rrbracket_w$; instanciada <Regla n="16" /> en $v$, da
+$\llbracket\varphi\rrbracket_v$. El
+<Ref a="lem-kalmar" texto="Lema 11.15" pagina="/modulos/07-completitud/06-kalmar" />, con
+parámetros $(v,A,\varphi)$ y la cobertura anterior, da la conjunción de sus dos implicaciones;
+<Regla n="4" /> da la primera, $\llbracket\varphi\rrbracket_v\Rightarrow\Gamma_v(A)\Provnd\varphi$,
+y <Regla n="2" /> con $\llbracket\varphi\rrbracket_v$ da $\Gamma_v(A)\Provnd\varphi$. Como $v$
+era arbitraria, se cuantifica <Regla n="15" />: $\forall v,\ \Gamma_v(A)\Provnd\varphi$. El
+<Ref a="lem-descarga" texto="Lema 11.17" />, con la lista $A$, la fórmula $\varphi$,
+$\mathrm{Nodup}(A)$ y esta premisa universal, da $\varnothing\Provnd\varphi$. Se descarga $h$.
 $$
-\mathrm{Nodup}(A),
-\qquad
-\mathrm{atomos}(\varphi)\subseteq A.
+\therefore\quad \operatorname{Taut}(\varphi)\Rightarrow\varnothing\Provnd\varphi.
 $$
-Estas propiedades son, respectivamente, `List.nodup_dedup` y `List.mem_dedup` de Mathlib. Para
-toda valuación $v$,
-$$
-\mathrm{Taut}(\varphi)
-\overset{\text{definición de tautología}}{\Longrightarrow}
-\llbracket\varphi\rrbracket_v
-\overset{\text{Lema 11.18}}{\Longrightarrow}
-\Gamma_v(A)\Provnd\varphi.
-$$
-El Lema 11.20 usa $\mathrm{Nodup}(A)$ para descargar uno a uno todos los átomos de $A$ y concluye
-$\emptyset\Provnd\varphi$.
 </Demostracion>
+
+<FigurasDelResultado id="completeness_ND" />
+
+<EnlaceExplorador id="completeness_ND" />
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
 
@@ -293,21 +338,12 @@ theorem completitud_ND (φ : Formula) (h : EsTautologia φ) : ND (∅ : Set Form
 
 ## Corrección y completitud juntas
 
-<Teorema num="11.22" titulo="Adecuación" id="teo-adecuacion">
-Para toda fórmula $\varphi$,
-$\;\mathrm{Taut}(\varphi) \leftrightarrow \emptyset \Provnd \varphi$.
-</Teorema>
+La adecuación reúne este teorema con el Corolario A.4 del Apéndice A; su enunciado, su
+demostración y su figura están en la página
+<Ref a="teo-adecuacion" texto="Corrección y consistencia (Teorema A.6)" pagina="/modulos/07-completitud/05-correccion" />.
+Su realización en Lean es la introducción del bicondicional con los dos teoremas:
 
-<Demostracion>
-Por introducción del bicondicional:
-$$
-\mathrm{Taut}(\varphi)
-\overset{\text{Teorema 11.21}}{\Longrightarrow}\emptyset\Provnd\varphi,
-\qquad
-\emptyset\Provnd\varphi
-\overset{\text{Corolario 11.13}}{\Longrightarrow}\mathrm{Taut}(\varphi).
-$$
-</Demostracion>
+<div id="teo-adecuacion-lean" />
 
 ```lean
 /-- Corrección y completitud: una fórmula es derivable desde el contexto vacío
@@ -324,9 +360,9 @@ theorem correccion_completitud (φ : Formula) : EsTautologia φ ↔ ND (∅ : Se
 **Vista interna (CIC).** Los tipos finales son
 $$
 \begin{aligned}
-\texttt{completitud\_ND}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\to\emptyset\Provnd\varphi),\\
-\texttt{tautologia\_de\_derivable}&:\prod_{\varphi:\mathrm{Formula}}(\emptyset\Provnd\varphi\to\mathrm{Taut}(\varphi)),\\
-\texttt{correccion_completitud}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\leftrightarrow\emptyset\Provnd\varphi).
+\texttt{completitud\_ND}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\to\varnothing\Provnd\varphi),\\
+\texttt{tautologia\_de\_derivable}&:\prod_{\varphi:\mathrm{Formula}}(\varnothing\Provnd\varphi\to\mathrm{Taut}(\varphi)),\\
+\texttt{correccion\_completitud}&:\prod_{\varphi:\mathrm{Formula}}(\mathrm{Taut}(\varphi)\leftrightarrow\varnothing\Provnd\varphi).
 \end{aligned}
 $$
 Para cada $\varphi$, `correccion_completitud φ` es
@@ -367,28 +403,28 @@ theorem ej_eliminacion_doble_negacion : ND (∅ : Set Formula) ((~~P) ⟶ P) := 
                 (ND.hyp (Set.mem_insert _ _))
 ```
 
-En `ej_identidad` y `ej_k`, cada `ND.impI` corresponde a $\to$I y `ND.hyp` cierra la meta con una fórmula
-del contexto. En `ej_eliminacion_doble_negacion`, $P$ se obtiene desde $\neg\neg P$ mediante RAA.
+En `ej_identidad` y `ej_k`, cada `ND.impI` corresponde a $\to$I y `ND.hyp` cierra la meta con una
+fórmula del contexto. En `ej_eliminacion_doble_negacion`, $P$ se obtiene desde $\neg\neg P$
+mediante RAA: $\to$I$(a)$ abre $[\neg\neg P]^{(a)}$ y RAA$(b)$ abre $[\neg P]^{(b)}$; $\neg$E da la
+contradicción; RAA descarga $(b)$ y $\to$I descarga $(a)$.
 
-**Descargas en `ej_eliminacion_doble_negacion`.** La meta inicial es $\emptyset\Provnd\neg\neg P\to P$. $\to$I$(a)$
-abre $[\neg\neg P]^{(a)}$ y RAA$(b)$ abre $[\neg P]^{(b)}$. En el contexto resultante están
-disponibles $\neg\neg P$ y $\neg P$; $\neg$E da la contradicción. RAA descarga $(b)$ y $\to$I
-descarga $(a)$.
-
-<Ejemplo num="11.23" titulo="La completitud como ejecución: P → P" id="ej-kalmar-ejecucion">
-El juicio $\emptyset\Provnd P\to P$ también se obtiene mediante completitud. El procedimiento
-considera las dos valuaciones de $P$; como $\mathrm{atomos}(P\to P)=[P]$:
+<Ejemplo titulo="La completitud como ejecución: P → P" id="ej-kalmar-ejecucion">
+El juicio $\varnothing\Provnd P\to P$ también se obtiene mediante completitud. El procedimiento
+considera las dos valuaciones de $P$; como $\mathrm{atomos}(P\to P)=[P,P]$ y
+$\mathrm{dedup}([P,P])=[P]$:
 
 1. **Una rama por valuación (lema de Kalmár).** Para cada valuación $v$ sobre $\{P\}$ construye
-   una derivación de $P \to P$ a partir de `contextoLiterales v [P]`, que es $\{P\}$ si $v(P)$ y
+   una derivación de $P \to P$ a partir de $\Gamma_v([P])$, que es $\{P\}$ si $v(P)$ y
    $\{\neg P\}$ en caso contrario. En la rama falsa, el supuesto temporal $P$ contradice
    $\neg P$, y $\bot$E permite concluir $P$.
 2. **Descarga del átomo.** El paso de descarga elimina $P$ combinando las dos ramas con la regla
-   derivada `analisis_por_casos` (reducción al absurdo), y deja una derivación desde el contexto vacío,
-   `ND ∅ (P ⟶ P)`.
+   derivada `analisis_por_casos` (reducción al absurdo), y deja una derivación desde el contexto
+   vacío, `ND ∅ (P ⟶ P)`.
 
-Por tanto, ambos términos certifican el mismo juicio. `identidad_por_completitud` es la construcción
-uniforme producida desde la tabla de verdad; `ej_identidad` es el árbol directo mínimo.
+Por tanto, ambos términos certifican el mismo juicio. `identidad_por_completitud` es la
+construcción uniforme producida desde la tabla de verdad; `ej_identidad` es el árbol directo
+mínimo. (Este ejemplo es de la guía; la tesis presenta los tres listados sin numerarlos como
+ejemplo.)
 </Ejemplo>
 
 **Vista interna (CIC).** Por Curry--Howard, cada teorema habita el tipo declarado. En particular,
@@ -396,5 +432,5 @@ $$
 \texttt{ej\_identidad} = \texttt{ND.impI}\ (\texttt{ND.hyp}\ (\texttt{Set.mem\_insert}\ \_\ \_)),
 $$
 es un árbol de constructores que habita `ND ∅ (P ⟶ P)`. La
-<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ej_identidad` y `ej_eliminacion_doble_negacion`
-no dependen de ningún axioma.
+<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ej_identidad` y
+`ej_eliminacion_doble_negacion` no dependen de ningún axioma.

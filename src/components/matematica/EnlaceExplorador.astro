@@ -1,0 +1,37 @@
+---
+/**
+ * Enlace al explorador de pruebas de un resultado: la demostración verbatim de
+ * la tesis junto al código Lean y sus estados reales.
+ */
+import { pilotFor } from '../../data/explorador/pilotos';
+import { pruebaVisible } from '../../data/explorador/visibilidad';
+
+interface Props { id: string; texto?: string }
+const { id, texto } = Astro.props;
+const pilot = pilotFor(id);
+if (!pilot || !pruebaVisible(pilot)) throw new Error(`Resultado sin explorador: ${id}`);
+---
+
+<p class="enlace-explorador">
+  <a href={`/explorador/${pilot.route}`}>
+    {texto ?? `Explorador: ${pilot.thesis.label}`}
+  </a>
+  <span>texto original de la tesis, código Lean y estados de prueba, paso a paso.</span>
+</p>
+
+<style>
+  .enlace-explorador {
+    margin: 0.75rem 0 1.25rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.375rem;
+    background: #eef3f8;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+  .enlace-explorador a { font-weight: 600; margin-right: 0.4rem; }
+  .enlace-explorador span { color: #526176; }
+  @media (prefers-color-scheme: dark) {
+    .enlace-explorador { background: #172033; }
+    .enlace-explorador span { color: #cbd5e1; }
+  }
+</style>

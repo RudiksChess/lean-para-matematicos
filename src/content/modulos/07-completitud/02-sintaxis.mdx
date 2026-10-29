@@ -1,6 +1,6 @@
 ---
 titulo: 'Syntax.lean: fórmulas y semántica'
-descripcion: 'El tipo inductivo Formula sobre el fragmento con negación e implicación, la evaluación como tabla de verdad y la definición de tautología, con su realización en Lean.'
+descripcion: 'El tipo inductivo Formula sobre el fragmento con negación e implicación, la evaluación como tabla de verdad, la tautología y la satisfacción de un contexto, con su realización en Lean.'
 nivel: 7
 orden: 2
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -11,6 +11,7 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
 
 # Syntax.lean: fórmulas y semántica
 
@@ -21,45 +22,72 @@ proposicionales; en la implementación, cadenas de caracteres.
 
 ## Matemática
 
-<Definicion num="11.2" titulo="Fórmulas" id="def-formulas">
+<Definicion num="11.3" titulo="Fórmulas" id="def-formulas">
 El conjunto de fórmulas se genera mediante la gramática
 $$
 \varphi ::= p \;\mid\; \neg\varphi \;\mid\; (\varphi \to \psi), \qquad p \in \mathsf{Var}.
 $$
+El símbolo $::=$ introduce las formas permitidas, cada barra $\mid$ separa una alternativa y las
+letras $\varphi$ y $\psi$ denotan fórmulas ya generadas por la misma gramática.
 </Definicion>
 
-Se usan solo $\neg$ y $\to$ como primitivos; este es el mismo fragmento minimal de
-<Cita clave="Stansifer2001" narrativa /> y el fragmento $\{\neg,\to\}$ cuya contraparte
-sintáctica se estableció en el módulo 3. Basta para la lógica proposicional clásica, puesto que
-los demás conectivos son definibles.
+<FigurasDelResultado id="def:formula-syntax" />
 
-<Definicion num="11.3" titulo="Valuación y evaluación" id="def-valuacion">
+Los conectivos *primitivos* son los que forman parte de esta gramática; este es el mismo fragmento
+minimal de <Cita clave="Stansifer2001" narrativa /> y el fragmento $\{\neg,\to\}$ cuya contraparte
+sintáctica se estableció en el módulo 3. Los demás conectivos se representan mediante fórmulas de
+$\{\neg,\to\}$: la tesis fija un átomo $p_0$ y define una traducción $T$ con
+$T(\varphi\land\psi)=\neg(T\varphi\to\neg T\psi)$, $T(\varphi\lor\psi)=\neg T\varphi\to T\psi$,
+$T(\top)=p_0\to p_0$ y $T(\bot)=\neg(p_0\to p_0)$, y prueba por inducción estructural que
+$\llbracket T(\theta)\rrbracket_v=\llbracket\theta\rrbracket_v$ para toda $\theta$ y toda $v$. Así
+no se pierden ni se introducen tautologías al traducir, y la base $\{\neg,\to\}$ es
+funcionalmente completa (Mendelson, corolario 1.6). La traducción se justifica matemáticamente en
+la tesis; no es un desarrollo adicional verificado en Lean.
+
+<Definicion num="11.4" titulo="Valuación y evaluación" id="def-valuacion">
 Una <Glosa termino="Valuación">valuación</Glosa> es una función
 $v : \mathsf{Var} \to \{\mathsf{V},\mathsf{F}\}$ (en Lean, una función hacia `Prop`). La
 evaluación $\llbracket\cdot\rrbracket_v$ se define por recursión sobre la sintaxis:
 $$
 \llbracket p \rrbracket_v = v(p), \qquad
 \llbracket \neg\varphi \rrbracket_v = \neg\,\llbracket \varphi \rrbracket_v, \qquad
-\llbracket \varphi \to \psi \rrbracket_v = \big(\llbracket \varphi \rrbracket_v \to \llbracket \psi \rrbracket_v\big).
+\llbracket \varphi \to \psi \rrbracket_v = \big(\llbracket \varphi \rrbracket_v \Rightarrow \llbracket \psi \rrbracket_v\big).
 $$
 </Definicion>
 
-<Definicion num="11.4" titulo="Tautología" id="def-tautologia">
+<FigurasDelResultado id="def:eval" />
+
+<Definicion num="11.5" titulo="Tautología" id="def-tautologia">
 $\varphi$ es una <Glosa termino="Tautología">tautología</Glosa>, escrito
 $\mathrm{Taut}(\varphi)$, si y solo si $\llbracket \varphi \rrbracket_v$ se cumple para toda
 valuación $v$.
 </Definicion>
 
-<Nota num="11.5" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-evaluar-prop">
+<FigurasDelResultado id="def:tautology" />
+
+<Definicion num="11.6" titulo="Satisfacción de un contexto" id="def-sat">
+Una valuación $v$ **satisface** un contexto $\Gamma$, escrito $v\models\Gamma$, si y solo si
+$\llbracket\psi\rrbracket_v$ se cumple para toda $\psi\in\Gamma$:
+$$
+v\models\Gamma\quad:=\quad\forall\psi\in\Gamma,\ \llbracket\psi\rrbracket_v.
+$$
+En Lean es la premisa $\forall\,\psi\in\Gamma,\ \texttt{evaluar}\ v\ \psi$ del teorema
+`correccion` (Apéndice A; página
+<Ref a="teo-correccion" texto="Corrección y consistencia" pagina="/modulos/07-completitud/05-correccion" />).
+</Definicion>
+
+<FigurasDelResultado id="def:sat" />
+
+<Nota num="11.7" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-evaluar-prop">
 Se toma `Valuacion := String → Prop`, de modo que el valor de un átomo es una proposición de Lean
-en lugar de un booleano. Ambas presentaciones coinciden bajo lógica clásica, que se activa
-localmente con `Classical.propDecidable`; las cláusulas recursivas para $\neg$ y $\to$ usan
-entonces los propios $\neg$ y $\to$ de Lean a nivel meta. Esto mantiene `evaluar` definicionalmente
-transparente para `simp`. Para el lector que no usa Lean, lo único que importa es la identidad:
-para toda $v$ y $\varphi$, `evaluar v φ` se cumple *si y solo si* la valuación de tablas de verdad
-$\llbracket \varphi \rrbracket_v$ es verdadera. La definición de arriba **es** la tabla de verdad
-leída cláusula por cláusula ($\neg$ es la negación booleana y $\to$ la implicación material), y no
-una semántica alternativa.
+en lugar de un booleano. La función `evaluar` construye una proposición mediante los conectivos
+$\neg$ y $\to$ de Lean; su definición no decide esa proposición ni utiliza axiomas clásicos. Bajo
+lógica clásica, a $v$ se asocia la valuación booleana $b_v$ dada por
+$b_v(p)=\mathsf V\Longleftrightarrow v(p)$, y por inducción sobre $\varphi$, `evaluar v φ` se
+cumple si y solo si $\varphi$ tiene valor $\mathsf V$ bajo $b_v$. Esta correspondencia explica el
+uso de las tablas de verdad. La instancia `Classical.propDecidable` se necesita al seleccionar el
+literal según $v(p)$ (página del lema de Kalmár), no al definir las cláusulas recursivas de
+`evaluar`.
 </Nota>
 
 ## Código de Lean (tal como se implementa)
@@ -92,11 +120,13 @@ end Thesis.Prop
 ```
 
 Los tres constructores de `Formula` son las tres producciones de la gramática de la
-<Ref a="def-formulas" texto="Definición 11.2" />; `evaluar` es la recursión que define la
-<Ref a="def-valuacion" texto="Definición 11.3" />; `EsTautologia` es el cuantificador universal
-sobre valuaciones de la <Ref a="def-tautologia" texto="Definición 11.4" />. Las notaciones `~` y
+<Ref a="def-formulas" texto="Definición 11.3" />; `evaluar` es la recursión que define la
+<Ref a="def-valuacion" texto="Definición 11.4" />; `EsTautologia` es el cuantificador universal
+sobre valuaciones de la <Ref a="def-tautologia" texto="Definición 11.5" />. Las notaciones `~` y
 `⟶` (implicación objeto, distinta de la flecha `→` de los tipos de Lean) permiten escribir las
-fórmulas objeto de manera legible.
+fórmulas objeto de manera legible. La satisfacción de un contexto
+(<Ref a="def-sat" texto="Definición 11.6" />) no tiene una definición propia en el código: aparece
+como la hipótesis `∀ ψ ∈ Γ, evaluar v ψ` allí donde se usa.
 
 **Vista interna (CIC).** `Formula` es un <Glosa termino="Tipo inductivo">tipo inductivo</Glosa>
 en $\mathsf{Type}$: sus habitantes cerrados son exactamente los árboles sintácticos finitos

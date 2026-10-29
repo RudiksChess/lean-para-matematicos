@@ -1,0 +1,27 @@
+---
+/**
+ * Árbol genérico de cajas o círculos de arriba hacia abajo: árboles de casos,
+ * de descarga de átomos, de recursión y de sintaxis de fórmulas.
+ */
+import Figura from './Figura.astro';
+import { arbolCajas, raiz, type NodoCaja } from '../../lib/figuras/svg';
+
+interface Props {
+  raiz: NodoCaja;
+  titulo: string;
+  resultado?: string;
+  enlace?: string;
+  fuente?: string;
+  id?: string;
+  sep?: number;
+  nivel?: number;
+  size?: number;
+}
+const { raiz: nodo, titulo, resultado, enlace, fuente, id, sep, nivel, size } = Astro.props;
+const arbol = arbolCajas(nodo, { sep, nivel, size });
+const svg = raiz(arbol.w + 20, arbol.h + 20, `<g transform="translate(10,10)">${arbol.svg}</g>`, { titulo });
+---
+
+<Figura id={id} titulo={titulo} resultado={resultado} enlace={enlace} fuente={fuente}>
+  <Fragment set:html={svg} />
+</Figura>

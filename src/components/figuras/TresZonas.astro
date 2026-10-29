@@ -1,0 +1,27 @@
+---
+/**
+ * Cotas entre las tres zonas de A ++ (p :: B) (Figura 12.4 de la tesis,
+ * Teorema 12.11): todo a ∈ A es ≤ p, p ≤ todo b ∈ B y, por transitividad,
+ * todo a ∈ A es ≤ todo b ∈ B.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { ejemplo?: { A: number[]; p: number; B: number[] }; titulo?: string; enlace?: string; id?: string }
+const { ejemplo, titulo, enlace, id } = Astro.props;
+const W = 760;
+const partes: string[] = [];
+const yCaja = 110;
+partes.push(caja(20, yCaja, 300, 40, 'ok'), texto(170, yCaja + 25, ejemplo ? `A = qsort(L) = [${ejemplo.A.join(', ')}]  (ordenada)` : 'A = qsort(L)   (ordenada)', { anchor: 'middle' }));
+partes.push(caja(340, yCaja, 60, 40, 'pivote'), texto(370, yCaja + 25, ejemplo ? String(ejemplo.p) : 'p', { anchor: 'middle', peso: 'bold' }));
+partes.push(caja(420, yCaja, 320, 40, 'mal'), texto(580, yCaja + 25, ejemplo ? `B = qsort(R) = [${ejemplo.B.join(', ')}]  (ordenada)` : 'B = qsort(R)   (ordenada)', { anchor: 'middle' }));
+partes.push(flecha(170, yCaja - 16, 370, yCaja - 16, { doble: true, estilo: 'ok' }), texto(270, yCaja - 22, 'todo a ∈ A  ≤  p', { anchor: 'middle', size: 12, sans: true }));
+partes.push(flecha(370, yCaja - 16, 580, yCaja - 16, { doble: true, estilo: 'mal' }), texto(475, yCaja - 22, 'p  ≤  todo b ∈ B', { anchor: 'middle', size: 12, sans: true }));
+partes.push(flecha(170, yCaja - 50, 580, yCaja - 50, { doble: true, dashed: true, curva: -28 }), texto(375, yCaja - 76, 'todo a ∈ A  ≤  todo b ∈ B   (por transitividad)', { anchor: 'middle', size: 12, sans: true }));
+partes.push(texto(20, yCaja + 70, 'Ordenada(A) ∧ Ordenada(B) ∧ (∀a ∈ A, a ≤ p) ∧ (∀b ∈ B, p ≤ b)  ⟹  Ordenada(A ++ (p :: B))   (Lema 12.10)', { size: 12.5 }));
+const svg = raiz(W, yCaja + 84, partes.join(''), { titulo: titulo ?? 'Tres zonas', minWidth: 560 });
+---
+
+<Figura id={id} titulo={titulo ?? 'Cotas entre las tres zonas de A ++ (p :: B): dentro de A y de B el orden viene de la hipótesis inductiva; a través del pivote, de las cotas de la partición; de A a B, de la transitividad de ≤.'} resultado="Teorema 12.11" enlace={enlace} fuente="Figura 12.4 de la tesis">
+  <Fragment set:html={svg} />
+</Figura>

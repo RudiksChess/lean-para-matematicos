@@ -1,0 +1,29 @@
+---
+/**
+ * Envoltorio de toda figura del sitio: lienzo SVG, pie que dice qué muestra
+ * y a qué resultado de la tesis pertenece. Cuando la figura reproduce una
+ * figura de la tesis, `fuente` la nombra (p. ej. «Figura 11.3 de la tesis»).
+ */
+interface Props {
+  id?: string;
+  /** Qué muestra la figura (una o dos frases). */
+  titulo: string;
+  /** Resultado al que pertenece: «Lema 11.9», «Definición 12.4», … */
+  resultado?: string;
+  /** Enlace a la lección o al explorador del resultado. */
+  enlace?: string;
+  fuente?: string;
+}
+const { id, titulo, resultado, enlace, fuente } = Astro.props;
+---
+
+<figure class="figura" id={id}>
+  <div class="figura-lienzo"><slot /></div>
+  <figcaption>
+    <strong>Figura.</strong> {titulo}
+    {fuente && <span> Reproduce la {fuente}.</span>}
+    {resultado && (enlace
+      ? <a class="figura-resultado" href={enlace}>{resultado}</a>
+      : <span class="figura-resultado">{resultado}</span>)}
+  </figcaption>
+</figure>

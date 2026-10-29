@@ -1,6 +1,6 @@
 ---
 titulo: 'La auditoría de axiomas'
-descripcion: 'El certificado #print axioms del teorema de completitud, qué es cada axioma, dónde entra la lógica clásica y la validación cruzada con la biblioteca Foundation.'
+descripcion: 'El certificado #print axioms del teorema de completitud, qué es cada axioma y dónde entra la lógica clásica.'
 nivel: 7
 orden: 8
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -61,153 +61,29 @@ Los dos primeros axiomas no son decorativos: rastrean usos concretos del razonam
 todos en pasos ya señalados en las páginas anteriores.
 
 - En la **corrección**
-  (<Ref a="teo-correccion" texto="Teorema 11.12" pagina="/modulos/07-completitud/05-correccion" />),
-  el caso de la RAA valida $\neg\neg\varphi \to \varphi$ en el metanivel mediante `by_contra`
-  (bivalencia); por eso `correccion` depende de `Classical.choice`/`propext`.
+  (<Ref a="teo-correccion" texto="Teorema A.3" pagina="/modulos/07-completitud/05-correccion" />,
+  Apéndice A), el caso de la RAA valida $\neg\neg\varphi \to \varphi$ en el metanivel mediante
+  `by_contra` (bivalencia); por eso `correccion` depende de `Classical.choice`/`propext`. La
+  tesis recoge esa auditoría en el Apéndice A: `correccion_completitud` y `correccion` reportan
+  los mismos tres axiomas que la completitud.
 - En el **lema de Kalmár**
-  (<Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />), el caso
-  de la negación usa la eliminación de la doble negación (`not_not`) y el de la implicación la
-  equivalencia $\neg(P \to Q) \Leftrightarrow P \wedge \neg Q$; ambos son clásicos.
+  (<Ref a="lem-kalmar" texto="Lema 11.15" pagina="/modulos/07-completitud/06-kalmar" />), el caso
+  de la negación usa la eliminación clásica de doble negación (R14, `Classical.byContradiction`),
+  la parte positiva de la implicación usa el tercero excluido sobre $\llbracket p\rrbracket_v$
+  (R13, `by_cases`) y la parte negativa obtiene $P$ de $\neg(P\Rightarrow Q)$ por reducción al
+  absurdo clásica (R12, `by_contra`); obtener $\neg Q$ solo requiere la reducción al absurdo (R9),
+  que no es clásica.
 - La semántica `evaluar` sobre `Prop` y el condicional de `literal` se deciden con
   `Classical.propDecidable`, que reposa en `Classical.choice`.
-- `Quot.sound` proviene de las estructuras de cociente de Mathlib (conjuntos, listas), no de un
-  paso clásico del propio argumento.
+- En Lean, el tercero excluido se deriva mediante elección, extensionalidad proposicional y
+  extensionalidad funcional; esta última depende de los cocientes. Así, `Quot.sound` también puede
+  aparecer a través del razonamiento clásico; no debe atribuirse sin más a la presencia de listas o
+  conjuntos.
 
 Es decir, los tres axiomas hacen explícitas dependencias clásicas del resultado. La salida no
 enumera todos los lemas, no revisa que el enunciado exprese la intención matemática y no verifica
 el núcleo; esos límites son parte de interpretar honestamente la auditoría.
 
-## Validación cruzada con la biblioteca Foundation
-
-El teorema de completitud de las páginas anteriores se sostiene por sí solo. De forma
-independiente, se verifica la misma adecuación semántica a través de la biblioteca *Foundation*
-(FormalizedFormalLogic) <Cita clave="FoundationRepo" />, que ya contiene un teorema de completitud
-para un cálculo proposicional clásico. Deliberadamente *no* se importa en el desarrollo principal:
-la clausura completa de Mathlib usada por el núcleo y la usada por Foundation chocan en una
-declaración duplicada de `Matrix.map`, de modo que el apéndice se compila como un objetivo
-separado de Lake (`Thesis.Prop.CompletenessViaFoundation`). Nada del desarrollo principal depende
-de él.
-
-### Traducción a la sintaxis de Foundation
-
-El cálculo clásico de Foundation se presenta sobre fórmulas en forma normal de negación, así que
-se traduce la sintaxis de superficie usando la identidad clásica
-$(\varphi \to \psi) \equiv (\neg\varphi \lor \psi)$:
-$$
-t(p) = p, \qquad t(\neg\varphi) = \neg\,t(\varphi), \qquad
-t(\varphi \to \psi) = \neg\,t(\varphi) \lor t(\psi).
-$$
-
-Extracto de [`BridgeToFoundation.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/BridgeToFoundation.lean).
-
-```lean
-abbrev F : Type := LO.Propositional.NNFormula String
-
-def traducir : Formula → F
-| .atom s   => LO.Propositional.NNFormula.atom s
-| .neg p    => (∼ (traducir p))
-| .impl p q => (∼ (traducir p)) ⋎ (traducir q)
-
-abbrev Satisface (v : Valuacion) (ψ : F) : Prop :=
-  v ⊧ ψ
-```
-
-### El lema puente
-
-<Lema num="11.24" titulo="Preservación de la semántica" id="lem-puente">
-Para toda valuación $v$ y toda fórmula de superficie $\varphi$,
-$\;\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\varphi))$.
-</Lema>
-
-<Demostracion>
-**A probar:** $\llbracket \varphi \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\varphi))$, para
-toda $v$ y toda fórmula de superficie $\varphi$. Por inducción estructural sobre $\varphi$.
-
-1. **Átomo $\varphi = s$.** $t(s)$ es la variable correspondiente, y por definición de
-   $\mathrm{Satisface}$, $\;\mathrm{Satisface}(v, t(s)) = v(s) = \llbracket s \rrbracket_v$.
-2. **Negación $\varphi = \neg p$.** Como $t(\neg p)$ es la negación de $t(p)$,
-   $\mathrm{Satisface}(v, t(\neg p)) = \neg\,\mathrm{Satisface}(v, t(p))$. Por la hipótesis de inducción
-   $\llbracket p \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(p))$, se sigue
-   $\llbracket \neg p \rrbracket_v \leftrightarrow \mathrm{Satisface}(v, t(\neg p))$.
-3. **Implicación $\varphi = p \to q$.** La traducción codifica la implicación como
-   $t(p \to q) = (\neg\,t(p)) \lor t(q)$, de modo que
-   $\mathrm{Satisface}(v, t(p \to q)) = \neg\,\mathrm{Satisface}(v, t(p)) \lor \mathrm{Satisface}(v, t(q))$. Usando
-   las hipótesis de inducción y la tautología clásica
-   $(P \to Q) \leftrightarrow (\neg P \lor Q)$:
-   $$
-   \llbracket p \to q \rrbracket_v = (\llbracket p \rrbracket_v \to \llbracket q \rrbracket_v)
-   \leftrightarrow (\neg\llbracket p \rrbracket_v \lor \llbracket q \rrbracket_v)
-   \leftrightarrow (\neg\,\mathrm{Satisface}(v, t(p)) \lor \mathrm{Satisface}(v, t(q)))
-   = \mathrm{Satisface}(v, t(p \to q)).
-   $$
-</Demostracion>
-
-El lema que sigue pertenece a [`BridgeLemma.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/BridgeLemma.lean):
-
-```lean
-theorem evaluar_traduccion (v : Valuacion) : ∀ φ : Formula, evaluar v φ ↔ Satisface v (traducir φ) := by
-  -- A probar: equivalencia de ambas semánticas. Método: inducción sobre φ.
-  intro φ
-  induction φ with
-  | atom s =>
-      -- Ambas semánticas interpretan el átomo s como v s.
-      simp only [evaluar, traducir, Satisface, LO.Propositional.NNFormula.models_atom]
-  | neg p hipInd =>
-      have hNeg : Satisface v (traducir (~p)) ↔ ¬ Satisface v (traducir p) := by
-        simp only [traducir, Satisface, LO.Semantics.Not.models_not]
-      change (¬ evaluar v p) ↔ Satisface v (traducir (~p))
-      rw [hNeg]
-      constructor
-      · intro hNoEvaluacion hSatisfaccion
-        exact hNoEvaluacion (hipInd.mpr hSatisfaccion)
-      · intro hNoSatisfaccion hEvaluacion
-        exact hNoSatisfaccion (hipInd.mp hEvaluacion)
-  | impl p q hipIndP hipIndQ =>
-      have hImp : Satisface v (traducir (p ⟶ q)) ↔ (¬ Satisface v (traducir p) ∨ Satisface v (traducir q)) := by
-        simp only [traducir, Satisface, LO.Semantics.Or.models_or, LO.Semantics.Not.models_not]
-      change (evaluar v p → evaluar v q) ↔ Satisface v (traducir (p ⟶ q))
-      rw [hImp]
-      constructor
-      · intro hEvaluacionImp
-        -- Tercero excluido metateórico para construir la disyunción.
-        by_cases hP : evaluar v p
-        · have hQ : evaluar v q := hEvaluacionImp hP
-          exact Or.inr (hipIndQ.mp hQ)
-        · have hNoSatisfaccion : ¬ Satisface v (traducir p) := by
-            intro hSatisfaccion
-            exact hP (hipIndP.mpr hSatisfaccion)
-          exact Or.inl hNoSatisfaccion
-      · intro hCasos hP
-        rcases hCasos with hNoP | hQ
-        · have hSatisfaccionP : Satisface v (traducir p) := hipIndP.mp hP
-          exact False.elim (hNoP hSatisfaccionP)
-        · exact hipIndQ.mpr hQ
-```
-
-### Importación de la completitud de Foundation
-
-Componer el lema puente con el teorema de completitud de la biblioteca proporciona, para toda
-tautología de superficie $\varphi$, una demostración de Foundation de $t(\varphi)$ a partir de la
-teoría vacía. Esto suministra una confirmación independiente de que la noción de superficie de
-tautología coincide con la de la biblioteca y, por tanto, una corroboración externa de la
-adecuación. Extracto de
-[`CompletenessViaFoundation.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/CompletenessViaFoundation.lean).
-
-```lean
-theorem traduccion_derivable_de_tautologia (φ : Formula) :
-    EsTautologia φ → Derivable (∅ : Teoria) (traducir φ) := by
-  -- A probar: derivabilidad en Foundation, no en el cálculo ND.
-  -- Método: preservación semántica y completitud de Foundation.
-  intro hTautologia
-  -- La completitud de Foundation exige consecuencia semántica desde la teoría vacía.
-  apply LO.Propositional.Boolean.completeness!
-  intro v hvT
-  -- hvT expresa satisfacción de la teoría vacía; hTautologia vale sin usarla.
-  have hEvaluacion : evaluar v φ := hTautologia v
-  have hPuente : evaluar v φ ↔ Satisface v (traducir φ) := evaluar_traduccion v φ
-  have hSatisfaccion : Satisface v (traducir φ) := hPuente.mp hEvaluacion
-  exact hSatisfaccion
-```
 
 ## Reproducir la auditoría
 
@@ -238,5 +114,4 @@ programa») <Cita clave="Stansifer2001" /> al marco de la deducción natural: el
 Kalmár construye derivaciones por valuación y la descarga las pliega en una derivación desde el
 contexto vacío. En esta formalización, las valuaciones son funciones a `Prop` y las definiciones
 de literales son `noncomputable`; esa descripción matemática no equivale a prometer una ejecución
-con `#eval`. La validación cruzada con Foundation aporta evidencia adicional sobre la semántica de
-superficie.
+con `#eval`.

@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
+import { pruebaVisible } from '../../src/data/explorador/visibilidad';
 import thesis from '../../src/data/explorador/generated/thesis-proofs.json' with { type: 'json' };
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  for (const result of PILOTOS) {
+  for (const result of PILOTOS.filter(pruebaVisible)) {
     await page.goto(`/explorador/${result.route}`);
     await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
     await expect(page.locator('.ep-header h1')).toHaveText(result.thesis.label);
@@ -25,19 +26,20 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
 test('catálogo completo por capítulo y navegación entre resultados', async ({ page }, testInfo) => {
   await page.goto('/explorador');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await expect(page.locator('.ep-header select option')).toHaveCount(27);
+  await expect(page.locator('.ep-header select option')).toHaveCount(25);
+  await expect(page.locator('.ep-header select')).not.toContainText('Foundation');
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
   await menu.locator('summary').filter({ hasText: 'Capítulo 11' }).click();
-  await menu.getByRole('link', { name: 'Teorema 11.21: completitud de ND', exact: true }).click();
+  await menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click();
   await expect(page).toHaveURL(/explorador\/completitud-nd/);
-  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.21: completitud de ND');
+  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
   await page.locator('.ep-header select').selectOption('quicksort_correct');
   await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
 });
 
-for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort', 'preservacion-semantica']) {
+for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort']) {
   test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -105,7 +107,7 @@ test('el código resalta la prueba escrita sin añadir botones', async ({ page }
   await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
-  await expect(page.locator('.ep-thesis-block.is-active')).toContainText('En la segunda línea');
+  await expect(page.locator('.ep-thesis-block.is-active')).toContainText('la congruencia de');
 });
 
 test('fragmento mal formado no rompe la página', async ({ page }) => {

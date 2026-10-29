@@ -1,11 +1,15 @@
-import { PILOTOS, pilotFor, chapterFor, sectionContains } from '../../data/explorador/pilotos';
+import { PILOTOS, pilotFor, chapterFor, sectionContains, type ThesisChapter } from '../../data/explorador/pilotos';
+import { pruebaVisible } from '../../data/explorador/visibilidad';
 import type { ProofStep } from './types';
 
-export const CHAPTERS = [
-  { number: 11, title: 'Completitud' },
-  { number: 12, title: 'Quicksort' },
-].map(chapter => ({ ...chapter, proofs: PILOTOS.filter(p => chapterFor(p.id) === chapter.number)
-  .sort((a,b) => Number(a.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99) - Number(b.thesis.label.match(/\d+\.(\d+)/)?.[1] ?? 99)) }));
+const resultNumber = (label: string) => Number(label.match(/(?:\d+|A)\.(\d+)/)?.[1] ?? 99);
+const CHAPTER_HEADINGS: { number: ThesisChapter; title: string; heading: string }[] = [
+  { number: 11, title: 'Completitud', heading: 'Capítulo 11' },
+  { number: 12, title: 'Quicksort', heading: 'Capítulo 12' },
+  { number: 'A', title: 'Corrección y adecuación', heading: 'Apéndice A' },
+];
+export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
+  .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {
   const section = pilotFor(proofId)?.writtenProof.find(s => sectionContains(s, step));

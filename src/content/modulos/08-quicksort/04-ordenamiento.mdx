@@ -1,6 +1,6 @@
 ---
 titulo: 'Corrección II: ordenamiento'
-descripcion: 'La segunda mitad de la especificación: Pairwise sobre la concatenación, las cotas de separación de la partición, Ordenada(qsort l) y el teorema principal.'
+descripcion: 'La segunda mitad de la especificación: PorPares sobre :: y sobre la concatenación (Lema 12.10, con la regla cons como auxiliar), las cotas del pivote, Ordenada(qsort ℓ) (Teorema 12.11) y el teorema principal (12.12).'
 nivel: 8
 orden: 4
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -12,68 +12,126 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # Corrección II: ordenamiento
 
 La prueba de ordenamiento descansa en dos cosas: cómo se comporta el predicado por pares de la
 <Ref a="def-qs-sorted" texto="Definición 12.2" pagina="/modulos/08-quicksort/01-especificacion" />
-bajo la concatenación, y la propiedad definitoria de las dos mitades de la partición.
+bajo $::$ y bajo la concatenación, y la propiedad definitoria de las dos mitades de la partición.
+La meta se reduce a
+$$
+\mathsf{PorPares}(\leq,A)\ \wedge\ \mathsf{PorPares}(\leq,p::B)\ \wedge\
+\bigl(\forall a\in A,\ \forall b\in p::B,\ a\leq b\bigr),
+$$
+con $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$.
 
-<Lema num="12.10" titulo="Pairwise sobre la concatenación" id="lem-qs-pairwise-append">
+<Lema num="12.10" titulo="Relación por pares sobre la concatenación" id="lem-qs-pairwise-append">
 Para una relación $R$ y listas $\ell_1,\ell_2$,
 $$
-\mathrm{Pairwise}\,R\,(\ell_1 +\!\!+\, \ell_2)
+\mathsf{PorPares}\,R\,(\ell_1\mathbin{+\!\!+}\ell_2)
 \ \Longleftrightarrow\
-\mathrm{Pairwise}\,R\,\ell_1 \ \wedge\ \mathrm{Pairwise}\,R\,\ell_2 \ \wedge\
+\mathsf{PorPares}\,R\,\ell_1 \ \wedge\ \mathsf{PorPares}\,R\,\ell_2 \ \wedge\
 \big(\forall a\in\ell_1,\ \forall b\in\ell_2,\ R\,a\,b\big).
 $$
-Asimismo
-$\mathrm{Pairwise}\,R\,(a::\ell)\Leftrightarrow(\forall b\in\ell,\ R\,a\,b)\wedge\mathrm{Pairwise}\,R\,\ell$.
+Asimismo $\mathsf{PorPares}\,R\,(a::\ell)\Longleftrightarrow(\forall b\in\ell,\ R\,a\,b)\wedge\mathsf{PorPares}\,R\,\ell$.
 </Lema>
 
-<Demostracion>
-La ecuación para $::$ es definitoria:
-$$
-\mathrm{Pairwise}\,R\,(a::\ell)
-\Longleftrightarrow
-\bigl(\forall b\in\ell,\ R\,a\,b\bigr)\wedge\mathrm{Pairwise}\,R\,\ell. \tag{$\dagger$}
-$$
-Para la concatenación, inducción estructural sobre $\ell_1$.
+El Lema 6.3 de Thompson contiene el caso particular que permite insertar el pivote entre dos
+listas ordenadas; aquí se formula la propiedad para una relación $R$ arbitraria, sin presuponer
+que sea un orden ni transitiva. La segunda equivalencia es la **regla auxiliar para $::$** (en
+Lean, `relacion_pares_cons_iff`), que la Parte 2 y el Teorema 12.11 usan repetidamente.
 
-1. **$\ell_1=[\,]$.** Ambos lados equivalen a $\mathrm{Pairwise}\,R\,\ell_2$.
-2. **$\ell_1=a::r$.** Por $(\dagger)$, la caracterización de la pertenencia en
-   $r+\!\!+\ell_2$ y la hipótesis inductiva,
+<Demostracion>
+**A probar:** las dos equivalencias, donde $C(s,t):=\forall x\in s,\ \forall y\in t,\ R\,x\,y$.
+
+Por introducción del bicondicional <Regla n="7" /> para $::$ y por inducción sobre $\ell_1$, con
+$R$ y $\ell_2$ fijos, para $\mathbin{+\!\!+}$.
+
+**Parte 1.** A probar:
+$\mathsf{PorPares}\,R\,(a::\ell)\Longleftrightarrow(\forall b\in\ell,\ R\,a\,b)\wedge\mathsf{PorPares}\,R\,\ell$.
+Por <Regla n="7" />. Las reglas de $\mathsf{PorPares}\,R$ son
+$$
+\frac{}{\mathsf{PorPares}\,R\,[\,]}\;\texttt{nil}
+\qquad\qquad
+\frac{\forall b\in\ell,\ R\,a\,b\qquad\mathsf{PorPares}\,R\,\ell}{\mathsf{PorPares}\,R\,(a::\ell)}\;\texttt{cons}.
+$$
+$(\Rightarrow)$ Se supone $\mathsf{PorPares}\,R\,(a::\ell)$ <Regla n="1" />; por casos sobre la
+última regla de su derivación <Regla n="6" />: el caso `nil` requeriría $a::\ell=[\,]$, contra la
+distinción de constructores, y se descarta; el caso `cons` tiene premisas
+$h_1:\forall b\in\ell,\ R\,a\,b$ y $h_2:\mathsf{PorPares}\,R\,\ell$, y <Regla n="3" /> da
+$h_1\wedge h_2$. Se descarga el supuesto.
+$(\Leftarrow)$ Se supone la conjunción <Regla n="1" />; <Regla n="4" /> separa sus componentes y
+la regla `cons` da $\mathsf{PorPares}\,R\,(a::\ell)$. Se descarga el supuesto.
+$$
+\therefore\quad\mathsf{PorPares}\,R\,(a::\ell)\Longleftrightarrow(\forall b\in\ell,\ R\,a\,b)\wedge\mathsf{PorPares}\,R\,\ell.
+\tag{$\dagger$}
+$$
+
+**Parte 2.** A probar:
+$\mathsf{PorPares}\,R\,(\ell_1\mathbin{+\!\!+}\ell_2)\Longleftrightarrow\mathsf{PorPares}\,R\,\ell_1\wedge\mathsf{PorPares}\,R\,\ell_2\wedge C(\ell_1,\ell_2)$.
+Por inducción sobre $\ell_1$, con $R$ y $\ell_2$ fijos.
+
+1. **Caso $\ell_1=[\,]$.** Por <Regla n="7" />; por (L), $[\,]\mathbin{+\!\!+}\ell_2=\ell_2$.
+   $(\Rightarrow)$ Se supone $\mathsf{PorPares}\,R\,([\,]\mathbin{+\!\!+}\ell_2)$. La regla `nil` da
+   $\mathsf{PorPares}\,R\,[\,]$; por sustitución <Regla n="17" />, el supuesto da
+   $\mathsf{PorPares}\,R\,\ell_2$; $C([\,],\ell_2)$ vale por vacuidad. <Regla n="3" /> reúne las
+   tres. $(\Leftarrow)$ De la conjunción, <Regla n="4" /> extrae la componente intermedia y
+   <Regla n="17" /> da la meta.
+2. **Caso $\ell_1=a::r$.** La hipótesis inductiva es
+   $\mathsf{PorPares}\,R\,(r\mathbin{+\!\!+}\ell_2)\Longleftrightarrow\mathsf{PorPares}\,R\,r\wedge\mathsf{PorPares}\,R\,\ell_2\wedge C(r,\ell_2)$.
+   Sea $H(s):=\forall z\in s,\ R\,a\,z$. Se prueban
    $$
-   \begin{aligned}
-   &\mathrm{Pairwise}\,R\bigl((a::r)+\!\!+\ell_2\bigr)\\
-   \Longleftrightarrow{}&
-   (\forall x\in r,\ R\,a\,x)\wedge(\forall y\in\ell_2,\ R\,a\,y)\\
-   &\wedge\mathrm{Pairwise}\,R\,r\wedge\mathrm{Pairwise}\,R\,\ell_2
-   \wedge(\forall x\in r,\forall y\in\ell_2,\ R\,x\,y)\\
-   \Longleftrightarrow{}&
-   \mathrm{Pairwise}\,R\,(a::r)\wedge\mathrm{Pairwise}\,R\,\ell_2
-   \wedge(\forall x\in a::r,\forall y\in\ell_2,\ R\,x\,y).
-   \end{aligned}
+   H(r\mathbin{+\!\!+}\ell_2)\Longleftrightarrow H(r)\wedge H(\ell_2),\qquad
+   C(a::r,\ell_2)\Longleftrightarrow H(\ell_2)\wedge C(r,\ell_2).
+   \tag{$\ast$}
    $$
-La fuente actual demuestra ambas equivalencias localmente como `relacion_pares_cons_iff` y
-`relacion_pares_concatenacion_iff`; así el listado conserva explícitas las premisas usadas en el capítulo, en
-vez de delegarlas en un lema de biblioteca con una interfaz potencialmente distinta.
+   - **Subprueba 1.** $(\Rightarrow)$ Se supone $H(r\mathbin{+\!\!+}\ell_2)$; para $z\in r$ (o
+     $z\in\ell_2$), también $z\in r\mathbin{+\!\!+}\ell_2$ por (L) y el supuesto instanciado
+     <Regla n="16" /> y aplicado <Regla n="2" /> da $R\,a\,z$; se descarga y se cuantifica
+     <Regla n="15" />: $H(r)$ y $H(\ell_2)$; <Regla n="3" />. $(\Leftarrow)$ Se suponen $H(r)$ y
+     $H(\ell_2)$ <Regla n="4" />; para $z\in r\mathbin{+\!\!+}\ell_2$, (L) da $z\in r$ o
+     $z\in\ell_2$ y por casos <Regla n="6" /> cada hipótesis da $R\,a\,z$.
+   - **Subprueba 2.** $(\Rightarrow)$ Se supone $C(a::r,\ell_2)$; con $x=a$ (pues $a\in a::r$) se
+     obtiene $H(\ell_2)$, y con $x\in r$ (luego $x\in a::r$) se obtiene $C(r,\ell_2)$;
+     <Regla n="3" />. $(\Leftarrow)$ Se suponen $H(\ell_2)$ y $C(r,\ell_2)$; para $x\in a::r$ e
+     $y\in\ell_2$, (L) da $x=a$ o $x\in r$: en el primer caso $H(\ell_2)$ y sustitución
+     <Regla n="17" /> dan $R\,x\,y$; en el segundo, $C(r,\ell_2)$.
+   - **Encadenamiento.** Por sustitución <Regla n="17" /> con
+     $(a::r)\mathbin{+\!\!+}\ell_2=a::(r\mathbin{+\!\!+}\ell_2)$ y por las dos direcciones
+     <Regla n="8" /> de $(\dagger)$, de $(\ast)$ y de la hipótesis inductiva,
+     $$
+     \begin{aligned}
+     \mathsf{PorPares}\,R\,((a::r)\mathbin{+\!\!+}\ell_2)
+     &\Longleftrightarrow\mathsf{PorPares}\,R\,(a::(r\mathbin{+\!\!+}\ell_2))\\
+     &\Longleftrightarrow H(r\mathbin{+\!\!+}\ell_2)\wedge\mathsf{PorPares}\,R\,(r\mathbin{+\!\!+}\ell_2)\\
+     &\Longleftrightarrow H(r)\wedge H(\ell_2)\wedge\mathsf{PorPares}\,R\,r\wedge\mathsf{PorPares}\,R\,\ell_2\wedge C(r,\ell_2)\\
+     &\Longleftrightarrow\bigl(H(r)\wedge\mathsf{PorPares}\,R\,r\bigr)\wedge\mathsf{PorPares}\,R\,\ell_2\wedge\bigl(H(\ell_2)\wedge C(r,\ell_2)\bigr)\\
+     &\Longleftrightarrow\mathsf{PorPares}\,R\,(a::r)\wedge\mathsf{PorPares}\,R\,\ell_2\wedge C(a::r,\ell_2).
+     \end{aligned}
+     $$
+     La segunda línea usa $(\dagger)$ con cola $r\mathbin{+\!\!+}\ell_2$; la tercera, la primera
+     equivalencia de $(\ast)$ y la hipótesis inductiva; la cuarta reagrupa las conjunciones
+     (<Regla n="4" />, <Regla n="3" />); la quinta usa $(\dagger)$ con cola $r$ y la segunda
+     equivalencia de $(\ast)$.
+$$
+\therefore\quad \mathsf{PorPares}\,R\,(\ell_1\mathbin{+\!\!+}\ell_2)\Longleftrightarrow\mathsf{PorPares}\,R\,\ell_1\wedge\mathsf{PorPares}\,R\,\ell_2\wedge C(\ell_1,\ell_2).
+$$
 </Demostracion>
 
-Para $A:=\mathsf{qsort}(\ell_{\leq})$ y $B:=\mathsf{qsort}(\ell_{>})$, la meta se reduce a
-$$
-\mathrm{Pairwise}(\leq,A),\qquad
-\mathrm{Pairwise}(\leq,p::B),\qquad
-\forall a\in A\ \forall b\in p::B,\ a\leq b.
-$$
-La partición y la transitividad proporcionan
-$$
-\forall a\in A,\ a\leq p,
-\qquad
-\forall b\in B,\ p<b\Rightarrow p\leq b,
-\qquad
-a\leq p\leq b\Rightarrow a\leq b.
-$$
+<FigurasDelResultado id="pairwise_cons_iff" />
+
+<FigurasDelResultado id="pairwise_append_iff" />
+
+<EnlaceExplorador id="pairwise_cons_iff" texto="Explorador: Lema 12.10, regla auxiliar para a :: ℓ (Parte 1)" />
+
+<EnlaceExplorador id="pairwise_append_iff" texto="Explorador: Lema 12.10, relación por pares sobre la concatenación (Parte 2)" />
+
+La partición y el <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
+dan las dos cotas $(\forall a\in A,\ a\leq p)\wedge(\forall b\in B,\ p<b)$; por transitividad, para
+todo $a\in A$ y todo $b\in B$ se tiene $a\leq b$.
 
 ## El teorema de ordenamiento
 
@@ -81,72 +139,78 @@ $$
 Para toda lista $\ell$, $\ \mathsf{Ordenada}(\mathsf{qsort}(\ell))$.
 </Teorema>
 
-<Demostracion>
-Por <Glosa termino="Recursión bien fundamentada">inducción bien fundamentada</Glosa> sobre
-$|\ell|$.
+La prueba sigue la segunda parte del Teorema 6.4 de Thompson: las cotas del bloque izquierdo y
+derecho y la inserción del pivote entre dos listas ordenadas.
 
-1. **$\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]$ y
-   $\mathrm{Pairwise}\,(\leq)\,[\,]$.
-2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$, $R:=\ell_{>}$,
-   $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$. La ecuación recursiva da
-   $$
-   \mathsf{qsort}(p::r)=A+\!\!+(p::B).
-   $$
-   La <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
-   y la hipótesis inductiva dan
-   $$
-   h_A:\mathsf{Ordenada}(A),
-   \qquad
-   h_B:\mathsf{Ordenada}(B). \tag{1}
-   $$
-   El <Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />
-   y las condiciones de los filtros implican
-   $$
-   h_{A,p}:\forall a\in A,\ a\leq p,
-   \qquad
-   h_{p,B}:\forall b\in B,\ p\leq b. \tag{2}
-   $$
-   En detalle,
-   $$
-   a\in A\Rightarrow a\in L\Rightarrow a\leq p,
-   $$
-   mientras que
-   $$
-   b\in B\Rightarrow b\in R\Rightarrow\neg(b\leq p)
-   \Rightarrow p<b\Rightarrow p\leq b.
-   $$
-   Por (1), (2), transitividad y la ecuación $(\dagger)$ para $::$,
-   $$
-   \mathsf{Ordenada}(A),
-   \qquad
-   \mathsf{Ordenada}(p::B),
-   \qquad
-   \forall a\in A\ \forall c\in p::B,\ a\leq c. \tag{3}
-   $$
-   Para la tercera obligación, si $c=p$ se usa $h_{A,p}$; si $c\in B$, se encadenan
-   $a\leq p$ y $p\leq c$. El
-   <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" /> aplicado a (3) concluye
-   $\mathsf{Ordenada}(A+\!\!+(p::B))$ y, por la ecuación recursiva,
-   $\mathsf{Ordenada}(\mathsf{qsort}(p::r))$.
+<Demostracion>
+**A probar:** $\mathsf{Ordenada}(\mathsf{qsort}(\ell))$.
+
+Por <Glosa termino="Recursión bien fundamentada">inducción bien fundamentada</Glosa> sobre
+$|\ell|$. La hipótesis inductiva es $\forall s,\ |s|<|\ell|\Rightarrow\mathsf{Ordenada}(\mathsf{qsort}(s))$.
+
+1. **Caso $\ell=[\,]$.** Por sustitución <Regla n="17" /> con $\mathsf{qsort}([\,])=[\,]$, la
+   Definición 12.2 y (P):
+   $\mathsf{Ordenada}(\mathsf{qsort}([\,]))\Longleftrightarrow\mathsf{PorPares}\,(\leq)\,[\,]\Longleftrightarrow\top$.
+2. **Caso $\ell=p::r$.** Sean $L:=\mathsf{filtrar}(q_{\leq p})(r)$, $R:=\mathsf{filtrar}(q_{>p})(r)$,
+   $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$. La Definición 12.4 da
+   $\mathsf{qsort}(p::r)=A\mathbin{+\!\!+}(p::B)$. El
+   <Ref a="lem-qs-filter-le" texto="Lema 12.5" pagina="/modulos/08-quicksort/02-algoritmo" />,
+   $n<n+1$ y (L) dan $|L|<|p::r|$ y $|R|<|p::r|$; la hipótesis inductiva, instanciada
+   <Regla n="16" /> en $s=L$ y $s=R$ y aplicada <Regla n="2" />, da $\mathsf{Ordenada}(A)$ y
+   $\mathsf{Ordenada}(B)$.
+
+   **Cotas del pivote.** El Corolario 12.9, aplicado a $L$ y a $R$, junto con las equivalencias de
+   pertenencia de la Definición 12.4, da
+   $a\in A\Longleftrightarrow a\in L\Longleftrightarrow(a\in r\wedge a\leq p)$ y
+   $b\in B\Longleftrightarrow b\in R\Longleftrightarrow(b\in r\wedge p<b)$. Sea $a$ arbitrario; se
+   supone $a\in A$ <Regla n="1" />; la dirección $(\Rightarrow)$ <Regla n="8" /> da
+   $a\in r\wedge a\leq p$ y <Regla n="4" /> da $a\leq p$; se descarga y se cuantifica
+   <Regla n="15" />. Del mismo modo, para $b\in B$ se obtiene $p<b$, y la ley
+   $p<b\Rightarrow p\leq b$ de (O) da $p\leq b$. Las dos cotas son
+   $(\forall a\in A,\ a\leq p)\wedge(\forall b\in B,\ p\leq b)$. La dirección $(\Leftarrow)$ del
+   caso $::$ del <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" />, con cabeza $p$ y cola $B$,
+   aplicada a la cota derecha y a $\mathsf{PorPares}\,(\leq)\,B$, da $\mathsf{Ordenada}(p::B)$.
+
+   **Concatenación.** Por casos <Regla n="6" /> sobre $c\in p::B$. Sean $a$ y $c$ arbitrarios; se
+   suponen $a\in A$ y $c\in p::B$. La cota izquierda da $a\leq p$; por (L), $c=p$ o $c\in B$.
+   - **Caso $c=p$.** Por sustitución <Regla n="17" /> de $p$ por $c$ en $a\leq p$, $a\leq c$.
+   - **Caso $c\in B$.** La cota derecha da $p\leq c$; la transitividad de $\leq$ da $a\leq c$.
+
+   Se descargan los supuestos y se cuantifica <Regla n="15" />:
+   $\forall a\in A,\ \forall c\in p::B,\ a\leq c$.
+
+   **Cierre.** Por la Definición 12.2 e introducción de conjunción <Regla n="3" />, las tres
+   premisas del Lema 12.10, con listas $A$ y $p::B$ y relación $\leq$, forman
+   $\mathsf{PorPares}\,(\leq)\,A\wedge\mathsf{PorPares}\,(\leq)\,(p::B)\wedge(\forall a\in A,\ \forall c\in p::B,\ a\leq c)$.
+   La dirección $(\Leftarrow)$ del lema <Regla n="8" />, aplicada <Regla n="2" /> a esta
+   conjunción, da $\mathsf{Ordenada}(A\mathbin{+\!\!+}(p::B))$; por sustitución <Regla n="17" />
+   con $\mathsf{qsort}(p::r)=A\mathbin{+\!\!+}(p::B)$, $\mathsf{Ordenada}(\mathsf{qsort}(p::r))$.
+$$
+\therefore\quad \mathsf{Ordenada}(\mathsf{qsort}(\ell)).
+$$
 </Demostracion>
 
-<Nota titulo="Las tres zonas de la salida">
-Las tres obligaciones corresponden exactamente a las tres «zonas» de la salida ensamblada
-$A +\!\!+\, (p::B)$ y a las relaciones de orden entre ellas: dentro de $A$ y dentro de $B$ el
-orden se cumple por la hipótesis de inducción; a través del pivote se cumple por las cotas de la
-partición $(\ast)$; y la cota de largo alcance de $A$ a $B$ se sigue encadenando por $p$, esto es,
-por transitividad. El widget de la
-<Ref a="prop-qs-term" texto="página del algoritmo" pagina="/modulos/08-quicksort/02-algoritmo" />
-las comprueba para el ejemplo numérico mostrado; la demostración universal es el teorema Lean.
-</Nota>
+<FigurasDelResultado id="quicksort_sorted" />
+
+<EnlaceExplorador id="quicksort_sorted" />
 
 ## Lean
 
-La correspondencia con Lean es directa: `hipIndMenoresIguales`, `hipIndMayores` prueban $\mathsf{Ordenada}(A)$ y
-$\mathsf{Ordenada}(B)$; `hCotaMenoresIguales`, `hCotaMayores` son las cotas contra el pivote; `pertenencia_quicksort`
-(<Ref a="cor-qs-mem" texto="Corolario 12.9" pagina="/modulos/08-quicksort/03-permutacion" />)
-transporta la pertenencia; `relacion_pares_concatenacion_iff`, `relacion_pares_cons_iff` ensamblan las listas; y `le_trans`
-resuelve la cota de $A$ a $B$.
+La correspondencia con Lean es directa:
+
+| hecho | Lean |
+| --- | --- |
+| $\mathsf{Ordenada}(A),\ \mathsf{Ordenada}(B)$ | `hipIndMenoresIguales`, `hipIndMayores` |
+| $\forall a\in A,\ a\leq p$ | `hCotaMenoresIguales` |
+| $\forall b\in B,\ p\leq b$ | `hCotaMayores` |
+| $a\in\mathsf{qsort}(L)\Longleftrightarrow a\in L$ | `pertenencia_quicksort` (Corolario 12.9) |
+| relación por pares sobre $::$ | `relacion_pares_cons_iff` |
+| relación por pares sobre $\mathbin{+\!\!+}$ | `relacion_pares_concatenacion_iff` |
+| $a\leq p\leq b\Rightarrow a\leq b$ | `le_trans` |
+
+`hParesDerecha` construye el bloque $p::B$; `hCruce` separa los casos $b=p$ y $b\in B$;
+`hTodosPares` reúne las tres premisas de la concatenación; finalmente `rw [quicksort_cons]`
+identifica esa lista con la salida.
 
 ```lean
 theorem quicksort_ordenada : ∀ l : List α, Ordenada (quicksort l)
@@ -238,13 +302,22 @@ Es decir, quicksort devuelve una permutación ordenada de su entrada.
 </Teorema>
 
 <Demostracion>
-Por introducción de la conjunción, usando los dos teoremas anteriores:
+**A probar:** $\bigl(\mathsf{qsort}(\ell)\sim\ell\bigr)\wedge\mathsf{Ordenada}(\mathsf{qsort}(\ell))$.
+
+Por introducción de conjunción <Regla n="3" />.
+
+El <Ref a="teo-qs-perm" texto="Teorema 12.8" pagina="/modulos/08-quicksort/03-permutacion" />,
+aplicado a $\ell$, da $\mathsf{qsort}(\ell)\sim\ell$ y el
+<Ref a="teo-qs-sorted" texto="Teorema 12.11" />, aplicado a $\ell$, da
+$\mathsf{Ordenada}(\mathsf{qsort}(\ell))$; la introducción de conjunción reúne ambas.
 $$
-\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{Teorema 12.8}}
-\quad\wedge\quad
-\underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{Teorema 12.11}}.
+\therefore\quad\bigl(\mathsf{qsort}(\ell)\sim\ell\bigr)\wedge\mathsf{Ordenada}(\mathsf{qsort}(\ell)).
 $$
 </Demostracion>
+
+<FigurasDelResultado id="quicksort_correct" />
+
+<EnlaceExplorador id="quicksort_correct" />
 
 ```lean
 theorem quicksort_correcto (l : List α) :
@@ -256,7 +329,9 @@ theorem quicksort_correcto (l : List α) :
   exact And.intro hPermutacion hOrdenada
 ```
 
-El término final `And.intro hPermutacion hOrdenada` es el constructor de un par: la
-conjunción es un *tipo producto* y su prueba, un par de pruebas, exactamente la lectura de
-$\land$ como $\times$ de la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de
-Curry–Howard</Glosa>. No queda obligación de prueba una vez que el núcleo verifica su tipo.
+El término final `And.intro hPermutacion hOrdenada` es el constructor de un par de pruebas,
+$\bigl\langle\texttt{quicksort\_permutacion l},\,\texttt{quicksort\_ordenada l}\bigr\rangle$,
+exactamente la lectura de $\land$ como producto de la
+<Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa> (una
+prueba de la conjunción, no un elemento del producto de tipos `Prod`). No queda obligación de
+prueba una vez que el núcleo verifica su tipo.

@@ -1,0 +1,62 @@
+---
+/**
+ * Tabla de verdad de una fórmula (Definición 11.5: tautología = toda fila V).
+ * Con `kalmar`, cada fila lleva el contexto de literales Γᵥ(A) y la derivación
+ * que el Lema 11.15 construye para ella; con `descarga`, las filas se pliegan
+ * en ∅ ⊢ φ mediante el Lema 11.17 (figura «de la tabla de verdad a la derivación»).
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha, ancho } from '../../lib/figuras/svg';
+import { leer, evaluar, atomos, dedup, valuaciones, contextoLiterales, mostrar, VF } from '../../lib/figuras/formulas';
+
+interface Props {
+  formula: string;
+  titulo: string;
+  resultado?: string;
+  enlace?: string;
+  id?: string;
+  kalmar?: boolean;
+  descarga?: boolean;
+}
+const { formula, titulo, resultado, enlace, id, kalmar = false, descarga = false } = Astro.props;
+const f = leer(formula);
+const A = dedup(atomos(f));
+const filas = valuaciones(A);
+const fh = 26, colA = 44;
+const colF = Math.max(90, ancho(mostrar(f), 13) + 24);
+const colK = kalmar ? Math.max(170, ancho(`{${A.map((a) => '¬' + a).join(', ')}} ⊢ φ`, 13) + 60) : 0;
+const x0 = 10, y0 = kalmar ? 28 : 10;
+const ancla = x0 + A.length * colA + colF;
+const W = ancla + (kalmar ? 30 + colK : 0) + (descarga ? 150 : 0) + 10;
+const H = y0 + fh * (filas.length + 1) + 34;
+const partes: string[] = [];
+// Cabecera
+A.forEach((a, i) => { partes.push(`<rect class="fg-celda fg-celda-cabecera" x="${x0 + i * colA}" y="${y0}" width="${colA}" height="${fh}"/>`, texto(x0 + i * colA + colA / 2, y0 + 17, a, { anchor: 'middle', peso: 'bold' })); });
+partes.push(`<rect class="fg-celda fg-celda-cabecera" x="${x0 + A.length * colA}" y="${y0}" width="${colF}" height="${fh}"/>`, texto(x0 + A.length * colA + colF / 2, y0 + 17, `⟦${mostrar(f)}⟧ᵥ`, { anchor: 'middle', peso: 'bold' }));
+if (kalmar) partes.push(texto(ancla + 30 + colK / 2, y0 - 8, 'Lema 11.15 (Kalmár), una derivación por fila', { anchor: 'middle', size: 11.5, sans: true, clase: 'fg-suave' }));
+const esTaut = filas.every((v) => evaluar(f, v));
+filas.forEach((v, r) => {
+  const y = y0 + fh * (r + 1);
+  A.forEach((a, i) => { partes.push(`<rect class="fg-celda" x="${x0 + i * colA}" y="${y}" width="${colA}" height="${fh}"/>`, texto(x0 + i * colA + colA / 2, y + 17, VF(v[a]), { anchor: 'middle' })); });
+  const val = evaluar(f, v);
+  partes.push(`<rect class="fg-celda ${val ? 'fg-celda-ok' : 'fg-celda-mal'}" x="${x0 + A.length * colA}" y="${y}" width="${colF}" height="${fh}"/>`, texto(x0 + A.length * colA + colF / 2, y + 17, VF(val), { anchor: 'middle', peso: 'bold' }));
+  if (kalmar) {
+    const ctx = `{${contextoLiterales(v, A).join(', ')}} ⊢ ${val ? '' : '¬'}φ`;
+    partes.push(flecha(ancla + 2, y + fh / 2, ancla + 28, y + fh / 2));
+    partes.push(caja(ancla + 30, y + 3, colK, fh - 6, val ? 'ok' : 'mal', { rx: 4 }), texto(ancla + 30 + colK / 2, y + 17, ctx, { anchor: 'middle', size: 12.5 }));
+  }
+});
+if (descarga && kalmar) {
+  const cx = ancla + 30 + colK + 120, cy = y0 + fh * (filas.length + 2) / 2;
+  filas.forEach((_, r) => { const y = y0 + fh * (r + 1) + fh / 2; partes.push(flecha(ancla + 30 + colK + 2, y, cx - 62, cy, { curva: 0 })); });
+  partes.push(caja(cx - 60, cy - 16, 120, 32, 'acento', { rx: 6 }), texto(cx, cy + 5, '∅ ⊢ φ', { anchor: 'middle', peso: 'bold' }));
+  partes.push(texto(cx, cy + 34, 'Lema 11.17: descarga', { anchor: 'middle', size: 11.5, sans: true, clase: 'fg-suave' }));
+  partes.push(texto(cx, cy + 48, `átomo por átomo (A = [${A.join(', ')}])`, { anchor: 'middle', size: 11.5, sans: true, clase: 'fg-suave' }));
+}
+partes.push(texto(x0, H - 8, esTaut ? `Toda fila es V: Taut(φ) (Definición 11.5).` : `Hay una fila F: φ no es tautología.`, { size: 12, sans: true, clase: 'fg-suave' }));
+const svg = raiz(W, H, partes.join(''), { titulo, minWidth: Math.min(W, 520) });
+---
+
+<Figura id={id} titulo={titulo} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

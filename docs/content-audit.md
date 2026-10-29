@@ -1,5 +1,44 @@
 # Auditoría editorial y de trazabilidad del contenido
 
+## Resincronización con la tesis (2026-10-29)
+
+Fuente: `RudiksChess/tesis-mate` en `60ae62aa389198f28b146d22fdc34540cd2d2a2f`
+(`documento/capitulos/4_practica.tex`, `5_practica.tex`, `apendice_correccion.tex` y
+`main.aux` compilado localmente). Lean sigue fijado en `6eecf5a` (fuentes) y `0f768f9`
+(artefacto del explorador); desde entonces solo cambiaron docstrings de `Quicksort.lean`
+y la prueba de `pertenencia_quicksort` (reducida a `(quicksort_permutacion l).mem_iff`),
+que la lección de permutación señala. Cambios aplicados:
+
+- **Título.** La tesis ya no dice «de primer orden»; se actualizó en README, en el pie de
+  página y en «Sobre la tesis».
+- **Apéndice A.** La corrección, sus corolarios y la adecuación salieron del Capítulo 11:
+  `lem:evalBot` 11.7→A.1, `lem:satinsert` 11.11→A.2, `thm:soundness` 11.12→A.3,
+  `cor:taut` 11.13→A.4, `cor:consistency` 11.14→A.5, `thm:adequacy` 11.22→A.6. La lección
+  «Corrección y consistencia» se presenta como material del Apéndice A.
+- **Renumeración del Capítulo 11.** `def:formula-syntax` 11.2→11.3, `def:eval` 11.3→11.4,
+  `def:tautology` 11.4→11.5, `def:sat` 11.6 (nueva en la guía), Nota de codificación 11.7,
+  `def:falsedad` 11.6→11.8, `lem:weak` 11.8→11.9, `lem:dni` 11.9→11.10, `lem:bycases`
+  11.10→11.11, `def:atoms` 11.15→11.12, `def:litctx` 11.16→11.13, `lem:litmem` 11.17→11.14,
+  `lem:kalmar` 11.18→11.15, `lem:congr` 11.19→11.16, `lem:discharge` 11.20→11.17,
+  `thm:completeness` 11.21→11.18. Los números del Capítulo 12 (12.1–12.12) no cambian.
+- **Convenciones de las demostraciones.** Las lecciones siguen la Nota 11.2 de la tesis:
+  «A probar», «Por <método>», partes con ∴ y citas de las reglas (R1)–(R17), publicadas
+  en `/reglas` desde `src/data/reglas.ts`.
+- **Foundation.** La tesis excluye la sección de validación cruzada (`foundationreservada`);
+  el sitio reserva esas dos pruebas (`visibilidad.ts`) y «Sobre la tesis» ya no la anuncia.
+  El ejemplo «La completitud como ejecución» de la guía no lleva número de la tesis.
+- **Definiciones y propiedades añadidas.** Definición 11.6 ($v\models\Gamma$), cobertura,
+  notación de listas e inclusión por pertenencia, Nodup y dedup, Convenios 1 y 2 sobre el
+  juicio, la Nota 11.2 resumida en el panorama, las tablas (O), (L), (C), (P), (F), ($F_\in$)
+  y (D) del Capítulo 12, la regla auxiliar `cons` de PorPares como Parte 1 del Lema 12.10 y
+  las dos obligaciones de `decreasing_by` de la Proposición 12.6.
+- **Figuras.** Cada definición y resultado de los capítulos 11 y 12 y del Apéndice A tiene al
+  menos una figura (grafos de dependencias de la tesis, estructura de cada demostración,
+  árboles de derivación, Figura 11.2 «tres lecturas», Figura 11.3 de descarga, de la tabla
+  de verdad a la derivación, Figuras 12.2–12.4 de quicksort, cuentas de permutación, medida
+  decreciente, despliegue de PorPares y ejemplos concretos de las definiciones).
+
+
 ## Actualización de nombres (2026-09-15)
 
 Los nombres propios y comentarios proceden ahora de la fuente Lean en español

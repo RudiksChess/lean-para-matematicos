@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/matematica.css';
+import '../styles/figuras.css';
 import 'katex/dist/katex.min.css';
 
 interface Props {
@@ -33,6 +34,7 @@ const { titulo, descripcion } = Astro.props;
           <a href="/ruta" class="hover:underline">Ruta</a>
           <a href="/explorador" class="hover:underline">Explorador de pruebas</a>
           <a href="/guia-lean" class="hover:underline">Guía de Lean</a>
+          <a href="/reglas" class="hover:underline">Reglas (R1)–(R17)</a>
           <a href="/glosario" class="hover:underline">Glosario</a>
           <a href="/simbolos" class="hover:underline">Símbolos</a>
           <a href="/referencias" class="hover:underline">Referencias</a>
@@ -48,8 +50,8 @@ const { titulo, descripcion } = Astro.props;
     >
       <p>
         Adaptación interactiva de la tesis «Verificación formal del teorema de completitud para la
-        deducción natural en el cálculo proposicional de primer orden y verificación del algoritmo
-        Quicksort mediante Lean» (Rudik Roberto Rompich Cotzojay, UVG, 2026). ·
+        deducción natural en el cálculo proposicional y verificación del algoritmo Quicksort
+        mediante Lean» (Rudik Roberto Rompich Cotzojay, UVG, 2026). ·
         <a href="https://github.com/RudiksChess/lean_execution" class="underline"
           >Código Lean verificado</a
         >

@@ -1,0 +1,39 @@
+---
+/**
+ * Árbol sintáctico de una fórmula concreta (Definición 11.3). Con una
+ * valuación, cada nodo lleva su valor de verdad (Definición 11.4) y la lista
+ * de átomos aparece debajo (Definición 11.12).
+ */
+import Figura from './Figura.astro';
+import { arbolCajas, raiz, texto } from '../../lib/figuras/svg';
+import { leer, arbolFormula, atomos, mostrar, type Valuacion } from '../../lib/figuras/formulas';
+
+interface Props {
+  formula: string;
+  valuacion?: Valuacion;
+  titulo: string;
+  resultado?: string;
+  enlace?: string;
+  id?: string;
+  mostrarAtomos?: boolean;
+}
+const { formula, valuacion, titulo, resultado, enlace, id, mostrarAtomos = false } = Astro.props;
+const f = leer(formula);
+const arbol = arbolCajas(arbolFormula(f, valuacion), { sep: 22, nivel: 34 });
+const W = Math.max(arbol.w + 40, 320);
+const extra = (valuacion ? 22 : 0) + (mostrarAtomos ? 22 : 0);
+const H = arbol.h + 44 + extra;
+let cuerpo = texto(W / 2, 16, `φ = ${mostrar(f)}`, { anchor: 'middle', peso: 'bold' });
+cuerpo += `<g transform="translate(${(W - arbol.w) / 2},28)">${arbol.svg}</g>`;
+let y = arbol.h + 44;
+if (valuacion) {
+  cuerpo += texto(W / 2, y, `v: ${Object.entries(valuacion).map(([a, b]) => `${a} ↦ ${b ? 'V' : 'F'}`).join(', ')}`, { anchor: 'middle', size: 12, clase: 'fg-suave', sans: true });
+  y += 22;
+}
+if (mostrarAtomos) cuerpo += texto(W / 2, y, `atomos(φ) = [${atomos(f).join(', ')}]`, { anchor: 'middle', size: 12 });
+const svg = raiz(W, H, cuerpo, { titulo });
+---
+
+<Figura id={id} titulo={titulo} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

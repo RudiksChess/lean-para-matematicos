@@ -41,7 +41,7 @@ documento original.
 Este proyecto adapta la tesis de licenciatura en Matemática Aplicada:
 
 > **Verificación formal del teorema de completitud para la deducción natural en el cálculo
-> proposicional de primer orden y verificación del algoritmo Quicksort mediante Lean**
+> proposicional y verificación del algoritmo Quicksort mediante Lean**
 
 - **Autor:** Rudik Roberto Rompich Cotzojay
 - **Institución:** Universidad del Valle de Guatemala, Facultad de Ciencias y Humanidades

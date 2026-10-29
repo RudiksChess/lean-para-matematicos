@@ -1,9 +1,9 @@
 ---
-titulo: 'Corrección y consistencia'
-descripcion: 'El teorema de corrección por inducción sobre la derivación, sus corolarios (los teoremas son tautologías, consistencia) y dónde entra la lógica clásica a nivel meta.'
+titulo: 'Corrección y consistencia (Apéndice A)'
+descripcion: 'La satisfacción de un contexto extendido, el teorema de corrección por inducción sobre la derivación, sus corolarios (los teoremas son tautologías, consistencia) y la adecuación: los resultados A.1–A.6 del Apéndice A de la tesis.'
 nivel: 7
 orden: 5
-capituloTesis: 'Capítulo 11 de la tesis'
+capituloTesis: 'Apéndice A de la tesis'
 ---
 
 import Lema from '../../../components/matematica/Lema.astro';
@@ -13,235 +13,217 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
+import GrafoDependencias from '../../../components/figuras/GrafoDependencias.astro';
 
-# Corrección y consistencia
+# Corrección y consistencia (Apéndice A)
 
 La <Glosa termino="Solidez">corrección</Glosa> es la mitad fácil de la adecuación: toda fórmula
-derivable es semánticamente válida. Su demostración es la inducción sobre reglas por excelencia, y
-conviene subrayar desde el principio en qué nivel vive: es un teorema *meta* acerca del cálculo
-objeto (<Ref a="nota-dos-niveles" texto="Nota 11.1" pagina="/modulos/07-completitud/01-panorama" />),
-demostrado con los conectivos y las tácticas de Lean, no con las reglas de `ND`.
+derivable es semánticamente válida. En la tesis, estos resultados no forman parte del objetivo de
+completitud del Capítulo 11; viven en el **Apéndice A** («Corrección y consistencia») y llevan
+los números A.1–A.6. Su demostración es la inducción sobre la derivación por excelencia, y
+conviene subrayar en qué nivel vive: es un teorema *meta* acerca del cálculo objeto
+(<Ref a="nota-dos-niveles" texto="Nota 11.1" pagina="/modulos/07-completitud/01-panorama" />),
+demostrado con las reglas (R1)–(R17) de la lógica de Lean
+(<Ref a="nota-reglas" texto="Nota 11.2" pagina="/modulos/07-completitud/01-panorama" />), no con
+las reglas de `ND`. Las demostraciones usan las definiciones del Capítulo 11; la figura siguiente
+resume sus dependencias.
 
-## Matemática
+<GrafoDependencias grafo="correccion" />
+
+El Lema A.1 ($\bot$ es semánticamente falsa) se presentó junto a la definición de $\bot$ en la
+página <Ref a="lem-evaluar-bot" texto="del cálculo" pagina="/modulos/07-completitud/03-deduccion" />.
+
+## Satisfacción de un contexto extendido
 
 Se escribe $v \models \Gamma$ por «$\llbracket \psi \rrbracket_v$ se cumple para toda
-$\psi \in \Gamma$».
+$\psi \in \Gamma$» (<Ref a="def-sat" texto="Definición 11.6" pagina="/modulos/07-completitud/02-sintaxis" />).
 
-<Lema num="11.11" titulo="Satisfacción de un contexto extendido" id="lem-sat-insert">
+<Lema num="A.2" titulo="Satisfacción de un contexto extendido" id="lem-sat-insert">
 Si $\llbracket \chi \rrbracket_v$ se cumple y $v \models \Gamma$, entonces
-$v \models \Gamma, \chi$.
+$v \models \Gamma\cup\{\chi\}$.
 </Lema>
 
 <Demostracion>
-Por la definición de satisfacción, para $\psi\in\Gamma\cup\{\chi\}$,
+**A probar:** $v\models\Gamma\cup\{\chi\}$.
+
+Por generalización <Regla n="15" />, introducción de implicación <Regla n="1" /> y análisis por
+casos <Regla n="6" />.
+
+La meta es $\forall\psi,\ \psi\in\Gamma\cup\{\chi\}\Rightarrow\llbracket\psi\rrbracket_v$. Sea
+$\psi$ una fórmula arbitraria; se supone $\psi\in\Gamma\cup\{\chi\}$. Por la pertenencia a una
+unión, $\psi=\chi\vee\psi\in\Gamma$. Por casos sobre esa disyunción:
+
+- **Caso $\psi=\chi$.** Por sustitución de iguales <Regla n="17" />, la premisa
+  $\llbracket\chi\rrbracket_v$ con $\psi=\chi$ da $\llbracket\psi\rrbracket_v$.
+- **Caso $\psi\in\Gamma$.** La premisa $v\models\Gamma$, instanciada <Regla n="16" /> en $\psi$ y
+  aplicada <Regla n="2" /> a $\psi\in\Gamma$, da $\llbracket\psi\rrbracket_v$.
+
+Los dos casos agotan la disyunción. Se descarga el supuesto de pertenencia; como $\psi$ era
+arbitraria, se cuantifica <Regla n="15" />.
 $$
-\psi\in\{\chi\}\cup\Gamma
-\quad\Longleftrightarrow\quad
-(\psi=\chi\ \vee\ \psi\in\Gamma)
-\quad\Longrightarrow\quad
-\llbracket\psi\rrbracket_v.
+\therefore\quad v\models\Gamma\cup\{\chi\}.
 $$
-Luego $v\models\Gamma\cup\{\chi\}$.
 </Demostracion>
 
-<Teorema num="11.12" titulo="Corrección" id="teo-correccion">
+<FigurasDelResultado id="sat_insert" />
+
+<EnlaceExplorador id="sat_insert" />
+
+## El teorema de corrección
+
+<Teorema num="A.3" titulo="Corrección" id="teo-correccion">
 Si $\Gamma \Provnd \varphi$, entonces para toda valuación $v$ con $v \models \Gamma$ se cumple
 $\llbracket \varphi \rrbracket_v$.
 </Teorema>
 
+Se adapta el teorema 1.35 de Huth y Ryan: la inducción sobre la longitud de pruebas se reemplaza
+por inducción sobre derivaciones, con $\Gamma$ arbitrario y las siete reglas de este cálculo.
+
 <Demostracion>
-Sea $d:\Gamma\Provnd\varphi$. Se aplica inducción estructural sobre $d$ con
+**A probar:** $\forall v,\ v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v$.
+
+Por inducción sobre la derivación de $\Gamma\Provnd\varphi$.
+
+El enunciado que se prueba por inducción es el cuantificado; por eso, para cada subderivación
+$\Sigma\Provnd\theta$, la hipótesis inductiva es
+$\forall w,\ w\models\Sigma\Rightarrow\llbracket\theta\rrbracket_w$; en cada caso se instancia
+<Regla n="16" /> en la valuación del caso y se aplica <Regla n="2" /> a la satisfacción del
+contexto de la premisa. En cada caso, sea $v$ una valuación arbitraria; por <Regla n="1" />, se
+supone $v\models\Gamma$; se analiza la última regla:
+
+1. **Caso hipótesis.** $\varphi\in\Gamma$. El supuesto $v\models\Gamma$, instanciado en $\varphi$
+   <Regla n="16" /> y aplicado <Regla n="2" /> a $\varphi\in\Gamma$, da
+   $\llbracket\varphi\rrbracket_v$.
+2. **Caso $\to\mathrm I$.** La premisa es $\Gamma,\alpha\Provnd\beta$ y la meta es
+   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$; se supone
+   $\llbracket\alpha\rrbracket_v$ <Regla n="1" />. El <Ref a="lem-sat-insert" texto="Lema A.2" />
+   da $v\models\Gamma\cup\{\alpha\}$; la hipótesis inductiva da $\llbracket\beta\rrbracket_v$. Se
+   descarga el supuesto.
+3. **Caso $\to\mathrm E$.** Las hipótesis inductivas de las premisas
+   $\Gamma\Provnd\alpha\to\beta$ y $\Gamma\Provnd\alpha$ dan
+   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$ y
+   $\llbracket\alpha\rrbracket_v$; la eliminación de implicación <Regla n="2" /> da
+   $\llbracket\beta\rrbracket_v$.
+4. **Caso $\neg\mathrm I$.** Por reducción al absurdo <Regla n="9" />, se supone
+   $\llbracket\alpha\rrbracket_v$; el Lema A.2 da $v\models\Gamma\cup\{\alpha\}$ y la hipótesis
+   inductiva da $\llbracket\bot\rrbracket_v$, que el Lema A.1 declara falsa:
+   $$
+   \llbracket\bot\rrbracket_v,\qquad\neg\llbracket\bot\rrbracket_v\qquad(\Rightarrow\mkern-3mu\Leftarrow)
+   $$
+   La dirección $(\Rightarrow)$ del Lema A.1 <Regla n="8" />, aplicada <Regla n="2" />, da
+   $\mathrm{Falso}$. Se descarga el supuesto y queda $\neg\llbracket\alpha\rrbracket_v$.
+5. **Caso $\neg\mathrm E$.** Las hipótesis inductivas dan $\neg\llbracket\alpha\rrbracket_v$ y
+   $\llbracket\alpha\rrbracket_v$; la eliminación de negación <Regla n="10" /> da
+   $\mathrm{Falso}$, y la dirección $(\Leftarrow)$ del Lema A.1 <Regla n="8" /> da
+   $\llbracket\bot\rrbracket_v$.
+6. **Caso $\bot\mathrm E$.** La hipótesis inductiva da $\llbracket\bot\rrbracket_v$; el Lema A.1
+   da $\mathrm{Falso}$; la eliminación de falsedad <Regla n="11" /> da
+   $\llbracket\alpha\rrbracket_v$.
+7. **Caso RAA.** Por reducción al absurdo clásica <Regla n="12" />, se supone
+   $\neg\llbracket\alpha\rrbracket_v$, que por la Definición 11.4 es
+   $\llbracket\neg\alpha\rrbracket_v$. El Lema A.2 da $v\models\Gamma\cup\{\neg\alpha\}$; la
+   hipótesis inductiva da $\llbracket\bot\rrbracket_v$ y el Lema A.1 da $\mathrm{Falso}$
+   $(\Rightarrow\mkern-3mu\Leftarrow)$. Se descarga el supuesto y queda
+   $\llbracket\alpha\rrbracket_v$. Este es el único paso clásico metateórico.
+
+Se descarga el supuesto $v\models\Gamma$ <Regla n="1" />; como $v$ era arbitraria, se cuantifica
+<Regla n="15" />.
 $$
-P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
-\forall v\,\bigl(v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v\bigr).
+\therefore\quad \forall v,\ v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v.
 $$
-Se fija una valuación arbitraria $v$ y una prueba $h_\Gamma:v\models\Gamma$. Las reglas son las
-del cálculo objeto; las cláusulas semánticas son las de la evaluación. Se consideran los siete
-casos determinados por la última regla de $d$:
-
-1. **Hipótesis.** La última regla es
-   $$
-   \frac{h_\varphi:\varphi\in\Gamma}{\Gamma\Provnd\varphi}\;\mathrm{hip}.
-   $$
-   Por definición de $v\models\Gamma$, $h_\Gamma$ asigna verdad a toda fórmula de $\Gamma$; en
-   particular,
-   $$
-   h_\Gamma,\ h_\varphi\Longrightarrow\llbracket\varphi\rrbracket_v.
-   $$
-
-2. **$\to\mathrm{I}$.** La última regla y su premisa son
-   $$
-   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\beta}
-        {\Gamma\Provnd\alpha\to\beta}
-   \;\to\mathrm{I}(a),
-   $$
-   donde $[\alpha]^{(a)}$ es la hipótesis temporal del nivel objeto. La hipótesis inductiva para
-   $d_0$ es
-   $$
-   \forall w\,\bigl(w\models\Gamma\cup\{\alpha\}
-   \Rightarrow\llbracket\beta\rrbracket_w\bigr).
-   $$
-   La meta semántica $\llbracket\alpha\to\beta\rrbracket_v$ equivale a
-   $\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v$. Por introducción de
-   la implicación en el metanivel se abre $[\llbracket\alpha\rrbracket_v]^{(b)}$. Entonces
-   $$
-   h_\Gamma,\ [\llbracket\alpha\rrbracket_v]^{(b)}
-   \overset{\text{Lema 11.11}}{\Longrightarrow}
-   v\models\Gamma\cup\{\alpha\}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \llbracket\beta\rrbracket_v.
-   $$
-   Al descargar $[\llbracket\alpha\rrbracket_v]^{(b)}$ se obtiene la implicación y, por tanto,
-   $\llbracket\alpha\to\beta\rrbracket_v$. La hipótesis $[\alpha]^{(a)}$ pertenece a la
-   derivación objeto; $[\llbracket\alpha\rrbracket_v]^{(b)}$, a la prueba semántica.
-
-3. **$\to\mathrm{E}$.** Las premisas son
-   $$
-   d_1:\Gamma\Provnd\alpha\to\beta,
-   \qquad
-   d_2:\Gamma\Provnd\alpha.
-   $$
-   Las dos hipótesis inductivas, aplicadas a $h_\Gamma$, dan
-   $$
-   \begin{aligned}
-   h_\Gamma
-   &\overset{\text{HI para }d_1}{\Longrightarrow}
-   \llbracket\alpha\to\beta\rrbracket_v,\\
-   \llbracket\alpha\to\beta\rrbracket_v
-   &\Longleftrightarrow
-   (\llbracket\alpha\rrbracket_v\Rightarrow\llbracket\beta\rrbracket_v),\\
-   h_\Gamma
-   &\overset{\text{HI para }d_2}{\Longrightarrow}
-   \llbracket\alpha\rrbracket_v.
-   \end{aligned}
-   $$
-   Por eliminación de la implicación en el metanivel se concluye
-   $\llbracket\beta\rrbracket_v$, la interpretación de $\Gamma\Provnd\beta$.
-
-4. **$\neg\mathrm{I}$.** La última regla es
-   $$
-   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\bot}
-        {\Gamma\Provnd\neg\alpha}
-   \;\neg\mathrm{I}(a),
-   $$
-   y descarga la hipótesis objeto $[\alpha]^{(a)}$. La hipótesis inductiva para $d_0$ es
-   $$
-   \forall w\,\bigl(w\models\Gamma\cup\{\alpha\}
-   \Rightarrow\llbracket\bot\rrbracket_w\bigr).
-   $$
-   La meta es $\llbracket\neg\alpha\rrbracket_v$, es decir
-   $\neg\llbracket\alpha\rrbracket_v$. Por introducción de la negación en el metanivel se abre
-   $[\llbracket\alpha\rrbracket_v]^{(b)}$ y se busca $\bot_{\mathrm{meta}}$. En efecto,
-   $$
-   h_\Gamma,\ [\llbracket\alpha\rrbracket_v]^{(b)}
-   \overset{\text{Lema 11.11}}{\Longrightarrow}
-   v\models\Gamma\cup\{\alpha\}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \llbracket\bot\rrbracket_v
-   \overset{\text{Lema 11.7}}{\Longrightarrow}
-   \bot_{\mathrm{meta}}.
-   $$
-   La contradicción descarga $[\llbracket\alpha\rrbracket_v]^{(b)}$ y concluye
-   $\neg\llbracket\alpha\rrbracket_v$; por la definición de evaluación, esto es
-   $\llbracket\neg\alpha\rrbracket_v$.
-
-5. **$\neg\mathrm{E}$.** Las premisas son
-   $$
-   d_1:\Gamma\Provnd\neg\alpha,
-   \qquad
-   d_2:\Gamma\Provnd\alpha.
-   $$
-   Las hipótesis inductivas proporcionan
-   $$
-   \begin{aligned}
-   h_\Gamma
-   &\overset{\text{HI para }d_1}{\Longrightarrow}
-   \llbracket\neg\alpha\rrbracket_v,\\
-   \llbracket\neg\alpha\rrbracket_v
-   &\Longleftrightarrow\neg\llbracket\alpha\rrbracket_v,\\
-   h_\Gamma
-   &\overset{\text{HI para }d_2}{\Longrightarrow}
-   \llbracket\alpha\rrbracket_v,
-   \end{aligned}
-   $$
-   de donde $\bot_{\mathrm{meta}}$. La dirección
-   $\bot_{\mathrm{meta}}\Rightarrow\llbracket\bot\rrbracket_v$ del
-   <Ref a="lem-evaluar-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" />
-   da la interpretación de la conclusión $\Gamma\Provnd\bot$.
-
-6. **$\bot\mathrm{E}$.** La premisa es $d_0:\Gamma\Provnd\bot$. Su hipótesis inductiva da
-   $$
-   h_\Gamma
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \llbracket\bot\rrbracket_v
-   \overset{\text{Lema 11.7}}{\Longrightarrow}
-   \bot_{\mathrm{meta}}.
-   $$
-   Por eliminación de la falsedad en el metanivel se concluye
-   $\llbracket\alpha\rrbracket_v$ para cualquier $\alpha$, validando
-   $\Gamma\Provnd\alpha$.
-
-7. **RAA (rama `classical`).** La última regla objeto es
-   $$
-   \frac{d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot}
-        {\Gamma\Provnd\alpha}
-   \;\mathrm{RAA}(a),
-   $$
-   donde $[\neg\alpha]^{(a)}$ es la hipótesis temporal del nivel objeto. La hipótesis inductiva
-   para $d_0$ es
-   $$
-   \forall w\,\bigl(w\models\Gamma\cup\{\neg\alpha\}
-   \Rightarrow\llbracket\bot\rrbracket_w\bigr).
-   $$
-   La meta metateórica es $\llbracket\alpha\rrbracket_v$. Por RAA en el metanivel se abre
-   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$, que por la definición de evaluación es
-   exactamente $\llbracket\neg\alpha\rrbracket_v$. Por tanto,
-   $$
-   h_\Gamma,\ [\neg\llbracket\alpha\rrbracket_v]^{(b)}
-   \overset{\text{Lema 11.11}}{\Longrightarrow}
-   v\models\Gamma\cup\{\neg\alpha\}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \llbracket\bot\rrbracket_v
-   \overset{\text{Lema 11.7}}{\Longrightarrow}
-   \bot_{\mathrm{meta}}.
-   $$
-   La contradicción permite aplicar $\mathrm{RAA}_{\mathrm{meta}}(b)$: se descarga
-   $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$ y se concluye
-   $\llbracket\alpha\rrbracket_v$. Así, la hipótesis objeto $[\neg\alpha]^{(a)}$ se interpreta
-   mediante la hipótesis metateórica $[\neg\llbracket\alpha\rrbracket_v]^{(b)}$; no aparecen
-   sin origen ni se confunden sus niveles. Este es el único paso clásico metateórico.
-
-Los siete casos establecen $P(\Gamma,\varphi,d)$. Como $v$ y $h_\Gamma$ fueron arbitrarios,
-$\Gamma\Provnd\varphi$ implica
-$\forall v\,(v\models\Gamma\Rightarrow\llbracket\varphi\rrbracket_v)$.
 </Demostracion>
 
-<Corolario num="11.13" titulo="Los teoremas son tautologías" id="cor-taut">
-Si $\emptyset \Provnd \varphi$ entonces $\mathrm{Taut}(\varphi)$.
+<FigurasDelResultado id="soundness" />
+
+<EnlaceExplorador id="soundness" />
+
+## Corolarios
+
+<Corolario num="A.4" titulo="Los teoremas son tautologías" id="cor-taut">
+Si $\varnothing \Provnd \varphi$ entonces $\mathrm{Taut}(\varphi)$.
 </Corolario>
 
 <Demostracion>
-Para toda $v$, $v\models\emptyset$. El <Ref a="teo-correccion" texto="Teorema 11.12" /> da
+**A probar:** $\operatorname{Taut}(\varphi)$.
+
+Por corrección (<Ref a="teo-correccion" texto="Teorema A.3" />) con contexto vacío. Sea $v$ una
+valuación arbitraria.
+
+**Parte 1.** A probar: $v\models\varnothing$. Por <Regla n="1" />, sea $\psi$ arbitraria y se
+supone $\psi\in\varnothing$; como el conjunto vacío no tiene elementos, da $\mathrm{Falso}$, y la
+eliminación de falsedad <Regla n="11" /> da $\llbracket\psi\rrbracket_v$. Se descarga el supuesto
+y se cuantifica $\psi$ <Regla n="15" />. $\therefore\ v\models\varnothing$.
+
+**Parte 2.** A probar: $\llbracket\varphi\rrbracket_v$. El Teorema A.3, aplicado a la premisa
+$\varnothing\Provnd\varphi$, instanciado en $v$ <Regla n="16" /> y aplicado <Regla n="2" /> a
+$v\models\varnothing$, da $\llbracket\varphi\rrbracket_v$. $\therefore\ \llbracket\varphi\rrbracket_v$.
+
+Como $v$ era arbitraria, se cuantifica <Regla n="15" />; la Definición 11.5 da la meta.
 $$
-\emptyset\Provnd\varphi\quad\Longrightarrow\quad\llbracket\varphi\rrbracket_v.
+\therefore\quad \operatorname{Taut}(\varphi).
 $$
-Al cuantificar sobre $v$ se obtiene $\mathrm{Taut}(\varphi)$.
 </Demostracion>
 
-<Corolario num="11.14" titulo="Consistencia" id="cor-consistencia">
-$\bot$ no es derivable a partir del contexto vacío: $\;\neg(\emptyset \Provnd \bot)$.
+<FigurasDelResultado id="isTautology_of_provable" />
+
+<EnlaceExplorador id="isTautology_of_provable" />
+
+<Corolario num="A.5" titulo="Consistencia" id="cor-consistencia">
+$\bot$ no es derivable a partir del contexto vacío: $\;\neg(\varnothing \Provnd \bot)$.
 </Corolario>
 
 <Demostracion>
-Para cualquier $v_0$,
+**A probar:** $\neg(\varnothing\Provnd\bot)$.
+
+Por reducción al absurdo <Regla n="9" />.
+
+Se supone una derivación $d:\varnothing\Provnd\bot$. El <Ref a="cor-taut" texto="Corolario A.4" />,
+aplicado a $d$, da $\operatorname{Taut}(\bot)$. Sea $v_0$ la valuación que asigna
+$\mathrm{Verdadero}$ a todo átomo; $\operatorname{Taut}(\bot)$ instanciada en $v_0$
+<Regla n="16" /> da $\llbracket\bot\rrbracket_{v_0}$, que el Lema A.1 declara falsa
+$(\Rightarrow\mkern-3mu\Leftarrow)$: su dirección $(\Rightarrow)$ <Regla n="8" /> da
+$\mathrm{Falso}$. Se descarga el supuesto $d$.
 $$
-\emptyset\Provnd\bot
-\overset{\text{Corolario 11.13}}{\Longrightarrow}
-\llbracket\bot\rrbracket_{v_0}
-\overset{\text{Lema 11.7}}{\Longrightarrow}\mathrm{Falso}.
+\therefore\quad \neg(\varnothing\Provnd\bot).
 $$
-Luego $\neg(\emptyset\Provnd\bot)$.
 </Demostracion>
+
+<FigurasDelResultado id="not_provable_Bot" />
+
+<EnlaceExplorador id="not_provable_Bot" />
+
+## Corrección y completitud juntas
+
+<Teorema num="A.6" titulo="Adecuación" id="teo-adecuacion">
+Para toda fórmula $\varphi$,
+$\;\mathrm{Taut}(\varphi) \Longleftrightarrow \varnothing \Provnd \varphi$.
+</Teorema>
+
+<Demostracion>
+**A probar:** $\operatorname{Taut}(\varphi)\Longleftrightarrow\varnothing\Provnd\varphi$.
+
+Por introducción del bicondicional <Regla n="7" />.
+
+$(\Rightarrow)$ Se supone $\operatorname{Taut}(\varphi)$ <Regla n="1" />; el
+<Ref a="teo-completitud-nd" texto="Teorema 11.18" pagina="/modulos/07-completitud/07-completitud" />
+(completitud), por <Regla n="2" />, da $\varnothing\Provnd\varphi$. Se descarga el supuesto.
+
+$(\Leftarrow)$ Se supone $\varnothing\Provnd\varphi$ <Regla n="1" />; el
+<Ref a="cor-taut" texto="Corolario A.4" />, por <Regla n="2" />, da
+$\operatorname{Taut}(\varphi)$. Se descarga el supuesto.
+
+**Cierre.** Ambas direcciones se reúnen por <Regla n="7" />.
+$$
+\therefore\quad \operatorname{Taut}(\varphi)\Longleftrightarrow\varnothing\Provnd\varphi.
+$$
+</Demostracion>
+
+<FigurasDelResultado id="soundComplete" />
+
+<EnlaceExplorador id="soundComplete" />
 
 ## Código de Lean (tal como se implementa)
 
@@ -327,9 +309,13 @@ theorem no_derivable_falsedad : ¬ ND (∅ : Set Formula) Falsedad := by
   exact (evaluar_falsedad v).mp hFalsedad
 ```
 
-Las siete ramas de `correccion` son los siete casos anteriores; `(evaluar_falsedad v).1` y `.2` son las dos
-direcciones del <Ref a="lem-evaluar-bot" texto="Lema 11.7" pagina="/modulos/07-completitud/03-deduccion" />;
-el `by_contra` de la rama `classical` es el único paso clásico.
+Las siete ramas de `correccion` son los siete casos anteriores; `(evaluar_falsedad v).mp` y
+`.mpr` son las direcciones $(\Rightarrow)$ y $(\Leftarrow)$ del
+<Ref a="lem-evaluar-bot" texto="Lema A.1" pagina="/modulos/07-completitud/03-deduccion" />; el
+`by_contra` de la rama `classical` es el único paso clásico. El teorema `correccion_completitud`
+(Teorema A.6) aparece en la página de
+<Ref a="teo-adecuacion-lean" texto="descarga y completitud" pagina="/modulos/07-completitud/07-completitud" />,
+junto al teorema de completitud que combina.
 
 **Vista interna (CIC).** De nuevo `induction d` es `ND.rec`, ahora con el motivo valuado en
 $\mathsf{Prop}$
@@ -338,7 +324,6 @@ C\,\Gamma\,\varphi\,(\_) \;:=\; \forall v,\ \big(\forall \psi \in \Gamma,\ \text
 $$
 La corrección y la completitud eliminan el *mismo* inductivo `ND` hacia dos motivos
 $\mathsf{Prop}$ distintos: la validez semántica aquí y, dentro de Kalmár, la derivabilidad desde
-contextos de literales allá. Ambas eliminaciones son legítimas porque los blancos son
-proposiciones. El paso `by_contra` es donde el nivel meta usa `Classical.choice`/`propext`, razón
-por la cual `correccion` aparece en la <Glosa termino="Auditoría de axiomas">auditoría de
-axiomas</Glosa> con esas constantes.
+contextos de literales allá. El paso `by_contra` es donde el nivel meta usa
+`Classical.choice`/`propext`, razón por la cual `correccion` aparece en la
+<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> con esas constantes.

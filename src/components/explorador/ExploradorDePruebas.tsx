@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { PILOTOS, pilotFor, chapterFor } from '../../data/explorador/pilotos';
+import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
+import { leccionDe } from '../../data/explorador/lecciones';
 import { Mate } from '../widgets/Mate';
 import sources from '../../data/explorador/generated/sources.json';
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
@@ -187,7 +188,7 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
       <header className="ep-header">
         <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{theoremLabel(proof.id)}</h1></div>
         <label>Prueba <select value={proof.id} onChange={(event) => { const next = pilotFor(event.target.value); if (next) window.location.assign(`/explorador/${next.route}`); }}>
-          {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`Capítulo ${chapter.number} · ${chapter.title}`}>
+          {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`${chapter.heading} · ${chapter.title}`}>
             {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.id}>{theoremLabel(candidate.id)}</option>)}
           </optgroup>)}
         </select></label>
@@ -200,7 +201,7 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
             <h2>Índice de la tesis</h2>
             <a href="/guia-lean">Guía de Lean: símbolos y tácticas</a>
             {CHAPTERS.map(chapter => <details key={chapter.number}>
-              <summary>Capítulo {chapter.number} · {chapter.title} <small>({chapter.proofs.length})</small></summary>
+              <summary>{chapter.heading} · {chapter.title} <small>({chapter.proofs.length})</small></summary>
               {chapter.proofs.map(item => <a key={item.id} href={`/explorador/${item.route}`} aria-current={proof.id === item.id ? 'page' : undefined}>{theoremLabel(item.id)}</a>)}
             </details>)}
           </nav>
@@ -215,7 +216,8 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
           </section>)}
           {pilot && <footer className="ep-references">
             <p>{pilot.summary}</p>
-            <a href={chapterFor(pilot.id) === 11 ? '/modulos/07-completitud/01-panorama' : '/modulos/08-quicksort/01-especificacion'}>{pilot.thesis.label}</a>
+            <a href={leccionDe(pilot.id) ?? '/ruta'}>{pilot.thesis.label} · lección</a>
+            <a href="/reglas">Reglas (R1)–(R17) de la Nota 11.2</a>
             <small>{pilot.thesis.citation}</small>
             <a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>Fuente TeX fijada (requiere acceso al repositorio privado)</a>
             <a href="/referencias">Bibliografía completa</a>

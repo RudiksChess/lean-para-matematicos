@@ -16,7 +16,7 @@ export const PILOTOS: PilotMetadata[] = [
     summary: 'Una derivación sigue siendo válida al ampliar su contexto.',
     claim: '\\Gamma \\vdash_{\\mathrm{ND}} \\varphi,\\quad \\Gamma\\subseteq\\Delta\\quad\\Longrightarrow\\quad\\Delta\\vdash_{\\mathrm{ND}}\\varphi',
     method: 'Inducción estructural sobre la derivación d. En cada caso, Δ permanece cuantificado; las reglas que descargan un supuesto usan la inclusión extendida.',
-    thesis: { path: 'documento/capitulos/4_practica.tex', label: 'Lema 11.8: debilitamiento', anchor: 'lem:weak', citation: 'Mendelson (2015), §1.4, propiedad 1, p. 28: monotonía para deducciones por secuencias. La tesis adapta la prueba a los siete constructores de ND.' },
+    thesis: { path: 'documento/capitulos/4_practica.tex', label: 'Lema 11.9: debilitamiento', anchor: 'lem:weak', citation: 'Mendelson (2015), §1.4, propiedad 1, p. 28: monotonía para deducciones por secuencias. La tesis adapta la prueba a los siete constructores de ND.' },
     lemmaReferences: [
       { name: 'Set.insert_subset_insert', label: 'Inclusión bajo inserción', statement: '\\Gamma\\subseteq\\Delta\\Rightarrow\\Gamma\\cup\\{\\chi\\}\\subseteq\\Delta\\cup\\{\\chi\\}', citation: 'Mathlib; aplicado en los tres casos con descarga.', href: '/modulos/07-completitud/04-estructurales' },
       { name: 'ND.classical', label: 'Regla clásica', statement: '\\Delta,\\neg\\varphi\\vdash_{\\mathrm{ND}}\\bot\\Rightarrow\\Delta\\vdash_{\\mathrm{ND}}\\varphi', citation: 'Tesis, cap. 11, caso classical.', href: '/modulos/07-completitud/03-deduccion' },
@@ -89,6 +89,11 @@ export function sectionContains(section: WrittenSection, step: { id: string; sta
   return section.stepIds.includes(step.id) || !!section.sourceLines && step.startLine >= section.sourceLines[0] && step.endLine <= section.sourceLines[1];
 }
 
-export function chapterFor(id: string): number { return pilotFor(id)?.thesis.path.includes('5_practica') ? 12 : 11; }
+/** 11 y 12 son los capítulos de la tesis; 'A' es el Apéndice A (corrección, consistencia y adecuación). */
+export type ThesisChapter = 11 | 12 | 'A';
+export function chapterFor(id: string): ThesisChapter {
+  const path = pilotFor(id)?.thesis.path ?? '';
+  return path.includes('5_practica') ? 12 : path.includes('apendice') ? 'A' : 11;
+}
 
 export function pilotFor(theoremOrId: string): PilotMetadata | undefined { return PILOTOS.find((pilot) => pilot.id === theoremOrId); }
