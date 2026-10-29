@@ -85,8 +85,11 @@ $$
 \qquad
 \texttt{sorryAx}\notin\operatorname{Ax}(\texttt{quicksort\_correcto}).
 $$
-Estas dependencias provienen transitivamente de los lemas de orden y permutación de Mathlib; no
-de la definición computable de `quicksort`. El informe de quicksort no incluye
+La dependencia es transitiva: incluye los lemas utilizados y las pruebas auxiliares de
+terminación incorporadas a la definición. Con la prueba explícita de terminación de la página del
+algoritmo, `#print axioms quicksort` devuelve $\{\texttt{propext}\}$; $\mathsf{qsort}$ sigue siendo
+ejecutable porque las pruebas se eliminan durante la compilación y los filtros usan las
+decisiones de `LinearOrder`. El informe de quicksort no incluye
 `Classical.choice`, a diferencia del informe de completitud: cada resultado debe leerse con su
 propia salida, no por analogía. La ausencia de `sorryAx` y de una constante postulada con nombre
 propio es evidencia sobre las dependencias declaradas; no certifica por sí sola que el enunciado
@@ -115,8 +118,8 @@ La estructura queda resumida así:
 | Componente | Invariante | Resultado |
 | --- | --- | --- |
 | Terminación | $\mu(\ell)=|\ell|$ | Proposición 12.6 |
-| Contenido | $\mathsf{filter}(q)(r)+\!\!+\mathsf{filter}(\neg q)(r)\sim r$ | Teorema 12.8 |
-| Orden | $A\leq p\leq B$ | Teorema 12.11 |
+| Contenido | $\mathsf{filtrar}(q)(r)+\!\!+\mathsf{filtrar}(q^c)(r)\sim r$ | Teorema 12.8 |
+| Orden | $(\forall a\in A,\ a\leq p)\wedge(\forall b\in B,\ p\leq b)$ | Teorema 12.11 |
 | Auditoría | dependencias axiomáticas transitivas y ausencia de `sorryAx` | esta página |
 
 El patrón reutilizable es: medida decreciente $+$ invariante de contenido $+$ invariante de
@@ -131,8 +134,9 @@ de un *algoritmo*. En Lean la frontera entre *programa* y *prueba* desaparece: l
 mismo cálculo, verificados por el núcleo, tal como prometía la visión de
 <Cita clave="avigad2015theorem" narrativa /> y como ilustran a mayor escala
 <Cita clave="gonthier2008formal" narrativa /> y <Cita clave="leroy2023compcertC" narrativa />.
-Como control adicional, el desarrollo de la tesis fue validado de forma cruzada con la
-herramienta Aristotle, que reprodujo las pruebas de manera independiente.
+Como control adicional, el Apéndice B de la tesis recoge una reconstrucción independiente de las
+pruebas con la herramienta Aristotle; esas reconstrucciones sí reportan `Classical.choice`,
+porque usan otras pruebas.
 
 Quien haya llegado hasta aquí puede ahora leer el repositorio
 [`lean_execution`](https://github.com/RudiksChess/lean_execution) completo de principio a fin,

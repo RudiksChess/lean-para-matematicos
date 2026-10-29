@@ -61,17 +61,24 @@ Los dos primeros axiomas no son decorativos: rastrean usos concretos del razonam
 todos en pasos ya señalados en las páginas anteriores.
 
 - En la **corrección**
-  (<Ref a="teo-correccion" texto="Teorema 11.12" pagina="/modulos/07-completitud/05-correccion" />),
-  el caso de la RAA valida $\neg\neg\varphi \to \varphi$ en el metanivel mediante `by_contra`
-  (bivalencia); por eso `correccion` depende de `Classical.choice`/`propext`.
+  (<Ref a="teo-correccion" texto="Teorema A.3" pagina="/modulos/07-completitud/05-correccion" />,
+  Apéndice A), el caso de la RAA valida $\neg\neg\varphi \to \varphi$ en el metanivel mediante
+  `by_contra` (bivalencia); por eso `correccion` depende de `Classical.choice`/`propext`. La
+  tesis recoge esa auditoría en el Apéndice A: `correccion_completitud` y `correccion` reportan
+  los mismos tres axiomas que la completitud.
 - En el **lema de Kalmár**
-  (<Ref a="lem-kalmar" texto="Lema 11.18" pagina="/modulos/07-completitud/06-kalmar" />), el caso
-  de la negación usa la eliminación de la doble negación (`not_not`) y el de la implicación la
-  equivalencia $\neg(P \to Q) \Leftrightarrow P \wedge \neg Q$; ambos son clásicos.
+  (<Ref a="lem-kalmar" texto="Lema 11.15" pagina="/modulos/07-completitud/06-kalmar" />), el caso
+  de la negación usa la eliminación clásica de doble negación (R14, `Classical.byContradiction`),
+  la parte positiva de la implicación usa el tercero excluido sobre $\llbracket p\rrbracket_v$
+  (R13, `by_cases`) y la parte negativa obtiene $P$ de $\neg(P\Rightarrow Q)$ por reducción al
+  absurdo clásica (R12, `by_contra`); obtener $\neg Q$ solo requiere la reducción al absurdo (R9),
+  que no es clásica.
 - La semántica `evaluar` sobre `Prop` y el condicional de `literal` se deciden con
   `Classical.propDecidable`, que reposa en `Classical.choice`.
-- `Quot.sound` proviene de las estructuras de cociente de Mathlib (conjuntos, listas), no de un
-  paso clásico del propio argumento.
+- En Lean, el tercero excluido se deriva mediante elección, extensionalidad proposicional y
+  extensionalidad funcional; esta última depende de los cocientes. Así, `Quot.sound` también puede
+  aparecer a través del razonamiento clásico; no debe atribuirse sin más a la presencia de listas o
+  conjuntos.
 
 Es decir, los tres axiomas hacen explícitas dependencias clásicas del resultado. La salida no
 enumera todos los lemas, no revisa que el enunciado exprese la intención matemática y no verifica

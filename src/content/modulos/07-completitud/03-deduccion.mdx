@@ -1,9 +1,9 @@
 ---
 titulo: 'NaturalDeduction.lean: el cálculo'
-descripcion: 'La falsedad objeto, las siete reglas de la deducción natural clásica y su realización literal como el tipo inductivo ND, sin constructor oráculo.'
+descripcion: 'La falsedad objeto ⊥ := ¬(p₀ → p₀) y el Lema A.1, los dos convenios sobre el juicio, las siete reglas de la deducción natural clásica y su realización literal como el tipo inductivo ND.'
 nivel: 7
 orden: 3
-capituloTesis: 'Capítulo 11 de la tesis'
+capituloTesis: 'Capítulo 11 de la tesis (el Lema A.1, en el Apéndice A)'
 ---
 
 import Definicion from '../../../components/matematica/Definicion.astro';
@@ -12,6 +12,9 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # NaturalDeduction.lean: el cálculo
 
@@ -22,31 +25,57 @@ inductivo</Glosa> `ND` en Lean.
 
 ## Codificar la falsedad dentro del fragmento
 
-Como el lenguaje objeto no tiene un $\bot$ primitivo, se representa la falsedad mediante una
-fórmula canónica que es falsa bajo toda valuación.
+Como la sintaxis de `Formula` (<Ref a="def-formulas" texto="Definición 11.3" pagina="/modulos/07-completitud/02-sintaxis" />)
+no tiene un $\bot$ primitivo, se representa la falsedad mediante una fórmula canónica que es falsa
+bajo toda valuación.
 
-<Definicion num="11.6" titulo="Falsedad objeto" id="def-bot">
+<Definicion num="11.8" titulo="La fórmula ⊥" id="def-bot">
 Se fija un átomo distinguido $p_0$ (en el código, la cadena `"⊥"`). Se define
 $$
 \bot \;:=\; \neg(p_0 \to p_0).
 $$
 </Definicion>
 
-<Lema num="11.7" titulo="⊥ es semánticamente falsa" id="lem-evaluar-bot">
-Para toda valuación $v$, $\;\llbracket \bot \rrbracket_v \leftrightarrow \mathrm{Falso}$.
+<FigurasDelResultado id="def:falsedad" />
+
+Que $\bot$ es falsa bajo toda valuación solo se necesita para la corrección y la consistencia;
+por eso la tesis lo demuestra en el **Apéndice A**, como Lema A.1. Se incluye aquí porque es la
+base semántica de la codificación.
+
+<Lema num="A.1" titulo="⊥ es semánticamente falsa" id="lem-evaluar-bot">
+Para toda valuación $v$, $\;\llbracket \bot \rrbracket_v \Longleftrightarrow \mathrm{Falso}$.
 </Lema>
 
 <Demostracion>
-**A probar:** $\llbracket \bot \rrbracket_v \leftrightarrow \mathrm{Falso}$ para toda $v$, donde
-$\bot \equiv \neg(p_0 \to p_0)$.
+**A probar:** $\llbracket\bot\rrbracket_v\Longleftrightarrow\mathrm{Falso}$.
 
-1. ($\Rightarrow$) $\llbracket p_0 \to p_0 \rrbracket_v = (v(p_0) \to v(p_0))$ es verdadero para
-   cualquier valor de $v(p_0)$ (la implicación identidad). Por tanto
-   $\llbracket \bot \rrbracket_v = \llbracket \neg(p_0 \to p_0) \rrbracket_v =
-   \neg\,\mathrm{Verdadero} = \mathrm{Falso}$.
-2. ($\Leftarrow$) $\mathrm{Falso}$ implica cualquier proposición; en particular
-   $\llbracket \bot \rrbracket_v$.
+Por introducción del bicondicional <Regla n="7" />.
+
+Sea $A:=v(p_0)$. Por las Definiciones 11.4 y 11.8, $\llbracket\bot\rrbracket_v$ es la proposición
+$\neg(A\Rightarrow A)$.
+
+**Subprueba 1 ($A\Rightarrow A$).** Por introducción de implicación <Regla n="1" />, se supone
+$A$; el supuesto es la conclusión buscada. Se descarga $A$ y queda $A\Rightarrow A$.
+
+$(\Rightarrow)$ Por introducción de implicación <Regla n="1" />, se supone
+$\llbracket\bot\rrbracket_v$, es decir, $\neg(A\Rightarrow A)$. La eliminación de negación
+<Regla n="10" /> sobre $A\Rightarrow A$ (Subprueba 1) y $\neg(A\Rightarrow A)$ da
+$\mathrm{Falso}$. Se descarga el supuesto y queda
+$\llbracket\bot\rrbracket_v\Rightarrow\mathrm{Falso}$.
+
+$(\Leftarrow)$ Por introducción de implicación <Regla n="1" />, se supone $\mathrm{Falso}$. La
+eliminación de falsedad <Regla n="11" /> da $\llbracket\bot\rrbracket_v$. Se descarga el supuesto
+y queda $\mathrm{Falso}\Rightarrow\llbracket\bot\rrbracket_v$.
+
+**Cierre.** Ambas direcciones se reúnen por introducción del bicondicional <Regla n="7" />.
+$$
+\therefore\quad \llbracket\bot\rrbracket_v\Longleftrightarrow\mathrm{Falso}.
+$$
 </Demostracion>
+
+<FigurasDelResultado id="eval_Bot" />
+
+<EnlaceExplorador id="eval_Bot" />
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
@@ -67,19 +96,48 @@ theorem evaluar_falsedad (v : Valuacion) : evaluar v Falsedad ↔ False := by
     exact False.elim hFalso
 ```
 
+## Convenios sobre el juicio
+
+El juicio del cálculo es $\Gamma \Provnd \varphi$. Todas las demostraciones del capítulo dependen
+de los dos convenios siguientes.
+
+<Nota titulo="Convenio 1: los contextos son conjuntos" id="nota-convenio-conjuntos">
+$\Gamma$ es un *conjunto* de fórmulas (en Lean, `Set Formula`); no es una lista ni un
+multiconjunto. La coma a la izquierda del torniquete abrevia la unión con un conjunto unitario:
+$\Gamma,\varphi := \Gamma\cup\{\varphi\}$ (en Lean, `insert φ Γ`). Por lo tanto el **intercambio** y
+la **contracción** son implícitos; el **debilitamiento**, en cambio, es un enunciado sobre
+derivaciones y hay que demostrarlo como metateorema
+(<Ref a="lem-debilitamiento" texto="Lema 11.9" pagina="/modulos/07-completitud/04-estructurales" />).
+Las operaciones de conjuntos empleadas en las pruebas satisfacen
+$$
+\psi\in\Gamma\cup\{\varphi\}\Longleftrightarrow(\psi=\varphi\vee\psi\in\Gamma),
+\qquad
+\Gamma\subseteq\Delta\Longleftrightarrow\forall\psi\,(\psi\in\Gamma\Rightarrow\psi\in\Delta).
+$$
+El conjunto vacío se escribe $\varnothing$; no debe confundirse con $[\,]$, la lista vacía. Fuera
+de un secuente, el contexto extendido se escribe como unión explícita:
+$\Gamma\subseteq\Gamma\cup\{\neg\varphi\}$, nunca «$\Gamma\subseteq\Gamma,\neg\varphi$».
+</Nota>
+
+<Nota titulo="Convenio 2: ¬ es primitiva y ⊥ es la abreviatura" id="nota-convenio-negacion">
+La negación es un conectivo *primitivo* (el constructor `.neg` de `Formula`) y $\neg\varphi$ no
+abrevia $\varphi\to\bot$. La dirección es la contraria de la habitual: la fórmula definida es
+$\bot$, mediante $\neg(p_0\to p_0)$. En consecuencia, $\neg\mathrm{I}$ y $\neg\mathrm{E}$ son reglas
+primitivas con constructores propios (`negI` y `negE`) y no otro nombre de $\to\mathrm{I}$ y
+$\to\mathrm{E}$. Ese es, de hecho, el convenio de la interpretación BHK del módulo 3; la
+discrepancia entre ambos es deliberada.
+</Nota>
+
 ## Matemática: las reglas
 
-El juicio es $\Gamma \Provnd \varphi$, donde $\Gamma$ es un *conjunto* de fórmulas. Se escribe
-$\Gamma, \varphi$ por $\Gamma \cup \{\varphi\}$ (en Lean, `insert φ Γ`). Son las reglas de
-deducción natural del módulo 3, restringidas al fragmento $\{\neg,\to\}$: al núcleo intuicionista
-se le añade una única regla clásica, la reducción al absurdo. En la subsección siguiente cada una
-de estas siete reglas reaparece, sin cambios, como un constructor del tipo inductivo `ND`: es el
-mismo cálculo, leído ahora como tipo de datos. Los constructores conservan los nombres (en inglés)
-que tienen en Lean, de modo que la etiqueta del árbol y el constructor del código denotan la misma
-regla.
+Son las reglas de deducción natural del módulo 3, restringidas al fragmento $\{\neg,\to\}$: al
+núcleo intuicionista se le añade una única regla clásica, la reducción al absurdo. Cada una de
+estas siete reglas reaparece después, sin cambios, como un constructor del tipo inductivo `ND`:
+es el mismo cálculo, leído ahora como tipo de datos. Los constructores conservan los nombres (en
+inglés) que tienen en Lean.
 
 $$
-\frac{\varphi \in \Gamma}{\Gamma \Provnd \varphi}\ \texttt{hyp}
+\frac{}{\Gamma \Provnd \varphi}\ \texttt{hyp}\ (\varphi\in\Gamma)
 \qquad
 \frac{\Gamma, \varphi \Provnd \psi}{\Gamma \Provnd \varphi \to \psi}\ \texttt{impI}
 \qquad
@@ -96,12 +154,29 @@ $$
 \frac{\Gamma, \neg\varphi \Provnd \bot}{\Gamma \Provnd \varphi}\ \texttt{classical}
 $$
 
-<Nota titulo="El núcleo intuicionista y la regla clásica" id="nota-nucleo-clasico">
-Las seis primeras reglas son el núcleo intuicionista; la última (*reductio ad absurdum*, llamada
-`classical` en el código) es lo que hace clásico al cálculo, tal como se anticipó en la
+La regla de hipótesis es la única con condición lateral ($\varphi\in\Gamma$), que no es una
+premisa que haya que derivar sino una condición sobre el contexto.
+
+<Nota titulo="Las etiquetas de descarga y la lectura de RAA" id="nota-nucleo-clasico">
+En $[\varphi]^{(a)}$, el símbolo $(a)$ es una *etiqueta de descarga*: la misma etiqueta aparece en
+la regla que cierra esa hipótesis temporal, $\mathcal R(a)$, que descarga exactamente las hipótesis
+marcadas con $(a)$ y ninguna otra. En Lean, los contextos son conjuntos y no almacenan estas
+etiquetas; la descarga devuelve el contexto $\Gamma$, y si la fórmula descargada ya pertenecía a
+$\Gamma$, sigue disponible por esa pertenencia.
+
+La regla exacta de RAA es
+$$
+\frac{d_{\bot}:\Gamma\cup\{\neg\alpha\}\Provnd\bot}{\Gamma\Provnd\alpha}\;\mathrm{RAA}(a).
+$$
+*Búsqueda de la prueba:* la meta es $\Gamma\Provnd\alpha$; se abre $[\neg\alpha]^{(a)}$ y la nueva
+meta es $\Gamma\cup\{\neg\alpha\}\Provnd\bot$. *Construcción de la derivación:* una vez construido
+$d_\bot$, RAA$(a)$ produce $\Gamma\Provnd\alpha$ y descarga $[\neg\alpha]^{(a)}$. Las seis primeras
+reglas son el núcleo intuicionista; la última (`classical` en el código) es lo que hace clásico al
+cálculo, tal como se anticipó en la
 <Ref a="nota-regla-clasica" texto="Nota 9.5" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />,
-y es exactamente lo que se necesita para la completitud respecto de la semántica clásica de tablas
-de verdad.
+y es exactamente lo que se necesita para la completitud respecto de la semántica clásica. En el
+código, `ND.classical` es esta regla en el cálculo $\Provnd$; `by_contra` es su análogo en la
+lógica de Lean.
 </Nota>
 
 ## Código de Lean (tal como se implementa)
@@ -123,8 +198,9 @@ inductive ND : Set Formula → Formula → Prop
 Cada constructor es una de las reglas anteriores, leída de arriba abajo como
 «premisas $\to$ conclusión». La descarga de hipótesis es implícita en el uso de `insert`: una
 premisa `ND (insert φ Γ) …` es una subderivación en la que $\varphi$ está disponible como
-supuesto, y formar la conclusión lo elimina del contexto. Crucialmente, **no hay constructor
-oráculo**: toda forma de construir una derivación es una de estas siete reglas genuinas.
+supuesto, y formar la conclusión vuelve a $\Gamma$ sin alterar las fórmulas que ya estaban en
+ese conjunto. Crucialmente, **no hay constructor oráculo**: toda forma de construir una
+derivación es una de estas siete reglas genuinas.
 
 **Vista interna (CIC).** Esta declaración extiende el entorno del núcleo con la familia `ND`, los
 siete constructores `ND.hyp`, …, `ND.classical` y el
@@ -138,14 +214,10 @@ ND.rec :
   ∀ {Γ φ} (d : ND Γ φ), C Γ φ d
 ```
 
-Esto es «inducción sobre la altura de una derivación» por dos razones: `ND` es la **menor**
+Esto es «inducción sobre la derivación» (o inducción sobre reglas): `ND` es la **menor**
 familia cerrada bajo sus constructores, de modo que sus únicos habitantes son árboles finitos de
-constructores (fijar el motivo $C$ en cada constructor lo fija para *todas* las derivaciones); y
-eliminar un inductivo de $\mathsf{Prop}$ hacia $\mathsf{Prop}$ siempre está permitido, que es el
-caso de todos los motivos de este módulo. Por tanto «por inducción sobre la derivación» es
-`ND.rec` (e `induction d with | hyp …` su azúcar sintáctico). Dicho como un hecho que el lector no
-familiarizado con Lean puede retener: *existe una derivación de $\varphi$ a partir de $\Gamma$ en
-deducción natural si y solo si el tipo `ND Γ φ` está habitado*. El tipo no es una codificación
-aproximada de las pruebas: **es** el conjunto de las pruebas. La ausencia de un octavo constructor
-«oráculo» no es, por tanto, una elección estilística sino un hecho estructural sobre el tipo: nada
-puede habitar `ND Γ φ` salvo una derivación genuina.
+constructores, y eliminar un inductivo de $\mathsf{Prop}$ hacia $\mathsf{Prop}$ siempre está
+permitido. Por tanto «por inducción sobre la derivación» es `ND.rec` (e `induction d with | hyp …`
+su azúcar sintáctico). *Existe una derivación de $\varphi$ a partir de $\Gamma$ en deducción
+natural si y solo si el tipo `ND Γ φ` está habitado*: el tipo no es una codificación aproximada de
+las pruebas, **es** el conjunto de las pruebas.

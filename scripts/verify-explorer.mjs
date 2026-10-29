@@ -14,7 +14,7 @@ function files(dir) {
     : e.isDirectory() ? files(join(dir, e.name)) : [relative(root, join(dir, e.name))]);
 }
 const editorialPaths = [...files(join(root, 'src/data/explorador')), ...files(join(root, 'src/content/modulos')),
-  ...['glosario.ts', 'referencias.ts', 'simbolos.ts'].map(p => `src/data/${p}`)].sort();
+  ...['glosario.ts', 'referencias.ts', 'simbolos.ts', 'reglas.ts'].map(p => `src/data/${p}`)].sort();
 if (JSON.stringify(editorialPaths) !== JSON.stringify(Object.keys(sources.editorial).sort())) throw new Error('New/removed editorial files require source review');
 for (const [path, hash] of Object.entries(sources.editorial)) {
   if (sha256(readFileSync(join(root, path))) !== hash) throw new Error(`Editorial/source correspondence requires review: ${path}`);

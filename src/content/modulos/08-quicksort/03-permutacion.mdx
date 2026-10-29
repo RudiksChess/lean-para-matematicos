@@ -1,6 +1,6 @@
 ---
 titulo: 'Corrección I: permutación'
-descripcion: 'La primera mitad de la especificación: la partición por filtro es una permutación, y qsort(l) ~ l por inducción bien fundamentada siguiendo la recursión.'
+descripcion: 'La primera mitad de la especificación: la partición por filtro es una permutación (Lema 12.7), qsort(ℓ) ∼ ℓ por inducción bien fundamentada (Teorema 12.8) y la invariancia de la pertenencia (Corolario 12.9).'
 nivel: 8
 orden: 3
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -13,6 +13,9 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # Corrección I: permutación
 
@@ -21,47 +24,47 @@ La primera mitad de la
 afirma que la salida de quicksort contiene exactamente los mismos elementos que la entrada, con
 las mismas multiplicidades. El hecho combinatorio requerido es
 $$
-\mathsf{filter}(q)(\ell)+\!\!+\mathsf{filter}(\neg q)(\ell)\sim\ell.
+\mathsf{filtrar}(q)(\ell)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(\ell)\sim\ell.
 $$
-
-<Nota titulo="Explorador de la derivación formal">
-El recorrido interactivo de la derivación de permutación usa estados exportados del desarrollo
-Lean; es una ayuda de lectura, no una nueva comprobación en el navegador.
-[Abrir el explorador de permutación de quicksort](/explorador/permutacion-quicksort).
-</Nota>
 
 <Lema num="12.7" titulo="La partición por filtro es una permutación" id="lem-qs-filter-perm">
-Para todo predicado booleano $q : \alpha \to \mathsf{Bool}$ y lista $\ell$,
+Para todo predicado booleano $q$ y toda lista $\ell$,
 $$
-\mathsf{filter}(q)(\ell)\ +\!\!+\ \mathsf{filter}(\lambda x.\,\neg q\,x)(\ell)\ \ \sim\ \ \ell.
+\mathsf{filtrar}(q)(\ell)\ \mathbin{+\!\!+}\ \mathsf{filtrar}(q^c)(\ell)\ \ \sim\ \ \ell .
 $$
 </Lema>
 
-<Demostracion>
-Sea $q^{c}(x):=\neg q(x)$. Inducción estructural sobre $\ell$ con
-$$
-P(\ell)\;:\Longleftrightarrow\;
-\mathsf{filter}(q)(\ell)+\!\!+\mathsf{filter}(q^c)(\ell)\sim\ell.
-$$
+Este lema generaliza el Lema 6.2(11) de Thompson al considerar un predicado booleano arbitrario y
+su complemento.
 
-1. **$\ell=[\,]$.** Ambos filtrados son $[\,]$, luego $[\,] +\!\!+\, [\,]=[\,]\sim[\,]$ por
-   reflexividad.
-2. **$\ell=a::r$.** Sean $L:=\mathsf{filter}(q)(r)$ y
-   $R:=\mathsf{filter}(q^c)(r)$; la hipótesis inductiva es $L+\!\!+R\sim r$. Se distingue
-   según $q(a)$.
-   - Si $q\,a$ se cumple:
-     $$
-     \mathsf{filter}(q)(a::r)+\!\!+\mathsf{filter}(q^c)(a::r)
-     =a::(L+\!\!+R)\ \sim\ a::r.
-     $$
-   - Si $q\,a$ falla:
-     $$
-     \mathsf{filter}(q)(a::r)+\!\!+\mathsf{filter}(q^c)(a::r)
-     =L+\!\!+(a::R)\ \sim\ a::(L+\!\!+R)\ \sim\ a::r.
-     $$
-   La primera relación del segundo subcaso es la permutación del elemento intermedio; las
-   relaciones restantes usan la congruencia de $::$ y la hipótesis inductiva.
+<Demostracion>
+**A probar:** $\mathsf{filtrar}(q)(\ell)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(\ell)\sim\ell$.
+
+Por inducción sobre $\ell$, con $q$ fijo y $q^c$ su complemento.
+
+1. **Caso $\ell=[\,]$.** Por (F) y (L),
+   $\mathsf{filtrar}(q)([\,])\mathbin{+\!\!+}\mathsf{filtrar}(q^c)([\,])=[\,]\mathbin{+\!\!+}[\,]=[\,]\sim[\,]$
+   (reflexividad, Definición 12.3).
+2. **Caso $\ell=a::r$.** Sean $L:=\mathsf{filtrar}(q)(r)$ y $R:=\mathsf{filtrar}(q^c)(r)$. La
+   hipótesis inductiva es $L\mathbin{+\!\!+}R\sim r$; la congruencia de $::$ (Definición 12.3),
+   aplicada a ella, da $a::(L\mathbin{+\!\!+}R)\sim a::r$. Por casos sobre los dos valores de $q(a)$
+   <Regla n="6" />:
+   - **Caso $q(a)=\mathsf V$.** Por la definición de $q^c$, $q^c(a)=\mathsf F$; por (F) y (L),
+     $\mathsf{filtrar}(q)(a::r)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(a::r)=(a::L)\mathbin{+\!\!+}R=a::(L\mathbin{+\!\!+}R)\sim a::r$.
+   - **Caso $q(a)=\mathsf F$.** Por la definición de $q^c$, $q^c(a)=\mathsf V$; por (F),
+     $\mathsf{filtrar}(q)(a::r)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(a::r)=L\mathbin{+\!\!+}(a::R)\sim a::(L\mathbin{+\!\!+}R)\sim a::r$,
+     por el elemento intermedio ($L,a,R$) y la congruencia de $::$; las dos permutaciones se
+     componen por transitividad.
+
+   Los dos casos agotan los valores de $q(a)$ y se descargan.
+$$
+\therefore\quad \mathsf{filtrar}(q)(\ell)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(\ell)\sim\ell.
+$$
 </Demostracion>
+
+<FigurasDelResultado id="filter_partition_perm" />
+
+<EnlaceExplorador id="filter_partition_perm" />
 
 ## El teorema de permutación
 
@@ -69,60 +72,94 @@ $$
 Para toda lista $\ell$, $\ \mathsf{qsort}(\ell)\sim\ell$.
 </Teorema>
 
-<Demostracion>
-**A probar:** $\mathsf{qsort}(\ell)\sim\ell$. Por inducción bien fundamentada sobre $|\ell|$
-(legítima por la
-<Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />).
+La demostración sigue la parte de permutación del Teorema 6.4 de Thompson.
 
-1. **$\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]\sim[\,]$ por reflexividad.
-2. **$\ell=p::r$.** Sean $L:=\ell_{\leq}$ y $R:=\ell_{>}$. La
-   <Ref a="prop-qs-term" texto="Proposición 12.6" pagina="/modulos/08-quicksort/02-algoritmo" />
-   permite aplicar la hipótesis inductiva a ambas mitades:
-   $$
-   h_L:\mathsf{qsort}(L)\sim L,
-   \qquad
-   h_R:\mathsf{qsort}(R)\sim R.
-   $$
-   Por la ecuación recursiva, la congruencia, la permutación del elemento intermedio y la
-   transitividad,
+<Demostracion>
+**A probar:** $\mathsf{qsort}(\ell)\sim\ell$.
+
+Por inducción bien fundamentada sobre $|\ell|$. La hipótesis inductiva es
+$\forall s,\ |s|<|\ell|\Rightarrow\mathsf{qsort}(s)\sim s$.
+
+1. **Caso $\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]\sim[\,]$, por la Definición 12.4 y la
+   reflexividad de $\sim$.
+2. **Caso $\ell=p::r$.** Sean $L:=\mathsf{filtrar}(q_{\leq p})(r)$ y $R:=\mathsf{filtrar}(q_{>p})(r)$.
+   El <Ref a="lem-qs-filter-le" texto="Lema 12.5" pagina="/modulos/08-quicksort/02-algoritmo" />,
+   aplicado a ambos filtros sobre $r$, junto con $n<n+1$ y (L), da
+   $|L|\leq|r|<1+|r|=|p::r|$ y $|R|\leq|r|<1+|r|=|p::r|$, y por transitividad $|L|<|p::r|$ y
+   $|R|<|p::r|$. La hipótesis inductiva, instanciada <Regla n="16" /> en $s=L$ y $s=R$ y aplicada
+   <Regla n="2" /> a estas cotas, da $\mathsf{qsort}(L)\sim L$ y $\mathsf{qsort}(R)\sim R$.
+
+   Por la Definición 12.4, $q_{>p}=q_{\leq p}^{c}$, de modo que el
+   <Ref a="lem-qs-filter-perm" texto="Lema 12.7" />, aplicado a $q_{\leq p}$ y $r$, da
+   $L\mathbin{+\!\!+}R\sim r$. Con las reglas de la Definición 12.3: la congruencia de $::$,
+   aplicada a $\mathsf{qsort}(R)\sim R$, da $p::\mathsf{qsort}(R)\sim p::R$; la congruencia de
+   $\mathbin{+\!\!+}$, aplicada a $\mathsf{qsort}(L)\sim L$ y a esta última, da
+   $\mathsf{qsort}(L)\mathbin{+\!\!+}(p::\mathsf{qsort}(R))\sim L\mathbin{+\!\!+}(p::R)$; la
+   congruencia de $::$, aplicada a $L\mathbin{+\!\!+}R\sim r$, da $p::(L\mathbin{+\!\!+}R)\sim p::r$.
+   Por lo tanto,
    $$
    \begin{aligned}
-   \mathsf{qsort}(p::r)=\mathsf{qsort}(L)+\!\!+\big(p::\mathsf{qsort}(R)\big)
-     &\ \overset{h_L,h_R}{\sim}\ L+\!\!+\big(p::R\big) \\
-     &\ \overset{\mathrm{medio}}{\sim}\ p::(L+\!\!+R) \\
-     &\ \overset{\text{Lema 12.7}}{\sim}\ p::r.
+   \mathsf{qsort}(p::r)
+   &=\mathsf{qsort}(L)\mathbin{+\!\!+}(p::\mathsf{qsort}(R))&&\text{(Definición 12.4)}\\
+   &\sim L\mathbin{+\!\!+}(p::R)&&\text{(congruencias de ${+\!\!+}$ y $::$)}\\
+   &\sim p::(L\mathbin{+\!\!+}R)&&\text{(elemento intermedio: $L,p,R$)}\\
+   &\sim p::r&&\text{(congruencia de $::$ sobre la partición).}
    \end{aligned}
    $$
-   La última relación aplica el <Ref a="lem-qs-filter-perm" texto="Lema 12.7" /> bajo la cabeza
-   $p$; la transitividad concluye.
+   Las tres permutaciones se componen por transitividad.
+$$
+\therefore\quad\mathsf{qsort}(\ell)\sim\ell.
+$$
 </Demostracion>
 
+<FigurasDelResultado id="quicksort_perm" />
+
+<EnlaceExplorador id="quicksort_perm" />
+
 <Corolario num="12.9" titulo="Se preserva la pertenencia" id="cor-qs-mem">
-Para todo $a$ y $\ell$, $\ a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell$.
+Para todo $a$ y $\ell$, $\ a\in\mathsf{qsort}(\ell)\Longleftrightarrow a\in\ell$.
 </Corolario>
 
 <Demostracion>
-El <Ref a="teo-qs-perm" texto="Teorema 12.8" /> y la invariancia de la pertenencia bajo
-permutación dan
+**A probar:** $a\in\mathsf{qsort}(\ell)\Longleftrightarrow a\in\ell$.
+
+Por aplicación directa del <Ref a="teo-qs-perm" texto="Teorema 12.8" /> y de la invariancia de
+pertenencia de la Definición 12.3.
+
+El Teorema 12.8, aplicado a $\ell$, da $\mathsf{qsort}(\ell)\sim\ell$. La invariancia de
+pertenencia, aplicada a las listas $\mathsf{qsort}(\ell)$ y $\ell$ y al elemento $a$, da la meta.
 $$
-\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{Teorema 12.8}}
-\Longrightarrow
-\bigl(a\in\mathsf{qsort}(\ell)\leftrightarrow a\in\ell\bigr).
+\therefore\quad a\in\mathsf{qsort}(\ell)\Longleftrightarrow a\in\ell.
 $$
 </Demostracion>
 
+<FigurasDelResultado id="mem_quicksort" />
+
+<EnlaceExplorador id="mem_quicksort" />
+
 Este corolario, en apariencia modesto, es el puente hacia la mitad de ordenamiento: permitirá
 transportar la pertenencia a las salidas recursivas de vuelta a las mitades de la partición, donde
-la prueba del filtro da las cotas contra el pivote.
+$(F_\in)$ y (D) dan las cotas contra el pivote.
 
 ## Lean
 
 La prueba en
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean)
-sigue la matemática línea por línea. Las cotas `hMenoresIgualesLt` y `hMayoresLt` justifican las instancias
-recursivas; `hipIndMenoresIguales.append hDerecha` es la congruencia de la concatenación; `List.perm_middle`
-lleva el pivote al frente; y `particion_filtros_permutacion` es el
-<Ref a="lem-qs-filter-perm" texto="Lema 12.7" />.
+sigue la matemática línea por línea. La correspondencia es
+
+| paso matemático | Lean |
+| --- | --- |
+| $\mathsf{qsort}(L)\sim L,\ \mathsf{qsort}(R)\sim R$ | `hipIndMenoresIguales`, `hipIndMayores` |
+| congruencia de $::$ sobre $\mathsf{qsort}(R)\sim R$ | `hDerecha` |
+| congruencia de $\mathbin{+\!\!+}$ | `hConcatenacion` |
+| pivote al frente (elemento intermedio) | `hPivote` (`List.perm_middle`) |
+| $\mathsf{filtrar}(q)(r)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(r)\sim r$ | `hParticion` (Lema 12.7) |
+| congruencia de $::$ sobre la partición | `hCons` |
+
+Las cotas previas son `hMenoresIgualesLt`, `hMayoresLt`; `decreasing_by` reutiliza esas mismas
+pruebas para las llamadas inductivas. `menoresIguales` y `mayores` abrevian $L$ y $R$, no sus
+salidas ordenadas; `rw [quicksort_cons]` identifica la salida antes de componer las permutaciones
+en `calc`.
 
 ```lean
 theorem quicksort_permutacion : ∀ l : List α, quicksort l ~ l
@@ -180,10 +217,12 @@ theorem pertenencia_quicksort {a : α} {l : List α} : a ∈ quicksort l ↔ a �
 ```
 
 <Nota titulo="La inducción sigue a la recursión">
-Obsérvese que `quicksort_permutacion` lleva sus propias cláusulas `termination_by` y `decreasing_by`,
-idénticas a las de la definición: el teorema se prueba por la misma
+`quicksort_permutacion` lleva sus propias cláusulas `termination_by` y `decreasing_by`, idénticas
+a las de la definición: el teorema se prueba por la misma
 <Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa> con la que se
 definió la función, y las llamadas `quicksort_permutacion _` sobre las mitades son exactamente las
 hipótesis de inducción del argumento matemático. En Lean, «inducción bien fundamentada siguiendo
-la recursión» no es una metáfora: es literalmente el mismo mecanismo.
+la recursión» no es una metáfora: es literalmente el mismo mecanismo. El listado de
+`pertenencia_quicksort` es el de la revisión Lean fijada por el sitio; la tesis muestra la versión
+posterior, reducida a `exact (quicksort_permutacion l).mem_iff`, que prueba lo mismo.
 </Nota>

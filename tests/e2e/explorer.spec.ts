@@ -31,9 +31,9 @@ test('catálogo completo por capítulo y navegación entre resultados', async ({
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
   await menu.locator('summary').filter({ hasText: 'Capítulo 11' }).click();
-  await menu.getByRole('link', { name: 'Teorema 11.21: completitud de ND', exact: true }).click();
+  await menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click();
   await expect(page).toHaveURL(/explorador\/completitud-nd/);
-  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.21: completitud de ND');
+  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
   await page.locator('.ep-header select').selectOption('quicksort_correct');
   await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
@@ -107,7 +107,7 @@ test('el código resalta la prueba escrita sin añadir botones', async ({ page }
   await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
-  await expect(page.locator('.ep-thesis-block.is-active')).toContainText('En la segunda línea');
+  await expect(page.locator('.ep-thesis-block.is-active')).toContainText('la congruencia de');
 });
 
 test('fragmento mal formado no rompe la página', async ({ page }) => {

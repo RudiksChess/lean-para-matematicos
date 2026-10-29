@@ -1,6 +1,6 @@
 ---
 titulo: 'El algoritmo y su terminación'
-descripcion: 'Quicksort funcional: las ecuaciones definitorias, el hecho estructural de la partición, y por qué Lean exige una prueba de terminación por recursión bien fundamentada.'
+descripcion: 'Quicksort funcional (Definición 12.4) con las figuras de partición y de recursión de la tesis, el Lema 12.5 del filtro, la Proposición 12.6 de terminación y las dos obligaciones de decreasing_by.'
 nivel: 8
 orden: 2
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -14,54 +14,51 @@ import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 import QuicksortVerificado from '../../../components/widgets/QuicksortVerificado.tsx';
 
 # El algoritmo y su terminación
 
-Para $a:\alpha$ y $r:\mathrm{List}\,\alpha$,
+Para $a:\alpha$ y $r:\mathsf{Lista}\,\alpha$, $a::r:=[a]\mathbin{+\!\!+}r$: $a$ es la cabeza, $r$ la
+cola y $[\,]$ la lista vacía. Quicksort (<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />)
+sigue el esquema
 $$
-a::r:=\operatorname{cons}(a,r)=[a]+\!\!+r.
-$$
-Así, $a$ es la cabeza, $r$ la cola y $[\,]$ la lista vacía. Quicksort
-(<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />) sigue el
-esquema
-$$
-p::r\ \xrightarrow{\text{partición}}\ (\ell_{\leq},p,\ell_{>})
-\ \xrightarrow{\text{recursión}}\ (\mathsf{qsort}(\ell_{\leq}),p,\mathsf{qsort}(\ell_{>}))
+p::r\ \xrightarrow{\text{partición}}\ (L,p,R)
+\ \xrightarrow{\text{recursión}}\ (\mathsf{qsort}(L),p,\mathsf{qsort}(R))
 \ \xrightarrow{+\!\!+}\ \mathsf{qsort}(p::r).
 $$
 
 <Definicion num="12.4" titulo="Quicksort funcional" id="def-qs-def">
 Sobre un tipo linealmente ordenado $\alpha$, se define
-$\mathsf{qsort}:\mathrm{List}\,\alpha\to\mathrm{List}\,\alpha$ por
+$\mathsf{qsort}:\mathsf{Lista}\,\alpha\to\mathsf{Lista}\,\alpha$ por
 $$
 \mathsf{qsort}([\,]) = [\,], \qquad
-\mathsf{qsort}(p :: r) = \mathsf{qsort}(\ell_{\leq})\ +\!\!+\ \big(p :: \mathsf{qsort}(\ell_{>})\big),
+\mathsf{qsort}(p :: r) = \mathsf{qsort}(L)\ \mathbin{+\!\!+}\ \big(p :: \mathsf{qsort}(R)\big),
 $$
-donde, a partir de la cola $r$, las dos mitades de la partición son
+donde los predicados booleanos de partición son
 $$
-\ell_{\leq} = \mathsf{filter}\,(\lambda x.\,x\leq p)\,(r),
-\qquad
-\ell_{>} = \mathsf{filter}\,(\lambda x.\,\neg(x\leq p))\,(r).
+q_{\leq p}(x):=\mathsf{decidir}(x\leq p),\qquad q_{>p}(x):=q_{\leq p}^{c}(x)=\neg_{\mathbb B}\,q_{\leq p}(x),
 $$
-Aquí $p$ es el pivote y $+\!\!+$ es la concatenación. Por linealidad,
+y a partir de la cola $r$
 $$
-x\in\ell_{\leq}\Longleftrightarrow x\in r\wedge x\leq p,
-\qquad
-x\in\ell_{>}\Longleftrightarrow x\in r\wedge\neg(x\leq p)
-\Longleftrightarrow x\in r\wedge p<x.
+L := \mathsf{filtrar}(q_{\leq p})(r),\qquad R := \mathsf{filtrar}(q_{>p})(r).
 $$
+Aquí $p$ es el pivote y $\mathbin{+\!\!+}$ es concatenación. Por $(F_\in)$ y (D),
+$$
+x\in L\Longleftrightarrow x\in r\wedge x\leq p,\qquad
+x\in R\Longleftrightarrow x\in r\wedge\neg(x\leq p)\Longleftrightarrow x\in r\wedge p<x.
+$$
+La última equivalencia es la ley de orden lineal (O): $\neg(x\leq p)\Longleftrightarrow p<x$.
 </Definicion>
 
-La separación usada en la prueba es
-$$
-\forall a\in\ell_{\leq},\ a\leq p,
-\qquad
-\forall b\in\ell_{>},\ p<b.
-$$
-Desplegar la recursión produce un árbol binario: cada nodo es un pivote, sus ramas satisfacen
-$\text{izquierda}\leq p<\text{derecha}$ y el recorrido *inorder* devuelve la salida. En
-$[3,1,2,5,4,9]$ se obtiene $([1,2],3,[5,4,9])$, y finalmente $[1,2,3,4,5,9]$.
+La separación usada en la prueba es el paso «divide» del esquema divide y vencerás:
+$\forall a\in L,\ a\leq p$ y $\forall b\in R,\ p<b$. Desplegar la recursión produce un árbol
+binario cuyo recorrido simétrico (*inorder*) devuelve la salida; en $[3,1,2,5,4,9]$ se obtiene
+$([1,2],3,[5,4,9])$ y finalmente $[1,2,3,4,5,9]$.
+
+<FigurasDelResultado id="def:qs-def" />
 
 ## Explóralo tú mismo
 
@@ -73,9 +70,9 @@ el teorema universal de esta página.
 
 ## Lean: la definición y sus obligaciones
 
-La traducción a Lean es directa: `[LinearOrder α]` expresa el orden lineal; `decide (x ≤ p) =
-true` decide la mitad izquierda; `! decide (x ≤ p) = true`, la complementaria; y
-`List.filter` implementa el filtrado. El texto siguiente, de
+La traducción a Lean es directa: `[LinearOrder α]` expresa el orden lineal; `decide (x ≤ p)`
+es $q_{\leq p}$; `! decide (x ≤ p)`, $q_{>p}$; y `List.filter` implementa $\mathsf{filtrar}$. El
+texto siguiente, de
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean),
 es la definición literal.
 
@@ -101,90 +98,142 @@ def quicksort : List α → List α
       exact longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
 ```
 
-Las dos líneas finales justifican una recursión que no es estructural: las mitades se calculan
-mediante `filter`. La medida bien fundamentada es
-$$
-\mu(\ell):=|\ell|,
-\qquad
-|\mathsf{filter}(q)(r)|\leq|r|<|p::r|=|r|+1.
-$$
-Por ello ambas llamadas decrecen estrictamente.
+## Terminación
+
+La recursión no es estructural porque $L$ y $R$ se obtienen mediante $\mathsf{filtrar}$. Se usa la
+*medida* $\mu(\ell):=|\ell|$, una función de los argumentos al conjunto bien fundado
+$(\mathbb N,<)$: si cada llamada recursiva la disminuye estrictamente, no puede haber una cadena
+infinita de llamadas y la función es total. El lema y la proposición siguientes lo establecen.
 
 <Lema num="12.5" titulo="El filtrado no aumenta la longitud" id="lem-qs-filter-le">
-Para todo predicado $q$ y lista $\ell$, $\ |\mathsf{filter}(q)(\ell)|\leq|\ell|$.
+Para todo predicado booleano $q$ y lista $\ell$, $\ |\mathsf{filtrar}(q)(\ell)|\leq|\ell|$.
 </Lema>
 
 <Demostracion>
-Inducción estructural sobre $\ell$.
+**A probar:** $|\mathsf{filtrar}(q)(\ell)|\leq|\ell|$.
 
-1. **$\ell=[\,]$.** $|\mathsf{filter}(q)([\,])|=0=|[\,]|$.
-2. **$\ell=a::r$.** La hipótesis inductiva es
-   $|\mathsf{filter}(q)(r)|\leq|r|$. Según el valor booleano de $q(a)$:
-   - Si $q(a)=\mathsf{true}$:
-     $$
-     |\mathsf{filter}(q)(a::r)|=1+|\mathsf{filter}(q)(r)|
-     \ \overset{\text{hipótesis inductiva}}{\leq}\ 1+|r|=|a::r|.
-     $$
-   - Si $q(a)=\mathsf{false}$:
-     $$
-     |\mathsf{filter}(q)(a::r)|=|\mathsf{filter}(q)(r)|
-     \ \overset{\text{hipótesis inductiva}}{\leq}\ |r|<1+|r|=|a::r|.
-     $$
+Por inducción sobre $\ell$, con $q$ fijo.
+
+1. **Caso $\ell=[\,]$.** Por (F) y (L), $|\mathsf{filtrar}(q)([\,])|=0\leq0=|[\,]|$.
+2. **Caso $\ell=a::r$.** La hipótesis inductiva es $|\mathsf{filtrar}(q)(r)|\leq|r|$. Por casos
+   sobre los dos valores de $q(a)$ <Regla n="6" />:
+   - **Caso $q(a)=\mathsf V$.** Por (F) y (L),
+     $|\mathsf{filtrar}(q)(a::r)|=|a::\mathsf{filtrar}(q)(r)|=1+|\mathsf{filtrar}(q)(r)|\leq1+|r|=|a::r|$,
+     por la hipótesis inductiva y la monotonía de $1+{}$ en $\mathbb N$.
+   - **Caso $q(a)=\mathsf F$.** Por (F), $|\mathsf{filtrar}(q)(a::r)|=|\mathsf{filtrar}(q)(r)|\leq|r|<1+|r|=|a::r|$,
+     por la hipótesis inductiva, $n<n+1$ y (L). Por transitividad,
+     $|\mathsf{filtrar}(q)(a::r)|<|a::r|$; en $\mathbb N$ toda desigualdad estricta implica la no
+     estricta.
+
+   Los dos casos agotan los valores de $q(a)$ y se descargan.
+$$
+\therefore\quad |\mathsf{filtrar}(q)(\ell)|\leq|\ell|.
+$$
 </Demostracion>
+
+<FigurasDelResultado id="filter_length_le" />
+
+<EnlaceExplorador id="filter_length_le" />
 
 <Proposicion num="12.6" titulo="Terminación" id="prop-qs-term">
 Cada llamada recursiva de $\mathsf{qsort}(p::r)$ es sobre una lista estrictamente más corta, de
 modo que $\mathsf{qsort}$ es una función total.
 </Proposicion>
 
+La prueba sigue el argumento de Thompson basado en la disminución de la longitud; Bove y
+Capretta lo presentan como ejemplo de recursión general en teoría de tipos.
+
 <Demostracion>
-Prueba por la medida $\mu(\ell):=|\ell|$. Los dos argumentos recursivos son
+**A probar:** $\mathsf{qsort}$ es total.
+
+Por inducción bien fundamentada sobre $|\ell|$: se puede suponer la propiedad para toda lista $s$
+con $|s|<|\ell|$, no solo para la de longitud $|\ell|-1$; es válida porque $<$ en $\mathbb N$ no
+admite cadenas descendentes infinitas. La hipótesis inductiva es que $\mathsf{qsort}(s)$ está
+definida para toda lista $s$ con $|s|<|\ell|$.
+
+1. **Caso $\ell=[\,]$.** $\mathsf{qsort}([\,])=[\,]$ por la
+   <Ref a="def-qs-def" texto="Definición 12.4" />, sin llamadas recursivas.
+2. **Caso $\ell=p::r$.** Sean $L:=\mathsf{filtrar}(q_{\leq p})(r)$ y $R:=\mathsf{filtrar}(q_{>p})(r)$.
+   El <Ref a="lem-qs-filter-le" texto="Lema 12.5" />, aplicado a cada filtro sobre $r$, da
+   $|L|\leq|r|$ y $|R|\leq|r|$; por $n<n+1$ y (L), $|r|<1+|r|=|p::r|$. Por transitividad,
+   $|L|<|p::r|$ y $|R|<|p::r|$; la hipótesis inductiva, instanciada <Regla n="16" /> en $s=L$ y en
+   $s=R$ y aplicada <Regla n="2" /> a estas cotas, da que $\mathsf{qsort}(L)$ y $\mathsf{qsort}(R)$
+   están definidas. Como $\mathsf{filtrar}$ y $\mathbin{+\!\!+}$ son funciones totales definidas por
+   recursión estructural, la ecuación $\mathsf{qsort}(p::r)=\mathsf{qsort}(L)\mathbin{+\!\!+}(p::\mathsf{qsort}(R))$
+   define $\mathsf{qsort}(p::r)$.
 $$
-\ell_{\leq}=\mathsf{filter}(\lambda x.\,x\leq p)(r),
-\qquad
-\ell_{>}=\mathsf{filter}(\lambda x.\,\neg(x\leq p))(r).
+\therefore\quad \mathsf{qsort}\text{ es total}.
 $$
-Por el
-<Ref a="lem-qs-filter-le" texto="Lema 12.5" />,
-$$
-\mu(\ell_{\leq})\leq|r|<|r|+1=\mu(p::r),
-\qquad
-\mu(\ell_{>})\leq|r|<|r|+1=\mu(p::r).
-$$
-La buena fundación de $(\mathbb N,<)$ garantiza la terminación y, por tanto, que
-$\mathsf{qsort}$ es total.
 </Demostracion>
 
-## Lean: descargar las obligaciones de terminación
+<FigurasDelResultado id="filter_length_lt_cons" />
 
-La anotación `termination_by l => l.length` genera, para cada mitad $L$, la obligación
-$|L|<|p::r|$. La fuente actual deshace explícitamente las listas `attach` que Lean usa al
-elaborar la recursión bien fundamentada; después aplica el lema auxiliar
-`longitud_filtro_lt_cons` a la cadena
+<EnlaceExplorador id="filter_length_lt_cons" texto="Explorador: Proposición 12.6, la cota auxiliar longitud_filtro_lt_cons" />
+
+<EnlaceExplorador id="quicksort" texto="Explorador: Proposición 12.6, las obligaciones de decreasing_by en la definición de quicksort" />
+
+## Lean: demostrar la terminación
+
+<Nota titulo="Las dos obligaciones de terminación" id="nota-obligaciones-terminacion">
+`termination_by l => l.length` selecciona la inducción por longitud. Para aceptar las llamadas
+recursivas, Lean exige demostrar las dos desigualdades estrictas
 $$
-L=\mathsf{filter}(q)(r)\quad\Longrightarrow\quad
-\underbrace{|L|\leq|r|}_{\texttt{length\_filter\_le}}<|r|+1=|p::r|.
+|L|<|p::r|,\qquad |R|<|p::r|,
 $$
+que son, en el mismo orden, las dos instancias de la hipótesis inductiva de la
+<Ref a="prop-qs-term" texto="Proposición 12.6" />; sus premisas se prueban en las dos ramas de
+`decreasing_by`. La terminación de `filter` y de la concatenación ya pertenece a sus definiciones
+por recursión estructural: no se introduce una nueva obligación para ellas. El lema auxiliar
+`longitud_filtro_lt_cons`, declarado antes de la función, expresa la desigualdad para cualquier
+predicado booleano $q$ a partir de `longitud_filtro_le`; `decreasing_by` lo aplica con
+$q=q_{\leq p}$ y $q=q_{>p}$, tras eliminar las pruebas de pertenencia que Lean añade a las listas
+(`attach`) al comprobar la terminación. Solo usa longitudes de listas: `omit [LinearOrder α]`
+indica que su prueba no necesita el orden de los elementos.
+</Nota>
 
 ```lean
-  decreasing_by
-    · rw [List.unattach_filter (l := cola.attach)
-          (f := fun x => decide (x.val ≤ p))
-          (g := fun x => decide (x ≤ p)) (hf := fun _ _ => rfl),
-          List.unattach_attach]
-      exact longitud_filtro_lt_cons (fun x => decide (x ≤ p)) p cola
-    · rw [List.unattach_filter (l := cola.attach)
-          (f := fun x => ! decide (x.val ≤ p))
-          (g := fun x => ! decide (x ≤ p)) (hf := fun _ _ => rfl),
-          List.unattach_attach]
-      exact longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
+omit [LinearOrder α] in
+theorem longitud_filtro_le (q : α → Bool) (l : List α) :
+    (l.filter q).length ≤ l.length := by
+  -- A probar: el filtro no aumenta la longitud.
+  -- Por inducción sobre l; hipInd es la cota para la cola.
+  induction l with
+  | nil => exact Nat.le_refl 0
+  | cons a cola hipInd =>
+      cases hq : q a with
+      | true =>
+          -- Se conserva a: sumar 1 a ambos lados de hipInd.
+          simp only [List.filter_cons, hq, ↓reduceIte, List.length_cons]
+          exact Nat.succ_le_succ hipInd
+      | false =>
+          -- Se descarta a: longitud del filtro ≤ longitud de cola < longitud de a :: cola.
+          simp only [List.filter_cons, hq, Bool.false_eq_true, ↓reduceIte]
+          exact le_of_lt (lt_of_le_of_lt hipInd (Nat.lt_succ_self cola.length))
+
+omit [LinearOrder α] in
+/-- Obligación común a las dos llamadas recursivas. -/
+theorem longitud_filtro_lt_cons (q : α → Bool) (p : α) (cola : List α) :
+    (cola.filter q).length < (p :: cola).length := by
+  -- A probar: longitud del filtro < longitud de la lista con pivote.
+  -- Método: cota del filtro, seguida de n < n + 1.
+  have hFiltro : (cola.filter q).length ≤ cola.length :=
+    longitud_filtro_le q cola
+  have hCola : cola.length < (p :: cola).length := by
+    -- La longitud de p :: cola es cola.length + 1.
+    change cola.length < cola.length + 1
+    exact Nat.lt_succ_self cola.length
+  exact lt_of_le_of_lt hFiltro hCola
 ```
+
+En `longitud_filtro_le`, `nil` es el caso vacío y `hipInd` la cota de la cola; las ramas `true` y
+`false` realizan la suma de $1$ y la composición de desigualdades. En `longitud_filtro_lt_cons`,
+`hFiltro` es el Lema 12.5, `hCola` es $|r|<|p::r|$ y `lt_of_le_of_lt` la transitividad.
 
 <Nota titulo="Las ecuaciones no son definicionales">
 Como la definición usa recursión bien fundamentada (no estructural), la ecuación
 $\mathsf{qsort}([\,])=[\,]$ y el desplegado para $p::r$ no valen por mera computación del núcleo;
-Lean los provee como lemas de reescritura, que se nombran para usarlos en las pruebas de las dos
-páginas siguientes. También de
+los lemas `quicksort_vacia` y `quicksort_cons` las proporcionan para usarlas por reescritura en
+las dos páginas siguientes. También de
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
 
 ```lean

@@ -1,14 +1,25 @@
 import katex from 'katex';
 
+/** Thesis files whose proofs the explorer shows verbatim: chapters 11, 12 and Appendix A. */
+export const THESIS_SOURCE_FILES = [
+  'documento/capitulos/4_practica.tex',
+  'documento/capitulos/5_practica.tex',
+  'documento/capitulos/apendice_correccion.tex',
+];
+
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const macros = {
-  '\\Provnd': '\\vdash_{\\mathrm{ND}}', '\\Not': '\\neg', '\\Imp': '\\rightarrow',
-  '\\Falso': '\\bot', '\\sem': '\\llbracket #1\\rrbracket', '\\varempty': '\\varnothing',
+  '\\Provnd': '\\vdash_{\\mathrm{ND}}', '\\Not': '\\neg', '\\Imp': '\\rightarrow', '\\Or': '\\vee',
+  '\\Falso': '\\bot', '\\Verdadero': '\\top', '\\Sat': '\\models', '\\Prov': '\\vdash',
+  '\\sem': '\\llbracket #1\\rrbracket', '\\varempty': '\\varnothing',
+  // The thesis writes a contradiction as (⇒⇐); KaTeX has \mkern but not \mspace.
+  '\\Contra': '(\\Rightarrow\\mkern-3mu\\Leftarrow)',
   '\\Perm': '\\sim', '\\concat': '\\mathbin{+\\!\\!+}', '\\qs': '\\operatorname{\\mathsf{qsort}}',
   '\\filt': '\\operatorname{\\mathsf{filtrar}}', '\\len': '\\lvert #1\\rvert',
   '\\Sorted': '\\operatorname{\\mathsf{Ordenada}}', '\\Pairwise': '\\operatorname{\\mathsf{PorPares}}',
   '\\Lista': '\\operatorname{\\mathsf{Lista}}', '\\cuenta': '\\operatorname{\\mathsf{cuenta}}',
   '\\decidir': '\\operatorname{\\mathsf{decidir}}', '\\verd': '\\mathsf{V}', '\\fals': '\\mathsf{F}',
+  '\\recSim': '\\operatorname{rec}_{\\mathrm{sim}}',
 };
 
 export function group(s, start) {
@@ -25,8 +36,10 @@ export function group(s, start) {
 
 export function renderThesis(tex, refs) {
   const resolve = key => { if (!(key in refs)) throw Error(`Unknown thesis reference: ${key}`); return refs[key]; };
+  // Inside math, an equation tag such as $F_{\in}$ drops its own dollar signs.
+  const mathRef = (command, key) => { const value = resolve(key).replace(/\$/g, ''); return command === 'eqref' ? `(${value})` : value; };
   const math = (s, display) => katex.renderToString(s
-    .replace(/\\(eqref|ref)\{([^}]+)\}/g, (_, command, key) => command === 'eqref' ? `(${resolve(key)})` : resolve(key))
+    .replace(/\\(eqref|ref)\{([^}]+)\}/g, (_, command, key) => mathRef(command, key))
     .replace(/\\qedhere/g, '\\quad\\blacksquare'),
     { displayMode: display, macros, throwOnError: true, strict: false });
   // The only transforms here are TeX presentation commands. No mathematical
@@ -63,10 +76,10 @@ export function renderThesis(tex, refs) {
       if (s.startsWith('\\(', i)) { const end = s.indexOf('\\)', i); html += math(s.slice(i + 2, end), false); i = end + 2; continue; }
       if (s[i] === '\\') {
         const match = s.slice(i).match(/^\\([a-zA-Z]+|.)/s); const cmd = match[1]; i += match[0].length;
-        if (['noindent','small','footnotesize','listingsfont','qedhere'].includes(cmd)) continue;
+        if (['noindent','small','footnotesize','listingsfont','qedhere','clearpage'].includes(cmd)) continue;
         if ([' ', ',', ';', '!'].includes(cmd)) { html += ' '; continue; }
-        if (['_','%','&','{','}'].includes(cmd)) { html += escape(cmd); continue; }
-        if (cmd === "'") { html += s[i++] + '\u0301'; continue; }
+        if (['_','%','&','{','}','#'].includes(cmd)) { html += escape(cmd); continue; }
+        if (cmd === "'") { html += s[i++] + '́'; continue; }
         if (cmd === 'cite') {
           let pages = '';
           if (s[i] === '[') { const end=s.indexOf(']',i); pages=s.slice(i+1,end); i=end+1; }
@@ -76,14 +89,19 @@ export function renderThesis(tex, refs) {
         if (['textbf','emph','textit','texttt','mathrm','ref','eqref','footnote','label','Needspace'].includes(cmd)) {
           const [arg, end] = group(s, i); i = end;
           if (['label','Needspace'].includes(cmd)) continue;
-          if (['ref','eqref'].includes(cmd)) { html += escape(cmd === 'eqref' ? `(${resolve(arg)})` : resolve(arg)); continue; }
+          if (['ref','eqref'].includes(cmd)) {
+            // Tags written as math, e.g. ($F_{\in}$), keep their KaTeX rendering in prose.
+            const value = resolve(arg);
+            const rendered = value.includes('$') ? inline(value) : escape(value);
+            html += cmd === 'eqref' ? `(${rendered})` : rendered; continue;
+          }
           if (cmd === 'footnote') { html += `<details class="ep-thesis-footnote"><summary>Nota al pie</summary>${inline(arg)}</details>`; continue; }
           const tag = { textbf:'strong', emph:'em', textit:'em', texttt:'code',mathrm:'span' }[cmd];
           html += `<${tag}>${inline(arg)}</${tag}>`; continue;
         }
         throw Error(`Unsupported prose command: \\${cmd} in ${s.slice(Math.max(0,i-35),i+50)}`);
       }
-      html += s[i] === '~' ? '\u00a0' : escape(s[i]); i++;
+      html += s[i] === '~' ? ' ' : escape(s[i]); i++;
     }
     return html.replace(/\n/g, ' ');
   }

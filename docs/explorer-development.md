@@ -29,13 +29,22 @@ las paráfrasis históricas de `pilotos.ts` o `restantes.ts`. Estas últimas con
 los rangos de navegación Lean, pero no se muestran como demostración. Tampoco se
 añaden una leyenda, un método o una conclusión redactados aparte del documento.
 
-`scripts/import-thesis-proofs.mjs /ruta/tesis-mate origin/main` extrae los enunciados
-y las demostraciones completas de la revisión fusionada. Requiere el `main.aux`
-de esa versión compilada para conservar la numeración. El adaptador representa
-los entornos TeX, incluidas las inferencias de bussproofs, sin resumir sus textos.
-Un comando no soportado detiene la importación. Las notas al pie se mantienen
-desplegables. La columna escrita no añade botones; la selección del código
+`scripts/import-thesis-proofs.mjs /ruta/tesis-mate <commit>` extrae los enunciados
+y las demostraciones completas de la revisión indicada, leyendo
+`documento/capitulos/4_practica.tex`, `5_practica.tex` y `apendice_correccion.tex`
+(el apéndice contiene desde la revisión `60ae62a` la corrección, sus corolarios y
+la adecuación; el archivo de cada resultado se determina por su `\label`). Requiere
+el `main.aux` de esa versión compilada (`cd documento && latexmk main.tex` en el
+clon de la tesis; después `git checkout -- documento/main.pdf`) para conservar la
+numeración, incluidas las etiquetas de ecuaciones como (R1)–(R17), (L), (F) o ($F_\in$).
+El adaptador representa los entornos TeX, incluidas las inferencias de bussproofs,
+sin resumir sus textos; soporta las convenciones de las demostraciones reescritas:
+«A probar», `\Contra` ((⇒⇐)), ∴, `\tag`, `\Needspace` y las citas de reglas
+`\eqref{r:…}`. Un comando no soportado detiene la importación. Las notas al pie se
+mantienen desplegables. La columna escrita no añade botones; la selección del código
 resalta el pasaje correspondiente y las fórmulas se ajustan al ancho disponible.
+Los resultados reservados (`src/data/explorador/visibilidad.ts`, Foundation) no se
+importan: la tesis los mantiene fuera del documento compilado.
 
 `thesis-targets.ts` asocia los rangos Lean con los párrafos y expresiones originales.
 Los resultados auxiliares que comparten una demostración en la tesis conservan
@@ -50,7 +59,12 @@ Los cambios de redacción se hacen en la tesis; no en el JSON generado.
 1. Compilar y comprobar el exportador en `lean_execution`; revisar y fusionar su PR.
 2. Actualizar el checkout local al commit fusionado.
 3. Revisar las correspondencias españolas contra la tesis y los nuevos estados.
-4. Ejecutar `npm run explorer:import -- /ruta/lean_execution /ruta/tesis-mate`.
+4. Ejecutar `npm run explorer:import -- /ruta/lean_execution /ruta/tesis-mate <commitTesis> <commitLean>`.
+   El cuarto argumento fija la revisión del artefacto Lean (`git show`), de modo que una
+   actualización solo de la tesis conserva los pins publicados de Lean. Después,
+   `node scripts/import-thesis-proofs.mjs /ruta/tesis-mate <commitTesis>` y revisar
+   `THESIS_TARGETS` y `THESIS_MAPPING_COMMIT` en `src/lib/explorador/thesis-targets.ts`
+   (los índices de bloque cambian cuando la tesis reescribe una demostración).
 5. Revisar el diff de los artefactos y los hashes editoriales; importar no equivale
    a aprobar matemáticamente los cambios.
 6. Ejecutar `npm run build`, `npm run test:e2e` y
@@ -95,11 +109,27 @@ correspondencias; no hay base de datos ni migraciones.
 
 ## Ampliación a los capítulos 11 y 12
 
-El catálogo contiene 27 declaraciones Lean. Los resultados numerados conservan
-los números de la tesis; el Lema 11.19 se divide en literales y contextos, y la
-Proposición 12.6 en la cota auxiliar y las obligaciones de la definición.
+El catálogo contiene 27 declaraciones Lean, de las que 25 se publican (las dos de
+Foundation quedan reservadas). Los resultados numerados conservan los números de la
+tesis en la revisión `60ae62a`: Capítulo 11 (11.9–11.18), Capítulo 12 (12.5–12.12) y
+Apéndice A (A.1–A.6: `evaluar_falsedad`, `satisfaccion_insertar`, `correccion`,
+`tautologia_de_derivable`, `no_derivable_falsedad`, `correccion_completitud`); el
+menú agrupa el apéndice aparte. El Lema 11.16 se divide en literales y contextos, y
+la Proposición 12.6 en la cota auxiliar y las obligaciones de la definición.
 La regla de `Pairwise.cons` está identificada como auxiliar del Lema 12.10.
-La validación con Foundation no recibe un número de teorema inventado.
+
+## Figuras
+
+Cada resultado tiene figuras SVG generadas en el servidor (`src/components/figuras/`),
+con texto Unicode y variables CSS para ambos temas. `FigurasDelResultado.astro` es el
+registro por identificador (definiciones `def:*` y pruebas del explorador); las
+lecciones lo invocan junto a cada enunciado y `PaginaExplorador.astro` lo muestra bajo
+el explorador. La estructura de cada demostración («A probar», método, partes o casos,
+reglas (R1)–(R17), ∴) está transcrita en `src/data/figuras/estructuras.ts` y los
+grafos de dependencias (Figuras 11.1, 12.1, A.1 y el mapa global) en
+`src/data/figuras/dependencias.ts`. Las figuras se derivan de la demostración de la
+tesis; no añaden pasos que la tesis no dé. La tabla de reglas de la Nota 11.2 vive en
+`src/data/reglas.ts` y se publica en `/reglas`.
 
 `restantes.ts` contiene las explicaciones y rangos revisados de los módulos
 originales. Cada transición debe corresponder a exactamente un bloque escrito;

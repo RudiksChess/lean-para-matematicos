@@ -2,21 +2,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { sha256 } from './explorer-contract.mjs';
-import { renderThesis, group } from './thesis-renderer.mjs';
+import { renderThesis, group, THESIS_SOURCE_FILES } from './thesis-renderer.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const thesis = process.argv[2];
 if (!thesis) throw Error('Usage: node scripts/import-thesis-proofs.mjs /path/to/tesis-mate [commit]');
 const git = (...args) => execFileSync('git', args, { cwd: thesis, encoding: 'utf8' });
 const commit = git('rev-parse', process.argv[3] ?? 'origin/main').trim();
-const sources = Object.fromEntries(['4','5'].map(n => {
-  const path = `documento/capitulos/${n}_practica.tex`;
-  return [path, git('show', `${commit}:${path}`)];
-}));
+// Chapters 11 and 12 plus Appendix A, which holds soundness, its corollaries and adequacy.
+const sources = Object.fromEntries(THESIS_SOURCE_FILES.map(path => [path, git('show', `${commit}:${path}`)]));
 // LaTeX's actual numbering, including definitions, examples and equation tags.
 const aux = readFileSync(resolve(thesis,'documento/main.aux'),'utf8');
 const refs = {};
-for (const m of aux.matchAll(/\\newlabel\{([^}]+)\}\{\{/g)) refs[m[1]] = group(aux, m.index + m[0].length - 1)[0];
+for (const m of aux.matchAll(/\\newlabel\{([^}]+)\}\{\{/g)) {
+  // Equation tags such as (R1) or ($F_{\in}$) arrive wrapped in an extra brace group.
+  refs[m[1]] = group(aux, m.index + m[0].length - 1)[0].replace(/^\{([\s\S]*)\}$/, '$1');
+}
 for (const m of aux.matchAll(/\\bibcite\{([^}]+)\}\{/g)) {
   const body = group(aux,m.index + m[0].length - 1)[0];
   const first = body.indexOf('{');
@@ -27,26 +28,25 @@ for (const m of aux.matchAll(/\\bibcite\{([^}]+)\}\{/g)) {
 }
 const metadata = readFileSync(resolve(root,'src/data/explorador/restantes.ts'),'utf8');
 const catalog = [...metadata.matchAll(/proof\('([^']+)'\s*,\s*'[^']+'\s*,\s*'([^']+)'\s*,\s*'([^']+)'/g)]
-  .map(([,id,label,anchor]) => ({id, anchor, path:`documento/capitulos/${label.includes('12.') ? '5' : '4'}_practica.tex`}));
-catalog.unshift({id:'weakening',anchor:'lem:weak',path:'documento/capitulos/4_practica.tex'}, {id:'quicksort_perm',anchor:'thm:qs-perm',path:'documento/capitulos/5_practica.tex'});
+  .map(([,id,,anchor]) => ({id, anchor}));
+catalog.unshift({id:'weakening',anchor:'lem:weak'}, {id:'quicksort_perm',anchor:'thm:qs-perm'});
+// Results the thesis keeps outside the compiled document (Foundation) are not published.
+const reserved = JSON.parse(readFileSync(resolve(root,'src/data/explorador/visibilidad.ts'),'utf8').match(/PRUEBAS_RESERVADAS = (\[[^\]]*\])/)[1].replace(/'/g,'"'));
 const proofs = {};
 for (const entry of catalog) {
-  const { id, path } = entry;
-  const anchor = ({dni:'lem:dni',soundness:'thm:soundness',discharge:'lem:discharge'})[id] ?? entry.anchor;
-  const source = sources[path]; let start, end, statement = '';
-  if (id === 'provable_tr_of_tautology') {
-    start = source.indexOf('Al combinar el lema de preservación semántica');
-    end = source.indexOf('\\begin{lstlisting}', start);
-  } else {
-    const anchorIndex = source.indexOf(`\\label{${anchor}}`);
-    if (anchorIndex < 0) throw Error(`Missing thesis anchor ${anchor}`);
-    start = source.indexOf('\\begin{demostracion}', anchorIndex) + '\\begin{demostracion}'.length;
-    end = source.indexOf('\\end{demostracion}', start);
-    const environment = [...source.slice(0,anchorIndex).matchAll(/\\begin\{(lema|teorema|corolario|proposicion)\}/g)].at(-1)?.[1];
-    if (!environment) throw Error(`No theorem environment for ${id}`);
-    const theoremEnd = source.indexOf(`\\end{${environment}}`,anchorIndex);
-    statement = source.slice(anchorIndex + `\\label{${anchor}}`.length,theoremEnd).trim();
-  }
+  if (reserved.includes(entry.id)) continue;
+  const { id, anchor } = entry;
+  // The anchor decides the source file: results moved to the appendix keep their label.
+  const path = THESIS_SOURCE_FILES.find(candidate => sources[candidate].includes(`\\label{${anchor}}`));
+  if (!path) throw Error(`Missing thesis anchor ${anchor} (${id})`);
+  const source = sources[path];
+  const anchorIndex = source.indexOf(`\\label{${anchor}}`);
+  const start = source.indexOf('\\begin{demostracion}', anchorIndex) + '\\begin{demostracion}'.length;
+  const end = source.indexOf('\\end{demostracion}', start);
+  const environment = [...source.slice(0,anchorIndex).matchAll(/\\begin\{(lema|teorema|corolario|proposicion)\}/g)].at(-1)?.[1];
+  if (!environment) throw Error(`No theorem environment for ${id}`);
+  const theoremEnd = source.indexOf(`\\end{${environment}}`,anchorIndex);
+  const statement = source.slice(anchorIndex + `\\label{${anchor}}`.length,theoremEnd).trim();
   if (start < 0 || end < start) throw Error(`Missing proof ${id}`);
   const tex = source.slice(start, end).trim();
   try {

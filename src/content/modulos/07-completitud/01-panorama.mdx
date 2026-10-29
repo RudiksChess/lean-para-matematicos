@@ -1,6 +1,6 @@
 ---
 titulo: 'Panorama y estrategia'
-descripcion: 'La completitud como programa (Stansifer), los dos niveles de lógica, el diccionario CIC y cómo leer la formalización completa del Capítulo 11.'
+descripcion: 'La completitud como programa (Stansifer), los dos niveles de lógica, las reglas (R1)–(R17) con que la tesis escribe sus demostraciones, el diccionario CIC y el mapa del Capítulo 11.'
 nivel: 7
 orden: 1
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -10,6 +10,8 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import GrafoDependencias from '../../../components/figuras/GrafoDependencias.astro';
 
 # Panorama y estrategia
 
@@ -20,21 +22,35 @@ allá de los fundamentos clásicos estándar del ecosistema Lean/Mathlib. Se fij
 superficie con átomos, negación e implicación; se lo dota de la semántica clásica usual (tablas de
 verdad); y se define un cálculo genuino de <Glosa termino="Deducción natural">deducción
 natural</Glosa> $\Gamma \Provnd \varphi$ con contextos, descarga de hipótesis y una regla de
-reducción al absurdo clásica. Después se demuestra la <Glosa termino="Solidez">corrección</Glosa>
-(toda fórmula derivable es una <Glosa termino="Tautología">tautología</Glosa>) y la completitud
-(toda tautología es derivable a partir del contexto vacío), esta última mediante una realización
-constructiva del <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa>. La demostración no usa
-ningún «oráculo» externo ni ningún teorema de completitud de biblioteca, y se cierra con una
-<Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> con `#print axioms`.
+reducción al absurdo clásica. El objetivo del Capítulo 11 de la tesis es la completitud (toda
+tautología es derivable a partir del contexto vacío), mediante una realización constructiva del
+<Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa>. La implicación recíproca, la
+<Glosa termino="Solidez">corrección</Glosa> del cálculo, no forma parte de ese objetivo: la tesis la
+demuestra en el **Apéndice A**, junto con la consistencia y la adecuación
+$\mathrm{Taut}(\varphi)\Longleftrightarrow\varnothing\Provnd\varphi$; en esta guía ocupa la página
+<Ref a="teo-correccion" texto="Corrección y consistencia" pagina="/modulos/07-completitud/05-correccion" />.
+La demostración no usa ningún «oráculo» externo ni ningún teorema de completitud de biblioteca, y
+se cierra con una <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> con
+`#print axioms`.
 
-**Alcance.** Lo que se verifica por máquina es la corrección y la completitud del cálculo clásico
-sobre el fragmento $\{\neg,\to\}$ y a partir del contexto vacío. Aquí y en todo el módulo,
-$\neg$ y $\to$ dentro de un juicio $\Gamma \Provnd \varphi$ denotan los conectivos *objeto*, y
-fuera de él los conectivos meta de Lean; el contexto desambigua siempre. El enunciado
-matemático que se formaliza es exactamente el
+**Alcance.** Lo que se verifica por máquina es la completitud del cálculo clásico sobre el
+fragmento $\{\neg,\to\}$ y a partir del contexto vacío, más la corrección para contextos
+arbitrarios. Aquí y en todo el módulo, $\neg$ y $\to$ dentro de un juicio $\Gamma \Provnd \varphi$
+denotan los conectivos *objeto*, y fuera de él los conectivos meta de Lean; el contexto desambigua
+siempre. El enunciado matemático que se formaliza es exactamente el
 <Ref a="teo-completitud" texto="Teorema 9.12" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
 del módulo 3, y la regla clásica que hace posible el argumento es la de la
 <Ref a="nota-regla-clasica" texto="Nota 9.5" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />.
+
+## El mapa de la parte práctica
+
+La tesis resume en un grafo cómo se encadenan sus resultados: cada flecha va de un resultado al
+que lo utiliza. Los nodos enlazan a la lección de cada resultado; el mapa del capítulo reaparece,
+con el resultado actual resaltado, en cada página del explorador.
+
+<GrafoDependencias grafo="global" />
+
+<GrafoDependencias grafo="completitud" />
 
 ## La completitud como programa (Stansifer, 2001)
 
@@ -44,40 +60,77 @@ vista que se ha vuelto central en el razonamiento mecanizado moderno: una demost
 constructiva de completitud puede *ejecutarse* como un programa que toma una tautología $\varphi$
 y devuelve una derivación de $\varphi$ en un sistema de pruebas fijo. En su desarrollo, las
 fórmulas usan solo $\neg$ y $\to$ y las pruebas son árboles explícitos en un sistema de Hilbert
-(los axiomas de Łukasiewicz más modus ponens); el programa produce objetos de prueba y es correcto
-por construcción. El fundamento conceptual es el de toda la teoría de la demostración: *los
-objetos de prueba son artefactos computacionales* y pueden manipularse sistemáticamente.
+(varios esquemas de axiomas y una sola regla, modus ponens, sin descarga de hipótesis); el
+programa produce objetos de prueba y es correcto por construcción.
 
 Lean proporciona un marco donde esta idea se vuelve precisa: las pruebas son términos tipados, y
 la verificación de su corrección se delega a un núcleo pequeño y de confianza. Este módulo adopta
 la perspectiva de Stansifer, pero en el marco de la *deducción natural* en lugar de un cálculo de
 Hilbert, y lleva a cabo el argumento de forma **interna**: la derivación de cada tautología se
-construye a partir de las reglas genuinas de introducción/eliminación, sin recurrir a un
-procedimiento de decisión externo ni a un teorema de completitud importado. La estrategia es el
-argumento clásico de Kalmár <Cita clave="Kalmar1935" />. En el nivel metamatemático construye una
-derivación concreta a partir de una valuación; en la fuente Lean, `literal` y `contextoLiterales` son
-`noncomputable` porque una valuación devuelve `Prop`. No debe confundirse ese contenido
-constructivo con una función que pueda evaluarse con `#eval` sobre toda valuación.
+construye a partir de las reglas genuinas de introducción/eliminación. La estrategia es el
+argumento clásico de Kalmár <Cita clave="Kalmar1935" /> y consta de dos etapas:
+
+1. Para cada valuación se deriva la fórmula o su negación a partir de los literales
+   correspondientes (<Ref a="lem-kalmar" texto="Lema 11.15" pagina="/modulos/07-completitud/06-kalmar" />).
+2. Si la fórmula es tautológica, el análisis por casos permite eliminar esos literales, átomo por
+   átomo, hasta obtener una derivación sin hipótesis
+   (<Ref a="lem-descarga" texto="Lema 11.17" pagina="/modulos/07-completitud/07-completitud" />).
+
+La función $F$ de Stansifer, que bajo los literales de una valuación construye una prueba de
+$\varphi$ o de $\neg\varphi$, corresponde al Lema 11.15; su combinación de las ramas verdadera y
+falsa de cada átomo corresponde al análisis por casos derivado y a la descarga (Lemas 11.11 y
+11.17). Como las valuaciones viven en `Prop` y las definiciones son `noncomputable`, la
+formalización no exporta árboles de prueba como datos: `literal` y `contextoLiterales` no pueden
+evaluarse con `#eval` sobre toda valuación.
 
 ## Dos niveles de lógica
 
 La nota siguiente es la clave de lectura de todo el módulo; conviene tenerla presente en cada
 página.
 
-<Nota num="11.1" titulo="Dos niveles de lógica" id="nota-dos-niveles">
-Es esencial mantener separados dos niveles.
+<Nota num="11.1" titulo="El cálculo ⊢ND y la lógica de Lean" id="nota-dos-niveles">
+En este capítulo intervienen dos sistemas.
 
-- La lógica **meta** (o ambiente) es la propia <Glosa termino="Teoría de tipos">teoría de
-  tipos</Glosa> de Lean. Cuando se *demuestra un teorema acerca del* cálculo (por ejemplo, «se
-  cumple la corrección») se razona en esta lógica ambiente, y aquí viven los conectivos propios de
-  Lean ($\land, \lor, \to, \neg, \forall$) y las tácticas.
-- La lógica **objeto** es el cálculo proposicional que se estudia. Sus fórmulas son datos (un
-  <Glosa termino="Tipo inductivo">tipo inductivo</Glosa> `Formula`) y su relación de derivabilidad
-  $\Gamma \Provnd \varphi$ es un predicado definido inductivamente. Una «prueba» a nivel objeto es
-  un dato estructurado, no una función de Lean.
+- El primero es el cálculo $\Provnd$: sus fórmulas son datos de tipo `Formula`, `ND Γ φ`
+  representa $\Gamma\Provnd\varphi$ y `evaluar v φ` su interpretación semántica. Una «prueba» a
+  este nivel (el nivel **objeto**) es un dato estructurado, no una función de Lean.
+- El segundo es la lógica de Lean (el nivel **meta**), en la que se demuestran los teoremas
+  acerca de ese cálculo: el <Glosa termino="CIC (Cálculo de Construcciones Inductivas)">CIC</Glosa>
+  con las proposiciones en `Prop`, más los axiomas `propext`, `Classical.choice` y `Quot.sound`
+  que reporta la auditoría.
 
-El teorema de completitud es un enunciado a nivel meta *acerca del* nivel objeto: «para toda
-fórmula del nivel objeto que sea semánticamente válida, existe una derivación del nivel objeto».
+Así, `ND.classical` aplica RAA dentro del cálculo $\Provnd$, mientras que `by_contra` razona por
+contradicción en la lógica de Lean. Los pasos en la lógica de Lean se escriben con palabras, según
+las reglas de la Nota 11.2; las reglas del cálculo $\Provnd$ aparecen con sus símbolos
+($\to$I, $\neg$E, $\bot$E, RAA) en los árboles. Las proposiciones verdadera y falsa de la lógica
+de Lean se escriben $\mathrm{Verdadero}$ y $\mathrm{Falso}$ (`True` y `False`); el símbolo $\bot$
+queda reservado para la fórmula falsa del cálculo $\Provnd$. En los comentarios de los listados,
+«metateórico» significa «en la lógica de Lean».
+</Nota>
+
+## Las reglas (R1)–(R17) y los convenios de las demostraciones
+
+<Nota num="11.2" titulo="Reglas y convenios de las demostraciones" id="nota-reglas">
+Los pasos de las demostraciones en la lógica de Lean son instancias de diecisiete reglas, que la
+tesis etiqueta (R1)–(R17): introducción y eliminación de implicación <Regla n="1" /> <Regla n="2" />,
+de conjunción <Regla n="3" /> <Regla n="4" />, de disyunción <Regla n="5" /> <Regla n="6" /> y del
+bicondicional <Regla n="7" /> <Regla n="8" />; la reducción al absurdo <Regla n="9" />, la
+eliminación de negación <Regla n="10" /> y de falsedad <Regla n="11" />; los principios clásicos
+RAA <Regla n="12" />, tercero excluido <Regla n="13" /> y eliminación de doble negación
+<Regla n="14" />; la generalización e instanciación del cuantificador universal <Regla n="15" />
+<Regla n="16" />; y la sustitución de iguales <Regla n="17" />. Toda inferencia cita su regla junto
+al nombre del paso, con tres excepciones: desplegar una definición (que cita la definición),
+aplicar un lema ya citado a sus premisas, y los hechos elementales sobre listas, conjuntos y
+$\mathbb N$.
+
+Los convenios que acompañan a las reglas distinguen *premisa*, *supuesto* e *hipótesis
+inductiva*; definen *descargar* un supuesto (cerrarlo mediante <Regla n="1" />, <Regla n="9" />,
+<Regla n="12" /> o <Regla n="6" />); fijan que «por casos sobre $P$» es <Regla n="13" /> seguido
+de <Regla n="6" />; explican la *inducción con premisa conservada* (el predicado lleva la premisa
+como antecedente, escrito con $:=$); y la estructura en **partes**: cada parte abre con
+«A probar:» y cierra con $\therefore$. La tabla completa, con la forma de cada regla y su
+realización habitual en Lean, está en la página [Reglas (R1)–(R17)](/reglas); las lecciones y
+las figuras de estructura de cada demostración citan las reglas con esas etiquetas.
 </Nota>
 
 ## El diccionario CIC
@@ -105,19 +158,18 @@ operaciones del núcleo es la siguiente.
 
 La línea decisiva es la cuarta: **una derivación es un término**. Una prueba a nivel objeto no se
 describe, ni se afirma, ni se importa: se *construye*, como una estructura de datos finita, y el
-núcleo comprueba que tiene el tipo declarado. Un metateorema como la completitud es asimismo un
-término, del tipo $\Pi$ mostrado; construir ese término y verificar su tipo *es* demostrar el
-teorema.
+núcleo comprueba que tiene el tipo declarado.
 
 ## Cómo leer este módulo
 
-Cada página sigue el mismo formato del capítulo: cada pieza aparece primero como matemática
-ordinaria con su demostración completa, y luego como su realización en Lean línea por línea, con
-extractos transcritos de los archivos fuente del repositorio. Además, las secciones incluyen una
-breve nota **Vista interna (CIC)** que nombra el mecanismo que usa el código de Lean (aplicación
-de constructores, `ND.rec`, `Formula.rec` o el término $\Pi$ que habita el tipo). Estas notas
-permiten verificar, en cada paso, que el código construye exactamente el objeto que describe la
-matemática, sin laguna oculta ni apelación a una autoridad externa.
+Cada página sigue el mismo formato del capítulo: cada resultado aparece primero como matemática
+ordinaria con su demostración, escrita con las convenciones de la tesis («A probar», el método,
+las partes o casos con sus reglas y el cierre $\therefore$), acompañada de **figuras** que muestran
+la estructura de la prueba o un ejemplo concreto; y luego como su realización en Lean, con
+extractos transcritos de los archivos fuente del repositorio. Cada resultado enlaza además a su
+página del **explorador**, donde el texto *verbatim* de la tesis se lee junto al código Lean y a
+los estados de prueba exportados. Las secciones incluyen una breve nota **Vista interna (CIC)**
+que nombra el mecanismo que usa el código de Lean.
 
 Un desarrollo en Lean es fiable en la medida en que (i) el núcleo acepta cada término, y (ii) el
 enunciado que uno lee es el enunciado que uno quiere decir. El punto (i) se garantiza

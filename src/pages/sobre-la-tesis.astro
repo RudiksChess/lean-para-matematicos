@@ -12,7 +12,7 @@ import Base from '../layouts/Base.astro';
       Esta guía es la adaptación interactiva de la tesis
       <em
         >«Verificación formal del teorema de completitud para la deducción natural en el cálculo
-        proposicional de primer orden y verificación del algoritmo Quicksort mediante Lean»</em
+        proposicional y verificación del algoritmo Quicksort mediante Lean»</em
       >, que estudia los fundamentos del asistente de pruebas Lean&nbsp;4 y los pone a prueba con
       dos formalizaciones completas:
     </p>
@@ -61,30 +61,18 @@ import Base from '../layouts/Base.astro';
       textuales de ese repositorio, con enlace al archivo exacto.
     </p>
 
-    <h2>Validación cruzada</h2>
+    <h2>Qué cubre la guía y qué deja fuera</h2>
     <p>
-      Además de la auditoría de axiomas, la tesis valida sus resultados por dos vías
-      independientes:
+      La tesis presenta su parte práctica en dos capítulos y un apéndice: el Capítulo 11 (completitud
+      de la deducción natural, mediante el lema de Kalmár), el Capítulo 12 (corrección de quicksort) y
+      el Apéndice A, que reúne la corrección del cálculo, sus corolarios de consistencia y la
+      adecuación que combina corrección y completitud. La guía conserva esa organización y esos
+      números (11.3–11.18, 12.1–12.12 y A.1–A.6), y añade figuras a cada definición y resultado. Un
+      segundo apéndice de la tesis recoge una reconstrucción independiente de las pruebas con la
+      herramienta Aristotle; la guía la menciona pero no la reproduce. La tesis no presenta una
+      validación cruzada con la biblioteca <em>Foundation</em>; el material correspondiente se
+      conserva en el repositorio Lean sin formar parte de la guía.
     </p>
-    <ul>
-      <li>
-        <strong>La biblioteca <em>Foundation</em></strong> (FormalizedFormalLogic): un puente
-        formal (<code>BridgeToFoundation.lean</code>) comprueba que la noción de tautología del
-        desarrollo coincide con la de esa biblioteca, sin que la prueba principal dependa de ella.
-      </li>
-      <li>
-        <strong>Harmonic Aristotle</strong> (apéndice de la tesis): a un agente independiente se
-        le dio solo la sintaxis, la semántica y el cálculo (sin el lema de Kalmár ni la
-        construcción de descarga), y reconstruyó el teorema de completitud completo, redescubriendo
-        el método por su cuenta; con solo la definición de quicksort reconstruyó también su
-        corrección. Ambas reconstrucciones convergen a los mismos teoremas con la misma auditoría
-        de axiomas (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>,
-        sin <code>sorryAx</code>) y viven en la carpeta
-        <a href="https://github.com/RudiksChess/lean_execution/tree/main/aristotle"
-          ><code>aristotle/</code> del repositorio</a
-        >.
-      </li>
-    </ul>
 
     <h2>Esta guía</h2>
     <p>

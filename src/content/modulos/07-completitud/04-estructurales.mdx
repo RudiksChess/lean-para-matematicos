@@ -1,6 +1,6 @@
 ---
 titulo: 'Reglas estructurales y derivadas'
-descripcion: 'Debilitamiento por inducción sobre reglas, introducción de doble negación y el análisis por casos clásico derivado, cada uno con su realización en Lean.'
+descripcion: 'Debilitamiento por inducción sobre la derivación, introducción de doble negación y el análisis por casos clásico derivado (Lemas 11.9–11.11), cada uno con su figura y su realización en Lean.'
 nivel: 7
 orden: 4
 capituloTesis: 'Capítulo 11 de la tesis'
@@ -11,185 +11,83 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
-import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
+import Regla from '../../../components/matematica/Regla.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # Reglas estructurales y derivadas
 
-Antes de la corrección y la completitud se registran tres lemas que se usan repetidamente. Cada
-uno es un metateorema demostrado por inducción sobre reglas o exhibiendo una derivación.
+Antes de la completitud se prueban tres lemas estructurales y derivados. Cada uno es un
+metateorema demostrado por inducción sobre la derivación o exhibiendo una derivación. En los
+árboles del cálculo $\Provnd$, *hip.* es la regla de hipótesis ($\varphi\in\Gamma$) y *debil.* es
+el Lema 11.9, que transporta una derivación a un contexto mayor.
 
 ## Debilitamiento (monotonía en el contexto)
 
-<Lema num="11.8" titulo="Debilitamiento" id="lem-debilitamiento">
+<Lema num="11.9" titulo="Debilitamiento" id="lem-debilitamiento">
 Si $\Gamma \Provnd \varphi$ y $\Gamma \subseteq \Delta$, entonces $\Delta \Provnd \varphi$.
 </Lema>
 
-<Nota titulo="Explorador de debilitamiento">
-El explorador muestra estados previamente exportados de esta prueba Lean. Es una lectura guiada;
-el navegador no vuelve a ejecutar ni certifica la derivación.
-[Abrir el explorador de debilitamiento](/explorador/debilitamiento).
-</Nota>
+Es la monotonía de la consecuencia (Mendelson, §1.4, propiedad 1); aquí se prueba por inducción
+sobre los siete constructores de $\Provnd$, incluidas sus descargas.
 
 <Demostracion>
-Sea $d:\Gamma\Provnd\varphi$. Se aplica inducción estructural sobre $d$ con el predicado
-$$
-P(\Gamma,\varphi,d)\;:\Longleftrightarrow\;
-\forall\Delta\,\bigl(\Gamma\subseteq\Delta\Rightarrow\Delta\Provnd\varphi\bigr).
-$$
-Se fijan un contexto arbitrario $\Delta$ y una inclusión
-$h_{\Gamma\Delta}:\Gamma\subseteq\Delta$. Para cualquier fórmula $\psi$,
-$$
-h_{\Gamma\Delta}:\Gamma\subseteq\Delta
-\quad\Longrightarrow\quad
-h_{\Gamma\Delta}^{\psi}:\Gamma\cup\{\psi\}\subseteq\Delta\cup\{\psi\}. \tag{\dagger}
-$$
-En efecto, si $\chi\in\Gamma\cup\{\psi\}$, entonces $\chi=\psi$ o $\chi\in\Gamma$. En el
-segundo caso, $h_{\Gamma\Delta}(\chi):\chi\in\Delta$; en ambos casos
-$\chi\in\Delta\cup\{\psi\}$.
+**A probar:** $\Delta\Provnd\varphi$.
 
-Se consideran los siete casos determinados por la última regla de $d$.
+Por inducción sobre la derivación de $\Gamma\Provnd\varphi$, con la premisa
+$\Gamma\subseteq\Delta$ conservada en el predicado
+$$
+\forall\Delta,\quad\Gamma\subseteq\Delta\Rightarrow\Delta\Provnd\varphi.
+$$
+Para cada subderivación $\Sigma\Provnd\theta$, la hipótesis inductiva es
+$\forall\Theta,\ \Sigma\subseteq\Theta\Rightarrow\Theta\Provnd\theta$.
 
-1. **Hipótesis.** La última regla es
-   $$
-   \frac{h_\varphi:\varphi\in\Gamma}{\Gamma\Provnd\varphi}\;\mathrm{hip}.
-   $$
-   La inclusión transforma la premisa:
-   $$
-   h_\varphi:\varphi\in\Gamma
-   \overset{h_{\Gamma\Delta}}{\Longrightarrow}
-   h_{\Gamma\Delta}(h_\varphi):\varphi\in\Delta.
-   $$
-   La regla de hipótesis concluye $\Delta\Provnd\varphi$.
+**Subprueba 1** ($\Gamma\subseteq\Delta\Rightarrow\Gamma\cup\{\psi\}\subseteq\Delta\cup\{\psi\}$,
+para contextos $\Gamma,\Delta$ y fórmula $\psi$ cualesquiera). Por introducción de implicación
+<Regla n="1" />, se supone $\Gamma\subseteq\Delta$. Sea $\chi$ arbitraria; se supone
+$\chi\in\Gamma\cup\{\psi\}$, es decir, $\chi=\psi\vee\chi\in\Gamma$. Por casos <Regla n="6" />:
+si $\chi=\psi$, entonces $\chi\in\Delta\cup\{\psi\}$; si $\chi\in\Gamma$, el supuesto
+$\Gamma\subseteq\Delta$ instanciado en $\chi$ <Regla n="16" /> y aplicado <Regla n="2" /> da
+$\chi\in\Delta$, luego $\chi\in\Delta\cup\{\psi\}$. Se descarga la pertenencia, se cuantifica
+$\chi$ <Regla n="15" /> y se descarga $\Gamma\subseteq\Delta$.
 
-2. **$\to\mathrm I$.** La última regla y su premisa son
-   $$
-   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\beta}
-        {\Gamma\Provnd\alpha\to\beta}
-   \;\to\mathrm I(a),
-   $$
-   donde $[\alpha]^{(a)}$ es la hipótesis temporal descargada. La hipótesis inductiva para
-   $d_0$ es
-   $$
-   \forall\Theta\,\bigl(
-   \Gamma\cup\{\alpha\}\subseteq\Theta
-   \Rightarrow\Theta\Provnd\beta
-   \bigr).
-   $$
-   Se toma $\Theta:=\Delta\cup\{\alpha\}$. La inclusión requerida es
-   $h_{\Gamma\Delta}^{\alpha}$, obtenida en $(\dagger)$. Por tanto,
-   $$
-   d_0:\Gamma\cup\{\alpha\}\Provnd\beta,
-   \quad
-   h_{\Gamma\Delta}^{\alpha}:\Gamma\cup\{\alpha\}\subseteq\Delta\cup\{\alpha\}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \Delta\cup\{\alpha\}\Provnd\beta.
-   $$
-   Por $\to\mathrm I(a)$ se descarga $[\alpha]^{(a)}$ y se obtiene
+En cada caso de la inducción, sea $\Delta$ un contexto arbitrario; por <Regla n="1" />, se supone
+$\Gamma\subseteq\Delta$. Se analiza la última regla de la derivación:
+
+1. **Caso hipótesis.** $\varphi\in\Gamma$; el supuesto $\Gamma\subseteq\Delta$, instanciado en
+   $\varphi$ <Regla n="16" /> y aplicado <Regla n="2" />, da $\varphi\in\Delta$; la regla de
+   hipótesis da $\Delta\Provnd\varphi$.
+2. **Caso $\to\mathrm I(a)$.** La premisa es $\Gamma,\alpha\Provnd\beta$. La Subprueba 1 da
+   $\Gamma\cup\{\alpha\}\subseteq\Delta\cup\{\alpha\}$; la hipótesis inductiva, instanciada en
+   $\Theta=\Delta\cup\{\alpha\}$ <Regla n="16" /> y aplicada a esa inclusión <Regla n="2" />, da
+   $\Delta,\alpha\Provnd\beta$; $\to\mathrm I(a)$ descarga $[\alpha]^{(a)}$ y concluye
    $\Delta\Provnd\alpha\to\beta$.
+3. **Caso $\to\mathrm E$.** Las premisas son $\Gamma\Provnd\alpha\to\beta$ y $\Gamma\Provnd\alpha$.
+   Las dos hipótesis inductivas, instanciadas en $\Theta=\Delta$ y aplicadas a
+   $\Gamma\subseteq\Delta$, dan el numerador de $\to\mathrm E$: $\Delta\Provnd\beta$.
+4. **Caso $\neg\mathrm I(a)$.** Como el caso 2 con la premisa $\Gamma,\alpha\Provnd\bot$:
+   $\Delta,\alpha\Provnd\bot$ y $\neg\mathrm I(a)$ descarga $[\alpha]^{(a)}$.
+5. **Caso $\neg\mathrm E$.** Como el caso 3: $\Delta\Provnd\neg\alpha$ y $\Delta\Provnd\alpha$ dan
+   $\Delta\Provnd\bot$.
+6. **Caso $\bot\mathrm E$.** La hipótesis inductiva en $\Theta=\Delta$ da $\Delta\Provnd\bot$;
+   $\bot\mathrm E$ da $\Delta\Provnd\alpha$.
+7. **Caso RAA$(a)$.** La premisa es $\Gamma,\neg\alpha\Provnd\bot$. La Subprueba 1 da
+   $\Gamma\cup\{\neg\alpha\}\subseteq\Delta\cup\{\neg\alpha\}$; la hipótesis inductiva da
+   $\Delta,\neg\alpha\Provnd\bot$; RAA$(a)$ descarga $[\neg\alpha]^{(a)}$.
 
-3. **$\to\mathrm E$.** Las premisas son
-   $$
-   d_1:\Gamma\Provnd\alpha\to\beta,
-   \qquad
-   d_2:\Gamma\Provnd\alpha.
-   $$
-   Las hipótesis inductivas, aplicadas al mismo $h_{\Gamma\Delta}$, dan
-   $$
-   \begin{aligned}
-   d_1,\ h_{\Gamma\Delta}
-   &\overset{\text{hipótesis inductiva para }d_1}{\Longrightarrow}
-   \Delta\Provnd\alpha\to\beta,\\
-   d_2,\ h_{\Gamma\Delta}
-   &\overset{\text{hipótesis inductiva para }d_2}{\Longrightarrow}
-   \Delta\Provnd\alpha.
-   \end{aligned}
-   $$
-   Por $\to\mathrm E$, se concluye $\Delta\Provnd\beta$.
+En los siete casos se obtiene $\Delta\Provnd\varphi$. Se descarga $\Gamma\subseteq\Delta$ y se
+cuantifica $\Delta$ <Regla n="15" />.
 
-4. **$\neg\mathrm I$.** La última regla es
-   $$
-   \frac{d_0:\Gamma\cup\{\alpha\}\Provnd\bot}
-        {\Gamma\Provnd\neg\alpha}
-   \;\neg\mathrm I(a),
-   $$
-   y descarga $[\alpha]^{(a)}$. La hipótesis inductiva para $d_0$ es
-   $$
-   \forall\Theta\,\bigl(
-   \Gamma\cup\{\alpha\}\subseteq\Theta
-   \Rightarrow\Theta\Provnd\bot
-   \bigr).
-   $$
-   Con $\Theta:=\Delta\cup\{\alpha\}$ y la inclusión
-   $h_{\Gamma\Delta}^{\alpha}$ de $(\dagger)$,
-   $$
-   d_0,\ h_{\Gamma\Delta}^{\alpha}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \Delta\cup\{\alpha\}\Provnd\bot.
-   $$
-   Por $\neg\mathrm I(a)$ se descarga $[\alpha]^{(a)}$ y se concluye
-   $\Delta\Provnd\neg\alpha$.
-
-5. **$\neg\mathrm E$.** Las premisas son
-   $$
-   d_1:\Gamma\Provnd\neg\alpha,
-   \qquad
-   d_2:\Gamma\Provnd\alpha.
-   $$
-   Las hipótesis inductivas proporcionan
-   $$
-   \begin{aligned}
-   d_1,\ h_{\Gamma\Delta}
-   &\overset{\text{hipótesis inductiva para }d_1}{\Longrightarrow}
-   \Delta\Provnd\neg\alpha,\\
-   d_2,\ h_{\Gamma\Delta}
-   &\overset{\text{hipótesis inductiva para }d_2}{\Longrightarrow}
-   \Delta\Provnd\alpha.
-   \end{aligned}
-   $$
-   Por $\neg\mathrm E$, se obtiene $\Delta\Provnd\bot$.
-
-6. **$\bot\mathrm E$.** La premisa es $d_0:\Gamma\Provnd\bot$. Su hipótesis inductiva,
-   aplicada a $h_{\Gamma\Delta}$, produce
-   $$
-   d_0,\ h_{\Gamma\Delta}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \Delta\Provnd\bot.
-   $$
-   Por $\bot\mathrm E$, se concluye $\Delta\Provnd\alpha$ para cualquier fórmula $\alpha$.
-
-7. **RAA.** La última regla objeto es
-   $$
-   \frac{d_0:\Gamma\cup\{\neg\alpha\}\Provnd\bot}
-        {\Gamma\Provnd\alpha}
-   \;\mathrm{RAA}(a),
-   $$
-   donde $[\neg\alpha]^{(a)}$ es la hipótesis temporal descargada. La hipótesis inductiva para
-   $d_0$ es
-   $$
-   \forall\Theta\,\bigl(
-   \Gamma\cup\{\neg\alpha\}\subseteq\Theta
-   \Rightarrow\Theta\Provnd\bot
-   \bigr).
-   $$
-   Para demostrar $\Delta\Provnd\alpha$, RAA abre $[\neg\alpha]^{(a)}$ y la meta pasa a ser
-   $\Delta\cup\{\neg\alpha\}\Provnd\bot$. Se toma
-   $\Theta:=\Delta\cup\{\neg\alpha\}$. Por $(\dagger)$,
-   $$
-   h_{\Gamma\Delta}^{\neg\alpha}:
-   \Gamma\cup\{\neg\alpha\}\subseteq\Delta\cup\{\neg\alpha\}.
-   $$
-   Entonces
-   $$
-   d_0,\ h_{\Gamma\Delta}^{\neg\alpha}
-   \overset{\text{hipótesis inductiva}}{\Longrightarrow}
-   \Delta\cup\{\neg\alpha\}\Provnd\bot.
-   $$
-   RAA$(a)$ descarga $[\neg\alpha]^{(a)}$ y concluye $\Delta\Provnd\alpha$. Ninguna fórmula de
-   $\Delta$ se descarga.
-
-Los siete casos reconstruyen la última regla de $d$ sobre $\Delta$. Como $\Delta$ y
-$h_{\Gamma\Delta}$ fueron arbitrarios, se establece $P(\Gamma,\varphi,d)$.
+**Cierre.** El enunciado cuantificado, instanciado en el $\Delta$ del lema <Regla n="16" /> y
+aplicado a la premisa $\Gamma\subseteq\Delta$ <Regla n="2" />, da la meta.
+$$
+\therefore\quad \Delta\Provnd\varphi.
+$$
 </Demostracion>
+
+<FigurasDelResultado id="weakening" />
+
+<EnlaceExplorador id="weakening" />
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
@@ -236,68 +134,43 @@ theorem debilitamiento {Γ φ} (d : ND Γ φ) : ∀ {Δ}, Γ ⊆ Δ → ND Δ φ
 ```
 
 Las siete ramas `|` reflejan exactamente los siete casos de la demostración;
-`insert_subset_insert` es el lema de Mathlib
-$\Gamma \subseteq \Delta \Rightarrow (\Gamma, \chi) \subseteq (\Delta, \chi)$ usado en los tres
-casos con descarga.
+`insert_subset_insert` es la Subprueba 1 (el lema de Mathlib
+$\Gamma \subseteq \Delta \Rightarrow \Gamma\cup\{\chi\} \subseteq \Delta\cup\{\chi\}$) usada en
+los tres casos con descarga.
 
 **Vista interna (CIC).** `induction d` se elabora a `ND.rec` aplicado con el motivo
 $$
 C\,\Gamma\,\varphi\,(\_ : \texttt{ND}\ \Gamma\ \varphi) \;:=\; \forall\,\Delta,\ \Gamma \subseteq \Delta \to \texttt{ND}\ \Delta\ \varphi.
 $$
-Obsérvese que el motivo es a su vez un tipo $\Pi$ (cuantifica sobre $\Delta$); por eso la
-demostración «generaliza sobre $\Delta$» antes de inducir. Cada rama proporciona la premisa menor
+El motivo es a su vez un tipo $\Pi$ (cuantifica sobre $\Delta$); por eso la demostración
+«conserva la premisa en el predicado» antes de inducir. Cada rama proporciona la premisa menor
 correspondiente de `ND.rec` y, al poder usar las hipótesis de inducción `hipInd`, reconstruye la
-conclusión con el mismo constructor sobre el contexto mayor. Todo el bloque de tácticas se elabora
-a un único término cerrado de tipo
-`∀ {Γ φ}, ND Γ φ → ∀ {Δ}, Γ ⊆ Δ → ND Δ φ`.
+conclusión con el mismo constructor sobre el contexto mayor.
 
 ## Introducción de doble negación
 
-<Lema num="11.9" titulo="Introducción de doble negación" id="lem-introduccion_doble_negacion">
+<Lema num="11.10" titulo="Introducción de doble negación" id="lem-introduccion_doble_negacion">
 Si $\Gamma \Provnd \varphi$ entonces $\Gamma \Provnd \neg\neg\varphi$.
 </Lema>
 
 <Demostracion>
-La meta es $\Gamma \Provnd \neg\neg\varphi$. $\neg$I abre la hipótesis temporal
-$[\neg\varphi]^{(a)}$ y pide una contradicción. Para
-$\Gamma^+ := \Gamma\cup\{\neg\varphi\}$ se tiene $\neg\varphi\in\Gamma^+$ y
-$\Gamma\subseteq\Gamma^+$: la primera relación da la hipótesis y la segunda permite debilitar
-$d$ mediante el <Ref a="lem-debilitamiento" texto="Lema 11.8" />.
+**A probar:** $\Gamma\Provnd\neg\neg\varphi$.
 
-1. Como $\neg\varphi \in \Gamma, \neg\varphi$, la regla de hipótesis da
-   $\Gamma, \neg\varphi \Provnd \neg\varphi$ (1).
-2. Por debilitamiento (<Ref a="lem-debilitamiento" texto="Lema 11.8" />) de $d$ con
-   $\Gamma \subseteq \Gamma, \neg\varphi$: $\Gamma, \neg\varphi \Provnd \varphi$ (2).
-3. $\neg$E sobre (1) y (2): $\Gamma, \neg\varphi \Provnd \bot$ (3).
-4. $\neg$I descarga $[\neg\varphi]^{(a)}$ en (3): $\Gamma \Provnd \neg\neg\varphi$.
-
-El árbol completo es:
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
-    regla: '¬I',
-    hijos: [
-      {
-        concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
-        regla: '¬E',
-        hijos: [
-          {
-            concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\varphi',
-            regla: 'hip.',
-            hijos: [{ concl: '\\neg\\varphi \\in \\Gamma, \\neg\\varphi' }],
-          },
-          {
-            concl: '\\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\varphi',
-            regla: 'debil.',
-            hijos: [{ concl: '\\Gamma \\vdash_{\\mathrm{ND}} \\varphi' }],
-          },
-        ],
-      },
-    ],
-  }}
-/>
+Por $\neg\mathrm I(a)$ en el cálculo $\Provnd$, se abre $[\neg\varphi]^{(a)}$; el contexto
+ampliado es $\Gamma,\neg\varphi:=\Gamma\cup\{\neg\varphi\}$. En ese contexto: la regla de
+hipótesis da $\neg\varphi$, pues $\neg\varphi\in\Gamma\cup\{\neg\varphi\}$; el
+<Ref a="lem-debilitamiento" texto="Lema 11.9" />, con la inclusión
+$\Gamma\subseteq\Gamma\cup\{\neg\varphi\}$, transporta la premisa $\Gamma\Provnd\varphi$ y da
+$\varphi$; $\neg\mathrm E$ con ambas da $\bot$; $\neg\mathrm I(a)$ descarga $[\neg\varphi]^{(a)}$ y
+concluye $\Gamma\Provnd\neg(\neg\varphi)$, que es la meta. No se usa RAA.
+$$
+\therefore\quad \Gamma\Provnd\neg\neg\varphi.
+$$
 </Demostracion>
+
+<FigurasDelResultado id="dni" />
+
+<EnlaceExplorador id="dni" />
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
@@ -316,95 +189,51 @@ theorem introduccion_doble_negacion {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
 
 ## Demostración por casos clásica
 
-El siguiente lema es el motor del paso de descarga de átomos de la página 7. Es «la ley del
-tercero excluido, usada en silencio»: nunca se forma un objeto disyunción, simplemente se divide
-la prueba.
+El siguiente lema justifica el paso de descarga de átomos
+(<Ref a="lem-descarga" texto="Lema 11.17" pagina="/modulos/07-completitud/07-completitud" />). Es
+la forma en que el cálculo usa el tercero excluido sin disponer de $\lor$: la prueba se divide en
+dos casos.
 
-<Lema num="11.10" titulo="Análisis por casos derivado" id="lem-bycases">
+<Lema num="11.11" titulo="Análisis por casos derivado" id="lem-bycases">
 Si $\Gamma, \varphi \Provnd \chi$ y $\Gamma, \neg\varphi \Provnd \chi$, entonces
 $\Gamma \Provnd \chi$.
 </Lema>
 
+Corresponde al esquema $(B\to C)\to((\neg B\to C)\to C)$ de Mendelson (lema 1.11(g)) y al lema
+10 de Stansifer; aquí se reconstruye con RAA y reglas de negación, sin introducir $\lor$.
+
 <Demostracion>
-Sean $d_1 : \Gamma, \varphi \Provnd \chi$ y $d_2 : \Gamma, \neg\varphi \Provnd \chi$.
-Son casos alternativos, no supuestos simultáneos. Por RAA, para demostrar
-$\Gamma\Provnd\chi$ se abre $[\neg\chi]^{(a)}$ y se define
+**A probar:** $\Gamma\Provnd\chi$.
+
+Por $\mathrm{RAA}(a)$ en el cálculo $\Provnd$, se abre $[\neg\chi]^{(a)}$; el contexto ampliado es
+$\Delta:=\Gamma\cup\{\neg\chi\}$. Las premisas son $\Gamma,\varphi\Provnd\chi$ y
+$\Gamma,\neg\varphi\Provnd\chi$.
+
+**Subprueba 1 ($\Delta\Provnd\neg\varphi$).** Por $\neg\mathrm I(b)$: se abre $[\varphi]^{(b)}$;
+el contexto es $\Delta\cup\{\varphi\}$. La regla de hipótesis da $\neg\chi$; el
+<Ref a="lem-debilitamiento" texto="Lema 11.9" />, con la inclusión
+$\Gamma\cup\{\varphi\}\subseteq\Delta\cup\{\varphi\}$, transporta la primera premisa y da $\chi$;
+$\neg\mathrm E$ da $\bot$ y $\neg\mathrm I(b)$ descarga $[\varphi]^{(b)}$.
+
+**Subprueba 2 ($\Delta\Provnd\neg\neg\varphi$).** Por $\neg\mathrm I(c)$: se abre
+$[\neg\varphi]^{(c)}$; el contexto es $\Delta\cup\{\neg\varphi\}$. La regla de hipótesis da
+$\neg\chi$; el Lema 11.9, con $\Gamma\cup\{\neg\varphi\}\subseteq\Delta\cup\{\neg\varphi\}$,
+transporta la segunda premisa y da $\chi$; $\neg\mathrm E$ da $\bot$ y $\neg\mathrm I(c)$ descarga
+$[\neg\varphi]^{(c)}$.
+
+**Cierre.** Las dos conclusiones se contradicen por $\neg\mathrm E$:
 $$
-\Gamma_{\mathrm R}:=\Gamma\cup\{\neg\chi\},\qquad \neg\chi\in\Gamma_{\mathrm R}.
+\frac{\Delta\Provnd\neg\neg\varphi\qquad\Delta\Provnd\neg\varphi}{\Delta\Provnd\bot}\;\neg\mathrm E.
 $$
-La nueva meta es $d_\bot:\Gamma_{\mathrm R}\Provnd\bot$; solo entonces RAA$(a)$ produce
-$\Gamma\Provnd\chi$ y descarga esa hipótesis. Así, $\neg\chi$ no se deduce ni aparece sin
-origen: es el supuesto temporal de RAA.
-
-*Subderivación $(i)$: $\Gamma_{\mathrm R}\Provnd\neg\varphi$.* $\neg$I abre
-$[\varphi]^{(b)}$; $\neg\chi$ sigue disponible en
-$\Gamma_1:=\Gamma_{\mathrm R}\cup\{\varphi\}$. La regla de hipótesis la deriva y el
-<Ref a="lem-debilitamiento" texto="Lema 11.8" /> debilita $d_1$ al mismo contexto.
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma_{\\mathrm R} \\vdash_{\\mathrm{ND}} \\neg\\varphi',
-    regla: '¬I',
-    hijos: [
-      {
-        concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\bot',
-        regla: '¬E',
-        hijos: [
-          {
-            concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
-            regla: 'hip.',
-            hijos: [{ concl: '\\neg\\chi \\in \\Gamma_1' }],
-          },
-          {
-            concl: '\\Gamma_{\\mathrm R}, \\varphi \\vdash_{\\mathrm{ND}} \\chi',
-            regla: 'debil.',
-            hijos: [{ concl: 'd_1 : \\Gamma, \\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
-          },
-        ],
-      },
-    ],
-  }}
-/>
-
-*Subderivación $(ii)$: $\Gamma_{\mathrm R}\Provnd\neg\neg\varphi$.* Análogamente,
-$\neg$I abre $[\neg\varphi]^{(c)}$; $\neg\chi$ sigue disponible en
-$\Gamma_2:=\Gamma_{\mathrm R}\cup\{\neg\varphi\}$ y se debilita $d_2$.
-
-<ArbolPrueba
-  nodo={{
-    concl: '\\Gamma_{\\mathrm R} \\vdash_{\\mathrm{ND}} \\neg\\neg\\varphi',
-    regla: '¬I',
-    hijos: [
-      {
-        concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\bot',
-        regla: '¬E',
-        hijos: [
-          {
-            concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\neg\\chi',
-            regla: 'hip.',
-            hijos: [{ concl: '\\neg\\chi \\in \\Gamma_2' }],
-          },
-          {
-            concl: '\\Gamma_{\\mathrm R}, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi',
-            regla: 'debil.',
-            hijos: [{ concl: 'd_2 : \\Gamma, \\neg\\varphi \\vdash_{\\mathrm{ND}} \\chi' }],
-          },
-        ],
-      },
-    ],
-  }}
-/>
-
-*Combinación.* Con $(ii)$ como $\neg\psi$ y $(i)$ como $\psi$ (tomando $\psi=\neg\varphi$),
-$\neg$E produce $d_\bot$ bajo $\Gamma_{\mathrm R}$ y RAA$(a)$ descarga $[\neg\chi]^{(a)}$:
+$\mathrm{RAA}(a)$ descarga $[\neg\chi]^{(a)}$; el contexto restante es $\Gamma$.
 $$
-\frac{\Gamma_{\mathrm R} \Provnd \neg\neg\varphi \quad \Gamma_{\mathrm R} \Provnd \neg\varphi}
-     {d_\bot : \Gamma_{\mathrm R} \Provnd \bot}\ (\neg\mathrm{E})
-\qquad
-\frac{d_\bot : \Gamma_{\mathrm R} \Provnd \bot}{\Gamma \Provnd \chi}\ (\text{RAA}(a)).
+\therefore\quad \Gamma\Provnd\chi.
 $$
-Las fórmulas de $\Gamma$ permanecen: solo se descarga la hipótesis marcada.
 </Demostracion>
+
+<FigurasDelResultado id="byCases" />
+
+<EnlaceExplorador id="byCases" />
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
 
@@ -440,14 +269,15 @@ theorem analisis_por_casos {Γ φ χ} (d1 : ND (insert φ Γ) χ) (d2 : ND (inse
   exact ND.classical dFalsedad
 ```
 
-**Vista interna (CIC).** `introduccion_doble_negacion` y `analisis_por_casos` *no* son inducciones: cada uno ensambla directamente un
-término `ND` a partir de constructores. Por ejemplo, `introduccion_doble_negacion d` se elabora a
+**Vista interna (CIC).** `introduccion_doble_negacion` y `analisis_por_casos` *no* son
+inducciones: cada uno ensambla directamente un término `ND` a partir de constructores. Por
+ejemplo, `introduccion_doble_negacion d` se elabora a
 $$
 \texttt{ND.negI}\ \big(\texttt{ND.negE}\ (\texttt{ND.hyp}\ \dots)\ (\texttt{debilitamiento}\ d\ \dots)\big),
 $$
-un árbol de constructores cuyas hojas son la hipótesis y el debilitamiento (construido
-recursivamente) de $d$. Los bloques `have e1 … := by …` en `analisis_por_casos` construyen las dos
-subderivaciones como subtérminos nombrados, y `exact ND.negE e2 e1` los inserta en el constructor
-$\neg$E y produce $\bot$ bajo $\Gamma,\neg\chi$. El `apply ND.classical` inicial descarga después
-$\neg\chi$ y concluye $\chi$. Así, estas «reglas derivadas» son admisibles *por construcción*: cada una es una función
-que devuelve una derivación genuina, no una nueva primitiva del cálculo.
+un árbol de constructores cuyas hojas son la hipótesis y el debilitamiento de $d$. Los bloques
+`have dNeg … := by …` y `have dDobleNeg … := by …` de `analisis_por_casos` construyen las dos
+subpruebas como subtérminos nombrados, `ND.negE dDobleNeg dNeg` produce $\bot$ bajo $\Delta$ y
+`ND.classical` descarga $\neg\chi$. Así, estas «reglas derivadas» son admisibles *por
+construcción*: cada una es una función que devuelve una derivación genuina, no una nueva
+primitiva del cálculo.

@@ -1,6 +1,6 @@
 ---
 titulo: 'Qué significa «correcto»'
-descripcion: 'La especificación de un algoritmo de ordenamiento: Ordenada como predicado por pares, Perm como igualdad de multiconjuntos, y por qué se necesitan ambas mitades.'
+descripcion: 'Preliminares del Capítulo 12 (orden lineal, operaciones de listas, cuenta, PorPares, filtro y decidir), la especificación de un algoritmo de ordenamiento y las Definiciones 12.1–12.3, con el mapa del capítulo.'
 nivel: 8
 orden: 1
 capituloTesis: 'Capítulo 12 de la tesis'
@@ -11,49 +11,144 @@ import Nota from '../../../components/matematica/Nota.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
+import FigurasDelResultado from '../../../components/figuras/FigurasDelResultado.astro';
+import GrafoDependencias from '../../../components/figuras/GrafoDependencias.astro';
 
 # Qué significa «correcto»
 
-El módulo anterior aplicó el marco de Lean a una *lógica*: el teorema de completitud de la
-<Ref a="teo-completitud" texto="página de completitud" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />
-quedó certificado por el núcleo. Este módulo lo aplica a un *algoritmo*: el mismo principio de
+El módulo anterior aplicó el marco de Lean a una *lógica*: el teorema de completitud quedó
+certificado por el núcleo. Este módulo lo aplica a un *algoritmo*: el mismo principio de
 «pruebas como términos» de la <Glosa termino="Correspondencia de Curry–Howard">correspondencia de
 Curry–Howard</Glosa> y la misma <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa>
-certifican ahora la corrección de un programa. Es el segundo estudio de caso de la teoría de los
-módulos anteriores, y antes de probar nada hay que fijar, con precisión total, *qué* se va a probar.
+certifican ahora la corrección de un programa. Las demostraciones de este capítulo siguen las
+reglas (R1)–(R17) y los convenios de la
+<Ref a="nota-reglas" texto="Nota 11.2" pagina="/modulos/07-completitud/01-panorama" />.
 
-Para un tipo `[LinearOrder α]`, el certificado final es
+Quicksort ordena una lista eligiendo un pivote $p$: separa la cola en valores $\leq p$ y $>p$,
+ordena ambas sublistas y coloca el pivote entre ellas. Por ejemplo,
 $$
-\forall\ell:\mathrm{List}\,\alpha,\qquad
-\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{mismos elementos y multiplicidades}}
-\ \wedge\
-\underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{orden no decreciente}}.
+[3,2,5,1,4]
+\xrightarrow{\text{partición}}
+([2,1],\,3,\,[5,4])
+\xrightarrow{\text{recursión y recombinación}}
+[1,2,3,4,5].
 $$
-La dependencia del desarrollo es: terminación $\Longrightarrow$ permutación y ordenamiento
-$\Longrightarrow$ corrección.
+La verificación requiere tres resultados:
+$$
+\underbrace{\text{longitud decreciente}}_{\text{terminación}},
+\qquad
+\underbrace{\mathsf{qsort}(\ell)\sim\ell}_{\text{contenido}},
+\qquad
+\underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{orden}}.
+$$
+Una ejecución concreta solo muestra qué ocurre para una entrada; el teorema final cuantifica sobre
+toda lista y todo tipo linealmente ordenado. La figura resume cómo se encadenan los resultados
+del capítulo; cada nodo enlaza a su lección.
+
+<GrafoDependencias grafo="quicksort" />
+
+**Alcance.** Se verifica la versión funcional de quicksort sobre listas (basada en `filter`, no en
+una variante *in situ* sobre arreglos). Quedan fuera el uso de memoria, el análisis de complejidad
+(los casos promedio $\Theta(n\log n)$ y peor $\Theta(n^2)$) y las estrategias de elección de pivote.
+
+## Preliminares y notación
+
+<Nota titulo="Tipo de los elementos y orden lineal (O)" id="nota-orden-lineal">
+$\alpha$ es el tipo de los elementos; $\mathsf{Lista}\,\alpha$, las listas finitas con elementos
+de $\alpha$ (en Lean, `List α`); $[\,]$ la lista vacía; $a::r:=[a]\mathbin{+\!\!+}r$ (cabeza $a$,
+cola $r$); $\ell_1\mathbin{+\!\!+}\ell_2$ la concatenación; y $\mathsf{cuenta}(a,\ell)$ el número de
+apariciones de $a$ en $\ell$. La hipótesis `LinearOrder α` indica que $\alpha$ posee un orden
+lineal $\leq$: reflexivo, antisimétrico, transitivo y total,
+$$
+a\leq a,\qquad (a\leq b\wedge b\leq a)\Rightarrow a=b,\qquad (a\leq b\wedge b\leq c)\Rightarrow a\leq c,\qquad a\leq b\vee b\leq a,
+$$
+con decisiones para las comparaciones y la igualdad, que permiten ejecutar los filtros. El orden
+estricto asociado es
+$$
+a<b\Longleftrightarrow(a\leq b\wedge a\neq b),\qquad a<b\Longrightarrow a\leq b,\qquad \neg(b\leq a)\Longleftrightarrow a<b.
+\tag{O}
+$$
+En particular, $\neg(b\leq a)\Longleftrightarrow a<b$ no es una hipótesis adicional: es una
+consecuencia del orden lineal.
+</Nota>
+
+<Nota titulo="Operaciones de listas (L) y cuenta (C)" id="nota-listas-qs">
+Las operaciones elementales quedan fijadas por las ecuaciones recursivas
+$$
+|[\,]|=0,\qquad |a::r|=1+|r|,\qquad [\,]\mathbin{+\!\!+}\ell=\ell,\qquad (a::r)\mathbin{+\!\!+}\ell=a::(r\mathbin{+\!\!+}\ell),
+$$
+$$
+x\in[\,]\Longleftrightarrow\bot,\qquad x\in(a::r)\Longleftrightarrow(x=a\vee x\in r),\qquad
+x\in(\ell_1\mathbin{+\!\!+}\ell_2)\Longleftrightarrow(x\in\ell_1\vee x\in\ell_2).
+\tag{L}
+$$
+Aquí $\bot$ denota una proposición falsa y $\top$ una verdadera; $\forall x\in\ell,\,P(x)$ abrevia
+$\forall x,\,(x\in\ell\Rightarrow P(x))$. Con la igualdad decidible incluida en `LinearOrder`,
+$$
+\mathsf{cuenta}(a,[\,])=0,\qquad
+\mathsf{cuenta}(a,b::r)=\begin{cases}1+\mathsf{cuenta}(a,r),&b=a,\\\mathsf{cuenta}(a,r),&b\neq a.\end{cases}
+\tag{C}
+$$
+La función $\mathsf{cuenta}$ expresa la multiplicidad de un elemento, con la que Thompson define la
+permutación de listas.
+</Nota>
+
+<Nota titulo="Relación por pares (P)" id="nota-pairwise">
+Para una relación $R\subseteq\alpha\times\alpha$, el predicado $\mathsf{PorPares}\,R$ (`List.Pairwise`)
+se define inductivamente mediante los constructores `nil` y `cons`. Leída como equivalencias,
+$$
+\mathsf{PorPares}\,R\,[\,]\Longleftrightarrow\top,\qquad
+\mathsf{PorPares}\,R\,(a::r)\Longleftrightarrow\bigl(\forall x\in r,\ R\,a\,x\bigr)\wedge\mathsf{PorPares}\,R\,r.
+\tag{P}
+$$
+Así, para $\ell=[a_0,\ldots,a_{n-1}]$, $\mathsf{PorPares}\,R\,\ell\Longleftrightarrow\forall\,0\leq i<j<n,\ R\,a_i\,a_j$
+(por inducción sobre $\ell$). Thompson define `sorted` mediante elementos adyacentes,
+$\operatorname{sorted}(a::b::r)\Longleftrightarrow(a\leq b)\wedge\operatorname{sorted}(b::r)$; no
+es la misma definición, pero son equivalentes porque $\leq$ es transitiva.
+</Nota>
+
+<Nota titulo="Predicados booleanos, filtro (F) y decisión (D)" id="nota-filtro">
+Un predicado booleano es una función $q:\alpha\to\mathbb B$, con $\mathbb B:=\{\mathsf V,\mathsf F\}$
+(`true` y `false` en Lean). El complemento booleano es $q^c(x):=\neg_{\mathbb B}q(x)$. El filtro
+$\mathsf{filtrar}(q)$ se define recursivamente por
+$$
+\mathsf{filtrar}(q)([\,])=[\,],\qquad
+\mathsf{filtrar}(q)(a::r)=\begin{cases}a::\mathsf{filtrar}(q)(r),&q(a)=\mathsf V,\\\mathsf{filtrar}(q)(r),&q(a)=\mathsf F.\end{cases}
+\tag{F}
+$$
+Por lo tanto $\mathsf{filtrar}(q)$ conserva, en su orden original, exactamente los elementos para
+los que $q$ vale $\mathsf V$:
+$$
+x\in\mathsf{filtrar}(q)(\ell)\Longleftrightarrow x\in\ell\wedge q(x)=\mathsf V.
+\tag{$F_\in$}
+$$
+Para una proposición decidible $P$,
+$$
+\mathsf{decidir}(P)=\mathsf V\Longleftrightarrow P,\qquad \mathsf{decidir}(P)=\mathsf F\Longleftrightarrow\neg P.
+\tag{D}
+$$
+En Lean: $\mathsf{filtrar}$ es `List.filter`, $\mathsf{decidir}$ es `decide`, y las equivalencias de
+(D) son los lemas de simplificación de proposiciones decidibles (`of_decide_eq_true`,
+`of_decide_eq_false`).
+</Nota>
 
 ## Dos mitades independientes
 
-Un *algoritmo de ordenamiento* toma una secuencia finita de elementos de un dominio totalmente
-ordenado y los reorganiza en orden no decreciente. «Reorganiza» es la palabra clave: un algoritmo
-de ordenamiento no puede inventar, descartar ni duplicar elementos. Por ello la corrección tiene
-**dos** partes independientes, ambas necesarias:
-
-1. **Ordenamiento.** La salida está en orden no decreciente.
-2. **Permutación.** La salida contiene exactamente los mismos elementos que la entrada, con las
-   mismas multiplicidades (es una reorganización).
-
-En forma compacta,
+Una salida ordenada puede perder elementos; una salida que conserva los elementos puede seguir
+desordenada. Sobre listas de enteros, sean $f_0(\ell):=[\,]$ y $f_{\mathrm{id}}(\ell):=\ell$. Los
+contraejemplos son
 $$
-\operatorname{Correcta}(f)\ :\Longleftrightarrow\
-\forall\ell,\quad \mathsf{Ordenada}(f(\ell))\wedge f(\ell)\sim\ell.
+\mathsf{Ordenada}(f_0([1]))\ \wedge\ f_0([1])\not\sim[1],\qquad
+f_{\mathrm{id}}([2,1])\sim[2,1]\ \wedge\ \neg\mathsf{Ordenada}(f_{\mathrm{id}}([2,1])).
 $$
-Las dos componentes son independientes: $f(\ell)=[\,]$ cumple solo la primera y $f=\mathrm{id}$
-cumple solo la segunda.
+Por lo tanto la especificación exige simultáneamente
+$$
+\operatorname{Correcta}(f)\ :=\ \forall\ell,\quad \mathsf{Ordenada}(f(\ell))\wedge f(\ell)\sim\ell.
+$$
 
 <Definicion num="12.1" titulo="Función de ordenamiento" id="def-qs-spec">
 Sea $(\alpha,\leq)$ un tipo linealmente ordenado. Una función
-$f:\mathrm{List}\,\alpha\to\mathrm{List}\,\alpha$ **ordena** si para toda lista $\ell$,
+$f:\mathsf{Lista}\,\alpha\to\mathsf{Lista}\,\alpha$ **ordena** si para toda lista $\ell$,
 $$
 f(\ell)\ \sim\ \ell \qquad\text{y}\qquad \mathsf{Ordenada}\big(f(\ell)\big),
 $$
@@ -61,35 +156,30 @@ donde $\sim$ denota «es una permutación de» y $\mathsf{Ordenada}$ «está en 
 El objetivo del módulo es probar que quicksort satisface ambas condiciones.
 </Definicion>
 
-<Nota titulo="Ninguna mitad basta por sí sola">
-Este es el punto metodológico central de la especificación, y la tesis lo ilustra con los dos
-contraejemplos mínimos. La función constante que devuelve $[\,]$ produce siempre una lista
-ordenada, pero no es una permutación de la entrada: satisface la mitad de ordenamiento y viola la
-de permutación. La función identidad devuelve siempre una permutación de la entrada (la trivial),
-pero no la ordena: satisface la mitad de permutación y viola la de ordenamiento. Solo la
-*conjunción* de las dos mitades caracteriza «ordenar». Una especificación incompleta es una
-especificación falsa: un teorema que probara únicamente $\mathsf{Ordenada}(f(\ell))$ sería
-verificado por el núcleo con la misma solemnidad para la función constante $[\,]$.
-</Nota>
+<FigurasDelResultado id="def:qs-spec" />
+
+Esta especificación es la de Cormen et al. (capítulo 2) y la que Thompson adopta para Quicksort.
+Una especificación incompleta es una especificación falsa: un teorema que probara únicamente
+$\mathsf{Ordenada}(f(\ell))$ sería verificado por el núcleo con la misma solemnidad para la función
+constante $[\,]$.
 
 ## «Ordenada», con precisión
 
-Se toma la definición de teoría del orden más cómoda para razonar por inducción: una lista está
-ordenada cuando *cada elemento precede (o iguala) a todo elemento posterior*.
-
 <Definicion num="12.2" titulo="Ordenada" id="def-qs-sorted">
-Una lista $\ell=[a_0,a_1,\dots,a_{n-1}]$ está **ordenada** si $a_i\leq a_j$ siempre que
-$i<j$. De forma equivalente,
+Una lista $\ell=[a_0,a_1,\dots,a_{n-1}]$ está **ordenada** si $\mathsf{PorPares}\,(\leq)\,\ell$.
+Por la caracterización de (P),
 $$
 \mathsf{Ordenada}(\ell)
-\ \Longleftrightarrow\ \mathrm{Pairwise}\,(\leq)\,\ell
-\ \Longleftrightarrow\ \forall i<j<n,\ a_i\leq a_j.
+\ \Longleftrightarrow\ \mathsf{PorPares}\,(\leq)\,\ell
+\ \Longleftrightarrow\ \forall i,j,\ (0\leq i<j<n)\Rightarrow a_i\leq a_j.
 $$
 </Definicion>
 
-La formulación por pares es conveniente porque se reparte limpiamente sobre la concatenación, que
-es exactamente la operación con la que quicksort ensambla su salida (véase el lema de la
-<Ref a="lem-qs-pairwise-append" texto="página de ordenamiento" pagina="/modulos/08-quicksort/04-ordenamiento" />).
+<FigurasDelResultado id="def:qs-sorted" />
+
+La formalización utiliza $\mathsf{PorPares}$; la caracterización por índices no se usa en las
+pruebas Lean. La forma por pares es conveniente porque reduce $\mathsf{Ordenada}(\ell_1\mathbin{+\!\!+}\ell_2)$
+al <Ref a="lem-qs-pairwise-append" texto="Lema 12.10" pagina="/modulos/08-quicksort/04-ordenamiento" />.
 En Lean la definición es un traslado literal, en
 [`Thesis/Sort/Quicksort.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean):
 
@@ -100,40 +190,39 @@ def Ordenada (l : List α) : Prop := l.Pairwise (· ≤ ·)
 ## «Permutación», con precisión
 
 <Definicion num="12.3" titulo="Permutación" id="def-qs-perm">
-Dos listas son **permutaciones** una de otra, escrito $\ell_1\sim\ell_2$, si solo difieren en
-el orden. Equivalentemente,
+$\ell_1\sim\ell_2$ significa que $\ell_1$ y $\ell_2$ difieren solo en el orden. Equivalentemente,
 $$
-\ell_1\sim\ell_2\quad\Longleftrightarrow\quad
-\forall a,\ \operatorname{count}(a,\ell_1)=\operatorname{count}(a,\ell_2).
+\ell_1\sim\ell_2\quad\Longleftrightarrow\quad\forall a,\ \mathsf{cuenta}(a,\ell_1)=\mathsf{cuenta}(a,\ell_2).
 $$
-Se usarán reflexividad, simetría, transitividad, la congruencia para la concatenación y la
-invariancia de la pertenencia:
+Se usarán
 $$
-\ell_1\sim\ell_1'\wedge\ell_2\sim\ell_2'
-\Rightarrow \ell_1+\!\!+\ell_2\sim\ell_1'+\!\!+\ell_2',
-\qquad
-\ell_1\sim\ell_2\Rightarrow(a\in\ell_1\leftrightarrow a\in\ell_2).
+\underbrace{\ell\sim\ell}_{\text{reflexividad}},\qquad
+\underbrace{\ell_1\sim\ell_2\Rightarrow\ell_2\sim\ell_1}_{\text{simetría}},\qquad
+\underbrace{(\ell_1\sim\ell_2\wedge\ell_2\sim\ell_3)\Rightarrow\ell_1\sim\ell_3}_{\text{transitividad}},
 $$
+$$
+\ell_1\sim\ell_1'\wedge\ell_2\sim\ell_2'\Rightarrow\ell_1\mathbin{+\!\!+}\ell_2\sim\ell_1'\mathbin{+\!\!+}\ell_2',\qquad
+\ell_1\sim\ell_2\Rightarrow a::\ell_1\sim a::\ell_2,
+$$
+$$
+L\mathbin{+\!\!+}(a::R)\sim a::(L\mathbin{+\!\!+}R),\qquad
+\ell_1\sim\ell_2\Rightarrow\bigl(a\in\ell_1\Longleftrightarrow a\in\ell_2\bigr).
+$$
+Las cuatro reglas finales expresan, respectivamente, congruencia de $\mathbin{+\!\!+}$, congruencia
+de $::$, permutación del elemento intermedio e invariancia de pertenencia.
 </Definicion>
 
-Estas propiedades de clausura estándar de $\sim$ son los únicos hechos sobre permutaciones que se
-usarán; en Lean son `Perm.append`, `Perm.cons`, `Perm.trans`, `perm_middle` y `Perm.mem_iff`. La
-condición de multiplicidad importa: $[2,1,2,1]$ debe ordenarse a $[1,1,2,2]$, no a $[1,2]$; un
-ordenamiento no es una deduplicación.
+<FigurasDelResultado id="def:qs-perm" />
 
-<Nota titulo="Alcance">
-Lo que se verifica por máquina en este módulo es la **corrección funcional** de quicksort
-(permutación y ordenamiento) sobre listas de un tipo linealmente ordenado cualquiera, en su
-versión funcional (basada en `filter`, no en una variante *in-place* sobre arreglos). Quedan
-fuera del alcance el análisis de **complejidad** (los casos promedio $O(n\log n)$ y peor
-$O(n^2)$), el uso de memoria y las estrategias de elección de pivote: aquí interesa *qué* calcula
-el algoritmo, no *cuán rápido*.
-</Nota>
+Estas propiedades de clausura de $\sim$ son los únicos hechos sobre permutaciones que se usarán;
+en Lean son `Perm.refl`, `Perm.trans`, `Perm.append`, `Perm.cons`, `perm_middle` y `Perm.mem_iff`
+de `List.Perm`. La condición de multiplicidad importa: $[2,1,2,1]$ debe ordenarse a $[1,1,2,2]$,
+no a $[1,2]$; un ordenamiento no es una deduplicación.
 
 ## El plan del módulo
 
-Con la especificación fijada, el desarrollo tiene cuatro etapas, cada una con su matemática y su
-realización en Lean lado a lado: la definición del algoritmo y su *terminación* (que no es
+Con la especificación fijada, el desarrollo tiene cuatro etapas, cada una con su matemática, sus
+figuras y su realización en Lean: la definición del algoritmo y su *terminación* (que no es
 gratuita, porque la recursión no es estructural), la mitad de *permutación*, la mitad de
 *ordenamiento*, y la combinación final con su auditoría de axiomas. Como en el módulo anterior,
 el desarrollo no usa ningún `sorry` ni lema postulado; los archivos fuente son
