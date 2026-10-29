@@ -1,0 +1,74 @@
+---
+/**
+ * Diagrama de la estructura de una demostración de la tesis: el «A probar»,
+ * el método («Por …»), sus partes o casos con las reglas (R1)–(R17) y los
+ * resultados que cada paso usa, y el cierre con ∴, en el orden en que la
+ * tesis los escribe. Para las inducciones, la hipótesis inductiva aparece
+ * como caja discontinua y los casos base e inductivo como columnas.
+ */
+import Figura from './Figura.astro';
+import { ESTRUCTURAS, type Parte } from '../../data/figuras/estructuras';
+import { cajaTexto, flecha, raiz, texto, type Estilo } from '../../lib/figuras/svg';
+import { leccionDe } from '../../data/explorador/lecciones';
+
+interface Props {
+  id: keyof typeof ESTRUCTURAS;
+  enlace?: string;
+}
+const { id, enlace } = Astro.props;
+const e = ESTRUCTURAS[id];
+const W = 760, margen = 10, gap = 14;
+const fichas = (p: { reglas?: string[]; usa?: string[] }) => [
+  ...(p.reglas ?? []).map((r) => ({ texto: `(${r})`, estilo: 'regla' as Estilo, href: `/reglas#${r}` })),
+  ...(p.usa ?? []).map((u) => ({ texto: u, estilo: 'res' as Estilo })),
+];
+const partes: string[] = [];
+let y = margen;
+// A probar
+const objetivo = cajaTexto({ x: margen, y, w: W - 2 * margen, titulo: 'A probar', lineas: [e.objetivo], estilo: 'acento', centrar: true });
+partes.push(objetivo.svg); y += objetivo.h + gap;
+// Método
+const metodo = cajaTexto({ x: margen, y, w: W - 2 * margen, titulo: `Por ${e.metodo}`, lineas: e.metodoDetalle ? [e.metodoDetalle] : [], fichas: fichas(e), estilo: 'neutro', centrar: !e.metodoDetalle });
+partes.push(flecha(W / 2, y - gap, W / 2, y)); partes.push(metodo.svg); y += metodo.h + gap;
+// Hipótesis inductiva
+if (e.hipotesis) {
+  const hip = cajaTexto({ x: margen + 60, y, w: W - 2 * margen - 120, titulo: 'Hipótesis inductiva', lineas: [e.hipotesis], estilo: 'def', dashed: true, centrar: true });
+  partes.push(flecha(W / 2, y - gap, W / 2, y)); partes.push(hip.svg); y += hip.h + gap;
+}
+/** Dibuja una fila de partes en columnas; los subcasos de una parte ocupan una fila completa debajo. */
+function fila(ps: Parte[], x0: number, w0: number, y0: number, nivel: number): number {
+  const n = ps.length;
+  const cw = (w0 - (n - 1) * gap) / n;
+  const medidas = ps.map((p) => cajaTexto({ x: 0, y: 0, w: cw, titulo: p.titulo, lineas: p.pasos, fichas: fichas(p), estilo: p.estilo ?? (nivel === 0 ? 'res' : 'neutro') }).h);
+  const maxH = Math.max(...medidas);
+  ps.forEach((p, i) => {
+    const x = x0 + i * (cw + gap);
+    partes.push(cajaTexto({ x, y: y0, w: cw, titulo: p.titulo, lineas: p.pasos, fichas: fichas(p), estilo: p.estilo ?? (nivel === 0 ? 'res' : 'neutro'), minH: maxH }).svg);
+  });
+  let yFin = y0 + maxH;
+  ps.forEach((p, i) => {
+    if (!p.hijos?.length) return;
+    const x = x0 + i * (cw + gap);
+    partes.push(flecha(x + cw / 2, y0 + maxH, x0 + w0 / 2, yFin + gap));
+    yFin = fila(p.hijos, x0, w0, yFin + gap, nivel + 1);
+  });
+  return yFin;
+}
+// Partes: si son muchas (p. ej. siete casos), se reparten en filas de a lo sumo cuatro.
+const grupos: Parte[][] = [];
+const porFila = e.partesPorFila ?? (e.partes.length > 4 ? 4 : e.partes.length);
+for (let i = 0; i < e.partes.length; i += porFila) grupos.push(e.partes.slice(i, i + porFila));
+for (const grupo of grupos) {
+  partes.push(flecha(W / 2, y - gap, W / 2, y));
+  const fin = fila(grupo, margen, W - 2 * margen, y, 0);
+  y = fin + gap;
+}
+// Cierre ∴
+const cierre = cajaTexto({ x: margen, y, w: W - 2 * margen, lineas: [`∴ ${e.conclusion}`], estilo: 'ok', centrar: true, size: 13.5 });
+partes.push(flecha(W / 2, y - gap, W / 2, y)); partes.push(cierre.svg); y += cierre.h + margen;
+const svg = raiz(W, y, partes.join(''), { titulo: `Estructura de la demostración: ${e.resultado}`, minWidth: 520 });
+---
+
+<Figura id={`fig-estructura-${id}`} titulo={`Estructura de la demostración de la tesis: «A probar», método, ${e.partes.length > 1 ? `${e.partes.length} partes o casos` : 'un solo bloque'} con las reglas (R1)–(R17) y los resultados que usa, y el cierre con ∴.`} resultado={e.resultado} enlace={enlace ?? leccionDe(id)}>
+  <Fragment set:html={svg} />
+</Figura>

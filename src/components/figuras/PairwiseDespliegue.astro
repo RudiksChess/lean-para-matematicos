@@ -1,0 +1,50 @@
+---
+/**
+ * Despliegue de PorPares R (a :: r) ⟺ (∀x ∈ r, R a x) ∧ PorPares R r, ecuación (P),
+ * sobre una lista concreta con R = (≤): Ordenada(ℓ) (Definición 12.2). Con
+ * `concatenacion`, muestra además las tres condiciones del Lema 12.10 para
+ * ℓ₁ ++ ℓ₂.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha, cajaTexto } from '../../lib/figuras/svg';
+
+interface Props { lista: number[]; concatenacion?: number[]; titulo?: string; resultado?: string; enlace?: string; id?: string }
+const { lista, concatenacion, titulo, resultado = 'Definición 12.2', enlace, id } = Astro.props;
+const W = 760;
+const partes: string[] = [];
+let y = 10;
+if (!concatenacion) {
+  partes.push(texto(10, y + 14, `Ordenada([${lista.join(', ')}])  ⟺  PorPares (≤) [${lista.join(', ')}]`, { peso: 'bold' }));
+  y += 28;
+  for (let i = 0; i < lista.length; i++) {
+    const a = lista[i], r = lista.slice(i + 1);
+    const cond = r.length ? r.map((x) => `${a} ≤ ${x}`).join(',  ') : '(vacío)';
+    const ok = r.every((x) => a <= x);
+    const c = cajaTexto({ x: 10 + i * 18, y, w: W - 20 - i * 18, titulo: `PorPares (≤) [${[a, ...r].join(', ')}]  ⟺  (∀x ∈ [${r.join(', ')}], ${a} ≤ x)  ∧  PorPares (≤) [${r.join(', ')}]`, lineas: [`cabeza ${a} frente a la cola: ${cond}  ${ok ? '✓' : '✗'}`], estilo: ok ? 'ok' : 'mal', size: 12 });
+    partes.push(c.svg);
+    if (i < lista.length) partes.push(flecha(10 + i * 18 + 40, y + c.h, 10 + (i + 1) * 18 + 40, y + c.h + 10));
+    y += c.h + 10;
+  }
+  const fin = cajaTexto({ x: 10 + lista.length * 18, y, w: W - 20 - lista.length * 18, lineas: ['PorPares (≤) []  ⟺  ⊤   (regla nil)'], estilo: 'ok', size: 12 });
+  partes.push(fin.svg); y += fin.h + 10;
+} else {
+  const l1 = lista, l2 = concatenacion;
+  const pw = (xs: number[]) => xs.every((x, i) => xs.slice(i + 1).every((z) => x <= z));
+  const cruz = l1.every((a) => l2.every((b) => a <= b));
+  partes.push(texto(10, y + 14, `PorPares (≤) ([${l1.join(', ')}] ++ [${l2.join(', ')}])  ⟺`, { peso: 'bold' }));
+  y += 30;
+  const filas: [string, boolean][] = [
+    [`PorPares (≤) [${l1.join(', ')}]   (ℓ₁ ordenada)`, pw(l1)],
+    [`PorPares (≤) [${l2.join(', ')}]   (ℓ₂ ordenada)`, pw(l2)],
+    [`∀a ∈ ℓ₁, ∀b ∈ ℓ₂, a ≤ b   (condición cruzada C(ℓ₁, ℓ₂): ${l1.map((a) => l2.map((b) => `${a} ≤ ${b}`).join(', ')).join('; ')})`, cruz],
+  ];
+  filas.forEach(([t, ok], i) => { const c = cajaTexto({ x: 30, y, w: W - 40, lineas: [`${i + 1}. ${t}  ${ok ? '✓' : '✗'}`], estilo: ok ? 'ok' : 'mal', size: 12 }); partes.push(c.svg); y += c.h + 8; });
+  partes.push(texto(10, y + 10, 'Las tres condiciones juntas equivalen a que la concatenación esté por pares (Lema 12.10, Parte 2).', { size: 12 }));
+  y += 22;
+}
+const svg = raiz(W, y + 4, partes.join(''), { titulo: titulo ?? 'Despliegue de PorPares', minWidth: 560 });
+---
+
+<Figura id={id} titulo={titulo ?? (concatenacion ? `Las tres condiciones del Lema 12.10 para [${lista.join(', ')}] ++ [${concatenacion.join(', ')}]: cada bloque por pares y la condición cruzada entre bloques.` : `Despliegue de PorPares (≤) sobre [${lista.join(', ')}] con la regla cons de (P): cada cabeza se compara con toda su cola y se recurre sobre la cola hasta la lista vacía (regla nil).`)} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

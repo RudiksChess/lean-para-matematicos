@@ -1,0 +1,32 @@
+---
+/**
+ * Árbol de derivación del cálculo ⊢ND (estilo bussproofs) dibujado en SVG, con
+ * texto Unicode. Las hojas «abiertas» (⋮) son derivaciones ya conocidas que
+ * el Lema 11.9 (debil.) transporta al contexto ampliado.
+ */
+import Figura from './Figura.astro';
+import { arbolDerivacion, raiz, type NodoDerivacion } from '../../lib/figuras/svg';
+
+interface Props {
+  nodo: NodoDerivacion;
+  titulo: string;
+  resultado?: string;
+  enlace?: string;
+  fuente?: string;
+  id?: string;
+  /** Varios árboles lado a lado (p. ej. las dos subpruebas del Lema 11.11). */
+  nodos?: NodoDerivacion[];
+}
+const { nodo, nodos, titulo, resultado, enlace, fuente, id } = Astro.props;
+const arboles = (nodos ?? [nodo]).map((n) => arbolDerivacion(n, 13));
+const gap = 40;
+const W = arboles.reduce((a, t) => a + t.w, 0) + gap * (arboles.length - 1) + 20;
+const H = Math.max(...arboles.map((t) => t.h)) + 16;
+let x = 10;
+const cuerpo = arboles.map((t) => { const s = `<g transform="translate(${x},${H - 8 - t.h})">${t.svg}</g>`; x += t.w + gap; return s; }).join('');
+const svg = raiz(W, H, cuerpo, { titulo });
+---
+
+<Figura id={id} titulo={titulo} resultado={resultado} enlace={enlace} fuente={fuente}>
+  <Fragment set:html={svg} />
+</Figura>

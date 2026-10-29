@@ -1,0 +1,33 @@
+---
+/**
+ * Por qué la especificación exige las dos mitades (Definición 12.1): f₀ devuelve
+ * [] (ordenada pero no permutación) y f_id devuelve la entrada (permutación pero
+ * no ordenada); solo qsort cumple ambas.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { enlace?: string; id?: string }
+const { enlace, id } = Astro.props;
+const W = 760;
+const partes: string[] = [];
+const filas: [string, string, string, boolean, boolean][] = [
+  ['f₀(ℓ) := []', '[2, 1]', '[]', true, false],
+  ['f_id(ℓ) := ℓ', '[2, 1]', '[2, 1]', false, true],
+  ['qsort(ℓ)', '[2, 1]', '[1, 2]', true, true],
+];
+partes.push(texto(10, 18, 'función', { size: 12, sans: true, clase: 'fg-suave' }), texto(190, 18, 'entrada', { size: 12, sans: true, clase: 'fg-suave' }), texto(310, 18, 'salida', { size: 12, sans: true, clase: 'fg-suave' }), texto(470, 18, 'Ordenada(f(ℓ))', { size: 12, sans: true, clase: 'fg-suave', anchor: 'middle' }), texto(620, 18, 'f(ℓ) ∼ ℓ', { size: 12, sans: true, clase: 'fg-suave', anchor: 'middle' }));
+filas.forEach(([f, ent, sal, ord, perm], i) => {
+  const y = 30 + i * 46;
+  partes.push(caja(10, y, W - 20, 36, ord && perm ? 'ok' : 'neutro'));
+  partes.push(texto(20, y + 23, f, { peso: 'bold' }), texto(190, y + 23, ent), texto(310, y + 23, sal));
+  partes.push(flecha(240, y + 18, 300, y + 18));
+  partes.push(texto(470, y + 23, ord ? '✓' : '✗ no', { anchor: 'middle', peso: 'bold', clase: ord ? 'fg-ok-texto' : 'fg-mal-texto' }), texto(620, y + 23, perm ? '✓' : '✗ no', { anchor: 'middle', peso: 'bold' }));
+});
+partes.push(texto(10, 30 + 3 * 46 + 12, 'Correcta(f) := ∀ℓ, Ordenada(f(ℓ)) ∧ f(ℓ) ∼ ℓ: ninguna mitad basta por sí sola.', { size: 12.5 }));
+const svg = raiz(W, 30 + 3 * 46 + 24, partes.join(''), { titulo: 'Contraejemplos de la especificación', minWidth: 520 });
+---
+
+<Figura id={id} titulo="Los dos contraejemplos de la tesis: la función constante [] está siempre ordenada pero pierde elementos; la identidad conserva los elementos pero no ordena. Solo la conjunción de permutación y orden caracteriza «ordenar»." resultado="Definición 12.1" enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

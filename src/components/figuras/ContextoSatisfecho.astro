@@ -1,0 +1,55 @@
+---
+/**
+ * Satisfacción de un contexto (Definición 11.6): v ⊨ Γ exige ⟦ψ⟧ᵥ para toda ψ ∈ Γ.
+ * Con `insertar`, muestra además el Lema A.2: si ⟦χ⟧ᵥ, entonces v ⊨ Γ ∪ {χ}.
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha, ancho } from '../../lib/figuras/svg';
+import { leer, evaluar, mostrar, type Valuacion } from '../../lib/figuras/formulas';
+
+interface Props {
+  contexto: string[];
+  valuacion: Valuacion;
+  insertar?: string;
+  titulo: string;
+  resultado?: string;
+  enlace?: string;
+  id?: string;
+}
+const { contexto, valuacion: v, insertar, titulo, resultado, enlace, id } = Astro.props;
+const W = 620;
+const partes: string[] = [];
+partes.push(texto(10, 18, `v: ${Object.entries(v).map(([a, b]) => `${a} ↦ ${b ? 'V' : 'F'}`).join(', ')}`, { sans: true, size: 12, clase: 'fg-suave' }));
+let y = 52;
+const fila = (ψ: string, yy: number, nuevo = false) => {
+  const f = leer(ψ);
+  const val = evaluar(f, v);
+  const etiqueta = `⟦${mostrar(f)}⟧ᵥ`;
+  const w = ancho(etiqueta, 13) + 24;
+  partes.push(caja(30, yy, w, 30, val ? 'ok' : 'mal', { dashed: nuevo }), texto(30 + w / 2, yy + 19, etiqueta, { anchor: 'middle' }));
+  partes.push(texto(30 + w + 10, yy + 19, val ? '= V ✓' : '= F ✗', { peso: 'bold', clase: val ? 'fg-ok-texto' : 'fg-mal-texto' }));
+  if (nuevo) partes.push(texto(30 + w + 70, yy + 19, '← χ, la fórmula añadida (premisa ⟦χ⟧ᵥ)', { size: 12, sans: true, clase: 'fg-suave' }));
+};
+partes.push(caja(14, y - 4, 300, contexto.length * 40 + 12, 'neutro', { dashed: true }));
+partes.push(texto(20, y - 10, `Γ = {${contexto.join(', ')}}`, { peso: 'bold', size: 12.5 }));
+contexto.forEach((ψ) => { fila(ψ, y + 6); y += 40; });
+const todas = contexto.every((ψ) => evaluar(leer(ψ), v));
+y += 16;
+partes.push(texto(20, y + 8, todas ? `v ⊨ Γ: toda ψ ∈ Γ es verdadera bajo v (Definición 11.6).` : `v ⊭ Γ: alguna fórmula de Γ es falsa bajo v.`, { size: 12.5 }));
+y += 24;
+if (insertar) {
+  y += 8;
+  partes.push(flecha(80, y - 10, 80, y + 6));
+  partes.push(caja(14, y + 6, 420, 52, 'neutro', { dashed: true }));
+  partes.push(texto(20, y, `Γ ∪ {${insertar}}`, { peso: 'bold', size: 12.5 }));
+  fila(insertar, y + 16, true);
+  y += 70;
+  partes.push(texto(20, y + 8, 'Lema A.2: ψ ∈ Γ ∪ {χ} es ψ = χ (la premisa) o ψ ∈ Γ (v ⊨ Γ); luego v ⊨ Γ ∪ {χ}.', { size: 12.5 }));
+  y += 20;
+}
+const svg = raiz(W, y + 12, partes.join(''), { titulo, minWidth: 480 });
+---
+
+<Figura id={id} titulo={titulo} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

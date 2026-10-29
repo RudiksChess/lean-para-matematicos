@@ -1,0 +1,29 @@
+---
+/**
+ * Árbol de recursión de quicksort para una lista concreta (Figura 12.3 de la
+ * tesis): cada pivote lleva la longitud n de la lista que recibe esa llamada;
+ * las hojas son listas vacías. Cada llamada recibe una lista estrictamente más
+ * corta, |L|, |R| < |p :: r| (Proposición 12.6).
+ */
+import Figura from './Figura.astro';
+import { arbolCajas, raiz, texto, type NodoCaja } from '../../lib/figuras/svg';
+
+interface Props { lista: number[]; titulo?: string; resultado?: string; enlace?: string; id?: string; fuente?: string; medida?: boolean }
+const { lista, titulo, resultado = 'Definición 12.4', enlace, id, fuente = 'Figura 12.3 de la tesis', medida = false } = Astro.props;
+function nodo(xs: number[], arista?: string): NodoCaja {
+  if (xs.length === 0) return { etiqueta: '', forma: 'circulo', estilo: 'ok', arista, sub: medida ? 'n = 0' : undefined };
+  const [p, ...r] = xs;
+  return { etiqueta: String(p), forma: 'circulo', estilo: 'pivote', arista, sub: `n = ${xs.length}`, hijos: [nodo(r.filter((x) => x <= p), '≤'), nodo(r.filter((x) => !(x <= p)), '>')] };
+}
+const qs = (xs: number[]): number[] => (xs.length === 0 ? [] : [...qs(xs.slice(1).filter((x: number) => x <= xs[0])), xs[0], ...qs(xs.slice(1).filter((x: number) => !(x <= xs[0])))]);
+const arbol = arbolCajas(nodo(lista), { sep: 14, nivel: 40 });
+const W = Math.max(arbol.w + 40, 360);
+const cuerpo = texto(W / 2, 16, `[${lista.join(', ')}]  ↦  ([${lista.slice(1).filter((x: number) => x <= lista[0]).join(', ')}], ${lista[0]}, [${lista.slice(1).filter((x: number) => !(x <= lista[0])).join(', ')}])  ↦  [${qs(lista).join(', ')}]`, { anchor: 'middle', size: 12.5 })
+  + `<g transform="translate(${(W - arbol.w) / 2},30)">${arbol.svg}</g>`
+  + texto(W / 2, arbol.h + 52, medida ? 'La medida μ(ℓ) = |ℓ| disminuye estrictamente en cada arista.' : 'El recorrido simétrico del árbol da la salida.', { anchor: 'middle', size: 12, sans: true, clase: 'fg-suave' });
+const svg = raiz(W, arbol.h + 64, cuerpo, { titulo: titulo ?? 'Árbol de recursión', minWidth: 360 });
+---
+
+<Figura id={id} titulo={titulo ?? `Árbol de recursión para [${lista.join(', ')}]; el recorrido simétrico da la salida. Junto a cada pivote figura la longitud n de la lista que recibe esa llamada; las hojas verdes son la lista vacía. Cada llamada recursiva recibe una lista estrictamente más corta, |L|, |R| < |p :: r|, que es la desigualdad que justifica la terminación.`} resultado={resultado} enlace={enlace} fuente={fuente}>
+  <Fragment set:html={svg} />
+</Figura>

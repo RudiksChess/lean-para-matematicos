@@ -1,0 +1,53 @@
+---
+/**
+ * Grafo de dependencias de un capítulo (reproduce las Figuras 11.1, 12.1 y A.1
+ * de la tesis) o el mapa global. Cada nodo es un enlace al resultado; `actual`
+ * resalta el resultado de la página en la que se muestra.
+ */
+import Figura from './Figura.astro';
+import { DEPENDENCIAS } from '../../data/figuras/dependencias';
+import { caja, texto, flecha, raiz, ancho } from '../../lib/figuras/svg';
+
+interface Props {
+  grafo: keyof typeof DEPENDENCIAS;
+  actual?: string;
+  compacto?: boolean;
+  sinPie?: boolean;
+}
+const { grafo, actual, compacto = false, sinPie = false } = Astro.props;
+const g = DEPENDENCIAS[grafo];
+const size = compacto ? 11.5 : 12.5;
+const nw = compacto ? 132 : 150, nh = compacto ? 38 : 44;
+const colW = nw + (compacto ? 14 : 34), filaH = nh + (compacto ? 26 : 40);
+const filas = Math.max(...g.nodos.map((x) => x.fila)) + 1;
+const cols = Math.max(...g.nodos.map((x) => x.col)) + 1;
+const margen = 8;
+const W = margen * 2 + cols * colW - (colW - nw);
+const H = margen * 2 + filas * filaH - (filaH - nh);
+const centro = (id: string) => {
+  const nodo = g.nodos.find((x) => x.id === id)!;
+  return { x: margen + nodo.col * colW + nw / 2, y: margen + nodo.fila * filaH + nh / 2, nodo };
+};
+const partes: string[] = [];
+for (const [desde, hasta, curva] of g.aristas) {
+  const a = centro(desde), b = centro(hasta);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  // La flecha parte del borde de la caja y termina en el borde de la otra.
+  const salida = Math.abs(dx) > Math.abs(dy) * (nw / nh) ? { x: a.x + Math.sign(dx) * nw / 2, y: a.y } : { x: a.x, y: a.y + Math.sign(dy) * nh / 2 };
+  const llegada = Math.abs(dx) > Math.abs(dy) * (nw / nh) ? { x: b.x - Math.sign(dx) * nw / 2, y: b.y } : { x: b.x, y: b.y - Math.sign(dy) * nh / 2 };
+  partes.push(flecha(salida.x, salida.y, llegada.x, llegada.y, { curva: curva ?? 0 }));
+}
+for (const nodo of g.nodos) {
+  const { x, y } = centro(nodo.id);
+  const esActual = nodo.id === actual;
+  const cuerpo = caja(x - nw / 2, y - nh / 2, nw, nh, nodo.externo ? 'ext' : 'res', { clase: esActual ? 'fg-actual' : undefined })
+    + texto(x, y - 3, nodo.etiqueta, { size, anchor: 'middle', peso: 'bold' })
+    + texto(x, y + size - 1, nodo.lean, { size: size - 2.5, anchor: 'middle', mono: true, clase: 'fg-suave' });
+  partes.push(nodo.href ? `<a href="${nodo.href}" class="fg-enlace" aria-label="${nodo.etiqueta}: ${nodo.lean}"${esActual ? ' aria-current="true"' : ''}>${cuerpo}</a>` : cuerpo);
+}
+const svg = raiz(W, H, partes.join(''), { titulo: g.titulo, minWidth: compacto ? 0 : Math.min(W, 560) });
+---
+
+{sinPie
+  ? <div class="figura-lienzo"><Fragment set:html={svg} /></div>
+  : <Figura titulo={g.titulo} fuente={g.fuente}><Fragment set:html={svg} /></Figura>}

@@ -1,0 +1,247 @@
+---
+/**
+ * Registro de figuras por resultado de la tesis. Las lecciones lo invocan junto
+ * al enunciado y el explorador lo muestra bajo la prueba. Cada figura procede
+ * de la demostración o de la definición de la tesis correspondiente.
+ */
+import EstructuraDemostracion from './EstructuraDemostracion.astro';
+import ArbolDerivacion from './ArbolDerivacion.astro';
+import ArbolCajas from './ArbolCajas.astro';
+import TresLecturas from './TresLecturas.astro';
+import ContextoLiterales from './ContextoLiterales.astro';
+import ContextoSatisfecho from './ContextoSatisfecho.astro';
+import TablaVerdad from './TablaVerdad.astro';
+import FormulaArbol from './FormulaArbol.astro';
+import ValuacionesUW from './ValuacionesUW.astro';
+import ParticionQuicksort from './ParticionQuicksort.astro';
+import ArbolRecursion from './ArbolRecursion.astro';
+import TresZonas from './TresZonas.astro';
+import CuentasPermutacion from './CuentasPermutacion.astro';
+import MedidaDecreciente from './MedidaDecreciente.astro';
+import PairwiseDespliegue from './PairwiseDespliegue.astro';
+import Contraejemplos from './Contraejemplos.astro';
+import FiltroPaso from './FiltroPaso.astro';
+import { leccionDe } from '../../data/explorador/lecciones';
+import type { NodoCaja } from '../../lib/figuras/svg';
+
+interface Props {
+  id: string;
+  /** Enlace del pie (por defecto, la lección del resultado). */
+  enlace?: string;
+  /** En el explorador, el enlace apunta a la lección; en la lección, al explorador. */
+  contexto?: 'leccion' | 'explorador';
+}
+const { id, enlace, contexto = 'leccion' } = Astro.props;
+const href = enlace ?? (contexto === 'explorador' ? leccionDe(id) : undefined);
+const nd = (ctx: string, f: string) => `${ctx} ⊢ ${f}`;
+
+// Árbol de descarga de la tesis (Figura 11.3): φ = (P→Q)→(¬Q→¬P), A = [P, Q].
+const descarga: NodoCaja = {
+  etiqueta: '∅ ⊢ φ', estilo: 'acento', hijos: [
+    { etiqueta: '{Q} ⊢ φ', arista: 'Q', estilo: 'res', hijos: [
+      { etiqueta: '{P, Q} ⊢ φ', arista: 'P', estilo: 'ok' },
+      { etiqueta: '{¬P, Q} ⊢ φ', arista: '¬P', estilo: 'ok' },
+    ] },
+    { etiqueta: '{¬Q} ⊢ φ', arista: '¬Q', estilo: 'res', hijos: [
+      { etiqueta: '{P, ¬Q} ⊢ φ', arista: 'P', estilo: 'ok' },
+      { etiqueta: '{¬P, ¬Q} ⊢ φ', arista: '¬P', estilo: 'ok' },
+    ] },
+  ],
+};
+
+// Análisis por casos del lema de Kalmár sobre la forma de φ.
+const casosKalmar: NodoCaja = {
+  etiqueta: ['K(φ) por inducción sobre φ', 'Γ := Γᵥ(A), cobertura atomos(φ) ⊆ A'], estilo: 'acento', hijos: [
+    { etiqueta: 'φ = s (átomo)', arista: 'atom', estilo: 'res', hijos: [
+      { etiqueta: ['parte positiva', 'v(s): literalᵥ(s) = s ∈ Γ', 'hip.: Γ ⊢ s'], estilo: 'ok', sub: 'Lema 11.14, (R17)' },
+      { etiqueta: ['parte negativa', '¬v(s): literalᵥ(s) = ¬s ∈ Γ', 'hip.: Γ ⊢ ¬s'], estilo: 'mal', sub: 'Lema 11.14, (R17)' },
+    ] },
+    { etiqueta: 'φ = ¬p', arista: 'neg', estilo: 'res', hijos: [
+      { etiqueta: ['parte positiva', '¬⟦p⟧ᵥ: K(p) negativa', 'Γ ⊢ ¬p'], estilo: 'ok', sub: '(R2)' },
+      { etiqueta: ['parte negativa', '¬¬⟦p⟧ᵥ ⇒ ⟦p⟧ᵥ (R14)', 'K(p) positiva: Γ ⊢ p', 'Lema 11.10: Γ ⊢ ¬¬p'], estilo: 'mal', sub: '(R14), Lema 11.10' },
+    ] },
+    { etiqueta: 'φ = p → q', arista: 'impl', estilo: 'res', hijos: [
+      { etiqueta: ['parte positiva', 'casos sobre ⟦p⟧ᵥ (R13)', '⟦p⟧ᵥ: Γ ⊢ q, debil., →I', '¬⟦p⟧ᵥ: Γ ⊢ ¬p; ¬E, ⊥E, →I'], estilo: 'ok', sub: 'Lema 11.9' },
+      { etiqueta: ['parte negativa', 'P por RAA (R12), ¬Q por (R9)', 'Γ ⊢ p, Γ ⊢ ¬q', 'en Γ,(p→q): →E, ¬E, ¬I(b)'], estilo: 'mal', sub: 'Lema 11.9' },
+    ] },
+  ],
+};
+---
+
+{id === 'def:formula-syntax' && (
+  <FormulaArbol formula="(P→Q)→(¬Q→¬P)" titulo="Árbol sintáctico de φ = (P → Q) → (¬Q → ¬P): cada nodo interno es una producción de la gramática (¬ unaria, → binaria) y las hojas son átomos. Es un habitante cerrado del tipo inductivo Formula." resultado="Definición 11.3" enlace={href} />
+)}
+{id === 'def:eval' && (
+  <FormulaArbol formula="(P→Q)→(¬Q→¬P)" valuacion={{ P: true, Q: false }} titulo="Evaluación ⟦φ⟧ᵥ por recursión sobre la sintaxis para v(P) = V, v(Q) = F: cada nodo recibe el valor que las cláusulas de la Definición 11.4 calculan a partir de sus hijos (verde = V, rojo = F)." resultado="Definición 11.4" enlace={href} />
+)}
+{id === 'def:tautology' && (
+  <TablaVerdad formula="(P→Q)→(¬Q→¬P)" titulo="Tabla de verdad de φ = (P → Q) → (¬Q → ¬P): una fila por valuación de sus átomos. Como toda fila da V, φ es una tautología; una sola fila F bastaría para que no lo fuera." resultado="Definición 11.5" enlace={href} />
+)}
+{id === 'def:sat' && (
+  <ContextoSatisfecho contexto={['P→Q', '¬R']} valuacion={{ P: false, Q: true, R: false }} titulo="v ⊨ Γ para Γ = {P → Q, ¬R} y v(P) = F, v(Q) = V, v(R) = F: cada fórmula del contexto se evalúa a V bajo v. Basta una fórmula falsa para que v no satisfaga Γ." resultado="Definición 11.6" enlace={href} />
+)}
+{id === 'def:falsedad' && (
+  <FormulaArbol formula="¬(p₀→p₀)" valuacion={{ 'p₀': true }} titulo="La fórmula ⊥ := ¬(p₀ → p₀) con v(p₀) = V: la implicación p₀ → p₀ vale V para cualquier valor de p₀, así que su negación vale F bajo toda valuación (Lema A.1)." resultado="Definición 11.8" enlace={href} />
+)}
+{id === 'def:atoms' && (
+  <FormulaArbol formula="(P→Q)→(¬Q→¬P)" titulo="atomos(φ) recorre el árbol de izquierda a derecha y concatena las hojas con repetición: [P, Q, Q, P]. dedup conserva la última aparición de cada átomo: [Q, P]." resultado="Definición 11.12" enlace={href} mostrarAtomos />
+)}
+{id === 'def:litctx' && (
+  <ContextoLiterales atomos={['P', 'Q']} valuacion={{ P: true, Q: false }} enlace={href} />
+)}
+
+{id === 'weakening' && <EstructuraDemostracion id="weakening" enlace={href} />}
+{id === 'dni' && (
+  <>
+    <ArbolDerivacion titulo="Derivación del Lema 11.10 en el cálculo ⊢ND: en el contexto Γ ∪ {¬φ}, la regla de hipótesis da ¬φ, debil. transporta la premisa Γ ⊢ φ, ¬E da ⊥ y ¬I(a) descarga el supuesto [¬φ]^(a)." resultado="Lema 11.10" enlace={href}
+      nodo={{ concl: nd('Γ', '¬¬φ'), regla: '¬I(a)', hijos: [{ concl: nd('Γ, ¬φ', '⊥'), regla: '¬E', hijos: [
+        { concl: nd('Γ, ¬φ', '¬φ'), regla: 'hip.' },
+        { concl: nd('Γ, ¬φ', 'φ'), regla: 'debil.', hijos: [{ concl: nd('Γ', 'φ'), abierta: true }] },
+      ] }] }} />
+    <TresLecturas titulo="Tres lecturas de la misma derivación (Lema 11.10). Cada fila es un paso: la columna central nombra la regla que lo representa en el árbol y la derecha, la línea del listado que lo construye." resultado="Lema 11.10" enlace={href} fuente="Figura 11.2 de la tesis"
+      filas={[
+        { prosa: 'Se abre el supuesto [¬φ]^(a); el contexto es Γ ∪ {¬φ}.', arbol: 'supuesto (a)', lean: 'let Δ := insert (~φ) Γ' },
+        { prosa: 'La regla de hipótesis da ¬φ, pues ¬φ ∈ Γ ∪ {¬φ}.', arbol: 'hip.', lean: 'dNeg := ND.hyp hNeg' },
+        { prosa: 'El Lema 11.9 transporta la premisa Γ ⊢ φ al contexto ampliado.', arbol: 'debil.', lean: 'dPos := debilitamiento d hInclusion' },
+        { prosa: '¬E con ¬φ y φ da ⊥.', arbol: '¬E', lean: 'dFalsedad := ND.negE dNeg dPos' },
+        { prosa: '¬I(a) descarga [¬φ]^(a) y concluye Γ ⊢ ¬¬φ.', arbol: '¬I(a)', lean: 'exact ND.negI dFalsedad' },
+      ]} />
+    <EstructuraDemostracion id="dni" enlace={href} />
+  </>
+)}
+{id === 'byCases' && (
+  <>
+    <ArbolDerivacion titulo="Las dos subpruebas del Lema 11.11 bajo Δ := Γ ∪ {¬χ}: ¬I(b) descarga [φ]^(b) y ¬I(c) descarga [¬φ]^(c); en ambas, la regla de hipótesis aporta ¬χ y debil. transporta la premisa correspondiente. Después ¬E con Δ ⊢ ¬¬φ y Δ ⊢ ¬φ da Δ ⊢ ⊥ y RAA(a) descarga [¬χ]^(a)." resultado="Lema 11.11" enlace={href}
+      nodo={{ concl: '' }}
+      nodos={[
+        { concl: nd('Δ', '¬φ'), regla: '¬I(b)', hijos: [{ concl: nd('Δ, φ', '⊥'), regla: '¬E', hijos: [
+          { concl: nd('Δ, φ', '¬χ'), regla: 'hip.' },
+          { concl: nd('Δ, φ', 'χ'), regla: 'debil.', hijos: [{ concl: nd('Γ, φ', 'χ'), abierta: true }] },
+        ] }] },
+        { concl: nd('Δ', '¬¬φ'), regla: '¬I(c)', hijos: [{ concl: nd('Δ, ¬φ', '⊥'), regla: '¬E', hijos: [
+          { concl: nd('Δ, ¬φ', '¬χ'), regla: 'hip.' },
+          { concl: nd('Δ, ¬φ', 'χ'), regla: 'debil.', hijos: [{ concl: nd('Γ, ¬φ', 'χ'), abierta: true }] },
+        ] }] },
+        { concl: nd('Γ', 'χ'), regla: 'RAA(a)', hijos: [{ concl: nd('Δ', '⊥'), regla: '¬E', hijos: [{ concl: nd('Δ', '¬¬φ'), abierta: true }, { concl: nd('Δ', '¬φ'), abierta: true }] }] },
+      ]} />
+    <EstructuraDemostracion id="byCases" enlace={href} />
+  </>
+)}
+{id === 'lit_mem' && (
+  <>
+    <ContextoLiterales atomos={['P', 'Q']} valuacion={{ P: true, Q: false }} titulo="Dónde queda cada literal: para A = [P, Q] y v(P) = V, v(Q) = F, el literal de la cabeza entra por el primer miembro de la unión y los de la cola por el segundo; es la disyunción p = a ∨ p ∈ r del Lema 11.14." resultado="Lema 11.14" enlace={href} />
+    <EstructuraDemostracion id="lit_mem" enlace={href} />
+  </>
+)}
+{id === 'kalmar' && (
+  <>
+    <ArbolCajas raiz={casosKalmar} titulo="Análisis por casos del Lema 11.15 sobre la forma de φ: tres casos sintácticos (átomo, negación, implicación) y, en cada uno, una parte positiva (⟦φ⟧ᵥ ⇒ Γ ⊢ φ) y una negativa (¬⟦φ⟧ᵥ ⇒ Γ ⊢ ¬φ) con las reglas y los lemas que usan." resultado="Lema 11.15" enlace={href} sep={10} nivel={40} size={11.5} />
+    <ArbolDerivacion titulo="Parte positiva del caso p → q, subcaso ⟦p⟧ᵥ: la hipótesis inductiva da Γ ⊢ q; debil. lo transporta a Γ ∪ {p} y →I(a) descarga [p]^(a)." resultado="Lema 11.15" enlace={href}
+      nodo={{ concl: nd('Γ', 'p → q'), regla: '→I(a)', hijos: [{ concl: nd('Γ, p', 'q'), regla: 'debil.', hijos: [{ concl: nd('Γ', 'q'), abierta: true }] }] }} />
+    <ArbolDerivacion titulo="Parte positiva del caso p → q, subcaso ¬⟦p⟧ᵥ: Γ ⊢ ¬p por la hipótesis inductiva; en Γ ∪ {p}, ¬E da ⊥, ⊥E da q y →I(a) descarga [p]^(a)." resultado="Lema 11.15" enlace={href}
+      nodo={{ concl: nd('Γ', 'p → q'), regla: '→I(a)', hijos: [{ concl: nd('Γ, p', 'q'), regla: '⊥E', hijos: [{ concl: nd('Γ, p', '⊥'), regla: '¬E', hijos: [
+        { concl: nd('Γ, p', '¬p'), regla: 'debil.', hijos: [{ concl: nd('Γ', '¬p'), abierta: true }] },
+        { concl: nd('Γ, p', 'p'), regla: 'hip.' },
+      ] }] }] }} />
+    <ArbolDerivacion titulo="Parte negativa del caso p → q: con Γ ⊢ p y Γ ⊢ ¬q ya obtenidos, en Δ := Γ ∪ {p → q} la hipótesis da p → q, debil. transporta p y ¬q, →E da q, ¬E da ⊥ y ¬I(b) descarga [p → q]^(b)." resultado="Lema 11.15" enlace={href}
+      nodo={{ concl: nd('Γ', '¬(p → q)'), regla: '¬I(b)', hijos: [{ concl: nd('Γ, (p → q)', '⊥'), regla: '¬E', hijos: [
+        { concl: nd('Γ, (p → q)', '¬q'), regla: 'debil.', hijos: [{ concl: nd('Γ', '¬q'), abierta: true }] },
+        { concl: nd('Γ, (p → q)', 'q'), regla: '→E', hijos: [
+          { concl: nd('Γ, (p → q)', 'p → q'), regla: 'hip.' },
+          { concl: nd('Γ, (p → q)', 'p'), regla: 'debil.', hijos: [{ concl: nd('Γ', 'p'), abierta: true }] },
+        ] },
+      ] }] }} />
+    <EstructuraDemostracion id="kalmar" enlace={href} />
+  </>
+)}
+{id === 'lit_congr' && <EstructuraDemostracion id="lit_congr" enlace={href} />}
+{id === 'litCtx_congr' && <EstructuraDemostracion id="litCtx_congr" enlace={href} />}
+{id === 'discharge' && (
+  <>
+    <ArbolCajas raiz={descarga} titulo="Descarga de los átomos de φ := (P → Q) → (¬Q → ¬P) con A = [P, Q]. Las hojas son las cuatro instancias del Lema 11.15, una por valuación, con el contexto de literales Γᵥ(A); cada nodo interno aplica el Lema 11.11 al literal que figura en sus aristas y lo elimina del contexto. El Lema 11.17 recorre el árbol de las hojas a la raíz siguiendo la lista A: primero la cabeza P y después Q; Nodup(A) garantiza que cada átomo se descarga una sola vez." resultado="Lema 11.17" enlace={href} fuente="Figura 11.3 de la tesis" sep={18} nivel={44} />
+    <ValuacionesUW enlace={href} />
+    <EstructuraDemostracion id="discharge" enlace={href} />
+  </>
+)}
+{id === 'completeness_ND' && (
+  <>
+    <TablaVerdad formula="(P→Q)→(¬Q→¬P)" kalmar descarga titulo="De la tabla de verdad a la derivación (Teorema 11.18): cada fila de la tabla es una valuación v; como φ es tautología, la parte positiva del Lema 11.15 da Γᵥ(A) ⊢ φ para cada una, y el Lema 11.17 descarga los átomos de A = dedup(atomos(φ)) hasta dejar ∅ ⊢ φ." resultado="Teorema 11.18" enlace={href} />
+    <EstructuraDemostracion id="completeness_ND" enlace={href} />
+  </>
+)}
+{id === 'eval_Bot' && (
+  <>
+    <FormulaArbol formula="¬(p₀→p₀)" valuacion={{ 'p₀': false }} titulo="⟦⊥⟧ᵥ con v(p₀) = F: A ⇒ A vale V también en este caso, así que ¬(A ⇒ A) es Falso. La Subprueba 1 (A ⇒ A por R1) es el corazón de la dirección (⇒) del Lema A.1." resultado="Lema A.1" enlace={href} />
+    <EstructuraDemostracion id="eval_Bot" enlace={href} />
+  </>
+)}
+{id === 'sat_insert' && (
+  <>
+    <ContextoSatisfecho contexto={['P→Q', '¬R']} valuacion={{ P: false, Q: true, R: false }} insertar="Q" titulo="Lema A.2 con Γ = {P → Q, ¬R}, χ = Q y v(P) = F, v(Q) = V, v(R) = F: v ⊨ Γ y ⟦χ⟧ᵥ dan v ⊨ Γ ∪ {χ}, pues toda ψ del contexto extendido es χ o ya estaba en Γ." resultado="Lema A.2" enlace={href} />
+    <EstructuraDemostracion id="sat_insert" enlace={href} />
+  </>
+)}
+{id === 'soundness' && <EstructuraDemostracion id="soundness" enlace={href} />}
+{id === 'isTautology_of_provable' && <EstructuraDemostracion id="isTautology_of_provable" enlace={href} />}
+{id === 'not_provable_Bot' && (
+  <>
+    <TablaVerdad formula="¬(p₀→p₀)" titulo="La tabla de verdad de ⊥ = ¬(p₀ → p₀) solo tiene filas F: por eso Taut(⊥), que el Corolario A.4 produciría de una derivación cerrada ∅ ⊢ ⊥, es imposible (Corolario A.5)." resultado="Corolario A.5" enlace={href} />
+    <EstructuraDemostracion id="not_provable_Bot" enlace={href} />
+  </>
+)}
+{id === 'soundComplete' && <EstructuraDemostracion id="soundComplete" enlace={href} />}
+
+{id === 'def:qs-spec' && <Contraejemplos enlace={href} />}
+{id === 'def:qs-sorted' && <PairwiseDespliegue lista={[1, 2, 2, 5]} enlace={href} />}
+{id === 'def:qs-perm' && <CuentasPermutacion lista={[2, 1, 2, 1]} pivote={1} modo="quicksort" resultado="Definición 12.3" titulo="Permutación como igualdad de cuentas (Definición 12.3): [2, 1, 2, 1] y su salida ordenada [1, 1, 2, 2] tienen la misma cuenta para cada valor; se conservan los duplicados. Las filas intermedias muestran la partición alrededor del pivote 1 y la recombinación." enlace={href} />}
+{id === 'def:qs-def' && (
+  <>
+    <ParticionQuicksort lista={[3, 1, 2, 5, 4, 9]} enlace={href} />
+    <ArbolRecursion lista={[3, 1, 2, 5, 4, 9]} enlace={href} />
+  </>
+)}
+{id === 'filter_length_le' && (
+  <>
+    <FiltroPaso lista={[3, 1, 2, 5, 4, 9]} pivote={3} enlace={href} />
+    <EstructuraDemostracion id="filter_length_le" enlace={href} />
+  </>
+)}
+{(id === 'filter_length_lt_cons' || id === 'quicksort') && (
+  <>
+    <MedidaDecreciente lista={[3, 1, 2, 5, 4, 9]} enlace={href} />
+    <ArbolRecursion lista={[3, 1, 2, 5, 4, 9]} medida resultado="Proposición 12.6" fuente="Figura 12.3 de la tesis" titulo="Las longitudes a lo largo del árbol de recursión de [3, 1, 2, 5, 4, 9]: n decrece estrictamente en cada arista, lo que la Proposición 12.6 obtiene de |L|, |R| ≤ |r| < |p :: r|." enlace={href} />
+    <EstructuraDemostracion id="filter_length_lt_cons" enlace={href} />
+  </>
+)}
+{id === 'filter_partition_perm' && (
+  <>
+    <CuentasPermutacion lista={[3, 1, 2, 5, 4, 9]} pivote={3} enlace={href} />
+    <EstructuraDemostracion id="filter_partition_perm" enlace={href} />
+  </>
+)}
+{id === 'quicksort_perm' && (
+  <>
+    <CuentasPermutacion lista={[3, 1, 2, 5, 4, 9]} pivote={3} modo="quicksort" resultado="Teorema 12.8" titulo="La cadena de permutaciones del Teorema 12.8 vista por cuentas: la partición L ++ R conserva las cuentas de la cola (Lema 12.7) y qsort(L) ++ (p :: qsort(R)) las de L ++ (p :: R) (hipótesis inductiva y congruencias), de modo que qsort(ℓ) ∼ ℓ." enlace={href} />
+    <EstructuraDemostracion id="quicksort_perm" enlace={href} />
+  </>
+)}
+{id === 'mem_quicksort' && <EstructuraDemostracion id="mem_quicksort" enlace={href} />}
+{id === 'pairwise_cons_iff' && (
+  <>
+    <PairwiseDespliegue lista={[1, 2, 2, 5]} resultado="Lema 12.10" titulo="La regla cons de PorPares, leída como la equivalencia (†) de la Parte 1 del Lema 12.10: PorPares R (a :: ℓ) exige R entre la cabeza y cada elemento de la cola, y PorPares R ℓ." enlace={href} />
+    <EstructuraDemostracion id="pairwise_cons_iff" enlace={href} />
+  </>
+)}
+{id === 'pairwise_append_iff' && (
+  <>
+    <PairwiseDespliegue lista={[1, 2]} concatenacion={[3, 3, 5]} resultado="Lema 12.10" enlace={href} />
+    <EstructuraDemostracion id="pairwise_append_iff" enlace={href} />
+  </>
+)}
+{id === 'quicksort_sorted' && (
+  <>
+    <TresZonas ejemplo={{ A: [1, 2], p: 3, B: [4, 5, 9] }} enlace={href} />
+    <EstructuraDemostracion id="quicksort_sorted" enlace={href} />
+  </>
+)}
+{id === 'quicksort_correct' && <EstructuraDemostracion id="quicksort_correct" enlace={href} />}

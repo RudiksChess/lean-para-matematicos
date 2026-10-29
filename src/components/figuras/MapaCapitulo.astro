@@ -1,0 +1,31 @@
+---
+/**
+ * Mapa de dependencias del capítulo con el resultado actual resaltado, en un
+ * bloque plegable. Muestra dónde está cada resultado dentro de la estructura
+ * de su capítulo (Capítulo 11, Capítulo 12 o Apéndice A).
+ */
+import GrafoDependencias from './GrafoDependencias.astro';
+import { DEPENDENCIAS } from '../../data/figuras/dependencias';
+
+interface Props {
+  actual?: string;
+  grafo?: keyof typeof DEPENDENCIAS;
+  abierto?: boolean;
+}
+const { actual, grafo, abierto = true } = Astro.props;
+const clave = grafo ?? (Object.entries(DEPENDENCIAS).find(([k, g]) => k !== 'global' && g.nodos.some((n) => n.id === actual))?.[0] as keyof typeof DEPENDENCIAS | undefined) ?? 'global';
+const g = DEPENDENCIAS[clave];
+const nombre = clave === 'completitud' ? 'Capítulo 11' : clave === 'quicksort' ? 'Capítulo 12' : clave === 'correccion' ? 'Apéndice A' : 'la tesis';
+---
+
+<details class="mapa-capitulo" open={abierto}>
+  <summary>Mapa de {nombre}: dónde está este resultado</summary>
+  <div class="figura">
+    <GrafoDependencias grafo={clave} actual={actual} compacto sinPie />
+    <p class="figura-pie">{g.titulo}{g.fuente && ` Reproduce la ${g.fuente}.`} El nodo resaltado es el resultado de esta página; cada nodo enlaza a su lección.</p>
+  </div>
+</details>
+
+<style>
+  .figura-pie { margin: 0.5rem 0 0; font-family: var(--font-sans); font-size: 0.8rem; color: var(--fig-suave); }
+</style>

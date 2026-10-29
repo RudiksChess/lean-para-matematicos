@@ -1,0 +1,33 @@
+---
+/**
+ * El filtro recursivo (F) paso a paso sobre una lista concreta: conserva la
+ * cabeza cuando q(a) = V y la descarta cuando q(a) = F, con la longitud en
+ * cada paso (Lema 12.5: |filtrar(q)(ℓ)| ≤ |ℓ|).
+ */
+import Figura from './Figura.astro';
+import { raiz, texto, caja, flecha } from '../../lib/figuras/svg';
+
+interface Props { lista: number[]; pivote: number; enlace?: string; id?: string; resultado?: string }
+const { lista, pivote, enlace, id, resultado = 'Lema 12.5' } = Astro.props;
+const q = (x: number) => x <= pivote;
+const W = 760;
+const partes: string[] = [];
+partes.push(texto(10, 18, `q(x) := decidir(x ≤ ${pivote});  filtrar(q)([]) = [],  filtrar(q)(a :: r) = a :: filtrar(q)(r) si q(a) = V,  filtrar(q)(r) si q(a) = F`, { size: 12 }));
+let y = 36;
+for (let i = 0; i <= lista.length; i++) {
+  const resto = lista.slice(i);
+  const salida = resto.filter(q);
+  const a = lista[i];
+  partes.push(texto(10, y + 20, `filtrar(q)([${resto.join(', ')}])`, { size: 12.5 }));
+  partes.push(texto(270, y + 20, i < lista.length ? (q(a) ? `q(${a}) = V: se conserva ${a}` : `q(${a}) = F: se descarta ${a}`) : 'lista vacía: []', { size: 12, sans: true, clase: 'fg-suave' }));
+  partes.push(caja(470, y + 4, Math.max(2, salida.length * 30) + 8, 24, 'ok', { rx: 3 }), texto(476, y + 20, `[${salida.join(', ')}]`, { size: 12.5 }));
+  partes.push(texto(620, y + 20, `|·| = ${salida.length} ≤ ${resto.length} = |ℓ|`, { size: 12 }));
+  if (i < lista.length) partes.push(flecha(60, y + 26, 60, y + 36));
+  y += 38;
+}
+const svg = raiz(W, y + 6, partes.join(''), { titulo: 'Filtro paso a paso', minWidth: 560 });
+---
+
+<Figura id={id} titulo={`El filtro (F) sobre [${lista.join(', ')}] con q(x) := x ≤ ${pivote}: en cada paso la salida tiene a lo sumo la longitud de la lista restante, que es la cota inductiva del Lema 12.5.`} resultado={resultado} enlace={enlace}>
+  <Fragment set:html={svg} />
+</Figura>

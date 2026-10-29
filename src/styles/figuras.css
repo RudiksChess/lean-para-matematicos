@@ -1,0 +1,104 @@
+/* ==========================================================
+   Figuras SVG de los resultados de la tesis (claro y oscuro)
+   ========================================================== */
+:root {
+  --fig-ink: #1a1a2e;
+  --fig-suave: #5b6472;
+  --fig-linea: #6b7280;
+  --fig-fondo: #ffffff;
+  --fig-res: #7c3aed;        --fig-res-fill: #f1ebff;
+  --fig-def: #1d4ed8;        --fig-def-fill: #e8f0fe;
+  --fig-ok: #15803d;         --fig-ok-fill: #e3f6e9;
+  --fig-mal: #b91c1c;        --fig-mal-fill: #fde8e8;
+  --fig-neutro: #64748b;     --fig-neutro-fill: #f3f4f6;
+  --fig-ext: #475569;        --fig-ext-fill: transparent;
+  --fig-acento: #1d4ed8;     --fig-acento-fill: #dbeafe;
+  --fig-regla: #b45309;      --fig-regla-fill: #fef3c7;
+  --fig-pivote: #1d4ed8;     --fig-pivote-fill: #dbeafe;
+  --fig-actual: #d97706;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fig-ink: #e8e8ea;
+    --fig-suave: #a8b0bd;
+    --fig-linea: #9aa3b2;
+    --fig-fondo: #15151f;
+    --fig-res: #c4b5fd;      --fig-res-fill: #2e2353;
+    --fig-def: #93c5fd;      --fig-def-fill: #1b2a4a;
+    --fig-ok: #86efac;       --fig-ok-fill: #163a26;
+    --fig-mal: #fca5a5;      --fig-mal-fill: #4a1d1d;
+    --fig-neutro: #94a3b8;   --fig-neutro-fill: #23232f;
+    --fig-ext: #cbd5e1;      --fig-ext-fill: transparent;
+    --fig-acento: #93c5fd;   --fig-acento-fill: #1e3a5f;
+    --fig-regla: #fcd34d;    --fig-regla-fill: #4a3410;
+    --fig-pivote: #93c5fd;   --fig-pivote-fill: #1e3a5f;
+    --fig-actual: #fbbf24;
+  }
+}
+
+.figura {
+  margin: 1.75rem 0;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--fig-linea) 35%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--fig-fondo) 92%, var(--fig-neutro-fill));
+}
+.figura-lienzo { overflow-x: auto; overflow-y: hidden; padding-bottom: 0.25rem; }
+.figura-lienzo > svg { display: block; margin: 0 auto; }
+.figura figcaption {
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--fig-suave);
+}
+.figura figcaption strong { color: var(--fig-ink); }
+.figura figcaption a { color: var(--fig-acento); text-decoration: underline; }
+.figura-resultado {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--fig-res);
+  color: var(--fig-res);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.fg { font-family: var(--font-serif); overflow: visible; }
+.fg-texto { fill: var(--fig-ink); font-family: var(--font-serif); }
+.fg-sans { font-family: var(--font-sans); }
+.fg-mono { font-family: var(--font-mono); }
+.fg-suave { fill: var(--fig-suave); }
+.fg-caja { stroke-width: 1.2; }
+.fg-dashed { stroke-dasharray: 5 4; }
+.fg-res { fill: var(--fig-res-fill); stroke: var(--fig-res); }
+.fg-def { fill: var(--fig-def-fill); stroke: var(--fig-def); }
+.fg-ok { fill: var(--fig-ok-fill); stroke: var(--fig-ok); }
+.fg-mal { fill: var(--fig-mal-fill); stroke: var(--fig-mal); }
+.fg-neutro { fill: var(--fig-neutro-fill); stroke: var(--fig-neutro); }
+.fg-ext { fill: var(--fig-ext-fill); stroke: var(--fig-ext); stroke-dasharray: 5 4; }
+.fg-acento { fill: var(--fig-acento-fill); stroke: var(--fig-acento); }
+.fg-regla { fill: var(--fig-regla-fill); stroke: var(--fig-regla); }
+.fg-pivote { fill: var(--fig-pivote-fill); stroke: var(--fig-pivote); }
+.fg-actual { stroke: var(--fig-actual); stroke-width: 2.6; }
+.fg-flecha { fill: none; stroke: var(--fig-linea); stroke-width: 1.4; }
+.fg-flecha-ok { stroke: var(--fig-ok); }
+.fg-flecha-mal { stroke: var(--fig-mal); }
+.fg-flecha-acento { stroke: var(--fig-acento); stroke-width: 1.8; }
+.fg-linea { fill: none; stroke: var(--fig-ink); stroke-width: 1.2; }
+.fg-punta { fill: var(--fig-linea); }
+.fg-enlace { cursor: pointer; }
+.fg-enlace:hover .fg-caja, .fg-enlace:focus-visible .fg-caja { stroke-width: 2.4; }
+.fg-enlace:hover .fg-texto { text-decoration: underline; }
+.fg-celda { fill: none; stroke: var(--fig-linea); stroke-width: 0.8; }
+.fg-celda-ok { fill: var(--fig-ok-fill); }
+.fg-celda-mal { fill: var(--fig-mal-fill); }
+.fg-celda-cabecera { fill: var(--fig-neutro-fill); }
+
+/* Mapa de dependencias en la navegación de un resultado */
+.mapa-capitulo { margin: 1rem 0; }
+.mapa-capitulo summary { cursor: pointer; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; }
+.mapa-capitulo .figura { margin: 0.5rem 0 0; }
+.fg-ok-texto { fill: var(--fig-ok); }
+.fg-mal-texto { fill: var(--fig-mal); }
