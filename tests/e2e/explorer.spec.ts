@@ -30,7 +30,7 @@ test('catálogo completo por capítulo y navegación entre resultados', async ({
   await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length);
   await expect(page.locator('.ep-header select')).not.toContainText('Foundation');
   await expect(page.locator('.ep-header select')).toContainText('Definición 11.3: fórmulas');
-  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
+  await page.locator('details.ep-indice-desplegable > summary').click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
   // El capítulo del resultado actual se abre solo; los demás se despliegan al pulsar su resumen.
   const capitulo11 = menu.locator('details').filter({ hasText: 'Capítulo 11' });
@@ -39,7 +39,7 @@ test('catálogo completo por capítulo y navegación entre resultados', async ({
   await expect(page).toHaveURL(/explorador\/definicion-formulas/);
   await expect(page.locator('.ep-header h1')).toHaveText('Definición 11.3: fórmulas');
   await page.goto('/explorador');
-  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
+  await page.locator('details.ep-indice-desplegable > summary').click();
   await menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click();
   await expect(page).toHaveURL(/explorador\/completitud-nd/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
@@ -132,6 +132,7 @@ test('las definiciones y preliminares de la tesis se leen en el explorador', asy
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   }
   await page.goto('/explorador/definicion-quicksort');
+  await page.locator('details.ep-indice-desplegable > summary').click();
   await page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' }).getByRole('link', { name: 'Teorema 12.8: permutación', exact: true }).click();
   await expect(page).toHaveURL(/explorador\/permutacion-quicksort/);
   expect(errors).toEqual([]);

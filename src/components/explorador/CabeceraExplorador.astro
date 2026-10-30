@@ -1,0 +1,49 @@
+---
+/**
+ * Cabecera común de las páginas del explorador: dónde está el resultado en la
+ * tesis, el orden de lectura y dos desplegables (índice de la tesis y mapa del
+ * capítulo). El panel izquierdo del explorador queda así solo para los pasos.
+ */
+import IndiceTesis from './IndiceTesis.astro';
+import MapaCapitulo from '../figuras/MapaCapitulo.astro';
+import type { ThesisChapter } from '../../data/explorador/pilotos';
+
+interface Props {
+  id: string;
+  capitulo: ThesisChapter;
+  tipo?: string;
+  enlaces: { href: string; texto: string }[];
+  grafo?: 'completitud' | 'quicksort' | 'correccion' | 'global';
+  resaltar?: boolean;
+}
+const { id, capitulo, tipo, enlaces, grafo, resaltar = true } = Astro.props;
+const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitulo} de la tesis`;
+---
+
+<header class="explorador-cabecera">
+  <p class="explorador-kicker">{lugar} · Explorador de pruebas{tipo && ` · ${tipo}`}</p>
+  <nav class="explorador-orden" aria-label="Orden de lectura">
+    {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
+    <a href="/reglas">Reglas (R1)–(R17)</a>
+    <a href="/simbolos">Símbolos</a>
+    <a href="/glosario">Glosario</a>
+  </nav>
+  <div class="ep-desplegables">
+    <details class="ep-desplegable ep-indice-desplegable">
+      <summary>Índice de la tesis: definiciones y pruebas por capítulo</summary>
+      <div><IndiceTesis actual={id} /></div>
+    </details>
+    <details class="ep-desplegable">
+      <summary>Mapa de dependencias del capítulo</summary>
+      <div><MapaCapitulo actual={resaltar ? id : undefined} grafo={grafo} abierto /></div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .explorador-cabecera { margin-bottom: 0.5rem; }
+  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d4ed8; }
+  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-sans); font-size: 0.85rem; }
+  .explorador-orden a { text-decoration: underline; text-underline-offset: 2px; }
+  @media (prefers-color-scheme: dark) { .explorador-kicker { color: #93c5fd; } }
+</style>

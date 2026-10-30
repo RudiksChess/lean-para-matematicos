@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
-import { leccionDe } from '../../data/explorador/lecciones';
-import { Mate } from '../widgets/Mate';
-import sources from '../../data/explorador/generated/sources.json';
+
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
 import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
@@ -101,9 +99,9 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
   const steps = useMemo(() => proof ? readingSteps(proof) : [], [proof]);
   const [stepIndex, setStepIndex] = useState(0);
   const [tab, setTab] = useState<Tab>('prueba');
-  const [leftWidth, setLeftWidth] = useState(14);
-  const [middleWidth, setMiddleWidth] = useState(29);
-  const [codeWidth, setCodeWidth] = useState(28);
+  const [leftWidth, setLeftWidth] = useState(18);
+  const [middleWidth, setMiddleWidth] = useState(28);
+  const [codeWidth, setCodeWidth] = useState(26);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
   const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
@@ -194,45 +192,22 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
           </optgroup>)}
         </select></label>
       </header>
-      <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Ramas' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
+      <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Pasos' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
       <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">{proof.id === 'quicksort' ? '✓ Definición y terminación verificadas por Lean' : '✓ Prueba completa verificada por Lean'}</span><span className="ep-local-status">{step.origin === 'syntax' ? 'Estructura: sin transición de metas' : step.origin === 'block' ? 'Estados del bloque completo' : step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
       <div className={`ep-grid ep-tab-${tab}`}>
-        <aside className="ep-panel ep-branches">
-          <nav className="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
-            <h2>Índice de la tesis</h2>
-            <a href="/guia-lean">Guía de Lean: símbolos y tácticas</a>
-            <a href="/reglas">Reglas (R1)–(R17) de la Nota 11.2</a>
-            {CHAPTERS.map(chapter => <details key={chapter.number} open={chapter.proofs.some(item => item.id === proof.id)}>
-              <summary>{chapter.heading} · {chapter.title} <small>({chapter.definitions.length + chapter.proofs.length})</small></summary>
-              {chapter.definitions.length > 0 && <p>Definiciones y preliminares</p>}
-              {chapter.definitions.map(item => <a key={item.id} href={`/explorador/${item.route}`}>{item.label}</a>)}
-              {chapter.proofs.length > 0 && <p>Pruebas</p>}
-              {chapter.proofs.map(item => <a key={item.id} href={`/explorador/${item.route}`} aria-current={proof.id === item.id ? 'page' : undefined}>{theoremLabel(item.id)}</a>)}
-            </details>)}
-          </nav>
-          <h2 className="ep-cases-heading">Casos de la demostración</h2>
+        <aside className="ep-panel ep-branches" aria-label="Pasos de la demostración">
+          <h2 className="ep-cases-heading">Pasos de la demostración</h2>
+          <p className="ep-muted ep-branches-hint">Un paso por instrucción de Lean, agrupados como en la prueba escrita. Flechas ← → para avanzar.</p>
           {branches.map(branch => <section className="ep-branch" key={branch}>
             <h3>{caseLabel(branch)}</h3>
             <ol>{steps.map((candidate, index) => navigationBranch(proof.id, candidate) === branch && <li key={candidate.id}>
               <button className={index === stepIndex ? 'is-active' : ''} aria-current={index === stepIndex ? 'step' : undefined} title={candidate.label} onClick={() => selectStep(index)}>
-                <span>{stepLabel(proof.id, candidate)}</span><small>Paso {index + 1}{candidate.kind === 'closure' ? ' · cierre local' : ''}</small>
+                <span className="ep-step-number">{index + 1}</span><span className="ep-step-text">{stepLabel(proof.id, candidate)}{candidate.kind === 'closure' ? <small> · cierre local</small> : null}</span>
               </button>
             </li>)}</ol>
           </section>)}
-          {pilot && <footer className="ep-references">
-            <p>{pilot.summary}</p>
-            <a href={leccionDe(pilot.id) ?? '/ruta'}>{pilot.thesis.label} · lección</a>
-            <a href="/reglas">Reglas (R1)–(R17) de la Nota 11.2</a>
-            <small>{pilot.thesis.citation}</small>
-            <a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>Fuente TeX fijada (requiere acceso al repositorio privado)</a>
-            <a href="/referencias">Bibliografía completa</a>
-            {pilot.lemmaReferences.map((reference) => <section key={reference.name}>
-              <a href={reference.href}>{reference.name}: {reference.label}</a>
-              <Mate tex={reference.statement} bloque /><small>{reference.citation}</small>
-            </section>)}
-          </footer>}
         </aside>
-        <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de ramas" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
+        <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de pasos" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
         <section className="ep-panel ep-math">
           <p className="ep-step-label">Demostración escrita</p>
           {thesisProof ? <>

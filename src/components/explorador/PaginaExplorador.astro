@@ -1,11 +1,13 @@
 ---
 /**
- * Página de un resultado en el explorador: cabecera con el orden de lectura
- * (enunciado y prueba escrita, figuras, Lean y estados), el mapa del capítulo
- * con el resultado resaltado, el explorador y las figuras del resultado.
+ * Página de un resultado en el explorador: cabecera con el orden de lectura,
+ * el índice de la tesis y el mapa del capítulo; el explorador (prueba escrita,
+ * Lean y estados, con los pasos en el panel izquierdo); las figuras; y las
+ * referencias y dependencias del resultado.
  */
 import ExploradorDePruebas from './ExploradorDePruebas';
-import MapaCapitulo from '../figuras/MapaCapitulo.astro';
+import CabeceraExplorador from './CabeceraExplorador.astro';
+import ReferenciasResultado from './ReferenciasResultado.astro';
 import FigurasDelResultado from '../figuras/FigurasDelResultado.astro';
 import { chapterFor, pilotFor } from '../../data/explorador/pilotos';
 import { leccionDe } from '../../data/explorador/lecciones';
@@ -19,25 +21,18 @@ const { id } = Astro.props;
 const pilot = pilotFor(id);
 if (!pilot) throw new Error(`Resultado desconocido: ${id}`);
 const document = { ...exported, proofs: exported.proofs.filter((p) => p.id === id) } as ProofDocument;
-const capitulo = chapterFor(id);
-const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitulo} de la tesis`;
 const leccion = leccionDe(id);
+const enlaces = [
+  { href: '#enunciado', texto: '1. Enunciado y prueba escrita' },
+  { href: '#enunciado', texto: '2. Lean y estados' },
+  { href: '#figuras', texto: '3. Figuras' },
+  { href: '#referencias', texto: '4. Referencias' },
+  ...(leccion ? [{ href: leccion, texto: 'Lección' }] : []),
+];
 ---
 
 <div class="explorador-pagina">
-  <header class="explorador-cabecera">
-    <p class="explorador-kicker">{lugar} · Explorador de pruebas</p>
-    <nav class="explorador-orden" aria-label="Orden de lectura">
-      <a href="#enunciado">1. Enunciado y prueba escrita</a>
-      <a href="#enunciado">2. Lean y estados</a>
-      <a href="#figuras">3. Figuras</a>
-      {leccion && <a href={leccion}>Lección</a>}
-      <a href="/reglas">Reglas (R1)–(R17)</a>
-      <a href="/simbolos">Símbolos</a>
-      <a href="/glosario">Glosario</a>
-    </nav>
-    <MapaCapitulo actual={id} abierto={false} />
-  </header>
+  <CabeceraExplorador id={id} capitulo={chapterFor(id)} enlaces={enlaces} />
   <div id="enunciado">
     <ExploradorDePruebas document={document} initialProofId={id} thesisProof={thesis.proofs[id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
   </div>
@@ -50,19 +45,13 @@ const leccion = leccionDe(id);
     </p>
     <FigurasDelResultado id={id} contexto="explorador" />
   </section>
+  <div id="referencias"><ReferenciasResultado id={id} /></div>
 </div>
 
 <style>
   .explorador-pagina { max-width: 80rem; margin: 0 auto; }
-  .explorador-cabecera { margin-bottom: 0.5rem; }
-  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d4ed8; }
-  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-sans); font-size: 0.85rem; }
-  .explorador-orden a { text-decoration: underline; text-underline-offset: 2px; }
   .explorador-figuras { max-width: none; margin-top: 2rem; }
   .explorador-figuras h2 { font-size: 1.35rem; }
   .explorador-figuras-nota { font-family: var(--font-sans); font-size: 0.9rem; color: #526176; }
-  @media (prefers-color-scheme: dark) {
-    .explorador-kicker { color: #93c5fd; }
-    .explorador-figuras-nota { color: #cbd5e1; }
-  }
+  @media (prefers-color-scheme: dark) { .explorador-figuras-nota { color: #cbd5e1; } }
 </style>
