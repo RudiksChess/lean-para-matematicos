@@ -76,7 +76,8 @@ export function renderThesis(tex, refs) {
       if (s.startsWith('\\(', i)) { const end = s.indexOf('\\)', i); html += math(s.slice(i + 2, end), false); i = end + 2; continue; }
       if (s[i] === '\\') {
         const match = s.slice(i).match(/^\\([a-zA-Z]+|.)/s); const cmd = match[1]; i += match[0].length;
-        if (['noindent','small','footnotesize','listingsfont','qedhere','clearpage'].includes(cmd)) continue;
+        if (['noindent','small','footnotesize','listingsfont','qedhere','clearpage','allowbreak','centering'].includes(cmd)) continue;
+        if (['ldots','dots'].includes(cmd)) { html += '…'; continue; }
         if ([' ', ',', ';', '!'].includes(cmd)) { html += ' '; continue; }
         if (['_','%','&','{','}','#'].includes(cmd)) { html += escape(cmd); continue; }
         if (cmd === "'") { html += s[i++] + '́'; continue; }
@@ -86,9 +87,11 @@ export function renderThesis(tex, refs) {
           const [keys,end]=group(s,i); i=end;
           html += `<a href="/referencias">(${keys.split(',').map(key=>escape(resolve('cite:'+key))).join('; ')}${pages ? ', '+inline(pages) : ''})</a>`; continue;
         }
-        if (['textbf','emph','textit','texttt','mathrm','ref','eqref','footnote','label','Needspace'].includes(cmd)) {
+        if (['textbf','emph','textit','texttt','mathrm','ref','eqref','footnote','label','Needspace','paragraph','subsection','texorpdfstring'].includes(cmd)) {
           const [arg, end] = group(s, i); i = end;
           if (['label','Needspace'].includes(cmd)) continue;
+          if (cmd === 'texorpdfstring') { const [, after] = group(s, i); i = after; html += inline(arg); continue; }
+          if (['paragraph','subsection'].includes(cmd)) { html += `<strong class="ep-thesis-paragraph">${inline(arg)}</strong> `; continue; }
           if (['ref','eqref'].includes(cmd)) {
             // Tags written as math, e.g. ($F_{\in}$), keep their KaTeX rendering in prose.
             const value = resolve(arg);
@@ -106,7 +109,7 @@ export function renderThesis(tex, refs) {
     return html.replace(/\n/g, ' ');
   }
   // Each paragraph, display, and list item remains independently selectable.
-  const tokens = tex.replace(/(?<!\\)%[^\n]*/g, '').split(/(\\\[[\s\S]*?\\\]|\\begin\{prooftree\}[\s\S]*?\\end\{prooftree\}|\\(?:begin|end)\{(?:enumerate|itemize|center)\}|\\item(?:\[[^\]]*\])?|\n\s*\n)/g);
+  const tokens = tex.replace(/(?<!\\)%[^\n]*/g, '').split(/(\\\[[\s\S]*?\\\]|\\begin\{equation\}[\s\S]*?\\end\{equation\}|\\begin\{prooftree\}[\s\S]*?\\end\{prooftree\}|\\(?:begin|end)\{(?:enumerate|itemize|center)\}|\\item(?:\[[^\]]*\])?|\n\s*\n)/g);
   const blocks = []; let listDepth = 0, counter = [], pendingItem = false;
   for (const raw of tokens) {
     if (!raw.trim()) continue;
@@ -115,6 +118,7 @@ export function renderThesis(tex, refs) {
     if (/^\\(begin|end)\{center\}$/.test(raw)) continue;
     if (raw.startsWith('\\item')) { pendingItem = true; if (counter.at(-1) >= 0) counter[counter.length-1]++; continue; }
     const html = raw.startsWith('\\[') ? math(raw.slice(2,-2),true)
+      : raw.startsWith('\\begin{equation}') ? math(raw.slice(16,-14).replace(/\\label\{[^}]*\}/g, ''),true)
       : raw.startsWith('\\begin{prooftree}') ? tree(raw.slice(17,-15)) : inline(raw.trim());
     const n=counter.at(-1), enumDepth=counter.filter(c=>c>=0).length;
     const marker = n < 0 ? '•' : enumDepth === 2 ? `(${String.fromCharCode(96+n)})`

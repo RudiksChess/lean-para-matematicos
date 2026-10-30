@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
 import { pruebaVisible } from '../../src/data/explorador/visibilidad';
+import { DEFINICIONES } from '../../src/data/explorador/definiciones';
 import thesis from '../../src/data/explorador/generated/thesis-proofs.json' with { type: 'json' };
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
@@ -26,15 +27,23 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
 test('catálogo completo por capítulo y navegación entre resultados', async ({ page }, testInfo) => {
   await page.goto('/explorador');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await expect(page.locator('.ep-header select option')).toHaveCount(25);
+  await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length);
   await expect(page.locator('.ep-header select')).not.toContainText('Foundation');
+  await expect(page.locator('.ep-header select')).toContainText('Definición 11.3: fórmulas');
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
-  await menu.locator('summary').filter({ hasText: 'Capítulo 11' }).click();
+  // El capítulo del resultado actual se abre solo; los demás se despliegan al pulsar su resumen.
+  const capitulo11 = menu.locator('details').filter({ hasText: 'Capítulo 11' });
+  if ((await capitulo11.getAttribute('open')) === null) await capitulo11.locator('summary').click();
+  await menu.getByRole('link', { name: 'Definición 11.3: fórmulas', exact: true }).click();
+  await expect(page).toHaveURL(/explorador\/definicion-formulas/);
+  await expect(page.locator('.ep-header h1')).toHaveText('Definición 11.3: fórmulas');
+  await page.goto('/explorador');
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Ramas', exact: true }).click();
   await menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click();
   await expect(page).toHaveURL(/explorador\/completitud-nd/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
-  await page.locator('.ep-header select').selectOption('quicksort_correct');
+  await page.locator('.ep-header select').selectOption('correccion-quicksort');
   await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
 });
@@ -108,6 +117,24 @@ test('el código resalta la prueba escrita sin añadir botones', async ({ page }
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
   await expect(page.locator('.ep-thesis-block.is-active')).toContainText('la congruencia de');
+});
+
+test('las definiciones y preliminares de la tesis se leen en el explorador', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const d of DEFINICIONES) {
+    await page.goto(`/explorador/${d.route}`);
+    await expect(page.locator('.ep-header h1')).toHaveText(d.label);
+    await expect(page.locator('.ep-thesis-block').first()).toBeVisible();
+    await expect(page.locator('.katex-error')).toHaveCount(0);
+    if (d.lean) await expect(page.locator('.ep-code-definicion code')).not.toBeEmpty();
+    if (d.figura) await expect(page.locator('#figuras figure').first()).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  }
+  await page.goto('/explorador/definicion-quicksort');
+  await page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' }).getByRole('link', { name: 'Teorema 12.8: permutación', exact: true }).click();
+  await expect(page).toHaveURL(/explorador\/permutacion-quicksort/);
+  expect(errors).toEqual([]);
 });
 
 test('fragmento mal formado no rompe la página', async ({ page }) => {

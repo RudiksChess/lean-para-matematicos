@@ -32,6 +32,9 @@ que la lección de permutación señala. Cambios aplicados:
   juicio, la Nota 11.2 resumida en el panorama, las tablas (O), (L), (C), (P), (F), ($F_\in$)
   y (D) del Capítulo 12, la regla auxiliar `cons` de PorPares como Parte 1 del Lema 12.10 y
   las dos obligaciones de `decreasing_by` de la Proposición 12.6.
+- **Explorador.** Además de las 25 pruebas, el explorador publica 19 entradas verbatim de
+  definiciones, notas y preliminares (`definiciones.ts`, `thesis-definitions.json`), con la
+  declaración Lean fijada y sus figuras; las citas sin fecha de apacite se muestran «s. f.».
 - **Figuras.** Cada definición y resultado de los capítulos 11 y 12 y del Apéndice A tiene al
   menos una figura (grafos de dependencias de la tesis, estructura de cada demostración,
   árboles de derivación, Figura 11.2 «tres lecturas», Figura 11.3 de descarga, de la tabla

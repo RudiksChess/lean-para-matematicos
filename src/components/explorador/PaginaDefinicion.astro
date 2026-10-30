@@ -1,0 +1,110 @@
+---
+/**
+ * Página de una definición, nota o sección de preliminares de la tesis en el
+ * explorador: texto verbatim de la tesis, declaración Lean fijada, figuras y
+ * enlaces a la lección, al índice del capítulo y a las referencias.
+ */
+import MapaCapitulo from '../figuras/MapaCapitulo.astro';
+import FigurasDelResultado from '../figuras/FigurasDelResultado.astro';
+import IndiceTesis from './IndiceTesis.astro';
+import { definicionPorId } from '../../data/explorador/definiciones';
+import definitions from '../../data/explorador/generated/thesis-definitions.json';
+import sources from '../../data/explorador/generated/sources.json';
+import '../../styles/explorador.css';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const entrada = definicionPorId(id);
+if (!entrada) throw new Error(`Definición desconocida: ${id}`);
+const datos = definitions.entries[id as keyof typeof definitions.entries];
+if (!datos) throw new Error(`Definición sin texto importado: ${id}`);
+const lugar = entrada.capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${entrada.capitulo} de la tesis`;
+const tipo = entrada.tipo === 'definicion' ? 'Definición' : entrada.tipo === 'nota' ? 'Nota' : 'Preliminares y notación';
+const grafo = entrada.capitulo === 12 ? 'quicksort' : 'completitud';
+const lean = (datos as { lean?: { path: string; commit: string; sha256: string; code: string; anchor: string } }).lean;
+---
+
+<div class="explorador-pagina">
+  <header class="explorador-cabecera">
+    <p class="explorador-kicker">{lugar} · Explorador de pruebas · {tipo}</p>
+    <nav class="explorador-orden" aria-label="Orden de lectura">
+      <a href="#texto">1. Texto de la tesis</a>
+      {lean && <a href="#lean">2. Lean</a>}
+      {entrada.figura && <a href="#figuras">{lean ? '3' : '2'}. Figuras</a>}
+      <a href={entrada.leccion}>Lección</a>
+      <a href="/reglas">Reglas (R1)–(R17)</a>
+      <a href="/simbolos">Símbolos</a>
+      <a href="/glosario">Glosario</a>
+    </nav>
+    <MapaCapitulo grafo={grafo} abierto={false} />
+  </header>
+  <section class="ep-shell ep-definicion">
+    <header class="ep-header">
+      <div>
+        <p class="ep-kicker">Texto de la tesis · {definitions.commit.slice(0, 12)}</p>
+        <h1>{entrada.label}</h1>
+      </div>
+      <p class="ep-muted ep-resumen">{entrada.resumen}</p>
+    </header>
+    <div class="ep-definicion-grid">
+      <aside class="ep-panel ep-branches ep-definicion-indice">
+        <IndiceTesis actual={id} />
+      </aside>
+      <section class="ep-panel ep-math" id="texto">
+        <p class="ep-step-label">{tipo} · verbatim</p>
+        <p class="ep-muted">Texto de la tesis · <a href={`https://github.com/RudiksChess/tesis-mate/blob/${definitions.commit}/${datos.path}#L${datos.startLine}-L${datos.endLine}`}>{definitions.commit.slice(0, 7)}</a> (requiere acceso al repositorio privado)</p>
+        <div class="ep-proof-sections ep-verbatim" aria-label="Texto original de la tesis">
+          {datos.blocks.map((block) => (
+            <div class="ep-thesis-block" style={`padding-inline-start:${0.75 + block.depth * 0.75}rem`}>
+              {block.marker && <span class="ep-thesis-marker">{block.marker}</span>}
+              <div set:html={block.html} />
+            </div>
+          ))}
+        </div>
+      </section>
+      {lean ? (
+        <aside class="ep-panel ep-lean" id="lean">
+          <h2>Lean original</h2>
+          <p class="ep-muted">
+            <a href={`https://github.com/${sources.lean.repository}/blob/${lean.commit}/${lean.path}`} title={lean.commit}>{lean.path}</a>
+            {' · '}fuente {lean.commit.slice(0, 12)} · <abbr title={lean.sha256}>SHA-256 {lean.sha256.slice(0, 12)}…</abbr>
+          </p>
+          <pre class="ep-code ep-code-definicion"><code>{lean.code}</code></pre>
+        </aside>
+      ) : (
+        <aside class="ep-panel ep-goals" id="lean">
+          <h2>Lean</h2>
+          <p>Este texto no tiene una declaración Lean propia: la formalización lo usa como convenio matemático o como hipótesis en los enunciados que lo necesitan.</p>
+        </aside>
+      )}
+    </div>
+  </section>
+  {entrada.figura && (
+    <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras">
+      <h2>Figuras: {entrada.label}</h2>
+      <FigurasDelResultado id={entrada.figura} enlace={entrada.leccion} />
+    </section>
+  )}
+</div>
+
+<style>
+  .explorador-pagina { max-width: 80rem; margin: 0 auto; }
+  .explorador-cabecera { margin-bottom: 0.5rem; }
+  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d4ed8; }
+  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-sans); font-size: 0.85rem; }
+  .explorador-orden a { text-decoration: underline; text-underline-offset: 2px; }
+  .explorador-figuras { max-width: none; margin-top: 2rem; }
+  .explorador-figuras h2 { font-size: 1.35rem; }
+  .ep-resumen { max-width: 28rem; }
+  .ep-definicion-grid { display: grid; grid-template-columns: minmax(12rem, 18fr) minmax(18rem, 46fr) minmax(14rem, 36fr); }
+  .ep-definicion .ep-panel { max-height: 48rem; }
+  .ep-code-definicion { white-space: pre; }
+  .ep-code-definicion code { display: block; }
+  @media (max-width: 1050px) {
+    .ep-definicion-grid { display: flex; flex-direction: column; }
+    .ep-definicion .ep-panel { display: block; max-height: none; }
+    /* En pantallas angostas el índice del capítulo va después del texto y del código. */
+    .ep-definicion .ep-definicion-indice { order: 3; border-top: 1px solid #cbd5e1; }
+  }
+  @media (prefers-color-scheme: dark) { .explorador-kicker { color: #93c5fd; } }
+</style>

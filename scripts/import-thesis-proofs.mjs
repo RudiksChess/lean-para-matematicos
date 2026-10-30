@@ -24,7 +24,10 @@ for (const m of aux.matchAll(/\\bibcite\{([^}]+)\}\{/g)) {
   const [author,end] = group(body,first);
   const [,end2] = group(body,end);
   const [year] = group(body,end2);
-  refs[`cite:${m[1]}`] = author.replace(/\\BBA\{\}/g,'y').replace(/\\ /g,' ').replace(/[{}]/g,'') + ', ' + year.replace(/\\APACyear\s*/g,'').replace(/[{}]/g,'');
+  // apacite marks undated entries with \bibnodate and distinguishes them with \BCntND{n} (s. f.-a, s. f.-b, …).
+  const when = year.replace(/\\APACyear\s*/g,'').replace(/[{}]/g,'').replace(/\\bibnodate\s*/g,'s. f.')
+    .replace(/\s*\\APACexlab\s*\\BCntND\s*(\d+)/g, (_, n) => `-${String.fromCharCode(96 + Number(n))}`).trim();
+  refs[`cite:${m[1]}`] = author.replace(/\\BBA\{\}/g,'y').replace(/\\ /g,' ').replace(/[{}]/g,'') + ', ' + when;
 }
 const metadata = readFileSync(resolve(root,'src/data/explorador/restantes.ts'),'utf8');
 const catalog = [...metadata.matchAll(/proof\('([^']+)'\s*,\s*'[^']+'\s*,\s*'([^']+)'\s*,\s*'([^']+)'/g)]

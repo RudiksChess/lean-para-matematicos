@@ -1,0 +1,29 @@
+---
+/**
+ * Índice de la tesis para el explorador (versión estática): por capítulo, las
+ * definiciones y preliminares y después las pruebas, en el orden de la tesis.
+ */
+import { CHAPTERS, theoremLabel } from '../../lib/explorador/menu';
+
+interface Props { actual?: string }
+const { actual } = Astro.props;
+---
+
+<nav class="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
+  <h2>Índice de la tesis</h2>
+  <a href="/guia-lean">Guía de Lean: símbolos y tácticas</a>
+  <a href="/reglas">Reglas (R1)–(R17) de la Nota 11.2</a>
+  {CHAPTERS.map((chapter) => (
+    <details open={chapter.definitions.some((d) => d.id === actual) || chapter.proofs.some((p) => p.id === actual)}>
+      <summary>{chapter.heading} · {chapter.title} <small>({chapter.definitions.length + chapter.proofs.length})</small></summary>
+      {chapter.definitions.length > 0 && <p>Definiciones y preliminares</p>}
+      {chapter.definitions.map((d) => (
+        <a href={`/explorador/${d.route}`} aria-current={d.id === actual ? 'page' : undefined}>{d.label}</a>
+      ))}
+      {chapter.proofs.length > 0 && <p>Pruebas</p>}
+      {chapter.proofs.map((item) => (
+        <a href={`/explorador/${item.route}`} aria-current={item.id === actual ? 'page' : undefined}>{theoremLabel(item.id)}</a>
+      ))}
+    </details>
+  ))}
+</nav>

@@ -1,14 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PaginaExplorador from '../../components/explorador/PaginaExplorador.astro';
+import PaginaDefinicion from '../../components/explorador/PaginaDefinicion.astro';
 import { EXTENDED_PROOFS } from '../../data/explorador/restantes';
+import { DEFINICIONES } from '../../data/explorador/definiciones';
 import { pruebaVisible } from '../../data/explorador/visibilidad';
 export function getStaticPaths() {
-  return EXTENDED_PROOFS.filter(pruebaVisible).map(proof => ({ params: { id: proof.route }, props: { proof } }));
+  return [
+    ...EXTENDED_PROOFS.filter(pruebaVisible).map(proof => ({ params: { id: proof.route }, props: { kind: 'proof', id: proof.id, titulo: proof.title, descripcion: proof.method } })),
+    ...DEFINICIONES.map(d => ({ params: { id: d.route }, props: { kind: 'definition', id: d.id, titulo: d.label, descripcion: d.resumen } })),
+  ];
 }
-const { proof } = Astro.props;
+const { kind, id, titulo, descripcion } = Astro.props;
 ---
 
-<Base titulo={proof.title} descripcion={proof.method}>
-  <PaginaExplorador id={proof.id} />
+<Base titulo={titulo} descripcion={descripcion}>
+  {kind === 'proof' ? <PaginaExplorador id={id} /> : <PaginaDefinicion id={id} />}
 </Base>

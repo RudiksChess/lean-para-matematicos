@@ -1,5 +1,6 @@
 import { PILOTOS, pilotFor, chapterFor, sectionContains, type ThesisChapter } from '../../data/explorador/pilotos';
 import { pruebaVisible } from '../../data/explorador/visibilidad';
+import { DEFINICIONES } from '../../data/explorador/definiciones';
 import type { ProofStep } from './types';
 
 const resultNumber = (label: string) => Number(label.match(/(?:\d+|A)\.(\d+)/)?.[1] ?? 99);
@@ -9,7 +10,9 @@ const CHAPTER_HEADINGS: { number: ThesisChapter; title: string; heading: string 
   { number: 'A', title: 'Corrección y adecuación', heading: 'Apéndice A' },
 ];
 export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
-  .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)) }));
+  .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)),
+  // Definiciones, notas y preliminares del capítulo, en el orden de la tesis.
+  definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {
   const section = pilotFor(proofId)?.writtenProof.find(s => sectionContains(s, step));
