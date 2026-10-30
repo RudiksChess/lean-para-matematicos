@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sha256 } from './explorer-contract.mjs';
 import { renderThesis, THESIS_SOURCE_FILES } from './thesis-renderer.mjs';
+import { buildThesisLinks } from './thesis-links.mjs';
 const root = resolve(import.meta.dirname, '..');
+const links = buildThesisLinks(root);
 const data = JSON.parse(readFileSync(resolve(root,'src/data/explorador/generated/thesis-proofs.json'),'utf8'));
 const sources = JSON.parse(readFileSync(resolve(root,'src/data/explorador/generated/sources.json'),'utf8'));
 if (sources.thesis.commit !== data.commit) throw Error('Written proofs and source manifest refer to different thesis commits');
@@ -19,7 +21,7 @@ for (const [id,proof] of Object.entries(data.proofs)) {
   if (!source.includes(proof.tex) || !source.includes(proof.statement) || sha256(proof.tex) !== proof.sha256) throw Error(`Rewritten or incomplete thesis proof: ${id}`);
   const span=source.split('\n').slice(proof.startLine-1,proof.endLine).join('\n');
   if (!span.includes(proof.tex)) throw Error(`Invalid source range: ${id}`);
-  if (JSON.stringify(renderThesis(proof.tex,data.refs)) !== JSON.stringify(proof.blocks)) throw Error(`Rendered proof drift: ${id}`);
-  if (JSON.stringify(renderThesis(proof.statement,data.refs)) !== JSON.stringify(proof.statementBlocks)) throw Error(`Rendered statement drift: ${id}`);
+  if (JSON.stringify(renderThesis(proof.tex,data.refs,links)) !== JSON.stringify(proof.blocks)) throw Error(`Rendered proof drift: ${id}`);
+  if (JSON.stringify(renderThesis(proof.statement,data.refs,links)) !== JSON.stringify(proof.statementBlocks)) throw Error(`Rendered statement drift: ${id}`);
 }
 console.log(`Verified ${Object.keys(data.proofs).length} verbatim thesis proofs (${data.commit.slice(0,7)}).`);

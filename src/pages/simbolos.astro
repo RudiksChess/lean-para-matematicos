@@ -17,7 +17,7 @@ import { SIMBOLOS } from '../data/simbolos';
           SIMBOLOS.map((s) => (
             <tr>
               <td set:html={katex.renderToString(s.tex, { throwOnError: true, strict: false })} />
-              <td class="text-left">{s.significado}</td>
+              <td class="text-left">{s.significado}{s.href && <> <a href={s.href} target="_blank" rel="noopener">Ver definición</a></>}</td>
             </tr>
           ))
         }

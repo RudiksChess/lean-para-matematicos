@@ -2,6 +2,8 @@
 export interface Simbolo {
   tex: string;
   significado: string;
+  /** Página del sitio donde se define o se usa. */
+  href?: string;
 }
 
 export const SIMBOLOS: Simbolo[] = [
@@ -32,4 +34,14 @@ export const SIMBOLOS: Simbolo[] = [
   { tex: '\\mathrm{Ordenada}(xs)', significado: 'La lista xs está ordenada de forma no decreciente.' },
   { tex: '|xs|', significado: 'Longitud de la lista xs.' },
   { tex: 'x :: xs,\\ \\ xs \\mathbin{+\\!\\!+} ys', significado: 'Constructor «cons» y concatenación de listas.' },
+  { tex: '\\text{(R1)–(R17)}', significado: 'Las reglas de la lógica de Lean con que la tesis escribe sus demostraciones (Nota 11.2).', href: '/reglas' },
+  { tex: '\\text{(O)}', significado: 'Orden estricto asociado al orden lineal: a < b ⟺ a ≤ b ∧ a ≠ b; ¬(b ≤ a) ⟺ a < b (Capítulo 12).', href: '/modulos/08-quicksort/01-especificacion#nota-orden-lineal' },
+  { tex: '\\text{(L)}', significado: 'Operaciones de listas: longitud, concatenación y pertenencia a [], a :: r y ℓ₁ ++ ℓ₂ (Capítulo 12).', href: '/modulos/08-quicksort/01-especificacion#nota-listas-qs' },
+  { tex: '\\text{(C)}', significado: 'cuenta(a, ℓ): número de apariciones de a en ℓ, con el que se define la permutación.', href: '/modulos/08-quicksort/01-especificacion#nota-listas-qs' },
+  { tex: '\\text{(P)}', significado: 'PorPares R: la lista vacía cumple, y a :: r cumple si a está relacionado con toda la cola y la cola cumple.', href: '/modulos/08-quicksort/01-especificacion#nota-pairwise' },
+  { tex: '\\text{(F)},\\ \\text{(}F_{\\in}\\text{)}', significado: 'El filtro recursivo filtrar(q) y su caracterización por pertenencia: x ∈ filtrar(q)(ℓ) ⟺ x ∈ ℓ ∧ q(x) = V.', href: '/modulos/08-quicksort/01-especificacion#nota-filtro' },
+  { tex: '\\text{(D)}', significado: 'decidir(P) = V ⟺ P y decidir(P) = F ⟺ ¬P, para P decidible.', href: '/modulos/08-quicksort/01-especificacion#nota-filtro' },
+  { tex: '(\\dagger),\\ (\\ast)', significado: 'Las equivalencias auxiliares del Lema 12.10: la regla cons de PorPares y las de H y C sobre la concatenación.', href: '/explorador/pares-constructor' },
+  { tex: '(\\Rightarrow\\mkern-3mu\\Leftarrow)', significado: 'Contradicción: se tienen P y ¬P, y la eliminación de negación (R10) da Falso.', href: '/reglas#R10' },
+  { tex: '\\text{A probar},\\ \\therefore', significado: 'Apertura y cierre de cada demostración o parte de la tesis: la afirmación que se prueba y su conclusión (Nota 11.2).', href: '/reglas' },
 ];

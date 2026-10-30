@@ -10,6 +10,8 @@ import Figura from './Figura.astro';
 import { ESTRUCTURAS, type Parte } from '../../data/figuras/estructuras';
 import { cajaTexto, flecha, raiz, texto, type Estilo } from '../../lib/figuras/svg';
 import { leccionDe } from '../../data/explorador/lecciones';
+import { enlaceDeFicha, ETIQUETAS_NOTACION } from '../../lib/figuras/enlaces';
+import { reglaPorTag } from '../../data/reglas';
 
 interface Props {
   id: keyof typeof ESTRUCTURAS;
@@ -18,9 +20,10 @@ interface Props {
 const { id, enlace } = Astro.props;
 const e = ESTRUCTURAS[id];
 const W = 760, margen = 10, gap = 14;
+const significado = (u: string) => ETIQUETAS_NOTACION.find((t) => t.tag === u)?.significado;
 const fichas = (p: { reglas?: string[]; usa?: string[] }) => [
-  ...(p.reglas ?? []).map((r) => ({ texto: `(${r})`, estilo: 'regla' as Estilo, href: `/reglas#${r}` })),
-  ...(p.usa ?? []).map((u) => ({ texto: u, estilo: 'res' as Estilo })),
+  ...(p.reglas ?? []).map((r) => ({ texto: `(${r})`, estilo: 'regla' as Estilo, href: `/reglas#${r}`, titulo: `(${r}) ${reglaPorTag(r)?.nombre ?? ''}`.trim() })),
+  ...(p.usa ?? []).map((u) => ({ texto: u, estilo: 'res' as Estilo, href: enlaceDeFicha(u), titulo: significado(u) ?? u })),
 ];
 const partes: string[] = [];
 let y = margen;

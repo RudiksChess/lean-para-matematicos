@@ -16,6 +16,7 @@ import { resolve } from 'node:path';
 import { sha256 } from './explorer-contract.mjs';
 import { renderThesis, group } from './thesis-renderer.mjs';
 import { loadDefinitionCatalog, cutFragment, leanExcerpt } from './thesis-definitions-contract.mjs';
+import { buildThesisLinks } from './thesis-links.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const [thesis, ref, lean] = process.argv.slice(2);
@@ -28,6 +29,7 @@ const sources = JSON.parse(readFileSync(resolve(root, 'src/data/explorador/gener
 // Modules without exported proof states (Syntax.lean) use the revision pinned for the lesson listings.
 const snippets = JSON.parse(readFileSync(resolve(root, 'docs/lean-snippets.json'), 'utf8'));
 const catalog = loadDefinitionCatalog(root);
+const links = buildThesisLinks(root);
 const entries = {};
 for (const entry of catalog) {
   const source = proofs.sources[entry.path];
@@ -43,7 +45,7 @@ for (const entry of catalog) {
   }
   try {
     entries[entry.id] = { path: entry.path, startLine: source.slice(0, cut.start).split('\n').length, endLine: source.slice(0, cut.end).split('\n').length,
-      tex: cut.tex, sha256: sha256(cut.tex), blocks: renderThesis(cut.tex, proofs.refs), lean: leanCode };
+      tex: cut.tex, sha256: sha256(cut.tex), blocks: renderThesis(cut.tex, proofs.refs, links), lean: leanCode };
   } catch (error) { throw Error(`${entry.id}: ${error.message}`, { cause: error }); }
 }
 writeFileSync(resolve(root, 'src/data/explorador/generated/thesis-definitions.json'), JSON.stringify({ schemaVersion: 1, commit, entries }, null, 2) + '\n');

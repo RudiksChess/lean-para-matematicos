@@ -34,7 +34,7 @@ export function group(s, start) {
   return [s.slice(start + 1, i), i + 1];
 }
 
-export function renderThesis(tex, refs) {
+export function renderThesis(tex, refs, links = {}) {
   const resolve = key => { if (!(key in refs)) throw Error(`Unknown thesis reference: ${key}`); return refs[key]; };
   // Inside math, an equation tag such as $F_{\in}$ drops its own dollar signs.
   const mathRef = (command, key) => { const value = resolve(key).replace(/\$/g, ''); return command === 'eqref' ? `(${value})` : value; };
@@ -94,9 +94,11 @@ export function renderThesis(tex, refs) {
           if (['paragraph','subsection'].includes(cmd)) { html += `<strong class="ep-thesis-paragraph">${inline(arg)}</strong> `; continue; }
           if (['ref','eqref'].includes(cmd)) {
             // Tags written as math, e.g. ($F_{\in}$), keep their KaTeX rendering in prose.
+            // Known labels become links (new tab): results, definitions, rules and notation tags.
             const value = resolve(arg);
             const rendered = value.includes('$') ? inline(value) : escape(value);
-            html += cmd === 'eqref' ? `(${rendered})` : rendered; continue;
+            const text = cmd === 'eqref' ? `(${rendered})` : rendered;
+            html += links[arg] ? `<a class="ep-thesis-ref" href="${escape(links[arg])}" target="_blank" rel="noopener">${text}</a>` : text; continue;
           }
           if (cmd === 'footnote') { html += `<details class="ep-thesis-footnote"><summary>Nota al pie</summary>${inline(arg)}</details>`; continue; }
           const tag = { textbf:'strong', emph:'em', textit:'em', texttt:'code',mathrm:'span' }[cmd];
