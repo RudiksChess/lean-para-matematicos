@@ -13,10 +13,10 @@ if (!pilot || !pruebaVisible(pilot)) throw new Error(`Resultado sin explorador: 
 ---
 
 <p class="enlace-explorador">
-  <a href={`/explorador/${pilot.route}`}>
+  <a href={`/explorador/${pilot.route}`} target="_blank" rel="noopener">
     {texto ?? `Explorador: ${pilot.thesis.label}`}
   </a>
-  <span>texto original de la tesis, código Lean y estados de prueba, paso a paso.</span>
+  <span>texto original de la tesis, código Lean y estados de prueba, paso a paso (se abre en una pestaña nueva).</span>
 </p>
 
 <style>

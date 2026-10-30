@@ -20,9 +20,9 @@ if (!datos) throw new Error(`Definición sin texto importado: ${id}`);
 const tipo = entrada.tipo === 'definicion' ? 'Definición' : entrada.tipo === 'nota' ? 'Nota' : 'Preliminares y notación';
 const grafo = entrada.capitulo === 12 ? 'quicksort' : 'completitud';
 const enlaces = [
-  { href: '#texto', texto: '1. Texto de la tesis' },
-  { href: '#lean', texto: '2. Lean' },
-  ...(entrada.figura ? [{ href: '#figuras', texto: '3. Figuras' }] : []),
+  ...(entrada.figura ? [{ href: '#figuras', texto: '1. Figuras' }] : []),
+  { href: '#texto', texto: `${entrada.figura ? 2 : 1}. Texto de la tesis` },
+  { href: '#lean', texto: `${entrada.figura ? 3 : 2}. Lean` },
   { href: entrada.leccion, texto: 'Lección' },
 ];
 const lean = (datos as { lean?: { path: string; commit: string; sha256: string; code: string; anchor: string } }).lean;
@@ -30,6 +30,12 @@ const lean = (datos as { lean?: { path: string; commit: string; sha256: string; 
 
 <div class="explorador-pagina">
   <CabeceraExplorador id={id} capitulo={entrada.capitulo} tipo={tipo} enlaces={enlaces} grafo={grafo} resaltar={false} />
+  {entrada.figura && (
+    <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras">
+      <h2>Figuras: {entrada.label}</h2>
+      <FigurasDelResultado id={entrada.figura} enlace={entrada.leccion} />
+    </section>
+  )}
   <section class="ep-shell ep-definicion">
     <header class="ep-header">
       <div>
@@ -68,17 +74,11 @@ const lean = (datos as { lean?: { path: string; commit: string; sha256: string; 
       )}
     </div>
   </section>
-  {entrada.figura && (
-    <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras">
-      <h2>Figuras: {entrada.label}</h2>
-      <FigurasDelResultado id={entrada.figura} enlace={entrada.leccion} />
-    </section>
-  )}
 </div>
 
 <style>
   .explorador-pagina { max-width: 80rem; margin: 0 auto; }
-  .explorador-figuras { max-width: none; margin-top: 2rem; }
+  .explorador-figuras { max-width: none; margin-top: 0.5rem; margin-bottom: 1.5rem; }
   .explorador-figuras h2 { font-size: 1.35rem; }
   .ep-resumen { max-width: 28rem; }
   .ep-definicion-grid { display: grid; grid-template-columns: minmax(18rem, 55fr) minmax(14rem, 45fr); }

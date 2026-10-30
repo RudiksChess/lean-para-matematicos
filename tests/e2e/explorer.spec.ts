@@ -35,14 +35,16 @@ test('catálogo completo por capítulo y navegación entre resultados', async ({
   // El capítulo del resultado actual se abre solo; los demás se despliegan al pulsar su resumen.
   const capitulo11 = menu.locator('details').filter({ hasText: 'Capítulo 11' });
   if ((await capitulo11.getAttribute('open')) === null) await capitulo11.locator('summary').click();
-  await menu.getByRole('link', { name: 'Definición 11.3: fórmulas', exact: true }).click();
-  await expect(page).toHaveURL(/explorador\/definicion-formulas/);
-  await expect(page.locator('.ep-header h1')).toHaveText('Definición 11.3: fórmulas');
-  await page.goto('/explorador');
-  await page.locator('details.ep-indice-desplegable > summary').click();
-  await menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click();
-  await expect(page).toHaveURL(/explorador\/completitud-nd/);
-  await expect(page.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
+  // Los enlaces del índice abren el resultado en una pestaña nueva.
+  const [definicion] = await Promise.all([page.waitForEvent('popup'), menu.getByRole('link', { name: 'Definición 11.3: fórmulas', exact: true }).click()]);
+  await expect(definicion).toHaveURL(/explorador\/definicion-formulas/);
+  await expect(definicion.locator('.ep-header h1')).toHaveText('Definición 11.3: fórmulas');
+  await definicion.close();
+  const [completitud] = await Promise.all([page.waitForEvent('popup'), menu.getByRole('link', { name: 'Teorema 11.18: completitud de ND', exact: true }).click()]);
+  await expect(completitud).toHaveURL(/explorador\/completitud-nd/);
+  await expect(completitud.locator('.ep-header h1')).toHaveText('Teorema 11.18: completitud de ND');
+  await completitud.close();
+  await expect(page).toHaveURL(/explorador\/?$/);
   await page.locator('.ep-header select').selectOption('correccion-quicksort');
   await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
   await expect(page.locator('.ep-header h1')).toHaveText('Teorema 12.12: corrección de quicksort');
@@ -133,8 +135,9 @@ test('las definiciones y preliminares de la tesis se leen en el explorador', asy
   }
   await page.goto('/explorador/definicion-quicksort');
   await page.locator('details.ep-indice-desplegable > summary').click();
-  await page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' }).getByRole('link', { name: 'Teorema 12.8: permutación', exact: true }).click();
-  await expect(page).toHaveURL(/explorador\/permutacion-quicksort/);
+  const [permutacion] = await Promise.all([page.waitForEvent('popup'), page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' }).getByRole('link', { name: 'Teorema 12.8: permutación', exact: true }).click()]);
+  await expect(permutacion).toHaveURL(/explorador\/permutacion-quicksort/);
+  await permutacion.close();
   expect(errors).toEqual([]);
 });
 
