@@ -1,0 +1,38 @@
+---
+/**
+ * Referencias de un resultado del explorador: método, cita bibliográfica,
+ * fuente TeX fijada y los resultados de la tesis que la prueba usa.
+ */
+import katex from 'katex';
+import { pilotFor } from '../../data/explorador/pilotos';
+import sources from '../../data/explorador/generated/sources.json';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const pilot = pilotFor(id);
+if (!pilot) throw new Error(`Resultado desconocido: ${id}`);
+const tex = (s: string) => katex.renderToString(s, { throwOnError: true, strict: false });
+---
+
+<section class="ep-referencias" aria-label="Referencias del resultado">
+  <h2>Referencias y dependencias</h2>
+  <p>{pilot.summary}</p>
+  <p class="ep-referencias-fuente">{pilot.thesis.citation}</p>
+  <p>
+    <a href={`https://github.com/${sources.thesis.repository}/blob/${sources.thesis.commit}/${pilot.thesis.path}`}>Fuente TeX fijada ({sources.thesis.commit.slice(0, 7)}; requiere acceso al repositorio privado)</a>
+    {' · '}<a href="/referencias">Bibliografía completa</a>
+  </p>
+  {pilot.lemmaReferences.length > 0 && (
+    <>
+      <p><strong>Resultados que usa esta demostración</strong></p>
+      <ul>
+        {pilot.lemmaReferences.map((r) => (
+          <li>
+            <a href={r.href}><code>{r.name}</code> · {r.label}</a>: <span set:html={tex(r.statement)} />
+            <br /><span class="ep-referencias-fuente">{r.citation}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</section>
