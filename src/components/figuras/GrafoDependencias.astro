@@ -43,7 +43,7 @@ for (const nodo of g.nodos) {
   const cuerpo = caja(x - nw / 2, y - nh / 2, nw, nh, nodo.externo ? 'ext' : 'res', { clase: esActual ? 'fg-actual' : undefined })
     + texto(x, y - 3, nodo.etiqueta, { size, anchor: 'middle', peso: 'bold' })
     + texto(x, y + size - 1, nodo.lean, { size: size - 2.5, anchor: 'middle', mono: true, clase: 'fg-suave' });
-  partes.push(nodo.href ? `<a href="${nodo.href}" class="fg-enlace" aria-label="${nodo.etiqueta}: ${nodo.lean}"${esActual ? ' aria-current="true"' : ''}>${cuerpo}</a>` : cuerpo);
+  partes.push(nodo.href ? `<a href="${nodo.href}" target="_blank" rel="noopener" class="fg-enlace" aria-label="${nodo.etiqueta}: ${nodo.lean}"${esActual ? ' aria-current="true"' : ''}>${cuerpo}</a>` : cuerpo);
 }
 const svg = raiz(W, H, partes.join(''), { titulo: g.titulo, minWidth: compacto ? 0 : Math.min(W, 560) });
 ---

@@ -22,7 +22,7 @@ const nombre = clave === 'completitud' ? 'Capítulo 11' : clave === 'quicksort' 
   <summary>Mapa de {nombre}: dónde está este resultado</summary>
   <div class="figura">
     <GrafoDependencias grafo={clave} actual={actual} compacto sinPie />
-    <p class="figura-pie">{g.titulo}{g.fuente && ` Reproduce la ${g.fuente}.`} El nodo resaltado es el resultado de esta página; cada nodo enlaza a su lección.</p>
+    <p class="figura-pie">{g.titulo}{g.fuente && ` Reproduce la ${g.fuente}.`} El nodo resaltado es el resultado de esta página; cada nodo abre su lección en una pestaña nueva.</p>
   </div>
 </details>
 

@@ -23,7 +23,7 @@ const { id, titulo, resultado, enlace, fuente } = Astro.props;
     <strong>Figura.</strong> {titulo}
     {fuente && <span> Reproduce la {fuente}.</span>}
     {resultado && (enlace
-      ? <a class="figura-resultado" href={enlace}>{resultado}</a>
+      ? <a class="figura-resultado" href={enlace} target="_blank" rel="noopener">{resultado}</a>
       : <span class="figura-resultado">{resultado}</span>)}
   </figcaption>
 </figure>

@@ -64,7 +64,7 @@ const resultados = capitulosDelModulo.flatMap((c) => c.proofs.map((p) => {
                 <>
                   {(i === 0 || resultados[i - 1].capitulo !== r.capitulo) && <li class="resultados-capitulo-titulo">{r.capitulo}</li>}
                   <li>
-                    <a href={r.href} class:list={['resultado-enlace', r.actual && 'is-actual']} aria-current={r.actual ? 'location' : undefined}>
+                    <a href={r.href} target={r.actual ? undefined : '_blank'} rel={r.actual ? undefined : 'noopener'} class:list={['resultado-enlace', r.actual && 'is-actual']} aria-current={r.actual ? 'location' : undefined}>
                       <span class="resultado-num">{etiquetaCorta(r.etiqueta)}</span>
                       <span class="resultado-nombre">{r.nombre}</span>
                     </a>

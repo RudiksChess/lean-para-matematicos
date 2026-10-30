@@ -23,9 +23,9 @@ if (!pilot) throw new Error(`Resultado desconocido: ${id}`);
 const document = { ...exported, proofs: exported.proofs.filter((p) => p.id === id) } as ProofDocument;
 const leccion = leccionDe(id);
 const enlaces = [
-  { href: '#enunciado', texto: '1. Enunciado y prueba escrita' },
-  { href: '#enunciado', texto: '2. Lean y estados' },
-  { href: '#figuras', texto: '3. Figuras' },
+  { href: '#figuras', texto: '1. Figuras' },
+  { href: '#enunciado', texto: '2. Enunciado y prueba escrita' },
+  { href: '#enunciado', texto: '3. Lean y estados' },
   { href: '#referencias', texto: '4. Referencias' },
   ...(leccion ? [{ href: leccion, texto: 'Lección' }] : []),
 ];
@@ -33,24 +33,24 @@ const enlaces = [
 
 <div class="explorador-pagina">
   <CabeceraExplorador id={id} capitulo={chapterFor(id)} enlaces={enlaces} />
-  <div id="enunciado">
-    <ExploradorDePruebas document={document} initialProofId={id} thesisProof={thesis.proofs[id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
-  </div>
   <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras del resultado">
     <h2>Figuras: {pilot.thesis.label}</h2>
     <p class="explorador-figuras-nota">
-      Las figuras siguen la demostración de la tesis que se lee arriba: su estructura («A probar», método,
+      Las figuras siguen la demostración de la tesis que se lee debajo: su estructura («A probar», método,
       partes o casos con las reglas (R1)–(R17) y los resultados que usa, cierre con ∴) y, cuando el resultado
       lo pide, un ejemplo concreto, un árbol de derivación o la figura correspondiente de la tesis.
     </p>
     <FigurasDelResultado id={id} contexto="explorador" />
   </section>
+  <h2 class="explorador-seccion" id="enunciado">Enunciado, prueba escrita, Lean y estados</h2>
+  <ExploradorDePruebas document={document} initialProofId={id} thesisProof={thesis.proofs[id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
   <div id="referencias"><ReferenciasResultado id={id} /></div>
 </div>
 
 <style>
   .explorador-pagina { max-width: 80rem; margin: 0 auto; }
-  .explorador-figuras { max-width: none; margin-top: 2rem; }
+  .explorador-figuras { max-width: none; margin-top: 0.5rem; }
+  .explorador-seccion { margin: 1.5rem 0 0; font-size: 1.35rem; font-weight: 700; }
   .explorador-figuras h2 { font-size: 1.35rem; }
   .explorador-figuras-nota { font-family: var(--font-sans); font-size: 0.9rem; color: #526176; }
   @media (prefers-color-scheme: dark) { .explorador-figuras-nota { color: #cbd5e1; } }

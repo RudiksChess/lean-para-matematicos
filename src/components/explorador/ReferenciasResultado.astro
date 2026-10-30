@@ -28,7 +28,7 @@ const tex = (s: string) => katex.renderToString(s, { throwOnError: true, strict:
       <ul>
         {pilot.lemmaReferences.map((r) => (
           <li>
-            <a href={r.href}><code>{r.name}</code> · {r.label}</a>: <span set:html={tex(r.statement)} />
+            <a href={r.href} target="_blank" rel="noopener"><code>{r.name}</code> · {r.label}</a>: <span set:html={tex(r.statement)} />
             <br /><span class="ep-referencias-fuente">{r.citation}</span>
           </li>
         ))}
