@@ -70,6 +70,7 @@
   },
   "editorial": {
     "src/data/explorador/comentarios.ts": "daf154426b4afbabcdd33af931f8eabd009ba59774917dba197d10937e295fa9",
+    "src/data/explorador/definiciones.ts": "969c05d05bf38ffe67413bb366fd22fca45ff10ce09e80bde27c0c6eec3588c2",
     "src/data/explorador/lecciones.ts": "ac6f6257ce539bfe407c1186caa724af55226cc86f7261d63a0cce4056717ac3",
     "src/data/explorador/nombres.ts": "725b4d2071980a7edf544e9dbaf2c4d6047d98daa45595711371ad34b75861e2",
     "src/data/explorador/pilotos.ts": "86b31eb44af8d7dfd98cb521852ebeff5f59dd38528dfa7771d4404c44aa7c49",

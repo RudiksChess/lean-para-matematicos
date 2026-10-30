@@ -118,6 +118,19 @@ menú agrupa el apéndice aparte. El Lema 11.16 se divide en literales y context
 la Proposición 12.6 en la cota auxiliar y las obligaciones de la definición.
 La regla de `Pairwise.cons` está identificada como auxiliar del Lema 12.10.
 
+## Definiciones, notas y preliminares
+
+`src/data/explorador/definiciones.ts` cataloga las definiciones (11.3–11.8, 11.12,
+11.13, 12.1–12.4), las Notas 11.1 y 11.7 y las secciones de notación (convenios del
+juicio, listas, cobertura, Nodup, dedup y los preliminares (O)–(D) del Capítulo 12).
+`scripts/import-thesis-definitions.mjs /ruta/tesis-mate <commit> /ruta/lean_execution`
+recorta cada fragmento verbatim de `thesis-proofs.json` (por entorno y `\label`, por
+título o entre dos cadenas literales) y toma la declaración Lean anclada del módulo
+fijado (`sources.json`, o la revisión de `docs/lean-snippets.json` para `Syntax.lean`);
+`verify-thesis-definitions.mjs` forma parte del build. Cada entrada tiene su ruta
+`/explorador/<route>` (`PaginaDefinicion.astro`): texto de la tesis, Lean, figuras,
+lección e índice del capítulo; el menú del explorador las lista antes de las pruebas.
+
 ## Figuras
 
 Cada resultado tiene figuras SVG generadas en el servidor (`src/components/figuras/`),

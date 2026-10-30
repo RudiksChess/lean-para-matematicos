@@ -187,9 +187,10 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
     <section className="ep-shell" style={{ '--ep-left': `${leftWidth}fr`, '--ep-middle': `${middleWidth}fr`, '--ep-code': `${codeWidth}fr` } as CSSProperties}>
       <header className="ep-header">
         <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{theoremLabel(proof.id)}</h1></div>
-        <label>Prueba <select value={proof.id} onChange={(event) => { const next = pilotFor(event.target.value); if (next) window.location.assign(`/explorador/${next.route}`); }}>
+        <label>Prueba <select value={pilot?.route ?? ''} onChange={(event) => { if (event.target.value) window.location.assign(`/explorador/${event.target.value}`); }}>
           {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`${chapter.heading} · ${chapter.title}`}>
-            {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.id}>{theoremLabel(candidate.id)}</option>)}
+            {chapter.definitions.map(candidate => <option key={candidate.id} value={candidate.route}>{candidate.label}</option>)}
+            {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.route}>{theoremLabel(candidate.id)}</option>)}
           </optgroup>)}
         </select></label>
       </header>
@@ -200,8 +201,12 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
           <nav className="ep-thesis-menu" aria-label="Índice de pruebas de la tesis">
             <h2>Índice de la tesis</h2>
             <a href="/guia-lean">Guía de Lean: símbolos y tácticas</a>
-            {CHAPTERS.map(chapter => <details key={chapter.number}>
-              <summary>{chapter.heading} · {chapter.title} <small>({chapter.proofs.length})</small></summary>
+            <a href="/reglas">Reglas (R1)–(R17) de la Nota 11.2</a>
+            {CHAPTERS.map(chapter => <details key={chapter.number} open={chapter.proofs.some(item => item.id === proof.id)}>
+              <summary>{chapter.heading} · {chapter.title} <small>({chapter.definitions.length + chapter.proofs.length})</small></summary>
+              {chapter.definitions.length > 0 && <p>Definiciones y preliminares</p>}
+              {chapter.definitions.map(item => <a key={item.id} href={`/explorador/${item.route}`}>{item.label}</a>)}
+              {chapter.proofs.length > 0 && <p>Pruebas</p>}
               {chapter.proofs.map(item => <a key={item.id} href={`/explorador/${item.route}`} aria-current={proof.id === item.id ? 'page' : undefined}>{theoremLabel(item.id)}</a>)}
             </details>)}
           </nav>
