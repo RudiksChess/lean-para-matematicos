@@ -101,6 +101,12 @@ sesión; por tanto, no se publican cifras de consumo ni porcentajes de ahorro.
 
 ## Publicación y reversión
 
+El proyecto de Vercel (`cinco-is-team/lean-para-matematicos`) está conectado al
+repositorio de GitHub desde el 30 de octubre de 2026: cada PR genera una preview y
+cada fusión en `main` despliega producción (tesis.rudiks.com). Antes de esa fecha
+los despliegues se hacían a mano con `vercel --prod`, por lo que el sitio podía
+quedar atrás de `main`.
+
 Publicar primero una preview de Vercel y comprobar el catálogo, navegación
 directa por paso, móvil y tema oscuro. Fusionar únicamente con CI aprobada y sin
 observaciones accionables pendientes. Comprobar después la URL de producción.
