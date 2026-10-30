@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { sha256 } from './explorer-contract.mjs';
 import { renderThesis, group, THESIS_SOURCE_FILES } from './thesis-renderer.mjs';
+import { buildThesisLinks } from './thesis-links.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const thesis = process.argv[2];
@@ -35,6 +36,7 @@ const catalog = [...metadata.matchAll(/proof\('([^']+)'\s*,\s*'[^']+'\s*,\s*'([^
 catalog.unshift({id:'weakening',anchor:'lem:weak'}, {id:'quicksort_perm',anchor:'thm:qs-perm'});
 // Results the thesis keeps outside the compiled document (Foundation) are not published.
 const reserved = JSON.parse(readFileSync(resolve(root,'src/data/explorador/visibilidad.ts'),'utf8').match(/PRUEBAS_RESERVADAS = (\[[^\]]*\])/)[1].replace(/'/g,'"'));
+const links = buildThesisLinks(root);
 const proofs = {};
 for (const entry of catalog) {
   if (reserved.includes(entry.id)) continue;
@@ -54,8 +56,8 @@ for (const entry of catalog) {
   const tex = source.slice(start, end).trim();
   try {
     proofs[id] = { path, anchor, startLine:source.slice(0,start).split('\n').length,
-      endLine:source.slice(0,end).split('\n').length, statement, statementBlocks:renderThesis(statement,refs),
-      tex, sha256:sha256(tex), blocks:renderThesis(tex,refs) };
+      endLine:source.slice(0,end).split('\n').length, statement, statementBlocks:renderThesis(statement,refs,links),
+      tex, sha256:sha256(tex), blocks:renderThesis(tex,refs,links) };
   } catch (error) { throw Error(`${id}: ${error.message}`, {cause:error}); }
 }
 writeFileSync(resolve(root,'src/data/explorador/generated/thesis-proofs.json'), JSON.stringify({

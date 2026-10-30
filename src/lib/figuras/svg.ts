@@ -74,7 +74,7 @@ export interface CajaTexto {
   dashed?: boolean;
   minH?: number;
   /** Fichas (reglas, resultados) que se dibujan bajo el texto. */
-  fichas?: { texto: string; estilo?: Estilo; href?: string }[];
+  fichas?: { texto: string; estilo?: Estilo; href?: string; titulo?: string }[];
   href?: string;
   centrar?: boolean;
 }
@@ -108,14 +108,14 @@ export function cajaTexto(c: CajaTexto): { svg: string; h: number } {
       const fw = ancho(f.texto, size - 1.5) + 10;
       if (fx + fw > c.x + c.w - pad && fx > c.x + pad) { fx = c.x + pad; fy += fh + 4; }
       const ficha = `${caja(fx, fy, fw, fh, f.estilo ?? 'regla', { rx: 4 })}${texto(fx + fw / 2, fy + fh - 4.5, f.texto, { size: size - 1.5, anchor: 'middle', sans: true })}`;
-      partes.push(f.href ? `<a href="${esc(f.href)}" class="fg-enlace">${ficha}</a>` : ficha);
+      partes.push(f.href ? `<a href="${esc(f.href)}" target="_blank" rel="noopener" class="fg-enlace"${f.titulo ? ` aria-label="${esc(f.titulo)}"` : ''}><title>${esc(f.titulo ?? f.texto)}</title>${ficha}</a>` : ficha);
       fx += fw + 5;
     }
     y = fy + fh + size * 0.4;
   }
   const h = Math.max(c.minH ?? 0, y - c.y + pad - size * 0.35);
   const cuerpo = `${caja(c.x, c.y, c.w, h, c.estilo ?? 'neutro', { dashed: c.dashed })}${partes.join('')}`;
-  return { svg: c.href ? `<a href="${esc(c.href)}" class="fg-enlace">${cuerpo}</a>` : cuerpo, h };
+  return { svg: c.href ? `<a href="${esc(c.href)}" target="_blank" rel="noopener" class="fg-enlace">${cuerpo}</a>` : cuerpo, h };
 }
 
 export interface OpcionesFlecha {
@@ -189,7 +189,7 @@ export function arbolCajas(nodo: NodoCaja, o: { sep?: number; nivel?: number; si
   let cuerpo = forma;
   etiquetas.forEach((l, i) => { cuerpo += texto(cx, circulo ? 19.5 : 6 + size + i * size * 1.3, l, { size: nodo.size ?? size, anchor: 'middle' }); });
   if (nodo.sub) cuerpo += texto(cx, circulo ? 42 : nh - 6, nodo.sub, { size: size - 2, anchor: 'middle', clase: 'fg-suave', sans: true });
-  partes.push(nodo.href ? `<a href="${esc(nodo.href)}" class="fg-enlace">${cuerpo}</a>` : cuerpo);
+  partes.push(nodo.href ? `<a href="${esc(nodo.href)}" target="_blank" rel="noopener" class="fg-enlace">${cuerpo}</a>` : cuerpo);
   let x = (w - anchoHijos) / 2;
   let h = nh;
   for (const hijo of hijos) {
