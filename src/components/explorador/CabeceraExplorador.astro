@@ -6,6 +6,7 @@
  */
 import IndiceTesis from './IndiceTesis.astro';
 import MapaCapitulo from '../figuras/MapaCapitulo.astro';
+import NavegacionTesis from './NavegacionTesis.astro';
 import type { ThesisChapter } from '../../data/explorador/pilotos';
 
 interface Props {
@@ -22,6 +23,7 @@ const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitu
 
 <header class="explorador-cabecera">
   <p class="explorador-kicker">{lugar} · Explorador de pruebas{tipo && ` · ${tipo}`}</p>
+  <NavegacionTesis actual={id} />
   <nav class="explorador-orden" aria-label="Orden de lectura">
     {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
     <a href="/reglas">Reglas (R1)–(R17)</a>

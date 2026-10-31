@@ -5,6 +5,7 @@
  * enlaces a la lección, al índice del capítulo y a las referencias.
  */
 import CabeceraExplorador from './CabeceraExplorador.astro';
+import NavegacionTesis from './NavegacionTesis.astro';
 import FigurasDelResultado from '../figuras/FigurasDelResultado.astro';
 import { definicionPorId } from '../../data/explorador/definiciones';
 import definitions from '../../data/explorador/generated/thesis-definitions.json';
@@ -74,6 +75,7 @@ const lean = (datos as { lean?: { path: string; commit: string; sha256: string; 
       )}
     </div>
   </section>
+  <NavegacionTesis actual={id} posicion="abajo" />
 </div>
 
 <style>
