@@ -51,7 +51,7 @@ function StateDiff({ before, after }: { before: Goal[]; after: Goal[] }) {
   const removedTargets = multisetDifference(before, after, (goal) => goal.target);
   return (
     <section className="ep-diff" aria-label="Diferencia entre estados">
-      <p className="ep-diff-title">Cambio textual de hipótesis y metas</p>
+      <p className="ep-diff-title">Cambio</p>
       {removed.map((h) => <p key={`-${h.name}:${h.type}`} className="ep-removed">− {h.name} : {h.type}</p>)}
       {added.map((h) => <p key={`+${h.name}:${h.type}`} className="ep-added">+ {h.name} : {h.type}</p>)}
       {removedTargets.map((goal, index) => <p key={`old:${index}:${goal.target}`} className="ep-removed">− ⊢ {goal.target}</p>)}
@@ -65,7 +65,6 @@ function Code({ proof, step, steps, onPickLine }: { proof: ExportedProof; step: 
   const lines = localizedLeanLines(proof.source.code);
   return (
     <>
-    <p className="ep-muted">Comentarios en español; código y estados originales.</p>
     <pre className="ep-code" aria-label="Código Lean con comentarios en español">
       <code>{lines.map((line, index) => {
         const number = proof.source.startLine + index;
@@ -99,8 +98,8 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
   const steps = useMemo(() => proof ? readingSteps(proof) : [], [proof]);
   const [stepIndex, setStepIndex] = useState(0);
   const [tab, setTab] = useState<Tab>('prueba');
-  const [leftWidth, setLeftWidth] = useState(18);
-  const [middleWidth, setMiddleWidth] = useState(28);
+  const [leftWidth, setLeftWidth] = useState(16);
+  const [middleWidth, setMiddleWidth] = useState(32);
   const [codeWidth, setCodeWidth] = useState(26);
   const step = steps[clampStepIndex(stepIndex, steps)];
   const pilot = proof ? pilotFor(proof.id) : undefined;
@@ -209,16 +208,13 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
         </aside>
         <button className="ep-resizer ep-resizer-left" aria-label="Cambiar ancho del panel de pasos" onPointerDown={startResize('left')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setLeftWidth((width) => Math.max(10, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setLeftWidth((width) => Math.min(25, width + 2)); } }} />
         <section className="ep-panel ep-math">
-          <p className="ep-step-label">Demostración escrita</p>
-          {thesisProof ? <>
-            <p className="ep-muted">Texto de la tesis · <a href={`https://github.com/RudiksChess/tesis-mate/blob/${thesisCommit}/${thesisProof.path}#L${thesisProof.startLine}`}>{thesisCommit?.slice(0,7)}</a></p>
-            <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} />
-          </> : <p>No se dispone del texto original de esta prueba.</p>}
+          <header className="ep-panel-head"><h2>Prueba escrita</h2>{thesisProof && <a className="ep-fuente" href={`https://github.com/RudiksChess/tesis-mate/blob/${thesisCommit}/${thesisProof.path}#L${thesisProof.startLine}`} target="_blank" rel="noopener" title={`Texto literal de la tesis, commit ${thesisCommit}`}>Tesis · {thesisCommit?.slice(0,7)} ↗</a>}</header>
+          {thesisProof ? <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} /> : <p>No se dispone del texto original de esta prueba.</p>}
         </section>
         <button className="ep-resizer ep-resizer-middle" aria-label="Cambiar ancho del panel matemático" onPointerDown={startResize('middle')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setMiddleWidth((width) => Math.max(22, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setMiddleWidth((width) => Math.min(40, width + 2)); } }} />
-        <aside className="ep-panel ep-lean"><h2>Lean original</h2><p className="ep-muted">{step.origin === 'syntax' ? 'Declaración o estructura del código' : presentationRole(step)} · <a href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} title={proof.source.commit}>fuente {proof.source.commit.slice(0, 12)}</a> · Lean {proof.leanVersion} · <abbr title={proof.source.sha256}>SHA-256 {proof.source.sha256.slice(0, 12)}…</abbr></p><Code proof={proof} step={step} steps={steps} onPickLine={(line) => { const index = indexForLine(steps, line); if (index >= 0) selectStep(index); }} /></aside>
+        <aside className="ep-panel ep-lean"><header className="ep-panel-head"><h2>Lean original</h2><a className="ep-fuente" href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} target="_blank" rel="noopener" title={`Fuente ${proof.source.commit} · Lean ${proof.leanVersion} · SHA-256 ${proof.source.sha256}`}>Fuente · {proof.source.commit.slice(0, 7)} ↗</a></header><p className="ep-muted ep-panel-nota">{step.origin === 'syntax' ? 'Declaración o estructura del código' : presentationRole(step)} · Lean {proof.leanVersion}</p><Code proof={proof} step={step} steps={steps} onPickLine={(line) => { const index = indexForLine(steps, line); if (index >= 0) selectStep(index); }} /></aside>
         <button className="ep-resizer ep-resizer-code" aria-label="Cambiar ancho del panel Lean" onPointerDown={startResize('code')} onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.stopPropagation(); setCodeWidth((width) => Math.max(18, width - 2)); } if (event.key === 'ArrowRight') { event.stopPropagation(); setCodeWidth((width) => Math.min(40, width + 2)); } }} />
-        <aside className="ep-panel ep-goals"><h2>Metas</h2>{step.origin === 'syntax' ? <p>Esta selección corresponde a una declaración o estructura sintáctica, no a una transición exportada. No se le atribuyen estados de prueba. Las tácticas de su bloque tienen sus propios estados reales.</p> : <>{step.origin === 'block' && <p>Instantáneas reales antes y después de ejecutar el bloque completo, no solamente su encabezado.</p>}<section className="ep-state"><h3>Antes</h3>{step.before.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="before" />)}</section><StateDiff before={step.before} after={step.after} /><section className="ep-state"><h3>Después</h3>{step.after.length ? step.after.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="after" />) : <p className="ep-closed">No quedan metas en esta selección: cierre local registrado por el exportador.</p>}</section></>}</aside>
+        <aside className="ep-panel ep-goals"><header className="ep-panel-head"><h2>Metas</h2><span className="ep-muted">{step.origin === 'syntax' ? 'sin transición' : `${step.before.length} → ${step.after.length}`}</span></header>{step.origin === 'syntax' ? <p className="ep-muted ep-panel-nota">Esta línea es una declaración o estructura sintáctica: no cambia el estado de la prueba. Elige una táctica para ver sus metas.</p> : <>{step.origin === 'block' && <p className="ep-muted ep-panel-nota">Estados reales antes y después de ejecutar el bloque completo.</p>}<section className="ep-state"><h3>Antes</h3>{step.before.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="before" />)}</section><StateDiff before={step.before} after={step.after} /><section className="ep-state"><h3>Después</h3>{step.after.length ? step.after.map((goal) => <GoalView key={goal.id} goal={goal} emphasis="after" />) : <p className="ep-closed">Sin metas pendientes: cierre local registrado por el exportador.</p>}</section></>}</aside>
       </div>
     </section>
   );

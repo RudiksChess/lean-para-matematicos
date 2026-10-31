@@ -7,6 +7,7 @@
  */
 import ExploradorDePruebas from './ExploradorDePruebas';
 import CabeceraExplorador from './CabeceraExplorador.astro';
+import NavegacionTesis from './NavegacionTesis.astro';
 import ReferenciasResultado from './ReferenciasResultado.astro';
 import FigurasDelResultado from '../figuras/FigurasDelResultado.astro';
 import { chapterFor, pilotFor } from '../../data/explorador/pilotos';
@@ -45,6 +46,7 @@ const enlaces = [
   <h2 class="explorador-seccion" id="enunciado">Enunciado, prueba escrita, Lean y estados</h2>
   <ExploradorDePruebas document={document} initialProofId={id} thesisProof={thesis.proofs[id as keyof typeof thesis.proofs]} thesisCommit={thesis.commit} client:load />
   <div id="referencias"><ReferenciasResultado id={id} /></div>
+  <NavegacionTesis actual={id} posicion="abajo" />
 </div>
 
 <style>
