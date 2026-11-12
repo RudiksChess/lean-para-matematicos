@@ -1,0 +1,109 @@
+---
+/**
+ * Página de una demostración de los capítulos teóricos de la tesis (7, 8 y 9)
+ * en el explorador: enunciado y demostración verbatim, y un panel de contexto
+ * (método, sección, resultados que usa, lección y fuente). Estos resultados no
+ * tienen formalización Lean en la tesis, de modo que no hay código ni estados.
+ */
+import CabeceraExplorador from './CabeceraExplorador.astro';
+import NavegacionTesis from './NavegacionTesis.astro';
+import SelectorExplorador from './SelectorExplorador.astro';
+import { pruebaTeoriaPorId } from '../../data/explorador/teoria';
+import teoria from '../../data/explorador/generated/thesis-theory.json';
+import '../../styles/explorador.css';
+
+interface Bloque { html: string; depth: number; marker: string }
+interface DatosTeoria {
+  path: string; startLine: number; endLine: number; blocks: Bloque[];
+  /** `within`: enunciado numerado que contiene a uno sin número propio (las dos derivaciones del Ejemplo 8.20). */
+  statement: { kind: string; number: string | null; title: string; startLine: number; endLine: number; blocks: Bloque[]; within?: { kind: string; number: string | null } };
+}
+
+interface Props { id: string }
+const { id } = Astro.props;
+const entrada = pruebaTeoriaPorId(id);
+if (!entrada) throw new Error(`Demostración teórica desconocida: ${id}`);
+const datos = (teoria.proofs as unknown as Record<string, DatosTeoria>)[id];
+if (!datos) throw new Error(`Demostración teórica sin texto importado: ${id}`);
+const leccion = entrada.leccion ? `${entrada.leccion.pagina}#${entrada.leccion.ancla}` : undefined;
+const enlaces = [
+  { href: '#enunciado', texto: '1. Enunciado' },
+  { href: '#demostracion', texto: '2. Demostración' },
+  { href: '#contexto', texto: '3. Contexto' },
+  ...(leccion ? [{ href: leccion, texto: 'Lección' }] : []),
+];
+const fuente = (desde: number, hasta: number) => `https://github.com/RudiksChess/tesis-mate/blob/${teoria.commit}/${datos.path}#L${desde}-L${hasta}`;
+const numerado = datos.statement.number ? datos.statement : datos.statement.within ?? datos.statement;
+const rotulo = [numerado.kind, numerado.number].filter(Boolean).join(' ');
+const lineas = (desde: number, hasta: number) => desde === hasta ? `línea ${desde}` : `líneas ${desde}–${hasta}`;
+const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 0.75}rem`;
+---
+
+<div class="explorador-pagina">
+  <CabeceraExplorador id={id} capitulo={entrada.capitulo} tipo="Demostración" enlaces={enlaces} formalizado={false} />
+  <section class="ep-shell ep-teoria">
+    <header class="ep-header">
+      <div>
+        <p class="ep-kicker">Texto de la tesis · {teoria.commit.slice(0, 12)}</p>
+        <h1>{entrada.label}</h1>
+      </div>
+      <SelectorExplorador actual={entrada.route} />
+    </header>
+    <p class="ep-teoria-resumen">{entrada.resumen}</p>
+    <div class="ep-teoria-grid">
+      <section class="ep-panel ep-math" id="texto">
+        <h2 class="ep-teoria-titulo" id="enunciado">Enunciado</h2>
+        <div class="ep-thesis-statement" aria-label="Enunciado original de la tesis">
+          <p class="ep-teoria-rotulo"><strong>{rotulo}</strong>{datos.statement.title && <span> · <Fragment set:html={datos.statement.title} /></span>}</p>
+          {datos.statement.blocks.map((block) => (
+            <div style={block.depth ? sangria(block) : undefined}>
+              {block.marker && <span class="ep-thesis-marker">{block.marker}</span>}
+              <Fragment set:html={block.html} />
+            </div>
+          ))}
+        </div>
+        <h2 class="ep-teoria-titulo ep-teoria-demostracion" id="demostracion">Demostración</h2>
+        <p class="ep-muted">Texto de la tesis, verbatim · <a href={fuente(datos.startLine, datos.endLine)}>{teoria.commit.slice(0, 7)}</a> (requiere acceso al repositorio privado)</p>
+        <div class="ep-proof-sections ep-verbatim" aria-label="Demostración original de la tesis">
+          {datos.blocks.map((block) => (
+            <div class="ep-thesis-block" style={sangria(block)}>
+              {block.marker && <span class="ep-thesis-marker">{block.marker}</span>}
+              <div set:html={block.html} />
+            </div>
+          ))}
+        </div>
+        <p class="ep-teoria-qed" aria-label="Fin de la demostración">■</p>
+      </section>
+      <aside class="ep-panel ep-goals ep-teoria-contexto" id="contexto" aria-label="Contexto del resultado">
+        <header class="ep-panel-head"><h2>Contexto</h2><span class="ep-muted">sin Lean</span></header>
+        <dl class="ep-teoria-ficha">
+          <div><dt>Método</dt><dd>{entrada.metodo}</dd></div>
+          <div><dt>Sección de la tesis</dt><dd>Capítulo {entrada.capitulo} · {entrada.seccion}</dd></div>
+          {entrada.usa.length > 0 && (
+            <div><dt>Usa</dt><dd><ul>{entrada.usa.map((u) => <li>{u.href ? <a href={u.href}>{u.texto}</a> : u.texto}</li>)}</ul></dd></div>
+          )}
+          {leccion && <div><dt>Lección</dt><dd><a href={leccion}>Este resultado en la lección de la guía</a></dd></div>}
+          <div>
+            <dt>Fuente</dt>
+            <dd>
+              <code>{datos.path}</code>: enunciado, <a href={fuente(datos.statement.startLine, datos.statement.endLine)}>{lineas(datos.statement.startLine, datos.statement.endLine)}</a>;
+              demostración, <a href={fuente(datos.startLine, datos.endLine)}>{lineas(datos.startLine, datos.endLine)}</a>.
+              Revisión {teoria.commit.slice(0, 7)} de la tesis (requiere acceso al repositorio privado).
+            </dd>
+          </div>
+        </dl>
+        <p class="ep-teoria-nota">
+          Este resultado pertenece a los capítulos teóricos de la tesis (7 a 9) y se demuestra en papel: la tesis no
+          incluye una formalización Lean de él, por lo que aquí no hay código ni estados de prueba. Las
+          formalizaciones de la tesis son las del <a href="/explorador/debilitamiento">Capítulo 11</a>, el
+          <a href="/explorador/permutacion-quicksort">Capítulo 12</a> y el Apéndice A.
+        </p>
+      </aside>
+    </div>
+  </section>
+  <NavegacionTesis actual={id} posicion="abajo" />
+</div>
+
+<style>
+  .explorador-pagina { max-width: 80rem; margin: 0 auto; }
+</style>

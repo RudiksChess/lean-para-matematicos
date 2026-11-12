@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
 import { pruebaVisible } from '../../src/data/explorador/visibilidad';
 import { DEFINICIONES } from '../../src/data/explorador/definiciones';
+import { PRUEBAS_TEORIA } from '../../src/data/explorador/teoria';
 import thesis from '../../src/data/explorador/generated/thesis-proofs.json' with { type: 'json' };
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
@@ -27,7 +28,8 @@ test('todos los resultados cargan estados reales sin errores de hidratación', a
 test('catálogo completo por capítulo y navegación entre resultados', async ({ page }, testInfo) => {
   await page.goto('/explorador');
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
-  await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length);
+  await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length + PRUEBAS_TEORIA.length);
+  await expect(page.locator('.ep-header select')).toContainText(PRUEBAS_TEORIA[0].label);
   await expect(page.locator('.ep-header select')).not.toContainText('Foundation');
   await expect(page.locator('.ep-header select')).toContainText('Definición 11.3: fórmulas');
   await page.locator('details.ep-indice-desplegable > summary').click();
@@ -139,6 +141,44 @@ test('las definiciones y preliminares de la tesis se leen en el explorador', asy
   await expect(permutacion).toHaveURL(/explorador\/permutacion-quicksort/);
   await permutacion.close();
   expect(errors).toEqual([]);
+});
+
+test('las demostraciones de los capítulos teóricos se leen sin Lean', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const t of PRUEBAS_TEORIA) {
+    await page.goto(`/explorador/${t.route}`);
+    await expect(page.locator('.ep-header h1')).toHaveText(t.label);
+    await expect(page.locator('.explorador-kicker')).toContainText(`Capítulo ${t.capitulo} de la tesis`);
+    await expect(page.locator('.ep-thesis-statement')).toBeVisible();
+    await expect(page.locator('.ep-thesis-block').first()).toBeVisible();
+    await expect(page.locator('#contexto')).toBeVisible();
+    await expect(page.locator('.katex-error, .ep-empty')).toHaveCount(0);
+    await expect(page.locator('.ep-lean, .ep-code, .ep-toolbar')).toHaveCount(0);
+    await expect(page.locator('.ep-header select')).toHaveValue(t.route);
+    await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length + PRUEBAS_TEORIA.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), t.route).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('se navega entre demostraciones teóricas y pruebas con Lean', async ({ page }) => {
+  const [primera, segunda] = PRUEBAS_TEORIA;
+  await page.goto(`/explorador/${primera.route}`);
+  await expect(page.getByRole('navigation', { name: 'Anterior y siguiente en la tesis (arriba)' }).locator('a[rel="prev"]')).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Anterior y siguiente en la tesis (abajo)' }).locator('a[rel="next"]').click();
+  await expect(page.locator('.ep-header h1')).toHaveText(segunda.label);
+  await page.locator('details.ep-indice-desplegable > summary').click();
+  const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
+  await expect(menu.locator('details[open]')).toContainText('Demostraciones (sin Lean)');
+  await expect(menu.locator('a[aria-current="page"]')).toHaveText(segunda.label);
+  await page.locator('.ep-header select').selectOption('correccion-quicksort');
+  await expect(page).toHaveURL(/explorador\/correccion-quicksort/);
+  await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
+  await page.locator('.ep-header select').selectOption(primera.route);
+  await expect(page).toHaveURL(new RegExp(`explorador/${primera.route}$`));
+  await expect(page.locator('.ep-header h1')).toHaveText(primera.label);
 });
 
 test('fragmento mal formado no rompe la página', async ({ page }) => {

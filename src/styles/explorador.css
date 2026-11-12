@@ -142,3 +142,39 @@
   .ep-toolbar-controls { width: auto; margin-left: auto; }
   .ep-global-status, .ep-local-status { margin: 0; }
 }
+/* Demostraciones de los capítulos teóricos (7–9): texto de la tesis sin Lean.
+   La página se desplaza entera; lo ancho (banderas, tablas, fórmulas) se desplaza dentro de su bloque. */
+.ep-shell.ep-teoria { overflow: clip; }
+.ep-teoria .ep-header > div { min-width: 0; }
+.ep-teoria-resumen { margin: 0; padding: .7rem 1.25rem; border-bottom: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--tinta-suave); font-size: .9rem; line-height: 1.5; }
+.ep-teoria-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); align-items: start; }
+.ep-teoria .ep-math { padding: 1rem 1.25rem 1.5rem; overflow: visible; border-right: 1px solid var(--linea-fuerte); font-size: 1rem; }
+.ep-teoria .ep-panel h2.ep-teoria-titulo { margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--linea); font-family: var(--font-sans); font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+.ep-teoria-titulo + .ep-muted { margin: -.3rem 0 .6rem; }
+.ep-teoria .ep-panel h2.ep-teoria-demostracion { margin-top: 1.75rem; }
+.ep-shell.ep-teoria .ep-math .ep-thesis-statement { padding: .75rem .9rem; margin-bottom: 0; border-left-color: var(--teo); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--teo-fondo); font-family: var(--font-serif); font-size: 1rem; line-height: 1.65; }
+.ep-teoria-rotulo { margin: 0 0 .35rem; font-family: var(--font-sans); font-size: .85rem; color: var(--teo); }
+.ep-teoria-rotulo span { color: var(--tinta-suave); }
+.ep-teoria .ep-thesis-statement > div + div { margin-top: .55rem; }
+.ep-teoria .ep-thesis-statement > div, .ep-teoria .ep-thesis-block > div { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.ep-teoria .ep-thesis-block .banderas, .ep-teoria .ep-thesis-statement .banderas { margin: .5rem 0; }
+/* Una línea de la derivación no se parte: en pantallas estrechas la tabla se desplaza dentro de su bloque. */
+.ep-teoria .banderas td { white-space: nowrap; }
+.ep-teoria .ep-thesis-block table, .ep-teoria .ep-thesis-statement table { font-size: .95em; }
+.ep-teoria-qed { margin: .25rem .65rem 0; text-align: right; color: var(--tinta-suave); }
+.ep-teoria .ep-teoria-contexto { position: sticky; top: calc(var(--alto-cabecera) + .75rem); max-height: calc(100vh - var(--alto-cabecera) - 1.5rem); border-left: 0; font-size: .85rem; line-height: 1.5; }
+.ep-teoria-ficha { margin: 0; }
+.ep-teoria-ficha > div { padding: .55rem 0; border-bottom: 1px solid var(--linea); }
+.ep-teoria-ficha dt { margin: 0 0 .15rem; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); }
+.ep-teoria-ficha dd { margin: 0; overflow-wrap: anywhere; }
+.ep-teoria-ficha ul { margin: 0; padding-left: 1.1rem; list-style: disc; }
+.ep-teoria-ficha li { margin: .15rem 0; }
+.ep-teoria-ficha code { font-size: .78rem; }
+.ep-teoria-contexto a { color: var(--acento); }
+.ep-teoria-nota { margin: .8rem 0 0; padding: .55rem .7rem; border-left: 3px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--tinta-suave); font-size: .8rem; line-height: 1.5; }
+@media (max-width: 1050px) {
+  .ep-teoria-grid { display: block; }
+  .ep-teoria .ep-panel { display: block; height: auto; }
+  .ep-teoria .ep-math { padding-inline: .9rem; border-right: 0; }
+  .ep-teoria .ep-teoria-contexto { position: static; max-height: none; border-top: 1px solid var(--linea-fuerte); }
+}

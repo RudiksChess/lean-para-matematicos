@@ -3,6 +3,8 @@
  * Cabecera común de las páginas del explorador: dónde está el resultado en la
  * tesis, el orden de lectura y dos desplegables (índice de la tesis y mapa del
  * capítulo). El panel izquierdo del explorador queda así solo para los pasos.
+ * Con `formalizado={false}` (capítulos teóricos 7–9) se omiten el mapa de
+ * dependencias y las reglas (R1)–(R17), que solo existen para 11, 12 y A.
  */
 import IndiceTesis from './IndiceTesis.astro';
 import MapaCapitulo from '../figuras/MapaCapitulo.astro';
@@ -16,8 +18,9 @@ interface Props {
   enlaces: { href: string; texto: string }[];
   grafo?: 'completitud' | 'quicksort' | 'correccion' | 'global';
   resaltar?: boolean;
+  formalizado?: boolean;
 }
-const { id, capitulo, tipo, enlaces, grafo, resaltar = true } = Astro.props;
+const { id, capitulo, tipo, enlaces, grafo, resaltar = true, formalizado = true } = Astro.props;
 const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitulo} de la tesis`;
 ---
 
@@ -26,7 +29,7 @@ const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitu
   <NavegacionTesis actual={id} />
   <nav class="explorador-orden" aria-label="Orden de lectura">
     {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
-    <a href="/reglas">Reglas (R1)–(R17)</a>
+    {formalizado && <a href="/reglas">Reglas (R1)–(R17)</a>}
     <a href="/simbolos">Símbolos</a>
     <a href="/glosario">Glosario</a>
   </nav>
@@ -35,10 +38,12 @@ const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitu
       <summary>Índice de la tesis: definiciones y pruebas por capítulo</summary>
       <div><IndiceTesis actual={id} /></div>
     </details>
-    <details class="ep-desplegable">
-      <summary>Mapa de dependencias del capítulo</summary>
-      <div><MapaCapitulo actual={resaltar ? id : undefined} grafo={grafo} abierto /></div>
-    </details>
+    {formalizado && (
+      <details class="ep-desplegable">
+        <summary>Mapa de dependencias del capítulo</summary>
+        <div><MapaCapitulo actual={resaltar ? id : undefined} grafo={grafo} abierto /></div>
+      </details>
+    )}
   </div>
 </header>
 

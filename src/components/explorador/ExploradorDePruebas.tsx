@@ -187,6 +187,7 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
         <label>Prueba <select value={pilot?.route ?? ''} onChange={(event) => { if (event.target.value) window.location.assign(`/explorador/${event.target.value}`); }}>
           {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`${chapter.heading} · ${chapter.title}`}>
             {chapter.definitions.map(candidate => <option key={candidate.id} value={candidate.route}>{candidate.label}</option>)}
+            {chapter.theory.map(candidate => <option key={candidate.id} value={candidate.route}>{candidate.label}</option>)}
             {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.route}>{theoremLabel(candidate.id)}</option>)}
           </optgroup>)}
         </select></label>

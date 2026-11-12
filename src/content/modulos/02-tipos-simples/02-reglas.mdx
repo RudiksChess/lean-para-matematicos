@@ -17,6 +17,7 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
 import DerivacionBanderas from '../../../components/matematica/DerivacionBanderas.astro';
 import ArbolDeTipado from '../../../components/widgets/ArbolDeTipado.tsx';
+import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
 # Las tres reglas de λ→
 
@@ -94,6 +95,8 @@ Sea $x : \sigma,\ y : \tau$ el contexto inicial.
    $$
 </Demostracion>
 
+<EnlaceExplorador id="teoria-7-6" />
+
 La composición de los pasos (1), (2) y (3) forma el siguiente **árbol de derivación**, que
 representa la prueba completa en una única estructura formal:
 
@@ -165,6 +168,8 @@ Sea $\Gamma_1 = \{y : \alpha \rightarrow \beta,\ z : \alpha\}$ el contexto inici
         {\varnothing \vdash \lambda y : \alpha \rightarrow \beta .\, (\lambda z : \alpha .\, y\, z) : (\alpha \rightarrow \beta) \rightarrow (\alpha \rightarrow \beta)}.
    $$
 </Demostracion>
+
+<EnlaceExplorador id="teoria-7-7" />
 
 ### Notación de banderas
 
@@ -300,6 +305,8 @@ forma del término $L$ y la regla de tipado que lo justifica.
 
 Por lo tanto, $FV(L) \subseteq \operatorname{dom}(\Gamma)$.
 </Demostracion>
+
+<EnlaceExplorador id="teoria-7-8" />
 
 Las derivaciones de esta página anotaron cada abstracción con su tipo, al estilo de Church. La
 página siguiente examina esa decisión de diseño y su alternativa, el estilo de Curry, en el que

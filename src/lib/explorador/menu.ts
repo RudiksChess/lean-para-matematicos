@@ -1,10 +1,14 @@
 import { PILOTOS, pilotFor, chapterFor, sectionContains, type ThesisChapter } from '../../data/explorador/pilotos';
 import { pruebaVisible } from '../../data/explorador/visibilidad';
 import { DEFINICIONES } from '../../data/explorador/definiciones';
+import { PRUEBAS_TEORIA } from '../../data/explorador/teoria';
 import type { ProofStep } from './types';
 
 const resultNumber = (label: string) => Number(label.match(/(?:\d+|A)\.(\d+)/)?.[1] ?? 99);
 const CHAPTER_HEADINGS: { number: ThesisChapter; title: string; heading: string }[] = [
+  { number: 7, title: 'Teoría de tipos y cálculo lambda', heading: 'Capítulo 7' },
+  { number: 8, title: 'El cubo-λ', heading: 'Capítulo 8' },
+  { number: 9, title: 'Lógica proposicional y deducción natural', heading: 'Capítulo 9' },
   { number: 11, title: 'Completitud', heading: 'Capítulo 11' },
   { number: 12, title: 'Quicksort', heading: 'Capítulo 12' },
   { number: 'A', title: 'Corrección y adecuación', heading: 'Apéndice A' },
@@ -12,7 +16,9 @@ const CHAPTER_HEADINGS: { number: ThesisChapter; title: string; heading: string 
 export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
   .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)),
   // Definiciones, notas y preliminares del capítulo, en el orden de la tesis.
-  definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number) }));
+  definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number),
+  // Demostraciones de los capítulos teóricos (7–9), sin Lean, en el orden de la tesis.
+  theory: PRUEBAS_TEORIA.filter(t => t.capitulo === chapter.number) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {
   const section = pilotFor(proofId)?.writtenProof.find(s => sectionContains(s, step));
@@ -20,7 +26,7 @@ export function navigationBranch(proofId: string, step: ProofStep): string {
 }
 
 export function theoremLabel(id: string): string {
-  return pilotFor(id)?.thesis.label ?? id;
+  return pilotFor(id)?.thesis.label ?? PRUEBAS_TEORIA.find(t => t.id === id)?.label ?? id;
 }
 
 const cases: Record<string, string> = {
@@ -72,10 +78,11 @@ export function stepLabel(proofId: string, step: ProofStep): string {
   return labels[action] ?? pilotFor(proofId)?.writtenProof.find(section => sectionContains(section, step))?.heading ?? step.label;
 }
 
-/** Orden de lectura de todas las páginas del explorador: por capítulo, definiciones y preliminares y después las pruebas. */
+/** Orden de lectura de todas las páginas del explorador: por capítulo (7, 8, 9, 11, 12, A), definiciones y preliminares, demostraciones sin Lean y después las pruebas. */
 export interface PaginaDelOrden { id: string; route: string; label: string; heading: string }
 export const ORDEN_DE_LECTURA: PaginaDelOrden[] = CHAPTERS.flatMap(chapter => [
   ...chapter.definitions.map(d => ({ id: d.id, route: d.route, label: d.label, heading: chapter.heading })),
+  ...chapter.theory.map(t => ({ id: t.id, route: t.route, label: t.label, heading: chapter.heading })),
   ...chapter.proofs.map(p => ({ id: p.id, route: p.route, label: theoremLabel(p.id), heading: chapter.heading })),
 ]);
 

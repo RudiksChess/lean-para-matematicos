@@ -89,8 +89,8 @@ export function sectionContains(section: WrittenSection, step: { id: string; sta
   return section.stepIds.includes(step.id) || !!section.sourceLines && step.startLine >= section.sourceLines[0] && step.endLine <= section.sourceLines[1];
 }
 
-/** 11 y 12 son los capítulos de la tesis; 'A' es el Apéndice A (corrección, consistencia y adecuación). */
-export type ThesisChapter = 11 | 12 | 'A';
+/** 7, 8 y 9 son los capítulos teóricos (demostraciones sin Lean, `teoria.ts`); 11 y 12, los formalizados; 'A' es el Apéndice A (corrección, consistencia y adecuación). */
+export type ThesisChapter = 7 | 8 | 9 | 11 | 12 | 'A';
 export function chapterFor(id: string): ThesisChapter {
   const path = pilotFor(id)?.thesis.path ?? '';
   return path.includes('5_practica') ? 12 : path.includes('apendice') ? 'A' : 11;

@@ -1,7 +1,8 @@
 ---
 /**
  * Índice de la tesis para el explorador (versión estática): por capítulo, las
- * definiciones y preliminares y después las pruebas, en el orden de la tesis.
+ * definiciones y preliminares, las demostraciones de los capítulos teóricos
+ * (sin Lean) y después las pruebas, en el orden de la tesis.
  */
 import { CHAPTERS, theoremLabel } from '../../lib/explorador/menu';
 
@@ -15,11 +16,15 @@ const { actual } = Astro.props;
   <a href="/guia-lean" target="_blank" rel="noopener">Guía de Lean: símbolos y tácticas</a>
   <a href="/reglas" target="_blank" rel="noopener">Reglas (R1)–(R17) de la Nota 11.2</a>
   {CHAPTERS.map((chapter) => (
-    <details open={chapter.definitions.some((d) => d.id === actual) || chapter.proofs.some((p) => p.id === actual)}>
-      <summary>{chapter.heading} · {chapter.title} <small>({chapter.definitions.length + chapter.proofs.length})</small></summary>
+    <details open={chapter.definitions.some((d) => d.id === actual) || chapter.theory.some((t) => t.id === actual) || chapter.proofs.some((p) => p.id === actual)}>
+      <summary>{chapter.heading} · {chapter.title} <small>({chapter.definitions.length + chapter.theory.length + chapter.proofs.length})</small></summary>
       {chapter.definitions.length > 0 && <p>Definiciones y preliminares</p>}
       {chapter.definitions.map((d) => (
         <a href={`/explorador/${d.route}`} target="_blank" rel="noopener" aria-current={d.id === actual ? 'page' : undefined}>{d.label}</a>
+      ))}
+      {chapter.theory.length > 0 && <p>Demostraciones (sin Lean)</p>}
+      {chapter.theory.map((t) => (
+        <a href={`/explorador/${t.route}`} target="_blank" rel="noopener" aria-current={t.id === actual ? 'page' : undefined}>{t.label}</a>
       ))}
       {chapter.proofs.length > 0 && <p>Pruebas</p>}
       {chapter.proofs.map((item) => (

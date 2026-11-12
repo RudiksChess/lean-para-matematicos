@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check && npm run test:run && node scripts/verificar-refs.mjs && node scripts/verify-explorer.mjs && node scripts/verify-thesis-proofs.mjs && node scripts/verify-thesis-definitions.mjs && astro build && node scripts/verify-built-links.mjs",
+    "build": "npm run check && npm run test:run && node scripts/verificar-refs.mjs && node scripts/verify-explorer.mjs && node scripts/verify-thesis-proofs.mjs && node scripts/verify-thesis-definitions.mjs && node scripts/verify-thesis-theory.mjs && astro build && node scripts/verify-built-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest",

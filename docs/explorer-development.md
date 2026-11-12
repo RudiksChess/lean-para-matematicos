@@ -137,6 +137,34 @@ fijado (`sources.json`, o la revisión de `docs/lean-snippets.json` para `Syntax
 `/explorador/<route>` (`PaginaDefinicion.astro`): texto de la tesis, Lean, figuras,
 lección e índice del capítulo; el menú del explorador las lista antes de las pruebas.
 
+## Demostraciones de los capítulos teóricos (7, 8 y 9)
+
+Las demostraciones de los Capítulos 7 (teoría de tipos y cálculo lambda), 8 (cubo-λ) y
+9 (lógica proposicional y deducción natural) se publican con la misma estructura, pero
+sin Lean: la tesis no las formaliza (solo los Capítulos 11 y 12 y el Apéndice A tienen
+código), de modo que sus páginas no muestran código, estados ni pasos.
+
+- `src/data/explorador/teoria.ts` es el catálogo editorial (`PRUEBAS_TEORIA`): una entrada
+  por entorno `demostracion`, con identificador `teoria-<capítulo>-<n>`, ruta, etiqueta
+  numerada, sección, resumen, método, lección (`pagina` y `ancla`, o `null`) y la lista «Usa».
+- `scripts/import-thesis-theory.mjs` importa de `tesis-mate` el enunciado y la
+  demostración verbatim a `src/data/explorador/generated/thesis-theory.json` (bloques con
+  el mismo formato que las demás páginas, incluidas las derivaciones de banderas
+  `.banderas`), y su verificador contrasta ese archivo con el catálogo y los hashes de
+  origen. El JSON no se edita a mano.
+- `PaginaPruebaTeoria.astro` es la página (estática, sin isla React): enunciado,
+  demostración y un panel de contexto (método, sección, «Usa», lección, fuente y la nota
+  de que no hay formalización). La página se desplaza entera; lo ancho se desplaza dentro
+  de su bloque. `[id].astro` la enruta por `PruebaTeoria.route`.
+- `menu.ts` añade los capítulos 7–9 a `CHAPTERS` (campo `theory`) y al orden de lectura
+  (7, 8, 9, 11, 12, A). El índice de la tesis las lista como «Demostraciones (sin Lean)»;
+  el selector del explorador interactivo y `SelectorExplorador.astro` (el mismo selector
+  en HTML estático) ofrecen las mismas opciones. `CabeceraExplorador` omite el mapa de
+  dependencias y las reglas (R1)–(R17) con `formalizado={false}`.
+- `<EnlaceExplorador id="teoria-…" />` enlaza desde la lección; el texto del enlace no
+  promete código Lean. `tests/explorador-teoria.test.ts` comprueba la correspondencia
+  entre catálogo y JSON, la unicidad de rutas y el orden de lectura.
+
 ## Figuras
 
 Cada resultado tiene figuras SVG generadas en el servidor (`src/components/figuras/`),
