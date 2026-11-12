@@ -7,9 +7,9 @@ import { CHAPTERS, theoremLabel, caseLabel } from '../src/lib/explorador/menu';
 
 describe('mapeo editorial del explorador', () => {
   it('mantiene los numerales de la tesis y distingue obligaciones de casos', () => {
-    expect(CHAPTERS.map(chapter => chapter.number)).toEqual([11, 12, 'A']);
+    expect(CHAPTERS.map(chapter => chapter.number)).toEqual([7, 8, 9, 11, 12, 'A']);
     expect(theoremLabel('soundness')).toBe('Teorema A.3: corrección');
-    expect(CHAPTERS[2].proofs.map(p => p.id)).toEqual(['eval_Bot', 'sat_insert', 'soundness', 'isTautology_of_provable', 'not_provable_Bot', 'soundComplete']);
+    expect(CHAPTERS[5].proofs.map(p => p.id)).toEqual(['eval_Bot', 'sat_insert', 'soundness', 'isTautology_of_provable', 'not_provable_Bot', 'soundComplete']);
     expect(theoremLabel('weakening')).toBe('Lema 11.9: debilitamiento');
     expect(theoremLabel('quicksort_perm')).toBe('Teorema 12.8: permutación');
     expect(caseLabel('weakening.classical')).toBe('7. Reducción al absurdo');

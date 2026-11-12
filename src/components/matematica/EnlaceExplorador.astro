@@ -1,22 +1,29 @@
 ---
 /**
  * Enlace al explorador de pruebas de un resultado: la demostración verbatim de
- * la tesis junto al código Lean y sus estados reales.
+ * la tesis junto al código Lean y sus estados reales. Para las demostraciones
+ * de los capítulos teóricos (`teoria-…`) solo hay texto de la tesis, sin Lean.
  */
 import { pilotFor } from '../../data/explorador/pilotos';
 import { pruebaVisible } from '../../data/explorador/visibilidad';
+import { pruebaTeoriaPorId } from '../../data/explorador/teoria';
 
 interface Props { id: string; texto?: string }
 const { id, texto } = Astro.props;
-const pilot = pilotFor(id);
-if (!pilot || !pruebaVisible(pilot)) throw new Error(`Resultado sin explorador: ${id}`);
+const teoria = pruebaTeoriaPorId(id);
+const pilot = teoria ? undefined : pilotFor(id);
+if (!teoria && (!pilot || !pruebaVisible(pilot))) throw new Error(`Resultado sin explorador: ${id}`);
+const route = teoria?.route ?? pilot!.route;
+const label = teoria?.label ?? pilot!.thesis.label;
 ---
 
 <p class="enlace-explorador">
-  <a href={`/explorador/${pilot.route}`} target="_blank" rel="noopener">
-    {texto ?? `Explorador: ${pilot.thesis.label}`}
+  <a href={`/explorador/${route}`} target="_blank" rel="noopener">
+    {texto ?? `Explorador: ${label}`}
   </a>
-  <span>texto original de la tesis, código Lean y estados de prueba, paso a paso (se abre en una pestaña nueva).</span>
+  <span>{teoria
+    ? 'enunciado y demostración originales de la tesis, con su contexto; este resultado no tiene código Lean (se abre en una pestaña nueva).'
+    : 'texto original de la tesis, código Lean y estados de prueba, paso a paso (se abre en una pestaña nueva).'}</span>
 </p>
 
 <style>
