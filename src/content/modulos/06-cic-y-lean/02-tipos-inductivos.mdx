@@ -61,6 +61,8 @@ Lean no usa la palabra aridad; su documentación describe la *firma del construc
 La firma externa `Nat → Type` no distingue entre parámetro e índice; la diferencia está en la definición. Un **parámetro** aparece uniformemente a la izquierda de los dos puntos en toda la declaración: en Lean 4, el argumento $n$ de `Fin` es un parámetro. Un **índice** genuino, en cambio, es fijado por cada constructor en su conclusión: el ejemplo canónico es el segundo argumento de `Eq : α → α → Prop`, que el constructor `Eq.refl a` instancia en `a`. Los parámetros son constantes a lo largo de la definición; los índices varían con cada constructor.
 </Nota>
 
+No cualquier lista de constructores es admisible. Un constructor puede tomar como argumento elementos del propio tipo que se está definiendo (como $S : \texttt{nat} \to \texttt{nat}$), pero esas apariciones recursivas deben estar restringidas para que la definición no introduzca paradojas. La condición precisa es la siguiente.
+
 <Definicion titulo="Tipo estrictamente positivo" id="def-positividad-estricta">
 Sea $A$ una aridad y $X$ una variable de tipo $A$. Un tipo $P$ es **estrictamente positivo** con respecto a $X$ si $X$ no aparece a la izquierda de ninguna flecha $\to$, a ninguna profundidad de anidamiento. Un tipo estrictamente positivo bien formado puede escribirse como $(\vec{x} : \vec{M})(X\ \vec{m})$, con la restricción de que $X$ no aparece libremente en ningún término de $\vec{M}$ ni de $\vec{m}$.
 </Definicion>

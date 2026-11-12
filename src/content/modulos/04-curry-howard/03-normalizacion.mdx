@@ -26,7 +26,9 @@ y su simplificación *es* la evaluación. La presentación sigue a
 ## El desvío de implicación
 
 Del lado lógico: una $\to$I que descarga la hipótesis $A$, seguida de una $\to$E contra una
-prueba de $A$. El desvío se elimina insertando la prueba de $A$ en cada lugar donde la
+prueba de $A$. Como en el ejemplo de la página anterior, $[A]^x$ es la hipótesis que descarga
+la regla marcada con $x$, y los puntos verticales representan el resto de la derivación. El
+desvío se elimina insertando la prueba de $A$ en cada lugar donde la
 hipótesis se usaba:
 
 $$
@@ -95,7 +97,8 @@ A
 $$
 
 La normalización del desvío de conjunción corresponde a la proyección. Las reglas completas,
-una por conectivo, son:
+una por conectivo, son las siguientes; en ellas la flecha entre dos términos no es un tipo,
+sino un paso de reducción:
 
 <Definicion num="9.23" titulo="Reglas de reducción" id="def-reglas-reduccion">
 $$
@@ -114,7 +117,7 @@ $$
 
 ## Véalo en el espejo
 
-En el widget siguiente, selecciónese el preset «Un desvío» y púlsese el botón
+En el widget siguiente, selecciona el ejemplo «Un desvío» y pulsa el botón
 «normalizar = β-reducir». A la izquierda desaparece el rodeo lógico (una $\to$I seguida de su
 $\to$E); a la derecha, el redex $(\lambda x{:}p.\, x)\, z$ se contrae a $z$. Son el mismo
 gesto: no hay una operación sobre pruebas y otra sobre programas, sino una sola.
@@ -143,7 +146,7 @@ es exactamente lo que Lean industrializa: en un
 <Glosa termino="Asistente de pruebas">asistente de pruebas</Glosa> basado en
 <Glosa termino="Teoría de tipos">teoría de tipos</Glosa>, demostrar un teorema es construir un
 término cuyo tipo es el enunciado, y verificar la prueba es comprobar el tipado del término.
-En la formalización del teorema de completitud (nivel 7, próximamente), una derivación de
+En la formalización del teorema de completitud (nivel 7), una derivación de
 deducción natural no se describe ni se importa: se *construye* como un término tipado cuya
 corrección verifica el núcleo del sistema.
 

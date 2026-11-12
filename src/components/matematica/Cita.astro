@@ -13,14 +13,4 @@ const autor = idx === -1 ? ref.enTexto : ref.enTexto.slice(0, idx);
 const anio = idx === -1 ? '' : ref.enTexto.slice(idx + 2);
 ---
 
-{
-  narrativa ? (
-    <a href={`/referencias#${clave}`} class="no-underline hover:underline">
-      {autor} (<span>{anio}</span>)
-    </a>
-  ) : (
-    <a href={`/referencias#${clave}`} class="no-underline hover:underline">
-      ({ref.enTexto})
-    </a>
-  )
-}
+<a href={`/referencias#${clave}`} class="cita" title={ref.apa}>{narrativa ? `${autor} (${anio})` : `(${ref.enTexto})`}</a>

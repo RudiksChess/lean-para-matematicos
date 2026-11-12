@@ -20,7 +20,15 @@ import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.as
 Antes de la completitud se prueban tres lemas estructurales y derivados. Cada uno es un
 metateorema demostrado por inducción sobre la derivación o exhibiendo una derivación. En los
 árboles del cálculo $\Provnd$, *hip.* es la regla de hipótesis ($\varphi\in\Gamma$) y *debil.* es
-el Lema 11.9, que transporta una derivación a un contexto mayor.
+el Lema 11.9, que transporta una derivación a un contexto mayor. Las hipótesis temporales
+$[\alpha]^{(a)}$ y las reglas etiquetadas $\to\mathrm I(a)$, $\neg\mathrm I(a)$ y RAA$(a)$ se leen
+como en la nota sobre
+<Ref a="nota-nucleo-clasico" texto="las etiquetas de descarga" pagina="/modulos/07-completitud/03-deduccion" />.
+
+Cada lema tiene un papel preciso más adelante. El debilitamiento (Lema 11.9) se usa cada vez que
+una derivación debe trasladarse a un contexto con una hipótesis más; la introducción de doble
+negación (Lema 11.10), en el caso de la negación del lema de Kalmár; y el análisis por casos
+(Lema 11.11), en la descarga de los átomos.
 
 ## Debilitamiento (monotonía en el contexto)
 
@@ -149,6 +157,10 @@ conclusión con el mismo constructor sobre el contexto mayor.
 
 ## Introducción de doble negación
 
+La primera regla derivada se demuestra sin inducción, exhibiendo una derivación. Se usará en el
+caso de la negación del lema de Kalmár, donde de $\Gamma\Provnd p$ hay que obtener
+$\Gamma\Provnd\neg(\neg p)$.
+
 <Lema num="11.10" titulo="Introducción de doble negación" id="lem-introduccion_doble_negacion">
 Si $\Gamma \Provnd \varphi$ entonces $\Gamma \Provnd \neg\neg\varphi$.
 </Lema>
@@ -186,6 +198,10 @@ theorem introduccion_doble_negacion {Γ φ} (d : ND Γ φ) : ND Γ (~~φ) := by
   -- negI descarga el supuesto ~φ, no la premisa d.
   exact ND.negI dFalsedad
 ```
+
+El código sigue la demostración paso a paso: `Δ` es el contexto ampliado
+$\Gamma\cup\{\neg\varphi\}$, `dNeg` es la hipótesis $\neg\varphi$, `dPos` es la premisa
+transportada por debilitamiento, `ND.negE` produce $\bot$ y `ND.negI` descarga $\neg\varphi$.
 
 ## Demostración por casos clásica
 
@@ -281,3 +297,6 @@ subpruebas como subtérminos nombrados, `ND.negE dDobleNeg dNeg` produce $\bot$ 
 `ND.classical` descarga $\neg\chi$. Así, estas «reglas derivadas» son admisibles *por
 construcción*: cada una es una función que devuelve una derivación genuina, no una nueva
 primitiva del cálculo.
+
+Con estas tres herramientas el cálculo está listo para la completitud. Antes, la página siguiente
+se detiene en el Apéndice A de la tesis: la corrección, que es la implicación recíproca.

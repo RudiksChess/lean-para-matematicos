@@ -6,25 +6,102 @@ const ancla = (t: string) =>
   t
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+const inicial = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0].toUpperCase();
+const ordenado = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'));
+const letras = [...new Set(ordenado.map((e) => inicial(e.termino)))];
 ---
 
 <Base titulo="Glosario" descripcion="Los términos técnicos de la guía, definidos en una línea.">
-  <div class="prosa">
-    <h1>Glosario</h1>
-    <dl>
-      {
-        GLOSARIO.map((e) => (
-          <>
-            <dt id={ancla(e.termino)} class="mt-4 font-bold">
-              {e.termino}
-            </dt>
-            <dd class="ml-0">{e.definicion}</dd>
-          </>
-        ))
-      }
+  <div class="contenedor glosario">
+    <header class="cabecera-pagina">
+      <p class="kicker">Consulta</p>
+      <h1>Glosario</h1>
+      <p class="entradilla">
+        Los {GLOSARIO.length} términos técnicos de la guía, definidos en una línea y en orden
+        alfabético. En las lecciones aparecen con subrayado punteado: al pasar el cursor se muestra
+        la definición, y el enlace trae a esta página.
+      </p>
+      <div class="glosario-herramientas">
+        <label>
+          <span class="solo-lectores">Buscar un término</span>
+          <input type="search" id="glosario-filtro" placeholder="Buscar un término…" autocomplete="off" />
+        </label>
+        <nav aria-label="Saltar a una letra">
+          {letras.map((l) => <a href={`#letra-${l}`}>{l}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <dl class="glosario-lista">
+      {ordenado.map((e, i) => (
+        <div class="tarjeta glosario-entrada" id={ancla(e.termino)} data-texto={`${e.termino} ${e.definicion}`.toLowerCase()}>
+          {(i === 0 || inicial(ordenado[i - 1].termino) !== inicial(e.termino)) && <span class="glosario-ancla" id={`letra-${inicial(e.termino)}`} />}
+          <dt>{e.termino}</dt>
+          <dd>{e.definicion}</dd>
+        </div>
+      ))}
     </dl>
+    <p class="glosario-vacio" hidden>Ningún término coincide con la búsqueda.</p>
   </div>
 </Base>
+
+<script>
+  const filtro = document.getElementById('glosario-filtro') as HTMLInputElement | null;
+  const entradas = [...document.querySelectorAll<HTMLElement>('.glosario-entrada')];
+  const vacio = document.querySelector<HTMLElement>('.glosario-vacio');
+  const sinTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  filtro?.addEventListener('input', () => {
+    const q = sinTildes(filtro.value.trim());
+    let visibles = 0;
+    for (const e of entradas) {
+      const coincide = sinTildes(e.dataset.texto ?? '').includes(q);
+      e.hidden = !coincide;
+      if (coincide) visibles++;
+    }
+    if (vacio) vacio.hidden = visibles > 0;
+  });
+</script>
+
+<style>
+  .glosario { max-width: 58rem; }
+  .glosario-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.5rem; font-family: var(--font-sans); }
+  .glosario-herramientas input {
+    width: min(100%, 18rem);
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background: var(--superficie);
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+  }
+  .glosario-herramientas nav { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .glosario-herramientas nav a {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-sm);
+    background: var(--superficie);
+    color: var(--tinta-suave);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .glosario-herramientas nav a:hover { border-color: var(--acento); color: var(--acento); }
+  .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .glosario-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0.9rem; margin: 0; }
+  .glosario-entrada { position: relative; scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .glosario-entrada[hidden] { display: none; }
+  .glosario-entrada:target { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-borde); }
+  .glosario-ancla { position: absolute; top: calc(-1 * var(--alto-cabecera) - 1rem); }
+  .glosario-entrada dt { font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+  .glosario-entrada dd { margin: 0.35rem 0 0; color: var(--tinta-suave); line-height: 1.6; }
+  .glosario-vacio { font-family: var(--font-sans); color: var(--tinta-suave); }
+</style>

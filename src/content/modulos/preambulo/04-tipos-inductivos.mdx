@@ -63,7 +63,8 @@ def doble (n : Nat) : Nat :=
   | Nat.succ k => Nat.succ (Nat.succ (doble k))
 ```
 
-El `match` distingue por constructor: si `n` es `zero`, el doble es `zero`; si `n` es
+Los nombres completos de los constructores llevan el prefijo del tipo al que pertenecen:
+`Nat.zero` y `Nat.succ`. El `match` distingue por constructor: si `n` es `zero`, el doble es `zero`; si `n` es
 `succ k` (el sucesor de algún `k`), el doble es el doble de `k` más dos sucesores. La
 definición se llama a sí misma sobre `k`: es una **definición recursiva**, la contraparte
 computacional de la inducción.

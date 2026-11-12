@@ -77,7 +77,11 @@ $(\varphi \to \psi) \land (\psi \to \varphi)$.
 
 El sistema opera sobre **secuentes** $\Gamma \vdash \varphi$, donde $\Gamma$ es un contexto
 (conjunto finito de fórmulas). La derivabilidad $\vdash$ es la menor relación cerrada bajo
-el siguiente axioma y reglas.
+el siguiente axioma y reglas. Son las mismas reglas de la primera página del nivel, con dos
+cambios de notación: los nombres llevan mayúscula ($\to$I, $\to$E en lugar de
+$\rightarrow\mathrm{i}$, $\rightarrow\mathrm{e}$) y las suposiciones temporales ya no se
+dibujan como cajas, sino que se anotan en el contexto: suponer $\varphi$ es pasar de $\Gamma$
+a $\Gamma, \varphi$, y descargarla es volver a $\Gamma$.
 
 **Axioma.**
 
@@ -135,7 +139,7 @@ vio el fenómeno recíproco: RAA y LEM dejan de ser sólidas para la semántica 
 
 <Nota num="9.16" titulo="Lo clásico y lo constructivo en esta tesis" id="nota-clasico-constructivo">
 Vale la pena anticipar cómo encajan los dos mundos, porque el resto del recorrido vive en
-ambos. El teorema de completitud que se formaliza en Lean (nivel 7, próximamente) es
+ambos. El teorema de completitud que se formaliza en Lean (nivel 7) es
 *clásico*: su cálculo objeto admite la reducción al absurdo. Pero la *herramienta* que lo
 verifica (la <Glosa termino="Teoría de tipos">teoría de tipos</Glosa> regida por
 Curry–Howard, que se construye en los niveles siguientes) es de raíz *constructiva*. Por eso
@@ -157,5 +161,5 @@ lenguaje preciso para describir tales métodos es el
 <Glosa termino="Cálculo lambda">cálculo lambda</Glosa> del nivel 1. La correspondencia
 exacta entre las derivaciones de NJ y los términos tipados, proposiciones como tipos y
 pruebas como programas, es el isomorfismo de Curry–Howard
-<Cita clave="Wadler2015" />: el tema del nivel 4 (próximamente), y la razón última de que en
+<Cita clave="Wadler2015" />: el tema del nivel 4, y la razón última de que en
 Lean una derivación *sea* un término.

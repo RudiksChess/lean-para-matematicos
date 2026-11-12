@@ -93,7 +93,7 @@ completo.
 
 ¿Cómo se *demuestra* que un término tiene un tipo? La afirmación central de
 $\lambda\rightarrow$ es el **juicio de tipado**, cuya forma se define ya con precisión; las
-reglas para derivarlo se estudian en el nivel 2 del sitio (próximamente).
+reglas para derivarlo se estudian en el nivel 2 del sitio.
 
 <Definicion num="7.50" titulo="λ-términos pre-tipados, Λ𝕋" id="def-terminos-pretipados">
 El conjunto de λ-términos pre-tipados se define por:
@@ -134,8 +134,9 @@ la afirmación demostrada. Las tres reglas de derivación que generan todos los 
 ## Anticipo: proposiciones como tipos
 
 Hay una segunda lectura del juicio $\Gamma \vdash M : \sigma$, y es la razón de ser de esta
-tesis. Obsérvese el término constante del ejemplo anterior, sin anotaciones:
-$\lambda x .\, \lambda y .\, x$, de tipo $\sigma \rightarrow (\tau \rightarrow \sigma)$. Si se
+tesis. Obsérvese la función constante del ejemplo anterior
+($\lambda z : \beta .\, \lambda u : \gamma .\, z$), sin anotaciones y con otros nombres de
+variable: $\lambda x .\, \lambda y .\, x$, de tipo $\sigma \rightarrow (\tau \rightarrow \sigma)$. Si se
 leen las variables de tipo como *proposiciones* y la flecha como *implicación*, ese tipo es el
 esquema $A \rightarrow (B \rightarrow A)$, un conocido axioma de la lógica proposicional. La
 interpretación PAT (*propositions as types, proofs as terms*) establece que los tipos
@@ -166,3 +167,6 @@ dos teoremas que las conectan: <Glosa termino="Solidez">solidez</Glosa> y
 en Lean pasa por el <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa>, debido a
 <Cita clave="Kalmar1935" narrativa />. Solo con ambos lados en su lugar (el cálculo con tipos de
 este módulo y la lógica del nivel 3) puede apreciarse el puente que los identifica.
+
+El paso inmediato, antes de la lógica, es el nivel 2: allí el juicio $\Gamma \vdash M : \sigma$
+recibe sus tres reglas de derivación y $\lambda\rightarrow$ queda definido con todo rigor.

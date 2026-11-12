@@ -13,6 +13,10 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 
 # Ejemplos y auditoría
 
+Esta última página hace dos comprobaciones sobre el desarrollo ya terminado: ejecuta la función y
+especializa los teoremas en entradas concretas, y audita los axiomas de los que depende el
+teorema principal.
+
 ## Ejemplos resueltos
 
 Para una lista concreta $\ell_0$, se pueden ejecutar y especializar los teoremas generales:
@@ -22,12 +26,9 @@ $$
 \text{Teorema 12.12}(\ell_0):\
 \mathsf{qsort}(\ell_0)\sim\ell_0\wedge\mathsf{Ordenada}(\mathsf{qsort}(\ell_0)).
 $$
-De
-[`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean):
-
-El siguiente bloque es un ejemplo ejecutable de
-[`Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean),
-no una declaración nueva:
+El siguiente bloque, de
+[`Thesis/Sort/Examples.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Examples.lean),
+hace ambas cosas con `#eval` y con `example`; son ejemplos ejecutables, no declaraciones nuevas:
 
 ```lean
 open List

@@ -45,8 +45,10 @@ del módulo 3, y la regla clásica que hace posible el argumento es la de la
 ## El mapa de la parte práctica
 
 La tesis resume en un grafo cómo se encadenan sus resultados: cada flecha va de un resultado al
-que lo utiliza. Los nodos enlazan a la lección de cada resultado; el mapa del capítulo reaparece,
-con el resultado actual resaltado, en cada página del explorador.
+que lo utiliza. El primer grafo abarca toda la parte práctica (el Capítulo 11, el Apéndice A y
+el Capítulo 12, que es el módulo siguiente); el segundo detalla el Capítulo 11, que es el
+contenido de este módulo. Los nodos enlazan a la lección de cada resultado; el mapa del capítulo
+reaparece, con el resultado actual resaltado, en cada página del explorador.
 
 <GrafoDependencias grafo="global" />
 
@@ -80,8 +82,9 @@ La función $F$ de Stansifer, que bajo los literales de una valuación construye
 $\varphi$ o de $\neg\varphi$, corresponde al Lema 11.15; su combinación de las ramas verdadera y
 falsa de cada átomo corresponde al análisis por casos derivado y a la descarga (Lemas 11.11 y
 11.17). Como las valuaciones viven en `Prop` y las definiciones son `noncomputable`, la
-formalización no exporta árboles de prueba como datos: `literal` y `contextoLiterales` no pueden
-evaluarse con `#eval` sobre toda valuación.
+formalización no exporta árboles de prueba como datos: las funciones `literal` y
+`contextoLiterales`, que eligen para cada átomo el literal que dicta la valuación (se definen en
+la página del lema de Kalmár), no pueden evaluarse con `#eval` sobre toda valuación.
 
 ## Dos niveles de lógica
 
@@ -171,6 +174,11 @@ página del **explorador**, donde el texto *verbatim* de la tesis se lee junto a
 los estados de prueba exportados. Las secciones incluyen una breve nota **Vista interna (CIC)**
 que nombra el mecanismo que usa el código de Lean.
 
+El recorrido sigue el orden de los archivos fuente: la sintaxis y la semántica (`Syntax.lean`);
+el cálculo $\Provnd$, sus reglas derivadas y la corrección del Apéndice A
+(`NaturalDeduction.lean`); las dos etapas del argumento de Kalmár (`Completeness.lean`); y la
+auditoría de axiomas (`Audit.lean`).
+
 Un desarrollo en Lean es fiable en la medida en que (i) el núcleo acepta cada término, y (ii) el
 enunciado que uno lee es el enunciado que uno quiere decir. El punto (i) se garantiza
 automáticamente; el punto (ii) es responsabilidad humana, y es la razón de que cada declaración de
@@ -192,5 +200,7 @@ exactamente a tres axiomas,
 `Quot.sound` (corrección de los cocientes): los fundamentos clásicos estándar sobre los que se
 construye todo Mathlib, no supuestos específicos de este desarrollo. Los principios clásicos que
 el argumento usa (el tercero excluido en los análisis por casos y una elección al definir el
-literal `literal`) se reducen exactamente a esos tres axiomas; dónde entra cada uno se señala en el
-punto preciso en que ocurre.
+literal con `literal`) se reducen exactamente a esos tres axiomas; dónde entra cada uno se señala
+en el punto preciso en que ocurre.
+
+La página siguiente empieza por la base: el lenguaje objeto y su semántica.

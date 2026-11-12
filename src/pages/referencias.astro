@@ -9,26 +9,37 @@ const ordenadas = [...REFERENCIAS].sort((a, b) => a.apa.localeCompare(b.apa, 'es
   titulo="Referencias"
   descripcion="La bibliografía citada en la guía, con las mismas claves que la tesis."
 >
-  <div class="prosa">
-    <h1>Referencias</h1>
-    <p>
-      Subconjunto de la bibliografía de la tesis: las obras citadas en las páginas publicadas de
-      esta guía. Para la lista completa, véase el documento original.
-    </p>
-    <ul class="!ml-0 !list-none space-y-3">
+  <div class="contenedor-lectura">
+    <header class="cabecera-pagina">
+      <p class="kicker">Consulta</p>
+      <h1>Referencias</h1>
+      <p class="entradilla">
+        Las {ordenadas.length} obras citadas en las páginas publicadas de esta guía, en orden
+        alfabético. Es un subconjunto de la bibliografía de la tesis; para la lista completa, véase
+        el documento original.
+      </p>
+    </header>
+    <ul class="referencias">
       {
         ordenadas.map((r) => (
-          <li id={r.clave} class="pl-8 -indent-8">
-            {r.apa}
-            {r.url && (
-              <>
-                {' '}
-                <a href={r.url}>{r.url}</a>
-              </>
-            )}
+          <li id={r.clave}>
+            <span class="insignia insignia-neutra">{r.enTexto}</span>
+            <p>
+              {r.apa}
+              {r.url && <> <a href={r.url}>{r.url}</a></>}
+            </p>
           </li>
         ))
       }
     </ul>
   </div>
 </Base>
+
+<style>
+  .referencias { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .referencias li { padding: 1rem 0.75rem; border-top: 1px solid var(--linea); border-radius: var(--radio-sm); scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .referencias li:target { background: var(--acento-suave); box-shadow: inset 3px 0 var(--acento); }
+  .referencias p { margin: 0.45rem 0 0; line-height: 1.65; }
+  .referencias a { color: var(--acento); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+  .insignia { text-transform: none; letter-spacing: 0; }
+</style>

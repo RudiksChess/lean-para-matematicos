@@ -14,7 +14,10 @@ export async function getStaticPaths() {
 }
 
 const { entrada } = Astro.props;
-const { Content } = await render(entrada);
+const { Content, headings } = await render(entrada);
+// Lectura estimada: unas 180 palabras por minuto (texto matemático), contando solo la prosa.
+const palabras = (entrada.body ?? '').replace(/```[\s\S]*?```/g, ' ').split(/\s+/).length;
+const minutos = Math.max(1, Math.round(palabras / 180));
 const [moduloSlug, paginaSlug] = entrada.id.split('/');
 ---
 
@@ -23,6 +26,8 @@ const [moduloSlug, paginaSlug] = entrada.id.split('/');
   paginaSlug={paginaSlug}
   titulo={entrada.data.titulo}
   descripcion={entrada.data.descripcion}
+  encabezados={headings}
+  minutos={minutos}
 >
   <Content />
 </Modulo>

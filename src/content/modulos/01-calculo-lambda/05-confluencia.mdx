@@ -22,7 +22,9 @@ Un término puede tener múltiples rutas de reducción. Esto sería un problema 
 cualquier sistema de cálculo: si se toman dos caminos diferentes, ¿podría llegarse a dos
 resultados finales distintos e incompatibles? Si la respuesta fuera sí, el cálculo lambda sería
 impredecible y poco confiable como modelo de computación. Afortunadamente, la respuesta es no,
-debido a la siguiente propiedad.
+debido a la propiedad que da título a la página. Aquí se enuncia el teorema, se esboza su
+demostración y se extraen sus dos consecuencias principales: la versión para la conversión
+$=_\beta$ y la unicidad de la forma normal.
 
 ## El teorema
 
@@ -107,7 +109,9 @@ $N_2 \Rightarrow L$.
 ### Paso 3: conclusión
 
 La demostración finaliza conectando $\Rightarrow$ con la reducción β estándar, mostrando que sus
-clausuras transitivas son equivalentes. Un resultado general de la teoría de reescritura afirma
+clausuras transitivas son equivalentes: todo paso $\rightarrow_\beta$ es un paso $\Rightarrow$, y
+todo paso $\Rightarrow$ es una reducción $\twoheadrightarrow_\beta$, de modo que la clausura
+transitiva de $\Rightarrow$ es exactamente $\twoheadrightarrow_\beta$. Un resultado general de la teoría de reescritura afirma
 que si una relación ($\Rightarrow$) satisface la propiedad del diamante, su clausura transitiva
 ($\twoheadrightarrow_\beta$) también la satisface, probando así la confluencia.
 

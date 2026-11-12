@@ -26,6 +26,8 @@ las mismas multiplicidades. El hecho combinatorio requerido es
 $$
 \mathsf{filtrar}(q)(\ell)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(\ell)\sim\ell.
 $$
+La página lo demuestra primero para un predicado booleano arbitrario (Lema 12.7) y lo aplica
+después, por inducción sobre la longitud, a la partición de quicksort (Teorema 12.8).
 
 <Lema num="12.7" titulo="La partición por filtro es una permutación" id="lem-qs-filter-perm">
 Para todo predicado booleano $q$ y toda lista $\ell$,
@@ -67,6 +69,9 @@ $$
 <EnlaceExplorador id="filter_partition_perm" />
 
 ## El teorema de permutación
+
+Como $\mathsf{qsort}$ se definió por recursión sobre listas más cortas, y no sobre la cola, la
+inducción que le corresponde es la misma: sobre la longitud.
 
 <Teorema num="12.8" titulo="Permutación" id="teo-qs-perm">
 Para toda lista $\ell$, $\ \mathsf{qsort}(\ell)\sim\ell$.
@@ -156,7 +161,8 @@ sigue la matemática línea por línea. La correspondencia es
 | $\mathsf{filtrar}(q)(r)\mathbin{+\!\!+}\mathsf{filtrar}(q^c)(r)\sim r$ | `hParticion` (Lema 12.7) |
 | congruencia de $::$ sobre la partición | `hCons` |
 
-Las cotas previas son `hMenoresIgualesLt`, `hMayoresLt`; `decreasing_by` reutiliza esas mismas
+En el código, `~` es la notación de `List.Perm`, la relación $\sim$. Las cotas previas son
+`hMenoresIgualesLt`, `hMayoresLt`; `decreasing_by` reutiliza esas mismas
 pruebas para las llamadas inductivas. `menoresIguales` y `mayores` abrevian $L$ y $R$, no sus
 salidas ordenadas; `rw [quicksort_cons]` identifica la salida antes de componer las permutaciones
 en `calc`.
@@ -226,3 +232,5 @@ la recursión» no es una metáfora: es literalmente el mismo mecanismo. El list
 `pertenencia_quicksort` es el de la revisión Lean fijada por el sitio; la tesis muestra la versión
 posterior, reducida a `exact (quicksort_permutacion l).mem_iff`, que prueba lo mismo.
 </Nota>
+
+Queda la segunda mitad de la especificación, el ordenamiento, que ocupa la página siguiente.

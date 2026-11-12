@@ -19,9 +19,9 @@ import ExploradorDeduccion from '../../../components/widgets/ExploradorDeduccion
 
 La relación entre prueba y verdad en la lógica proposicional clásica se aborda desde dos
 planos complementarios. El plano *sintáctico*, regido por el símbolo de derivabilidad
-($\vdash$), trata la manipulación de símbolos según reglas de inferencia fijas: una fórmula
+($\vdash$, el torniquete), trata la manipulación de símbolos según reglas de inferencia fijas: una fórmula
 es demostrable si existe una derivación formal que la produce. El plano *semántico*, regido
-por el torniquete ($\vDash$), trata el significado y la verdad: una fórmula es consecuencia
+por el doble torniquete ($\vDash$), trata el significado y la verdad: una fórmula es consecuencia
 lógica si es verdadera en todo modelo de sus premisas. Esta página desarrolla el primero
 mediante la <Glosa termino="Deducción natural">deducción natural</Glosa>; la siguiente
 desarrolla el segundo, y las dos posteriores demuestran que ambos coinciden. La presentación
@@ -30,7 +30,7 @@ sigue a <Cita clave="huth2004logic" narrativa />.
 <Nota num="9.1" titulo="Convenciones" id="nota-convenciones">
 Se escribe $\vdash$ para «demuestra» y $\vDash$ para «implica semánticamente»; $\Gamma$
 denota un conjunto finito de premisas y «tautología» abrevia $\vDash\varphi$. En la
-formalización en Lean (nivel 7, próximamente) esta misma relación de derivabilidad se
+formalización en Lean (nivel 7) esta misma relación de derivabilidad se
 realiza como un predicado inductivo (escrito $\Provnd$) y la satisfacción semántica como una
 función `eval`.
 </Nota>
@@ -87,14 +87,16 @@ la estructura misma de la lógica.
 ## Las reglas de inferencia
 
 Las reglas se dividen en **introducción** (crean un conectivo) y **eliminación** (usan un
-conectivo para derivar algo más). En los esquemas siguientes, la caja vertical indica una
+conectivo para derivar algo más). Los esquemas se leen como las reglas de tipado del nivel 2:
+premisas sobre la línea, conclusión debajo. La caja vertical (notación de Fitch) indica una
 *suposición temporal*: la fórmula superior se asume, de ella se deriva la inferior, y al
 aplicar la regla la suposición se **descarga** (deja de ser una premisa pendiente).
 
 ### Conjunción ($\wedge$)
 
 **Introducción ($\wedge\mathrm{i}$):** de $\phi$ y $\psi$ se concluye $\phi \wedge \psi$.
-**Eliminación ($\wedge\mathrm{e}$):** de $\phi \wedge \psi$ se concluye $\phi$ o $\psi$.
+**Eliminación ($\wedge\mathrm{e}$):** de $\phi \wedge \psi$ se concluye cualquiera de sus dos
+componentes: $\phi$ (regla $\wedge\mathrm{e}_1$) o $\psi$ (regla $\wedge\mathrm{e}_2$).
 
 $$
 \dfrac{\phi \quad \psi}{\phi \wedge \psi}\ \wedge\mathrm{i}
@@ -174,7 +176,7 @@ $$
 <Nota num="9.5" titulo="La regla clásica que se formaliza" id="nota-regla-clasica">
 RAA, LEM y la eliminación de la doble negación ($\neg\neg\phi\vdash\phi$) son
 inter-derivables: añadir cualquiera de ellas al núcleo intuicionista produce la lógica
-clásica. El cálculo formalizado en Lean en el nivel 7 (próximamente) toma como única regla
+clásica. El cálculo formalizado en Lean en el nivel 7 toma como única regla
 clásica precisamente la **reducción al absurdo** sobre el fragmento $\{\neg,\rightarrow\}$,
 que es lo justo y necesario para la completitud respecto de la semántica clásica.
 </Nota>

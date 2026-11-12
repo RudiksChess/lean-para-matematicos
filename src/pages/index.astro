@@ -1,87 +1,224 @@
 ---
 import Base from '../layouts/Base.astro';
 import { RUTA } from '../data/ruta';
+
+const disponibles = RUTA.filter((m) => m.disponible);
+const lecciones = disponibles.reduce((n, m) => n + m.paginas.length, 0);
+
+/** La ruta agrupada en tres etapas, para que se vea de un vistazo adónde lleva. */
+const ETAPAS = [
+  { titulo: 'Empezar', texto: 'El lenguaje en la práctica y la razón de ser de la verificación formal.', slugs: ['preambulo', '00-por-que-verificar'] },
+  { titulo: 'Fundamentos', texto: 'La teoría que hace que Lean funcione: funciones, tipos, lógica y su correspondencia.', slugs: ['01-calculo-lambda', '02-tipos-simples', '03-logica-y-deduccion', '04-curry-howard', '05-cubo-lambda', '06-cic-y-lean'] },
+  { titulo: 'Experto', texto: 'Dos desarrollos verificados completos, leídos línea a línea.', slugs: ['07-completitud', '08-quicksort'] },
+].map((e) => ({ ...e, modulos: RUTA.filter((m) => e.slugs.includes(m.slug)) }));
+
+const CONTRATO = [
+  { titulo: 'Se asume', texto: 'Madurez matemática: sabes leer definiciones, teoremas y demostraciones.' },
+  { titulo: 'No se asume', texto: 'Nada de Lean, de teoría de tipos ni de ciencias de la computación.' },
+  { titulo: 'No tendrás que adivinar', texto: 'Cada paso lleva su justificación y cada resultado su demostración o una referencia explícita, como en la tesis de la que nace esta guía.' },
+];
+
+const HERRAMIENTAS = [
+  { href: '/explorador', titulo: 'Explorador de pruebas', texto: 'La demostración escrita de la tesis, el código Lean y los estados de prueba, paso a paso y enlazados entre sí.' },
+  { href: '/guia-lean', titulo: 'Guía de lectura de Lean', texto: 'Qué significa cada símbolo y cada táctica que aparece en los listados.' },
+  { href: '/reglas', titulo: 'Reglas (R1)–(R17)', texto: 'Las diecisiete reglas lógicas con que se escriben las demostraciones.' },
+  { href: '/glosario', titulo: 'Glosario y símbolos', texto: 'Los términos técnicos y la notación, para consultar sin perder el hilo.' },
+];
 ---
 
 <Base
   titulo="De cero a experto"
   descripcion="Guía interactiva en español para matemáticos: la teoría detrás del asistente de pruebas Lean 4, del cálculo lambda al teorema de completitud verificado."
 >
-  <div class="mx-auto max-w-3xl">
-    <section class="py-10 text-center">
-      <h1 class="text-4xl font-bold tracking-tight">
-        La matemática detrás de <span class="text-blue-700 dark:text-blue-400">Lean</span>,
-        explicada para matemáticos
+  <div class="contenedor">
+    <section class="portada">
+      <p class="insignia">Guía interactiva · en español</p>
+      <h1>
+        La matemática detrás de <span>Lean</span>, explicada para matemáticos
       </h1>
-      <p class="prosa mx-auto mt-5 text-lg">
-        Una guía interactiva, de cero a experto, sobre cómo un <em>asistente de pruebas</em>
-        convierte una demostración en un objeto que una máquina puede comprobar — y por qué eso
-        funciona. Adaptada de una tesis de licenciatura en matemática que formalizó el teorema de
-        completitud y la corrección de quicksort en Lean&nbsp;4, sin una sola laguna.
+      <p class="portada-texto">
+        Cómo un <em>asistente de pruebas</em> convierte una demostración en un objeto que una máquina
+        puede comprobar, y por qué eso funciona. De cero a experto, adaptada de una tesis de
+        licenciatura en matemática que formalizó el teorema de completitud y la corrección de
+        quicksort en Lean&nbsp;4, sin una sola laguna.
       </p>
-      <div class="mt-7 flex justify-center gap-4 font-sans">
-        <a
-          href="/modulos/preambulo/01-expresiones"
-          class="rounded-md bg-blue-700 px-5 py-2.5 font-bold text-white no-underline hover:bg-blue-800"
-        >
-          Empieza aquí
+      <div class="portada-acciones">
+        <a href="/modulos/preambulo/01-expresiones" class="boton boton-primario">Empieza aquí →</a>
+        <a href="/ruta" class="boton">Ver la ruta completa</a>
+      </div>
+      <dl class="portada-cifras">
+        <div><dt>{disponibles.length}</dt><dd>módulos en orden de dependencia</dd></div>
+        <div><dt>{lecciones}</dt><dd>lecciones con sus demostraciones</dd></div>
+        <div><dt>11</dt><dd>laboratorios interactivos</dd></div>
+        <div><dt>2</dt><dd>desarrollos verificados en Lean&nbsp;4</dd></div>
+      </dl>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-contrato">
+      <h2 class="titulo-seccion" id="t-contrato">El contrato con el lector</h2>
+      <p class="subtitulo-seccion">Qué necesitas traer y qué puedes esperar de la guía.</p>
+      <div class="rejilla">
+        {CONTRATO.map((c) => (
+          <div class="tarjeta">
+            <h3 class="tarjeta-titulo">{c.titulo}</h3>
+            <p class="tarjeta-texto">{c.texto}</p>
+          </div>
+        ))}
+      </div>
+      <p class="aviso">
+        <strong>¿Nuevo en Lean?</strong> El <a href="/modulos/preambulo">Preámbulo</a> te enseña el
+        lenguaje escribiendo expresiones desde cero, con la matemática al lado, antes de cualquier
+        teoría. Si prefieres empezar por la motivación,
+        <a href="/modulos/00-por-que-verificar/01-el-problema">ve al nivel 0</a>.
+      </p>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-ruta">
+      <h2 class="titulo-seccion" id="t-ruta">La ruta</h2>
+      <p class="subtitulo-seccion">
+        Tres etapas. Cada módulo depende solo de los anteriores y conserva la numeración de la tesis.
+      </p>
+      {ETAPAS.map((etapa) => (
+        <div class="etapa">
+          <div class="etapa-cabecera">
+            <h3>{etapa.titulo}</h3>
+            <p>{etapa.texto}</p>
+          </div>
+          <div class="rejilla">
+            {etapa.modulos.map((m) => (
+              <a href={m.disponible ? `/modulos/${m.slug}` : undefined} class="tarjeta modulo">
+                <span class="modulo-cabecera">
+                  <span class="nivel-num">{m.nivel < 0 ? 'P' : m.nivel}</span>
+                  <small>{m.etiqueta ?? `Nivel ${m.nivel}`}</small>
+                </span>
+                <span class="tarjeta-titulo">{m.titulo}</span>
+                <span class="tarjeta-texto">{m.descripcion}</span>
+                <span class="tarjeta-pie">{m.disponible ? `${m.paginas.length} lecciones →` : 'Próximamente'}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="bloque" aria-labelledby="t-verificado">
+      <h2 class="titulo-seccion" id="t-verificado">Dos teoremas, verificados de principio a fin</h2>
+      <p class="subtitulo-seccion">
+        Los dos resultados centrales de la tesis, sin <code>sorry</code> ni lemas postulados. Ábrelos
+        en el explorador para leer la prueba escrita junto al código Lean.
+      </p>
+      <div class="rejilla-2">
+        <a href="/explorador/completitud-nd" class="tarjeta resultado">
+          <span class="insignia insignia-teo">Teorema 11.18</span>
+          <span class="tarjeta-titulo">Completitud de la deducción natural</span>
+          <span class="tarjeta-texto">
+            Toda tautología proposicional es derivable en deducción natural clásica. La prueba es
+            interna y constructiva, mediante el lema de Kalmár.
+          </span>
+          <span class="tarjeta-pie">Abrir en el explorador →</span>
         </a>
-        <a
-          href="/ruta"
-          class="rounded-md border border-gray-300 px-5 py-2.5 font-bold no-underline hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-900"
-        >
-          Ver la ruta completa
+        <a href="/explorador/correccion-quicksort" class="tarjeta resultado">
+          <span class="insignia insignia-teo">Teorema 12.12</span>
+          <span class="tarjeta-titulo">Corrección de quicksort</span>
+          <span class="tarjeta-texto">
+            La salida del algoritmo es una permutación ordenada de la entrada, con la terminación
+            demostrada dentro de Lean.
+          </span>
+          <span class="tarjeta-pie">Abrir en el explorador →</span>
         </a>
       </div>
     </section>
 
-
-    <section class="mx-auto mt-2 max-w-2xl rounded-md border border-blue-200 bg-blue-50 p-4 font-sans text-sm dark:border-blue-900 dark:bg-blue-950/40">
-      <p>
-        <strong>¿Nuevo en Lean?</strong> El <a href="/modulos/preambulo" class="underline">Preámbulo</a>
-        te enseña el lenguaje escribiendo expresiones desde cero, con la matemática al lado, antes de
-        cualquier teoría. Si prefieres empezar por la motivación,
-        <a href="/modulos/00-por-que-verificar/01-el-problema" class="underline">ve al nivel 0</a>.
-      </p>
-    </section>
-
-    <section class="prosa">
-      <h2>El contrato con el lector</h2>
-      <ul>
-        <li>
-          <strong>Se asume</strong> madurez matemática: sabes leer definiciones, teoremas y
-          demostraciones.
-        </li>
-        <li>
-          <strong>No se asume</strong> nada de Lean, de teoría de tipos ni de ciencias de la
-          computación.
-        </li>
-        <li>
-          <strong>No tendrás que adivinar</strong>: cada paso lleva su justificación, cada
-          resultado su demostración (o una referencia explícita), como en la tesis de la que nace
-          esta guía.
-        </li>
-      </ul>
-
-      <h2>La ruta</h2>
-      <ol class="!list-none !ml-0 space-y-3 font-sans text-sm">
-        {
-          RUTA.map((m) => (
-            <li class="flex items-baseline gap-3">
-              <span class="w-14 shrink-0 text-xs font-bold text-gray-400">{m.etiqueta?.toUpperCase() ?? `NIVEL ${m.nivel}`}</span>
-              {m.disponible ? (
-                <a href={`/modulos/${m.slug}`} class="font-bold">
-                  {m.titulo}
-                </a>
-              ) : (
-                <span class="font-bold text-gray-400">
-                  {m.titulo} <span class="text-xs font-normal">(próximamente)</span>
-                </span>
-              )}
-            </li>
-          ))
-        }
-      </ol>
+    <section class="bloque" aria-labelledby="t-herramientas">
+      <h2 class="titulo-seccion" id="t-herramientas">Para consultar mientras lees</h2>
+      <p class="subtitulo-seccion">Las páginas de apoyo están siempre a un clic, en el menú «Consulta».</p>
+      <div class="rejilla">
+        {HERRAMIENTAS.map((h) => (
+          <a href={h.href} class="tarjeta">
+            <span class="tarjeta-titulo">{h.titulo}</span>
+            <span class="tarjeta-texto">{h.texto}</span>
+          </a>
+        ))}
+      </div>
     </section>
   </div>
 </Base>
+
+<style>
+  .portada { position: relative; max-width: 54rem; margin: 0 auto; padding: 3rem 0 2.5rem; text-align: center; }
+  .portada::before {
+    content: '';
+    position: absolute;
+    inset: -2rem -20vw auto;
+    height: 26rem;
+    z-index: -1;
+    background:
+      radial-gradient(42rem 18rem at 50% 0%, color-mix(in srgb, var(--acento) 14%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--tinta) 12%, transparent) 1px, transparent 0) 0 0 / 22px 22px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    pointer-events: none;
+  }
+  .portada h1 {
+    margin: 1.25rem 0 0;
+    font-size: clamp(2.25rem, 1.3rem + 4.2vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .portada h1 span { color: var(--acento); font-style: italic; }
+  .portada-texto {
+    max-width: 42rem;
+    margin: 1.5rem auto 0;
+    font-size: 1.2rem;
+    line-height: 1.65;
+    color: var(--tinta-suave);
+  }
+  .portada-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+  .portada-cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1px;
+    margin: 3rem 0 0;
+    overflow: hidden;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--linea);
+    box-shadow: var(--sombra-1);
+    font-family: var(--font-sans);
+  }
+  .portada-cifras div { padding: 1rem 0.75rem; background: var(--superficie); }
+  .portada-cifras dt { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; line-height: 1.1; color: var(--acento); }
+  .portada-cifras dd { margin: 0.25rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--tinta-suave); }
+
+  .bloque { margin-top: 4.5rem; }
+  .bloque code { padding: 0.1em 0.35em; border: 1px solid var(--linea); border-radius: 0.3em; background: var(--superficie-2); font-size: 0.86em; }
+
+  .aviso {
+    margin: 1.25rem 0 0;
+    padding: 0.9rem 1.15rem;
+    border: 1px solid var(--acento-borde);
+    border-radius: var(--radio);
+    background: var(--acento-suave);
+    font-family: var(--font-sans);
+    font-size: 0.925rem;
+    line-height: 1.6;
+  }
+  .aviso a { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  .etapa { margin-top: 2rem; }
+  .etapa-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.9rem; margin-bottom: 0.9rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--linea); }
+  .etapa-cabecera h3 { margin: 0; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acento); }
+  .etapa-cabecera p { margin: 0; font-family: var(--font-sans); font-size: 0.875rem; color: var(--tinta-suave); }
+
+  .modulo, .resultado { display: flex; flex-direction: column; }
+  .modulo .tarjeta-pie, .resultado .tarjeta-pie { margin-top: auto; padding-top: 0.9rem; }
+  .modulo-cabecera { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.75rem; }
+  .modulo-cabecera small { font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
+  .modulo:not([href]) { opacity: 0.55; }
+
+  .resultado .insignia { align-self: flex-start; margin-bottom: 0.7rem; }
+  .insignia-teo { border-color: color-mix(in srgb, var(--teo) 40%, transparent); background: var(--teo-fondo); color: var(--teo); }
+  .resultado .tarjeta-titulo { font-size: 1.3rem; }
+</style>

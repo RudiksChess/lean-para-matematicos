@@ -41,7 +41,9 @@ $$
 \qquad
 \underbrace{\mathsf{Ordenada}(\mathsf{qsort}(\ell))}_{\text{orden}}.
 $$
-Una ejecución concreta solo muestra qué ocurre para una entrada; el teorema final cuantifica sobre
+Aquí $\sim$ se lee «es una permutación de» y $\mathsf{Ordenada}$, «está en orden no
+decreciente»; ambas nociones se precisan en las Definiciones 12.2 y 12.3 de esta página. Una
+ejecución concreta solo muestra qué ocurre para una entrada; el teorema final cuantifica sobre
 toda lista y todo tipo linealmente ordenado. La figura resume cómo se encadenan los resultados
 del capítulo; cada nodo enlaza a su lección.
 
@@ -52,6 +54,10 @@ una variante *in situ* sobre arreglos). Quedan fuera el uso de memoria, el anál
 (los casos promedio $\Theta(n\log n)$ y peor $\Theta(n^2)$) y las estrategias de elección de pivote.
 
 ## Preliminares y notación
+
+Las cuatro notas siguientes fijan el vocabulario del capítulo. Cada grupo de ecuaciones lleva una
+etiqueta, (O), (L), (C), (P), (F), $(F_\in)$ o (D), con la que las demostraciones lo citan;
+puedes leerlas ahora o volver a ellas cuando una prueba las invoque.
 
 <Nota titulo="Tipo de los elementos y orden lineal (O)" id="nota-orden-lineal">
 $\alpha$ es el tipo de los elementos; $\mathsf{Lista}\,\alpha$, las listas finitas con elementos

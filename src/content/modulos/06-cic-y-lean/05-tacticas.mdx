@@ -66,7 +66,7 @@ theorem all_id (α : Type) (P : α → Prop) : (∀ x, P x → P x) := by
 -- Término-prueba construido: fun (x : α) (hx : P x) => hx
 ```
 
-`intro x` instancia $\forall$ (añade $x : \alpha$ y deja la meta $P\,x \to P\,x$); `intro hx` introduce $\to$; `exact hx` cierra. Término: `fun x hx => hx`.
+`intro x` introduce el $\forall$ (añade $x : \alpha$ y deja la meta $P\,x \to P\,x$); `intro hx` introduce $\to$; `exact hx` cierra. Término: `fun x hx => hx`.
 </Ejemplo>
 
 ## constructor: la introducción de propósito general
@@ -169,7 +169,7 @@ $$
 \forall \lbrace P : \mathbb{N} \to \text{Sort } u \rbrace,\ (P\ 0) \to \big(\forall n,\ P\,n \to P\,(n{+}1)\big) \to \forall n,\ P\,n,
 $$
 
-donde $P$ es el *motive*. El nivel de universo $u$ determina la naturaleza de la operación: si $u = 0$ ($\text{Sort } 0 = \text{Prop}$), $P$ es un predicado y el recursor representa una prueba por **inducción matemática**; si $u \ge 1$, $P$ es una familia de tipos de datos y el recursor define funciones por **recursión primitiva**. La táctica `induction` es la interfaz de alto nivel que aplica `Nat.rec` a la meta actual.
+donde $P$ es el *motive* (Lean conserva el término inglés): el predicado, o la familia de tipos, que se quiere establecer para todo $n$. El nivel de universo $u$ determina la naturaleza de la operación: si $u = 0$ ($\text{Sort } 0 = \text{Prop}$), $P$ es un predicado y el recursor representa una prueba por **inducción matemática**; si $u \ge 1$, $P$ es una familia de tipos de datos y el recursor define funciones por **recursión primitiva**. La táctica `induction` es la interfaz de alto nivel que aplica `Nat.rec` a la meta actual.
 
 <Ejemplo num="10.14" titulo="induction sobre Nat" id="ej-induction-nat">
 El ejemplo canónico de prueba por inducción:
@@ -200,8 +200,8 @@ theorem zero_plus_n_eq_n (n : Nat) : 0 + n = n := by
 
 Los elementos de este módulo sostienen la formalización del módulo 07. Allí, la lógica proposicional se realiza *dentro* del CIC, y cada noción matemática tiene una contraparte exacta:
 
-- la sintaxis de las fórmulas es un **tipo inductivo** (con $\bot$, $\neg$ y $\to$ como constructores) y su evaluación semántica se define por el **recursor** asociado;
+- la sintaxis de las fórmulas es un **tipo inductivo** (con los átomos, $\neg$ y $\to$ como constructores) y su evaluación semántica se define por el **recursor** asociado;
 - la relación de derivabilidad $\Gamma \vdash_{\mathrm{ND}} \varphi$ es un **predicado inductivo en $\text{Prop}$** cuyos constructores son las reglas de inferencia de la <Glosa termino="Deducción natural">deducción natural</Glosa>; como el tipo es el *menor* punto fijo cerrado bajo ellas, toda derivación *es* un término construido con esos constructores, y «razonar por inducción sobre una derivación» *es* aplicar su recursor;
-- la <Glosa termino="Solidez">corrección</Glosa> y la <Glosa termino="Completitud">completitud</Glosa> son metateoremas: términos que habitan los $\Pi$-tipos correspondientes y cuya verificación delega en el núcleo.
+- la <Glosa termino="Solidez">solidez</Glosa> (que el módulo 07 llama *corrección*) y la <Glosa termino="Completitud">completitud</Glosa> son metateoremas: términos que habitan los $\Pi$-tipos correspondientes y cuya verificación delega en el núcleo.
 
 Así, la correspondencia de Curry–Howard deja de ser una analogía y pasa a ser el formato de trabajo: demostrar el teorema de completitud consistirá en **construir** un término del CIC y dejar que el núcleo lo **verifique**.

@@ -21,6 +21,10 @@ import QuicksortVerificado from '../../../components/widgets/QuicksortVerificado
 
 # El algoritmo y su terminación
 
+Esta página define quicksort como función sobre listas y demuestra que la definición es
+legítima, es decir, que la recursión termina. La definición usa el filtro (F) y la decisión (D)
+de la <Ref a="nota-filtro" texto="nota de preliminares" pagina="/modulos/08-quicksort/01-especificacion" />.
+
 Para $a:\alpha$ y $r:\mathsf{Lista}\,\alpha$, $a::r:=[a]\mathbin{+\!\!+}r$: $a$ es la cabeza, $r$ la
 cola y $[\,]$ la lista vacía. Quicksort (<Cita clave="Hoare1961" />; <Cita clave="Hoare1962" />)
 sigue el esquema
@@ -98,9 +102,16 @@ def quicksort : List α → List α
       exact longitud_filtro_lt_cons (fun x => ! decide (x ≤ p)) p cola
 ```
 
+Las dos ramas `| [] => …` y `| p :: cola => …` son las ecuaciones de la Definición 12.4. Las
+cláusulas `termination_by` y `decreasing_by` son la justificación de terminación que Lean exige:
+se explican en las dos secciones siguientes, y el lema `longitud_filtro_lt_cons` que invocan
+aparece en el último listado de la página.
+
 ## Terminación
 
-La recursión no es estructural porque $L$ y $R$ se obtienen mediante $\mathsf{filtrar}$. Se usa la
+La recursión no es estructural porque $L$ y $R$ se obtienen mediante $\mathsf{filtrar}$: no son
+la cola $r$, sino listas calculadas a partir de ella. Lean la admite como
+<Glosa termino="Recursión bien fundamentada">recursión bien fundamentada</Glosa>. Se usa la
 *medida* $\mu(\ell):=|\ell|$, una función de los argumentos al conjunto bien fundado
 $(\mathbb N,<)$: si cada llamada recursiva la disminuye estrictamente, no puede haber una cadena
 infinita de llamadas y la función es total. El lema y la proposición siguientes lo establecen.

@@ -33,8 +33,8 @@ $A \times B$.
 - *Constructor:* $\langle M, N \rangle$ agrupa dos términos.
 - *Destructores:* $\pi_1$ extrae el primer componente y $\pi_2$ el segundo.
 
-Por ejemplo, $\langle 3, \mathrm{true} \rangle : \mathbb{N} \times \mathrm{Bool}$ y
-$\pi_1 \langle 3, \mathrm{true} \rangle \to 3$. Las reglas de tipado son:
+Por ejemplo, $\langle 3, \mathrm{true} \rangle : \mathbb{N} \times \mathrm{Bool}$, y
+$\pi_1 \langle 3, \mathrm{true} \rangle$ se reduce a $3$. Las reglas de tipado son:
 
 $$
 \dfrac{\Gamma \vdash M : A \quad \Gamma \vdash N : B}{\Gamma \vdash \langle M, N \rangle : A \times B}\ (\times\mathrm{I})
@@ -54,8 +54,9 @@ corresponde al tipo suma $A + B$.
 - *Destructor:* el análisis por casos $\operatorname{case}(L;\, x.M;\, y.N)$ examina $L$ y
   ejecuta $M$ (con $x$) o $N$ (con $y$) según el lado.
 
-Por ejemplo, $\operatorname{case}(\operatorname{in}_1(5);\, x.\,(x+1);\, y.\,0) \to 6$. Las
-reglas de tipado son:
+Por ejemplo, $\operatorname{case}(\operatorname{in}_1(5);\, x.\,(x+1);\, y.\,0)$ se reduce a
+$6$: el argumento viene del lado izquierdo, así que se ejecuta la primera rama con $x = 5$.
+Las reglas de tipado son:
 
 $$
 \dfrac{\Gamma \vdash M : A}{\Gamma \vdash \operatorname{in}_1(M) : A + B}\ (+\mathrm{I}_1)
@@ -90,7 +91,9 @@ descarga es exactamente la variable que la $\lambda$ liga.
 <Ejemplo num="9.22" titulo="La prueba como función swap" id="ej-swap">
 Considérese la prueba de $(B \land A) \to (A \land B)$: un procedimiento que, dada una prueba
 de $B \land A$, construye una de $A \land B$. La derivación de tipado siguiente es *un solo
-árbol* que contiene ambas lecturas a la vez:
+árbol* que contiene ambas lecturas a la vez. Para aligerar, se omite el contexto de cada
+juicio; los corchetes $[z : B \times A]^z$ marcan la hipótesis temporal, y el superíndice $z$
+indica qué regla la descarga (aquí, la $\to$I$^z$ final):
 
 $$
 \dfrac{

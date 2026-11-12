@@ -22,13 +22,14 @@ La operación central del <Glosa termino="Cálculo lambda">cálculo lambda</Glos
 función a un argumento — se reducirá en la página siguiente a *sustituir* un término en otro.
 Esta página define esa operación con total precisión, porque es exactamente el punto donde la
 intuición «reemplaza $x$ por $N$» falla si no se tiene cuidado: una variable libre puede quedar
-**capturada** por un ligador. Todo el material sigue a <Cita clave="nederpelt2014type" narrativa />.
+**capturada** por un ligador (un $\lambda$ que la ata). Todo el material sigue a <Cita clave="nederpelt2014type" narrativa />.
 
 ## El nombre de una variable ligada no importa
 
 Las funciones $\lambda x.\, x$ y $\lambda y.\, y$ son *la misma* función identidad escrita con
 distinto nombre de variable. La relación que lo formaliza se construye en dos pasos: primero el
-renombramiento de una sola variable de enlace, después su clausura.
+renombramiento de una sola variable de enlace, después su clausura: la menor relación de
+equivalencia que lo contiene y que permite renombrar también dentro de un término mayor.
 
 <Definicion num="7.15" titulo="Renombramiento; M^{x→y}" id="def-renombramiento">
 Sea $M^{x \to y}$ el resultado de reemplazar **toda ocurrencia libre** de $x$ en $M$ por $y$.
@@ -69,6 +70,10 @@ $\lambda$ que la ata. Una operación correcta sobre términos lambda debe *evita
 
 ## La sustitución, cláusula por cláusula
 
+Con el renombramiento disponible, la sustitución puede definirse de modo que nunca capture. Las
+cláusulas de variable y de aplicación son las esperadas; todo el cuidado se concentra en la
+cláusula de la abstracción, que renombra la variable de enlace antes de sustituir.
+
 <Definicion num="7.20" titulo="Sustitución" id="def-sustitucion">
 Sea $M[x := N]$ el término que resulta de sustituir $N$ por todas las ocurrencias **libres** de
 $x$ en $M$. Se define por recursión sobre $M$:
@@ -97,7 +102,8 @@ Compárense:
 $$(\lambda y.\, x)[x := y] \quad\text{y}\quad (\lambda w.\, x)[x := y].$$
 En la segunda, la cláusula (3) sin renombre da $\lambda w.\, y$: una función constante que
 devuelve la $y$ **libre**. En la primera, aplicar la cláusula (3) *sin* renombrar daría
-$\lambda y.\, y$ (¡la identidad!), capturando la $y$. La cláusula obliga a elegir $z$ fresco:
+$\lambda y.\, y$ (¡la identidad!), capturando la $y$. La cláusula obliga a elegir un $z$ *fresco*, es decir, que no aparezca en
+los términos involucrados:
 $$(\lambda y.\, x)[x := y] \equiv \lambda z.\, y,$$
 que es $\alpha$-equivalente a $\lambda w.\, y$, como debe ser: los dos términos de partida eran
 $\alpha$-equivalentes.
@@ -112,6 +118,9 @@ preset, $(\lambda x.\, \lambda y.\, x\,y)\,y$, y observa el renombre forzado.
 <ReductorBeta client:visible />
 
 ## El lema que hace todo componible
+
+Al encadenar reducciones aparecerán sustituciones sucesivas, y hará falta saber qué ocurre al
+intercambiar su orden. El lema siguiente lo dice con exactitud.
 
 <Lema num="7.23" titulo="Lema de Sustitución" id="lem-sustitucion">
 Sean $x \not\equiv y$ y $x \notin FV(L)$. Entonces:
@@ -133,3 +142,6 @@ convención es distinta de la *convención de Barendregt* (elegir nombres de var
 distintos entre sí y distintos de las libres); juntas hacen que la cláusula (3) casi nunca
 necesite renombrar en la práctica.
 </Nota>
+
+Con la sustitución definida sin riesgo de captura, ya puede enunciarse la única regla de cómputo
+del cálculo lambda. La página siguiente la presenta: la β-reducción.

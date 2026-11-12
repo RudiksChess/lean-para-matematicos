@@ -2,46 +2,47 @@
    Figuras SVG de los resultados de la tesis (claro y oscuro)
    ========================================================== */
 :root {
-  --fig-ink: #1a1a2e;
-  --fig-suave: #5b6472;
-  --fig-linea: #6b7280;
+  --fig-ink: #1e1d27;
+  --fig-suave: #5a5661;
+  --fig-linea: #77726d;
   --fig-fondo: #ffffff;
-  --fig-res: #7c3aed;        --fig-res-fill: #f1ebff;
-  --fig-def: #1d4ed8;        --fig-def-fill: #e8f0fe;
-  --fig-ok: #15803d;         --fig-ok-fill: #e3f6e9;
-  --fig-mal: #b91c1c;        --fig-mal-fill: #fde8e8;
-  --fig-neutro: #64748b;     --fig-neutro-fill: #f3f4f6;
-  --fig-ext: #475569;        --fig-ext-fill: transparent;
-  --fig-acento: #1d4ed8;     --fig-acento-fill: #dbeafe;
-  --fig-regla: #b45309;      --fig-regla-fill: #fef3c7;
-  --fig-pivote: #1d4ed8;     --fig-pivote-fill: #dbeafe;
+  --fig-res: #6a3dc0;        --fig-res-fill: #f1ebfd;
+  --fig-def: #0e6f86;        --fig-def-fill: #e4f3f6;
+  --fig-ok: #2c7a4b;         --fig-ok-fill: #e4f4e9;
+  --fig-mal: #b3312c;        --fig-mal-fill: #fde8e8;
+  --fig-neutro: #77726d;     --fig-neutro-fill: #f3f0e9;
+  --fig-ext: #5a5661;        --fig-ext-fill: transparent;
+  --fig-acento: #323ab2;     --fig-acento-fill: #e0e6ff;
+  --fig-regla: #a8620a;      --fig-regla-fill: #fdf3d9;
+  --fig-pivote: #323ab2;     --fig-pivote-fill: #e0e6ff;
   --fig-actual: #d97706;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fig-ink: #e8e8ea;
-    --fig-suave: #a8b0bd;
-    --fig-linea: #9aa3b2;
-    --fig-fondo: #15151f;
-    --fig-res: #c4b5fd;      --fig-res-fill: #2e2353;
-    --fig-def: #93c5fd;      --fig-def-fill: #1b2a4a;
-    --fig-ok: #86efac;       --fig-ok-fill: #163a26;
-    --fig-mal: #fca5a5;      --fig-mal-fill: #4a1d1d;
-    --fig-neutro: #94a3b8;   --fig-neutro-fill: #23232f;
-    --fig-ext: #cbd5e1;      --fig-ext-fill: transparent;
-    --fig-acento: #93c5fd;   --fig-acento-fill: #1e3a5f;
-    --fig-regla: #fcd34d;    --fig-regla-fill: #4a3410;
-    --fig-pivote: #93c5fd;   --fig-pivote-fill: #1e3a5f;
-    --fig-actual: #fbbf24;
+:root[data-theme='dark'] {
+  & {
+    --fig-ink: #ecebf2;
+    --fig-suave: #b4b1c1;
+    --fig-linea: #8f8c9c;
+    --fig-fondo: #1e1d27;
+    --fig-res: #bda2f5;      --fig-res-fill: #2b2347;
+    --fig-def: #6fc6dc;      --fig-def-fill: #17323a;
+    --fig-ok: #84cf9f;       --fig-ok-fill: #163a26;
+    --fig-mal: #f09a94;      --fig-mal-fill: #4a1d1d;
+    --fig-neutro: #8f8c9c;   --fig-neutro-fill: #2b2935;
+    --fig-ext: #b4b1c1;      --fig-ext-fill: transparent;
+    --fig-acento: #a3b3fa;   --fig-acento-fill: #262c5e;
+    --fig-regla: #ecb962;    --fig-regla-fill: #4a3410;
+    --fig-pivote: #a3b3fa;   --fig-pivote-fill: #262c5e;
+    --fig-actual: #ecb962;
   }
 }
 
 .figura {
   margin: 1.75rem 0;
   padding: 0.75rem 0.75rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--fig-linea) 35%, transparent);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--fig-fondo) 92%, var(--fig-neutro-fill));
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--fig-fondo);
+  box-shadow: var(--sombra-1);
 }
 .figura-lienzo { overflow-x: auto; overflow-y: hidden; padding-bottom: 0.25rem; }
 .figura-lienzo > svg { display: block; margin: 0 auto; }

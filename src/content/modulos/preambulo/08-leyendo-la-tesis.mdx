@@ -34,20 +34,21 @@ viene tras ellos es el enunciado, que es un **tipo**.
 **`(φ : Formula)`**. Un binder, con la misma forma que `(x : Nat)` en la página 2: introduce
 un argumento llamado `φ` y declara su tipo. Aquí el tipo no es `Nat` sino `Formula`, el tipo
 inductivo de las fórmulas proposicionales que la tesis define constructor por constructor
-(un átomo es una fórmula; si $\varphi$ y $\psi$ son fórmulas, $\varphi \to \psi$ es una
-fórmula). En prosa: «para toda fórmula $\varphi$».
+(página 4: un átomo es una fórmula; si $\varphi$ y $\psi$ son fórmulas, $\neg \varphi$ y
+$\varphi \to \psi$ son fórmulas). En prosa: «para toda fórmula $\varphi$».
 
 **`(h : IsTautology φ)`**. Otro binder, pero su tipo es una proposición, como en las páginas
 5 y 6: `h` es una **hipótesis con nombre**, una prueba de que `φ` es
-<Glosa termino="Tautología">tautología</Glosa> (verdadera bajo toda valuación). En prosa:
+<Glosa termino="Tautología">tautología</Glosa> (verdadera bajo toda valuación, es decir, bajo
+toda asignación de valores de verdad a sus átomos). En prosa:
 «si $\varphi$ es tautología».
 
 **`ND (∅ : Set Formula) φ`**. La conclusión. `ND` es el tipo inductivo del tercer guion de la
 página 7: sus constructores son las reglas de inferencia de la
 <Glosa termino="Deducción natural">deducción natural</Glosa>, y `ND Γ φ` es el tipo de las
-derivaciones de `φ` a partir del contexto `Γ`. Aquí el contexto es `∅`, con una ascripción
-como la de la página 1 (`(∅ : Set Formula)`) para decirle a Lean de qué tipo es ese conjunto
-vacío. Un habitante de este tipo es, por tanto, una derivación de `φ` **sin hipótesis**.
+derivaciones de `φ` a partir del contexto `Γ`, el conjunto de hipótesis disponibles. Aquí el
+contexto es `∅`, con una ascripción como la de la página 1 (`(∅ : Set Formula)`) para decirle
+a Lean de qué tipo es ese conjunto vacío: un conjunto de fórmulas. Un habitante de este tipo es, por tanto, una derivación de `φ` **sin hipótesis**.
 
 Juntando las piezas, el teorema se lee así: *para toda fórmula $\varphi$, si $\varphi$ es
 tautología, entonces existe una derivación de $\varphi$ sin hipótesis*. Es el teorema de

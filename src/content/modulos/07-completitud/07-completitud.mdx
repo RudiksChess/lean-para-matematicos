@@ -126,7 +126,15 @@ theorem congruencia_contextoLiterales {w1 w2 : Valuacion} :
       rw [hLiteral, hr]
 ```
 
+En el código, `w1` y `w2` son las valuaciones $v$ y $w$ del lema. `congruencia_literal` es la
+Parte 1 y `congruencia_contextoLiterales` la Parte 2; su `rw [hLiteral, hr]` final realiza las
+dos sustituciones del caso $a::r$.
+
 ## Descarga de los átomos
+
+La descarga recorre la lista de átomos y elimina cada vez su cabeza $p$. Para que el contexto de
+la cola no dependa del valor asignado a $p$, y pueda aplicarse el Lema 11.16, $p$ no debe
+reaparecer en la cola: por eso el lema se enuncia para listas sin repeticiones.
 
 <Nota titulo="Listas sin repeticiones" id="nota-nodup">
 $\mathrm{Nodup}(s)$ significa que ningún elemento aparece más de una vez en $s$:
@@ -272,6 +280,10 @@ Lema 11.11, y su `ND.classical` interno descarga $\neg\varphi$.
 
 ## El teorema de completitud
 
+Solo falta ensamblar las piezas. El Lema 11.17 exige una lista sin repeticiones, mientras que
+$\mathrm{atomos}(\varphi)$ puede repetir átomos; la operación $\mathrm{dedup}$ salva esa
+diferencia.
+
 <Nota titulo="Eliminación de repeticiones" id="nota-dedup">
 La operación $\mathrm{dedup}$ elimina las apariciones anteriores de un elemento si este también
 pertenece a la cola:
@@ -335,6 +347,10 @@ theorem completitud_ND (φ : Formula) (h : EsTautologia φ) : ND (∅ : Set Form
     exact hPositiva hVerdadero
   exact descarga listaAtomos hSinRepeticiones hUniversal
 ```
+
+Las líneas del listado son los pasos de la demostración: `hSinRepeticiones` y `hCobertura` son
+las dos propiedades de $\mathrm{dedup}$, `hUniversal` reúne la parte positiva del lema de Kalmár
+para toda valuación y `descarga` concluye.
 
 ## Corrección y completitud juntas
 
@@ -434,3 +450,6 @@ $$
 es un árbol de constructores que habita `ND ∅ (P ⟶ P)`. La
 <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> informa que `ej_identidad` y
 `ej_eliminacion_doble_negacion` no dependen de ningún axioma.
+
+Queda por comprobar de qué axiomas depende el teorema de completitud; es el tema de la última
+página del módulo.

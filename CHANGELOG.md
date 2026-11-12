@@ -2,6 +2,21 @@
 
 Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Cambia
+
+- Rediseño de la interfaz: sistema de diseño con fichas de color y tipografía en
+  `src/styles/global.css`, nueva paleta (papel cálido, azul ultramar y un color por tipo de
+  bloque matemático), tipografías Source Serif 4 e Inter servidas desde el propio sitio.
+- Tema claro y oscuro con conmutador; por defecto sigue la preferencia del sistema.
+- Cabecera fija con la navegación agrupada (aprender, consulta, origen) y menú móvil.
+- Lecciones con barra lateral del módulo, migas, índice «En esta página», tiempo de lectura y
+  navegación anterior/siguiente; portada, ruta, índices de módulo y páginas de consulta nuevas.
+- Glosario en orden alfabético con buscador.
+- Revisión editorial de claridad de las 52 lecciones (términos definidos en su primer uso,
+  motivación antes de las definiciones, puentes entre páginas).
+
 ## [0.1.0] - 2026-08-12
 
 Primera versión pública completa de la guía.

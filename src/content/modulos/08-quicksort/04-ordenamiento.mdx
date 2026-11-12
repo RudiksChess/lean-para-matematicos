@@ -26,7 +26,9 @@ $$
 \mathsf{PorPares}(\leq,A)\ \wedge\ \mathsf{PorPares}(\leq,p::B)\ \wedge\
 \bigl(\forall a\in A,\ \forall b\in p::B,\ a\leq b\bigr),
 $$
-con $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$.
+con $A:=\mathsf{qsort}(L)$ y $B:=\mathsf{qsort}(R)$, donde $L$ y $R$ son las dos mitades de la
+partición de $p::r$ (Definición 12.4). El Lema 12.10 justifica esa reducción y el Teorema 12.11
+prueba las tres condiciones.
 
 <Lema num="12.10" titulo="Relación por pares sobre la concatenación" id="lem-qs-pairwise-append">
 Para una relación $R$ y listas $\ell_1,\ell_2$,
@@ -134,6 +136,9 @@ dan las dos cotas $(\forall a\in A,\ a\leq p)\wedge(\forall b\in B,\ p<b)$; por 
 todo $a\in A$ y todo $b\in B$ se tiene $a\leq b$.
 
 ## El teorema de ordenamiento
+
+Una advertencia de notación: en el Lema 12.10, $R$ es una relación arbitraria; desde aquí $R$
+vuelve a ser la mitad derecha de la partición, y la relación es siempre $\leq$.
 
 <Teorema num="12.11" titulo="Ordenamiento" id="teo-qs-sorted">
 Para toda lista $\ell$, $\ \mathsf{Ordenada}(\mathsf{qsort}(\ell))$.
@@ -335,3 +340,6 @@ exactamente la lectura de $\land$ como producto de la
 <Glosa termino="Correspondencia de Curry–Howard">correspondencia de Curry–Howard</Glosa> (una
 prueba de la conjunción, no un elemento del producto de tipos `Prod`). No queda obligación de
 prueba una vez que el núcleo verifica su tipo.
+
+La última página ejecuta la función sobre entradas concretas y audita los axiomas de los que
+depende este teorema.

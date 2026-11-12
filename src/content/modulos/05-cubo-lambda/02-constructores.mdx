@@ -22,7 +22,7 @@ Con $\lambda 2$ se tiene la capacidad de que los términos dependan de los tipos
 mecanismo del polimorfismo. Ahora bien, no se tiene forma de crear **constructores de
 tipos** genéricos, como un tipo lista `List` que pueda ser aplicado a `nat` para crear la
 lista de los naturales `List nat`. Para lograr esto se necesita que los **tipos puedan
-depender de otros tipos**. Esta es la siguiente abstracción que será necesario deducir.
+depender de otros tipos**. Esta es la siguiente forma de dependencia que hay que incorporar.
 
 Este es el sentido del Sistema $\lambda\underline{\omega}$: introduce una nueva jerarquía
 que permite definir operadores que transforman tipos en otros tipos. La presentación sigue a
@@ -113,6 +113,9 @@ acción.
 
 ## Constructores y niveles
 
+Antes de escribir las reglas conviene fijar el vocabulario para los objetos de cada piso de la
+jerarquía.
+
 <Definicion num="8.6" titulo="Constructor, constructor propio y sort" id="def-constructor">
 - Si $\kappa : \square$ y $M : \kappa$, entonces $M$ es un **constructor**.
 - Si $\kappa : \square$, $M : \kappa$ y $\kappa \neq *$, entonces $M$ es un **constructor
@@ -157,6 +160,12 @@ $* \rightarrow *$, mientras que $\alpha \rightarrow \alpha$ tiene kind $*$.
 </Ejemplo>
 
 ## Reglas fundamentales de derivación
+
+En $\lambda\rightarrow$ y en $\lambda 2$ los tipos se describían con una gramática fijada de
+antemano. En $\lambda\underline{\omega}$ eso ya no basta: los tipos se calculan (un constructor se aplica a un argumento), de modo que «$A$ es un
+tipo» pasa a ser también un juicio derivable, $\Gamma \vdash A : *$, y «$\kappa$ es un kind»,
+el juicio $\Gamma \vdash \kappa : \square$. Por eso el sistema se reconstruye regla por regla,
+empezando por la que pone en marcha todas las derivaciones.
 
 <Definicion num="8.10" titulo="Regla de sort" id="def-sort">
 $$
@@ -249,6 +258,9 @@ $\alpha{:}*,\ x{:}\alpha \vdash \alpha : *$, $\ \alpha{:}*,\ \beta{:}* \vdash \a
 $\alpha{:}* \vdash * : \square$.
 </Definicion>
 
+Falta todavía una regla que construya los tipos flecha mismos, es decir, que permita derivar
+juicios como $\Gamma \vdash A \rightarrow B : *$.
+
 <Definicion num="8.16" titulo="Regla de formación" id="def-formacion">
 $$
 \text{(formación)} \quad \frac{\Gamma \vdash A : s \quad \Gamma \vdash B : s}{\Gamma \vdash A \rightarrow B : s}.
@@ -271,6 +283,9 @@ funciona en múltiples niveles debido a la variable de sort $s$:
 Es importante notar que en $\lambda\underline{\omega}$ **no existen los tipos $\Pi$** de
 $\lambda 2$, ya que los términos no dependen de tipos.
 </Nota>
+
+Las dos reglas restantes conservan la forma que tenían en $\lambda\rightarrow$; la única
+novedad es una segunda premisa en la abstracción.
 
 <Definicion num="8.18" titulo="Reglas de aplicación y abstracción en λω̲" id="def-apl-abs">
 **(aplicación)** Permite aplicar una función $M$ a un argumento $N$:
@@ -308,7 +323,8 @@ $$
 Las derivaciones en $\lambda\underline{\omega}$ suelen incluir pasos que, aunque necesarios
 para la formalidad, son obvios o repetitivos, como aplicaciones de (sort), (variable) y
 (debilitamiento). Se adoptan *derivaciones abreviadas* para omitir estos pasos y destacar
-las aplicaciones esenciales de reglas como (abstracción), (aplicación) y (conversión).
+las aplicaciones esenciales de reglas como (abstracción), (aplicación) y (conversión); esta
+última se presenta en la sección siguiente.
 
 <Ejemplo num="8.20" titulo="Derivación abreviada" id="ej-derivacion-abreviada">
 Se deriva, en el contexto $\beta : *$, el juicio
@@ -345,7 +361,8 @@ A continuación se detalla cada paso de la derivación formal:
    que también pertenece a $\square$.
 5. **Paso 5: $\beta{:}* \vdash (\lambda \alpha{:}*.\, \alpha \rightarrow \alpha) : (* \rightarrow *)$.**
    Se aplica **(abstracción)** sobre el juicio del paso 3: se abstrae la variable de tipo
-   $\alpha$ del constructor $\alpha \to \alpha$ para crear un constructor de tipos.
+   $\alpha$ del constructor $\alpha \to \alpha$ para crear un constructor de tipos. El paso 4
+   aporta la segunda premisa de la regla: el kind $* \to *$ está bien formado.
 6. **Paso 6: $\beta{:}* \vdash \beta : *$.** Por **(variable)**, la hipótesis (a) es un
    juicio válido en su propio contexto.
 7. **Paso 7: $\beta{:}* \vdash ((\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta) : *$.**
@@ -373,6 +390,12 @@ abstracción para crear un constructor y la aplicación de ese constructor.
 </Demostracion>
 
 ## Regla de conversión
+
+La derivación anterior produjo el tipo $(\lambda \alpha{:}*.\, \alpha \rightarrow \alpha)\, \beta$,
+que por $\beta$-reducción *es* $\beta \rightarrow \beta$. Sin embargo, como expresiones son
+distintas, y ninguna de las reglas vistas permite pasar de una a otra: un término declarado con
+el primer tipo no tendría, formalmente, el segundo. La regla de conversión cierra ese hueco
+identificando los tipos $\beta$-equivalentes.
 
 <Definicion num="8.21" titulo="Regla de conversión" id="def-conversion">
 $$

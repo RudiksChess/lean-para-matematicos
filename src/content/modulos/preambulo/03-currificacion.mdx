@@ -14,7 +14,8 @@ import LaboratorioLean from '../../../components/widgets/LaboratorioLean.tsx';
 
 La suma toma dos números. En el cuaderno se escribe $f \colon \mathbb{N} \times \mathbb{N}
 \to \mathbb{N}$, $f(x, y) = x + y$: una función cuyo dominio es un producto cartesiano. Lean
-no necesita el producto. Escribe la suma con dos binders seguidos:
+no necesita el producto. Escribe la suma con dos *binders* seguidos (un binder es la
+declaración de una variable con su tipo, como el `(x : Nat)` de la página anterior):
 
 ```lean
 #check fun (x : Nat) (y : Nat) => x + y

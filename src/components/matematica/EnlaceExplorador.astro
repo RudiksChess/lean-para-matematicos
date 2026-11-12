@@ -21,17 +21,20 @@ if (!pilot || !pruebaVisible(pilot)) throw new Error(`Resultado sin explorador: 
 
 <style>
   .enlace-explorador {
-    margin: 0.75rem 0 1.25rem;
-    padding: 0.5rem 0.8rem;
-    border-radius: 0.375rem;
-    background: #eef3f8;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    margin: 0.75rem 0 1.5rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--acento-borde);
+    border-radius: var(--radio);
+    background: var(--acento-suave);
     font-family: var(--font-sans);
     font-size: 0.85rem;
+    line-height: 1.5;
   }
-  .enlace-explorador a { font-weight: 600; margin-right: 0.4rem; }
-  .enlace-explorador span { color: #526176; }
-  @media (prefers-color-scheme: dark) {
-    .enlace-explorador { background: #172033; }
-    .enlace-explorador span { color: #cbd5e1; }
-  }
+  .enlace-explorador a { font-weight: 600; }
+  .enlace-explorador a::after { content: ' ↗'; }
+  .enlace-explorador span { color: var(--tinta-suave); }
 </style>

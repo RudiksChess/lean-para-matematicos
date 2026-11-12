@@ -55,7 +55,8 @@ consiste en reemplazar un redex por su contráctum.
    - **Redex 2:** el subtérmino $(\lambda y .\, y\, x)\, z$.
      $$(\lambda x .\, (\lambda y .\, y\, x)\, z)\, v \rightarrow_\beta (\lambda x .\, z\, x)\, v.$$
 
-   Ambos términos resultantes pueden reducirse a un reducto común $z\, v$:
+   Ambos términos resultantes pueden reducirse a un *reducto* común (un término al que ambos
+   se reducen), $z\, v$:
    $$
    (\lambda y .\, y\, v)\, z \rightarrow_\beta z\, v, \qquad
    (\lambda x .\, z\, x)\, v \rightarrow_\beta z\, v.
