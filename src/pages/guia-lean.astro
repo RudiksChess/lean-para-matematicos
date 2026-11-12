@@ -38,10 +38,11 @@ const ejemplo = ejemplos.slice(ejemplos.indexOf('-- La implicación'), ejemplos.
 
 <Base titulo="Guía de lectura de Lean" descripcion="Símbolos, tácticas y funcionamiento de las pruebas de Lean, con ejemplos y documentación oficial.">
   <article class="prosa guia">
-    <p><a href="/explorador">← Explorador de pruebas</a></p>
+    <ol class="migas" aria-label="Estás en"><li><a href="/explorador">Explorador de pruebas</a></li><li>Guía de Lean</li></ol>
+    <p class="kicker">Para leer los listados</p>
     <h1>Guía de lectura de Lean</h1>
     <p>Una prueba escrita indica qué se deduce. El código indica, además, qué término justifica cada deducción. Esta guía explica la notación usada en el explorador: no todo es una función; también hay declaraciones, símbolos y tácticas.</p>
-    <nav aria-label="Contenido de la guía"><ul>{temas.map(t => <li><a href={`#${t.id}`}>{t.titulo}</a></li>)}</ul></nav>
+    <nav class="guia-indice" aria-label="Contenido de la guía"><p>En esta guía</p><ol>{temas.map(t => <li><a href={`#${t.id}`}>{t.titulo}</a></li>)}</ol></nav>
     <p class="nota">Ejemplos comprobados con Lean 4.29.0. Los fragmentos aislados son esquemas que requieren las hipótesis indicadas; no se ejecutan en esta página. Los enlaces al manual apuntan a su edición actual, que puede describir versiones posteriores.</p>
 
     <section id="simbolos">
@@ -117,13 +118,15 @@ const ejemplo = ejemplos.slice(ejemplos.indexOf('-- La implicación'), ejemplos.
 </Base>
 
 <style>
-  .guia section { scroll-margin-top: 1.5rem; }
-  .guia code { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
-  .guia nav { border-block: 1px solid #64748b66; padding-block: .5rem; }
-  .guia nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .2rem 1rem; }
-  .entrada { padding-bottom: .5rem; border-bottom: 1px solid #64748b33; }
-  .nota { border-left: 3px solid #64748b; padding-left: 1rem; }
-  pre { white-space: pre-wrap; padding: 1rem; border: 1px solid #64748b66; border-radius: .4rem; }
-  summary { cursor: pointer; font-family: var(--font-sans); margin-top: 2rem; }
-  @media (prefers-color-scheme: dark) { .guia :global(a) { color: #93bbff; } }
+  .guia section { scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .guia-indice { margin: 1.5rem 0; padding: 0.9rem 1.15rem; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra-1); font-family: var(--font-sans); font-size: 0.9rem; }
+  .guia-indice p { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
+  .guia-indice ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.1rem 1.5rem; margin: 0 0 0 1.25rem; }
+  .entrada { margin: 0.9rem 0; padding: 0.85rem 1.1rem; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); }
+  .entrada h3 { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.95rem; }
+  .entrada > code { display: inline-block; }
+  .entrada p { margin: 0.4rem 0 0; }
+  .nota { padding: 0.75rem 1rem; border-left: 4px solid var(--nota); border-radius: var(--radio-sm); background: var(--nota-fondo); font-size: 0.95rem; }
+  pre { white-space: pre-wrap; padding: 1rem 1.1rem; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra-1); font-size: 0.875rem; line-height: 1.7; }
+  summary { cursor: pointer; font-family: var(--font-sans); font-weight: 600; margin-top: 2rem; }
 </style>

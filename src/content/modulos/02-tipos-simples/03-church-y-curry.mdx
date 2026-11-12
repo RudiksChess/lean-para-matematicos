@@ -55,7 +55,8 @@ la Church.
    \lambda z\, u .\, z \;:\; \beta \rightarrow \gamma \rightarrow \beta
    \;=\; \beta \rightarrow (\gamma \rightarrow \beta).
    $$
-4. **Aplicación total.** Al aplicar la función constante al resultado del paso 2 se obtiene:
+4. **Aplicación total.** La función constante espera un primer argumento de tipo $\beta$, y
+   $y\, x$ tiene exactamente ese tipo (paso 2). Al aplicarla se consume ese argumento y queda:
    $$
    (\lambda z\, u .\, z)\,(y\, x) : \gamma \rightarrow \beta .
    $$

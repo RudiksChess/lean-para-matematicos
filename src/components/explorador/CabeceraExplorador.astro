@@ -44,8 +44,8 @@ const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitu
 
 <style>
   .explorador-cabecera { margin-bottom: 0.5rem; }
-  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d4ed8; }
-  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-family: var(--font-sans); font-size: 0.85rem; }
-  .explorador-orden a { text-decoration: underline; text-underline-offset: 2px; }
-  @media (prefers-color-scheme: dark) { .explorador-kicker { color: #93c5fd; } }
+  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acento); }
+  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.4rem; font-family: var(--font-sans); font-size: 0.82rem; }
+  .explorador-orden a { padding: 0.25rem 0.7rem; border: 1px solid var(--linea-fuerte); border-radius: 999px; background: var(--superficie); color: var(--tinta-suave); text-decoration: none; }
+  .explorador-orden a:hover { border-color: var(--acento); color: var(--acento); }
 </style>

@@ -41,7 +41,8 @@ La prueba completa está en la sección 1.4.4 de <Cita clave="huth2004logic" /> 
   $\vDash \eta$ entonces $\vdash \eta$. La derivación se construye a partir de la tabla de
   verdad de $\eta$:
   1. por inducción sobre la estructura de $\eta$ se demuestra un enunciado *bilateral*: para
-     cada fila (valuación $v$), los literales de la fila derivan $\eta$ si $v(\eta)=T$ y
+     cada fila (valuación $v$), los *literales* de la fila (por cada átomo $p$, la fórmula $p$
+     si $v(p)=T$ y $\neg p$ si $v(p)=F$) derivan $\eta$ si $v(\eta)=T$ y
      derivan $\neg\eta$ si $v(\eta)=F$ (si la fila es $v(p)=T$, $v(q)=F$ y $v(\eta)=T$, se
      prueba $p, \neg q \vdash \eta$). La forma bilateral es imprescindible: en los casos de
      la negación y de la implicación, la hipótesis de inducción debe cubrir también a las
@@ -60,7 +61,7 @@ La prueba completa está en la sección 1.4.4 de <Cita clave="huth2004logic" /> 
 El <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa> es *constructivo*: no solo afirma
 que la derivación existe, sino que la *produce* a partir de la tabla de verdad de $\eta$.
 Leída así, la completitud es un programa que toma una tautología y devuelve su prueba, una
-perspectiva que la formalización en Lean (nivel 7, próximamente) lleva al extremo realizando
+perspectiva que la formalización en Lean (nivel 7) lleva al extremo realizando
 este argumento sobre el fragmento $\{\neg,\rightarrow\}$, con la reducción al absurdo en
 lugar de la disyunción para descargar los átomos. El caso $\Gamma=\emptyset$ del teorema
 (toda tautología es derivable a partir del contexto vacío) es exactamente el enunciado que
@@ -80,6 +81,10 @@ El argumento anterior no es solo un esquema: es un **programa**. El siguiente co
 ejecuta de verdad sobre la tautología que elijas (fragmento $\{\neg,\rightarrow\}$, hasta dos
 átomos): construye la tabla, la derivación bilateral de cada fila y el árbol de descarga, y un
 verificador independiente comprueba que cada paso es una instancia correcta de su regla.
+Conviene empezar por `p -> p` y compararlo con el
+<Ref a="ej-kalmar-pp" texto="Ejemplo 9.15" /> de más abajo, que desarrolla ese mismo caso a
+mano; después, probar una tautología con dos átomos, como `(p -> q) -> (~q -> ~p)`, y
+observar que la tabla tiene cuatro filas y que los átomos se descargan uno a uno.
 
 <AlgoritmoKalmar client:visible />
 
@@ -119,7 +124,7 @@ $$\vdash p\rightarrow p,$$
 con el razonamiento «si vale $p$, uso la primera; si vale $\neg p$, uso la segunda; y como
 $p\vee\neg p$ es un teorema, $\varphi$ se sigue en cualquier caso». En el fragmento
 $\{\neg,\rightarrow\}$, sin disyunción, este ensamblaje se realiza mediante la reducción al
-absurdo; se formaliza como la regla derivada `byCases` en el nivel 7 (próximamente).
+absurdo; se formaliza como la regla derivada `byCases` en el nivel 7.
 
 Lo esencial: partiendo *únicamente* de la tabla de verdad, el procedimiento *fabrica* el
 árbol de derivación de $\vdash p\rightarrow p$. Esto es la «completitud como programa» de

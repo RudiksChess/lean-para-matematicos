@@ -6,8 +6,7 @@ const lineas = code.split('\n');
 ---
 <pre><code>{lineas.map((linea, i) => <><span class:list={{ comentario: /^\s*--/.test(linea) }}>{linea}</span>{i < lineas.length - 1 ? '\n' : ''}</>)}</code></pre>
 <style>
-  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; margin-block: 1rem; border: 1px solid #64748b66; border-radius: .4rem; background: #f6f8fa; color: #24292e; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem 1.1rem; margin-block: 1rem; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra-1); }
   code { font-family: var(--font-mono); font-size: .875rem; line-height: 1.7; }
-  .comentario { color: #267044; }
-  @media (prefers-color-scheme: dark) { pre { background: #172033; color: #e8e8ea; } .comentario { color: #85c995; } }
+  .comentario { color: var(--ej); }
 </style>

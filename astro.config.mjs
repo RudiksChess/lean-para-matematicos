@@ -19,8 +19,12 @@ export default defineConfig({
       styleOverrides: {
         codeFontFamily: "'JuliaMono', ui-monospace, monospace",
         codeFontSize: '0.875rem',
+        borderRadius: '0.625rem',
       },
-      useDarkModeMediaQuery: true,
+      // El tema lo fija [data-theme] en <html> (véase Base.astro), no la preferencia del sistema.
+      useDarkModeMediaQuery: false,
+      themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+      styleOverrides: undefined,
     }),
     mdx(),
     sitemap(),

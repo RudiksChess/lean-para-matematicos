@@ -12,6 +12,10 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 
 # Qué es Lean y qué promete
 
+Las dos páginas anteriores plantearon el problema y su historia. Esta presenta la herramienta:
+qué es Lean, cuál es la idea que lo hace funcionar, qué garantiza exactamente una prueba
+«verificada» (y qué no), y cómo está organizado el resto del sitio.
+
 ## Un asistente entre varios
 
 Lean es un <Glosa termino="Asistente de pruebas">asistente de pruebas</Glosa> iniciado por
@@ -37,7 +41,7 @@ lema reza «proposiciones como tipos, pruebas como términos» <Cita clave="Wadl
 <Glosa termino="Teoría de tipos">teoría de tipos</Glosa>, cada expresión bien formada (cada
 *término*) tiene un tipo, y la afirmación «el término $t$ tiene tipo $T$» es comprobable por un
 procedimiento sintáctico. La correspondencia asigna a cada proposición $P$ un tipo cuyos
-términos son precisamente las demostraciones de $P$. Dos consecuencias inmediatas:
+términos son precisamente las demostraciones de $P$. El diccionario resultante:
 
 | Lógica | Teoría de tipos |
 | --- | --- |
@@ -95,7 +99,8 @@ responde con la lista exacta de axiomas de los que depende la prueba:
 
 La salida depende del resultado que se consulta: `quicksort_correct` reporta `propext`
 (extensionalidad proposicional) y `Quot.sound` (corrección de los cocientes), mientras que los
-resultados proposicionales del módulo 7 también reportan `Classical.choice`. Son dependencias de
+resultados proposicionales del módulo 7 también reportan `Classical.choice` (el axioma de
+elección de Lean). Son dependencias de
 Mathlib, no supuestos específicos de estos desarrollos. La auditoría no sustituye la revisión del
 enunciado ni verifica el núcleo: hace explícitas las constantes axiomáticas transitivas del
 resultado consultado.

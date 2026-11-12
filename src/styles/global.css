@@ -1,14 +1,129 @@
+/* ==========================================================
+   Sistema de diseño de «Lean para matemáticos»
+
+   1. Tailwind y su paleta (reasignada a los colores del sitio)
+   2. Fichas de diseño (tokens) en claro y oscuro
+   3. Base: tipografía, enlaces, foco
+   4. Prosa: el texto de las lecciones y páginas de consulta
+
+   El tema oscuro se activa con [data-theme="dark"] en <html>
+   (lo fija el script de Base.astro según la preferencia guardada
+   o la del sistema). Ningún estilo debe usar prefers-color-scheme.
+   ========================================================== */
+
 @import 'tailwindcss';
 
-@theme {
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JuliaMono', ui-monospace, 'SF Mono', monospace;
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-  --color-tinta: #1a1a2e;
-  --color-acento: #1d4ed8;
-  --color-acento-suave: #dbeafe;
-  --color-marfil: #fdfdfc;
+@theme {
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JuliaMono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Neutros: papel cálido en el extremo claro, tinta fría en el oscuro.
+     Los laboratorios usan las clases gray-* de Tailwind y heredan esta escala. */
+  --color-gray-50: #faf8f4;
+  --color-gray-100: #f3f0e9;
+  --color-gray-200: #e6e1d7;
+  --color-gray-300: #d2ccc0;
+  --color-gray-400: #a29c93;
+  --color-gray-500: #77726d;
+  --color-gray-600: #5a5661;
+  --color-gray-700: #403d4b;
+  --color-gray-800: #2b2935;
+  --color-gray-900: #1e1d27;
+  --color-gray-950: #15141b;
+
+  /* Acento: azul ultramar. Los laboratorios usan blue-* y heredan esta escala. */
+  --color-blue-50: #eff2ff;
+  --color-blue-100: #e0e6ff;
+  --color-blue-200: #c5cffd;
+  --color-blue-300: #a3b3fa;
+  --color-blue-400: #7a8df3;
+  --color-blue-500: #5466e6;
+  --color-blue-600: #3f4cd2;
+  --color-blue-700: #323ab2;
+  --color-blue-800: #2b3190;
+  --color-blue-900: #262c70;
+  --color-blue-950: #181b45;
+}
+
+:root {
+  color-scheme: light;
+
+  --fondo: #faf8f4;
+  --superficie: #ffffff;
+  --superficie-2: #f3f0e9;
+  --tinta: #1e1d27;
+  --tinta-suave: #5a5661;
+  --tinta-tenue: #77726d;
+  --linea: #e6e1d7;
+  --linea-fuerte: #d2ccc0;
+
+  --acento: #323ab2;
+  --acento-fuerte: #262c70;
+  --acento-suave: #eff2ff;
+  --acento-borde: #c5cffd;
+  --sobre-acento: #ffffff;
+
+  /* Colores semánticos de los bloques matemáticos */
+  --def: #0e6f86;
+  --def-fondo: #edf7f9;
+  --teo: #6a3dc0;
+  --teo-fondo: #f5f1fd;
+  --lema: #a23a8f;
+  --lema-fondo: #fbf1f9;
+  --ej: #2c7a4b;
+  --ej-fondo: #eff8f1;
+  --nota: #a8620a;
+  --nota-fondo: #fdf6e7;
+  --regla: #a8620a;
+  --regla-fondo: #fdf3d9;
+  --ok: #2c7a4b;
+  --mal: #b3312c;
+
+  --sombra-1: 0 1px 2px rgb(30 29 39 / 0.05), 0 1px 1px rgb(30 29 39 / 0.03);
+  --sombra-2: 0 4px 14px -4px rgb(30 29 39 / 0.12), 0 2px 4px rgb(30 29 39 / 0.04);
+  --radio: 0.625rem;
+  --radio-sm: 0.375rem;
+  --alto-cabecera: 3.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --fondo: #15141b;
+  --superficie: #1e1d27;
+  --superficie-2: #262430;
+  --tinta: #ecebf2;
+  --tinta-suave: #b4b1c1;
+  --tinta-tenue: #8f8c9c;
+  --linea: #302e3b;
+  --linea-fuerte: #454253;
+
+  --acento: #a3b3fa;
+  --acento-fuerte: #c5cffd;
+  --acento-suave: #20233f;
+  --acento-borde: #3a4180;
+  --sobre-acento: #15141b;
+
+  --def: #6fc6dc;
+  --def-fondo: #14272d;
+  --teo: #bda2f5;
+  --teo-fondo: #231d38;
+  --lema: #e59ad5;
+  --lema-fondo: #2e1c2b;
+  --ej: #84cf9f;
+  --ej-fondo: #16281d;
+  --nota: #ecb962;
+  --nota-fondo: #2c2312;
+  --regla: #ecb962;
+  --regla-fondo: #3a2c10;
+  --ok: #84cf9f;
+  --mal: #f09a94;
+
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-2: 0 6px 18px -6px rgb(0 0 0 / 0.6);
 }
 
 @font-face {
@@ -19,24 +134,37 @@
   font-display: swap;
 }
 
+/* ---------- Base ---------- */
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--alto-cabecera) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
   font-family: var(--font-serif);
-  color: var(--color-tinta);
-  background: var(--color-marfil);
+  color: var(--tinta);
+  background: var(--fondo);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    color: #e8e8ea;
-    background: #15151f;
-  }
+::selection { background: var(--acento-borde); color: var(--tinta); }
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-/* Prosa principal */
+code, kbd, pre { font-family: var(--font-mono); }
+
+/* ---------- Prosa ---------- */
+
 .prosa {
   max-width: 46rem;
   margin-inline: auto;
@@ -44,30 +172,86 @@ body {
   line-height: 1.75;
 }
 
-.prosa h1 { font-size: 2rem; font-weight: 700; margin: 2rem 0 1rem; line-height: 1.2; }
-.prosa h2 { font-size: 1.5rem; font-weight: 700; margin: 2.25rem 0 0.75rem; }
-.prosa h3 { font-size: 1.2rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
-.prosa p  { margin: 0.9rem 0; }
+.prosa h1 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0.5rem 0 1.25rem;
+  text-wrap: balance;
+}
+.prosa h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 2.75rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+  text-wrap: balance;
+}
+.prosa h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.3; margin: 2rem 0 0.5rem; }
+.prosa h4 { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 700; margin: 1.5rem 0 0.4rem; }
+.prosa p { margin: 0.9rem 0; }
+.prosa h1 + p { font-size: 1.125rem; }
 .prosa ul, .prosa ol { margin: 0.9rem 0 0.9rem 1.5rem; }
 .prosa ul { list-style: disc; }
 .prosa ol { list-style: decimal; }
 .prosa li { margin: 0.35rem 0; }
-.prosa a  { color: var(--color-acento); text-decoration: underline; text-underline-offset: 2px; }
+.prosa li::marker { color: var(--tinta-tenue); }
+.prosa a {
+  color: var(--acento);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--acento) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.prosa a:hover { text-decoration-color: currentColor; }
 .prosa strong { font-weight: 700; }
+.prosa hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--linea); }
 .prosa blockquote {
-  border-left: 3px solid var(--color-acento);
-  padding-left: 1rem;
+  margin: 1.5rem 0;
+  padding: 0.25rem 0 0.25rem 1.15rem;
+  border-left: 3px solid var(--acento-borde);
   font-style: italic;
-  margin: 1.25rem 0;
-  opacity: 0.9;
+  color: var(--tinta-suave);
 }
-.prosa table { border-collapse: collapse; margin: 1.25rem auto; font-size: 0.95rem; }
-.prosa th, .prosa td { border: 1px solid #d1d5db; padding: 0.4rem 0.8rem; }
-.prosa th { background: var(--color-acento-suave); font-family: var(--font-sans); font-size: 0.85rem; }
-@media (prefers-color-scheme: dark) {
-  .prosa th { background: #1e2a4a; }
-  .prosa th, .prosa td { border-color: #3a3a4a; }
+.prosa :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--linea);
+  border-radius: 0.3em;
+  background: var(--superficie-2);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
 }
+.prosa a > code { color: inherit; }
+
+.prosa table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem auto;
+  font-size: 0.95rem;
+}
+.prosa th, .prosa td { border: 1px solid var(--linea); padding: 0.45rem 0.85rem; }
+.prosa th {
+  background: var(--superficie-2);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: left;
+}
+.prosa tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--superficie-2) 45%, transparent); }
+
+.prosa dl { margin: 1rem 0; }
+.prosa dt { font-weight: 700; }
+.prosa dd { margin: 0 0 0.75rem; }
+
+.prosa details > summary { cursor: pointer; }
 
 /* KaTeX display: permitir scroll horizontal en pantallas angostas */
 .prosa .katex-display {
@@ -75,3 +259,48 @@ body {
   overflow-y: hidden;
   padding: 0.25rem 0;
 }
+
+/* Bloques de código (Expressive Code) */
+.prosa .expressive-code { margin: 1.25rem 0; }
+
+/* Referencias cruzadas: al llegar por ancla, el bloque destino se resalta un instante */
+.prosa :target { animation: destino 2.2s ease-out; }
+@keyframes destino {
+  0%, 35% { box-shadow: 0 0 0 3px var(--acento-borde); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prosa :target { animation: none; }
+}
+
+/* Laboratorios interactivos: el contenedor que cada widget declara con clases de Tailwind */
+.prosa astro-island > div.my-6.rounded-md {
+  border-radius: var(--radio);
+  border-color: var(--linea-fuerte);
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+}
+.prosa astro-island > div.my-6.rounded-md > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -1rem -1rem 0.9rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--linea);
+  border-radius: var(--radio) var(--radio) 0 0;
+  background: var(--superficie-2);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.prosa astro-island > div.my-6.rounded-md > p:first-child::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--acento);
+}
+.prosa astro-island input,
+.prosa astro-island select,
+.prosa astro-island textarea { background: var(--superficie); color: inherit; }

@@ -69,7 +69,7 @@ $$
 La implicación solo es falsa cuando el antecedente es verdadero ($v(\phi)=T$) y el
 consecuente falso ($v(\psi)=F$); partir de una falsedad nunca invalida la implicación. Esta
 es la lectura que se traslada literalmente a la evaluación recursiva de fórmulas en la
-formalización en Lean (nivel 7, próximamente).
+formalización en Lean (nivel 7).
 
 ## Evaluar una fórmula completa
 
@@ -109,13 +109,16 @@ ciertas, la conclusión también lo es.
 
 El constructor de abajo genera una columna por subfórmula, con la semántica composicional a
 la vista: al pasar el cursor por una columna aparece la cláusula que la justifica, y el
-veredicto final clasifica la fórmula como tautología, contradicción o contingencia.
+veredicto final clasifica la fórmula como tautología, contradicción o *contingencia* (ni lo
+uno ni lo otro: verdadera bajo algunas valuaciones y falsa bajo otras).
 
 **Ejercicio: la definibilidad del fragmento mínimo.** La
 <Ref a="nota-fragmento" texto="Nota 9.2" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />
 afirma que $\vee$, $\wedge$ y $\bot$ son definibles a partir de $\neg$ y $\rightarrow$ «como
 se verifica con tablas de verdad». Esa verificación es exactamente lo que el constructor
-hace. Compruébese que las dos bicondicionales
+hace. Aquí $\phi \leftrightarrow \psi$ (la bicondicional) abrevia
+$(\phi \rightarrow \psi) \wedge (\psi \rightarrow \phi)$: es verdadera exactamente cuando
+$\phi$ y $\psi$ reciben el mismo valor. Compruébese que las dos bicondicionales
 $$
 (p \vee q) \leftrightarrow (\neg p \rightarrow q), \qquad
 (p \wedge q) \leftrightarrow \neg(p \rightarrow \neg q)

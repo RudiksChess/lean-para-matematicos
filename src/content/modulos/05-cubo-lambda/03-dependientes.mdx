@@ -52,9 +52,10 @@ tendrían tipos como:
 
 Fijado el tipo de los elementos, el constructor $\texttt{Vec}_{\texttt{bool}}$ tiene el kind
 $\texttt{nat} \to *$: una familia de tipos indexada por términos. (La versión totalmente
-genérica $\texttt{Vec} : * \to \texttt{nat} \to *$ requiere además la dependencia
-$(\square, \square)$, y pertenece a $\lambda P\underline{\omega}$ o $\lambda C$, no a
-$\lambda P$.)
+genérica $\texttt{Vec} : * \to \texttt{nat} \to *$ requiere además que los tipos dependan de
+tipos, la dependencia que la página siguiente denotará $(\square, \square)$, y pertenece a
+los sistemas combinados $\lambda P\underline{\omega}$ o $\lambda C$ que allí se presentan, no
+a $\lambda P$.)
 </Ejemplo>
 
 <Ejemplo num="8.24" titulo="Predicados como familias de tipos" id="ej-predicados">
@@ -118,7 +119,11 @@ $$
 $$
 donde $S : *$ es un conjunto y $Q : S \to S \to *$ es un predicado de dos argumentos. Usando
 la notación de banderas, y siguiendo la sección 5.5 de
-<Cita clave="nederpelt2014type" narrativa />, se tiene:
+<Cita clave="nederpelt2014type" narrativa />, se tiene la derivación siguiente. En ella,
+(aplicación) y (abstracción) son las versiones dependientes de las reglas conocidas, que se
+enuncian formalmente en la sección que sigue; por ahora basta saber que aplicar
+$z : \Pi x{:}S.\, B$ a un término $u : S$ produce un término de tipo $B[x := u]$, es decir,
+$B$ con $u$ en el lugar de $x$.
 
 <DerivacionBanderas
   pasos={[
@@ -138,17 +143,21 @@ los pares) se aplica al término $u$, especializando el primer cuantificador; en
 aplica de nuevo a $u$, especializando el segundo; en (3) la abstracción sobre $u$ descarga
 la bandera (d) e introduce el cuantificador $\Pi u{:}S$; y en (4) la abstracción sobre $z$
 descarga la bandera (c) e introduce la implicación. El término final,
-$\lambda z.\, \lambda u.\, z\,u\,u$, es el habitante que se buscaba. En general es un
-*algoritmo*: una construcción basada en los principios lógicos.
+$\lambda z.\, \lambda u.\, z\,u\,u$, es el habitante que se buscaba. Leído como programa, es
+un *algoritmo*: recibe una prueba $z$ de la hipótesis y un elemento $u$, y devuelve la prueba
+$z\,u\,u$ de $Q\,u\,u$.
 
 ## Las reglas Π de λP
 
 El sistema $\lambda P$ se formaliza con un conjunto de reglas del mismo esquema que el de
 $\lambda\underline{\omega}$ (sort, variable, debilitamiento, formación, aplicación,
 abstracción, conversión), sustituyendo el conector $\rightarrow$ por el producto dependiente
-$\Pi$. Nótese que $\lambda P$ **no contiene** a $\lambda\underline{\omega}$: en $\lambda P$
-no se forman kinds como $* \rightarrow *$, pues carece de la dependencia
-$(\square, \square)$. Las tres reglas donde aparece el producto dependiente son:
+$\Pi$. La flecha no desaparece: $A \rightarrow B$ pasa a ser la abreviatura de
+$\Pi x{:}A.\, B$ cuando $x$ no aparece libre en $B$, y por eso el paso (4) de la derivación
+anterior pudo escribir su tipo con una flecha. Nótese que $\lambda P$ **no contiene** a
+$\lambda\underline{\omega}$: en $\lambda P$ no se forman kinds como $* \rightarrow *$, pues
+carece de la dependencia de tipos sobre tipos (el par $(\square, \square)$ de la página
+siguiente). Las tres reglas donde aparece el producto dependiente son:
 $$
 \text{(formación)} \quad \frac{\Gamma \vdash A : * \quad \Gamma,\ x : A \vdash B : s}{\Gamma \vdash \Pi x{:}A.\, B : s}
 \qquad
@@ -161,8 +170,8 @@ $$
 
 La regla **(abstracción)** es la que justifica los pasos (3) y (4) de la derivación de
 banderas anterior. La regla **(formación)** permite crear tipos dependientes $\Pi$; la
-restricción clave de $\lambda P$ es que la dependencia debe ser sobre una variable $x$ de un
-tipo simple ($A : *$). Sin embargo, la construcción es general: el tipo resultante
+restricción clave de $\lambda P$ es que la dependencia debe ser sobre una variable $x$ cuyo
+tipo $A$ es un tipo propiamente dicho ($A : *$), no un kind. Sin embargo, la construcción es general: el tipo resultante
 $\Pi x{:}A.\, B$ es de sort $s$, lo que significa que $\lambda P$ no solo formaliza
 proposiciones que dependen de términos (el caso $s \equiv *$), sino también *kinds* que
 dependen de términos (el caso $s \equiv \square$), como el kind $S \to *$ de los predicados
@@ -196,7 +205,7 @@ En este ejemplo, `fun` cumple el papel del operador $\lambda$; es la forma rápi
 para decir: «toma un $u : S$ y devuelve $h\,u\,u$». Así, `fun u : S => h u u`:
 
 1. Introduce la variable $u$ (equivale a escribir $\lambda u{:}S.\, \ldots$).
-2. Construye el resultado aplicando la hipótesis global $h$ al par $(u, u)$.
+2. Construye el resultado aplicando la hipótesis $h$ dos veces a $u$.
 3. Devuelve esa prueba, produciendo la función
    $$
    u \mapsto h\,u\,u \;:\; \Pi u{:}S.\, Q\,u\,u.

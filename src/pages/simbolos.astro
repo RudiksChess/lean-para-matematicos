@@ -5,23 +5,54 @@ import { SIMBOLOS } from '../data/simbolos';
 ---
 
 <Base titulo="Lista de símbolos" descripcion="La notación usada a lo largo de la guía, símbolo por símbolo.">
-  <div class="prosa">
-    <h1>Lista de símbolos</h1>
-    <p>La misma notación de la tesis; esta tabla sirve de referencia rápida.</p>
-    <table>
-      <thead>
-        <tr><th>Símbolo</th><th>Significado</th></tr>
-      </thead>
-      <tbody>
-        {
-          SIMBOLOS.map((s) => (
-            <tr>
-              <td set:html={katex.renderToString(s.tex, { throwOnError: true, strict: false })} />
-              <td class="text-left">{s.significado}{s.href && <> <a href={s.href} target="_blank" rel="noopener">Ver definición</a></>}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+  <div class="contenedor simbolos">
+    <header class="cabecera-pagina">
+      <p class="kicker">Consulta</p>
+      <h1>Lista de símbolos</h1>
+      <p class="entradilla">
+        La notación de la guía es la misma de la tesis. Esta tabla sirve de referencia rápida: cada
+        fila dice cómo se lee el símbolo y, cuando existe, enlaza a la página donde se define.
+      </p>
+    </header>
+    <div class="tarjeta simbolos-tabla">
+      <table>
+        <thead>
+          <tr><th scope="col">Símbolo</th><th scope="col">Significado</th></tr>
+        </thead>
+        <tbody>
+          {
+            SIMBOLOS.map((s) => (
+              <tr>
+                <td class="simbolo" set:html={katex.renderToString(s.tex, { throwOnError: true, strict: false })} />
+                <td>{s.significado}{s.href && <> <a href={s.href} target="_blank" rel="noopener">Ver definición ↗</a></>}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
   </div>
 </Base>
+
+<style>
+  .simbolos { max-width: 52rem; }
+  .simbolos-tabla { padding: 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 0.7rem 1.1rem;
+    border-bottom: 1px solid var(--linea);
+    background: var(--superficie-2);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+  }
+  td { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--linea); line-height: 1.55; vertical-align: baseline; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--superficie-2) 55%, transparent); }
+  .simbolo { width: 1%; padding-right: 1.5rem; font-size: 1.05rem; white-space: nowrap; }
+  td a { color: var(--acento); font-family: var(--font-sans); font-size: 0.85rem; white-space: nowrap; }
+</style>

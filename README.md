@@ -78,6 +78,9 @@ src/content/modulos/   lecciones en MDX
 src/components/        bloques matemáticos y laboratorios interactivos
 src/lib/               motores de cálculo lambda, lógica, Lean y listas
 src/data/              ruta, glosario, símbolos y referencias
+src/layouts/           cabecera, navegación y pie (Base) y plantilla de lección (Modulo)
+src/styles/            sistema de diseño: fichas de color y tipografía (global.css), piezas
+                       del sitio (sitio.css), bloques matemáticos, figuras y explorador
 src/pages/             páginas y rutas de Astro
 tests/                 pruebas automatizadas de los motores
 scripts/               verificación de referencias internas

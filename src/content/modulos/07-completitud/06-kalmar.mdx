@@ -20,14 +20,15 @@ import AlgoritmoKalmar from '../../../components/widgets/AlgoritmoKalmar.tsx';
 
 # El lema de Kalmár constructivo
 
-Se demuestra que toda tautología es derivable a partir de $\varnothing$. El argumento clásico de
+Esta página y la siguiente demuestran que toda tautología es derivable a partir de
+$\varnothing$. El argumento clásico de
 Kalmár <Cita clave="Kalmar1935" />, esbozado en el
 <Ref a="teo-completitud" texto="Teorema 9.12" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />,
 procede en dos etapas.
 
 1. **Derivación por valuación (lema de Kalmár).** Se fija una valuación $v$ y sea $\Gamma_v(A)$ el
-   *contexto de literales* de $v$: para cada átomo $p$ de una lista $A$ que cubre $\varphi$, se
-   incluye el literal $p$ si $v(p) = \mathsf{V}$ y $\neg p$ si $v(p) = \mathsf{F}$. Se demuestra,
+   *contexto de literales* de $v$: para cada átomo $p$ de una lista $A$ que cubre $\varphi$ (es decir,
+   que contiene todos sus átomos), se incluye el literal $p$ si $v(p) = \mathsf{V}$ y $\neg p$ si $v(p) = \mathsf{F}$. Se demuestra,
    por inducción sobre $\varphi$, que $\Gamma_v(A)$ *demuestra* $\varphi$ cuando
    $\llbracket \varphi \rrbracket_v$ es verdadera, y demuestra $\neg\varphi$ cuando es falsa.
    Intuitivamente, la derivación «sigue la fila $v$ de la tabla de verdad».
@@ -35,14 +36,20 @@ procede en dos etapas.
    demuestra $\varphi$; los átomos se eliminan entonces uno a uno con el análisis por casos
    derivado. Esta etapa es el contenido de la página siguiente.
 
-No se necesitan conjuntos maximales consistentes (Lindenbaum, Henkin): el argumento es
-finitario, guiado por la lista finita de átomos que aparecen en $\varphi$. El diagrama siguiente
+Esta página desarrolla la primera etapa: la notación de listas, las definiciones de átomos y
+literales, y el lema. No se necesitan conjuntos maximales consistentes (Lindenbaum, Henkin): el
+argumento es finitario, guiado por la lista finita de átomos que aparecen en $\varphi$. El
+diagrama siguiente
 es una reconstrucción JavaScript acotada de esas dos etapas; muestra los nombres de las funciones
 Lean correspondientes, pero no las ejecuta.
 
 <AlgoritmoKalmar conNombresLean client:visible />
 
 ## Notación de listas
+
+Los átomos de una fórmula se recogen en una *lista*, y tanto el contexto de literales como la
+descarga de la página siguiente se definen por recursión sobre ella. La nota fija la notación; lo
+esencial es que la inclusión entre listas se entiende por pertenencia.
 
 <Nota titulo="Listas, pertenencia, concatenación e inclusión" id="nota-listas">
 Una lista es una sucesión finita ordenada que puede contener repeticiones:
@@ -65,6 +72,9 @@ compara el orden o las repeticiones. En Lean, `List String` es el tipo de listas
 </Nota>
 
 ## Átomos, literales y contextos de literales
+
+Las dos definiciones siguientes hacen precisa la «fila de la tabla de verdad»: qué átomos
+intervienen en una fórmula y qué hipótesis aporta una valuación sobre ellos.
 
 <Definicion num="11.12" titulo="Átomos de una fórmula" id="def-atomos">
 $\mathrm{atomos}(\varphi)$ es la lista de átomos que aparecen en $\varphi$ (con repetición):
@@ -97,6 +107,8 @@ $\Gamma_v(p :: r) = \{\mathrm{literal}_v(p)\} \cup \Gamma_v(r)$.
 <FigurasDelResultado id="def:litctx" />
 
 Extracto de [`Completeness.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/Completeness.lean).
+Además de las tres definiciones, el extracto incluye el teorema `pertenencia_literal`, que es el
+Lema 11.14 enunciado y demostrado a continuación.
 
 ```lean
 /-- Lista de átomos de una fórmula, con posibles repeticiones. -/
@@ -135,6 +147,9 @@ theorem pertenencia_literal {v : Valuacion} {p : String} {listaAtomos : List Str
 proposición; bajo la instancia local `Classical.propDecidable` el `if` está bien definido. Por
 ello el teorema en `Prop` se verifica al compilar, pero no se exporta como un programa `#eval`.)
 
+El primer hecho sobre estos contextos es el que permite, en el caso atómico del lema de Kalmár,
+usar un literal como hipótesis.
+
 <Lema num="11.14" titulo="Pertenencia del literal" id="lem-litmem">
 Si $p \in A$ entonces $\mathrm{literal}_v(p) \in \Gamma_v(A)$.
 </Lema>
@@ -167,6 +182,9 @@ $$
 <FigurasDelResultado id="lit_mem" />
 
 <EnlaceExplorador id="lit_mem" />
+
+En el listado anterior, `pertenencia_literal` sigue esta demostración: las ramas `nil` y `cons`
+son los dos casos de la inducción, y `rcases` separa $p=a$ de $p\in r$.
 
 ## El lema de Kalmár
 
@@ -421,3 +439,7 @@ demostración *consume* esas hipótesis (a nivel meta) y *produce* términos `ND
 Así, una sola ejecución de `Formula.rec` convierte el valor de verdad de $\varphi$ bajo $v$ en un
 árbol de derivación efectivo: este es el contenido de «completitud como programa» del
 <Ref a="lem-kalmar" texto="Lema 11.15" /> hecho literal.
+
+El lema entrega una derivación por cada valuación, pero todavía bajo hipótesis: los literales de
+$\Gamma_v(A)$. La página siguiente elimina esas hipótesis átomo por átomo y obtiene el teorema de
+completitud.

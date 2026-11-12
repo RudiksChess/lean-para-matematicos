@@ -40,6 +40,9 @@ página <Ref a="lem-evaluar-bot" texto="del cálculo" pagina="/modulos/07-comple
 
 Se escribe $v \models \Gamma$ por «$\llbracket \psi \rrbracket_v$ se cumple para toda
 $\psi \in \Gamma$» (<Ref a="def-sat" texto="Definición 11.6" pagina="/modulos/07-completitud/02-sintaxis" />).
+El lema siguiente es el paso auxiliar de los casos con descarga ($\to\mathrm I$, $\neg\mathrm I$ y
+RAA) del teorema de corrección: en ellos la premisa de la regla vive en un contexto con una
+fórmula más, y hay que comprobar que la valuación también satisface ese contexto.
 
 <Lema num="A.2" titulo="Satisfacción de un contexto extendido" id="lem-sat-insert">
 Si $\llbracket \chi \rrbracket_v$ se cumple y $v \models \Gamma$, entonces
@@ -142,6 +145,8 @@ $$
 
 ## Corolarios
 
+Dos consecuencias inmediatas del teorema, ambas con contexto vacío.
+
 <Corolario num="A.4" titulo="Los teoremas son tautologías" id="cor-taut">
 Si $\varnothing \Provnd \varphi$ entonces $\mathrm{Taut}(\varphi)$.
 </Corolario>
@@ -197,6 +202,9 @@ $$
 
 ## Corrección y completitud juntas
 
+El último resultado del apéndice reúne el Corolario A.4 con el teorema de completitud, que se
+demuestra dos páginas más adelante. Se enuncia aquí porque la tesis lo coloca en el Apéndice A.
+
 <Teorema num="A.6" titulo="Adecuación" id="teo-adecuacion">
 Para toda fórmula $\varphi$,
 $\;\mathrm{Taut}(\varphi) \Longleftrightarrow \varnothing \Provnd \varphi$.
@@ -228,6 +236,8 @@ $$
 ## Código de Lean (tal como se implementa)
 
 Extracto de [`NaturalDeduction.lean`](https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Prop/NaturalDeduction.lean).
+El listado reúne, en este orden, el Lema A.2 (`satisfaccion_insertar`), el Teorema A.3
+(`correccion`) y los Corolarios A.4 (`tautologia_de_derivable`) y A.5 (`no_derivable_falsedad`).
 
 ```lean
 theorem satisfaccion_insertar {v : Valuacion} {Γ : Set Formula} {χ : Formula}
@@ -322,8 +332,12 @@ $\mathsf{Prop}$
 $$
 C\,\Gamma\,\varphi\,(\_) \;:=\; \forall v,\ \big(\forall \psi \in \Gamma,\ \texttt{evaluar}\ v\ \psi\big) \to \texttt{evaluar}\ v\ \varphi.
 $$
-La corrección y la completitud eliminan el *mismo* inductivo `ND` hacia dos motivos
-$\mathsf{Prop}$ distintos: la validez semántica aquí y, dentro de Kalmár, la derivabilidad desde
-contextos de literales allá. El paso `by_contra` es donde el nivel meta usa
+La corrección y el debilitamiento (Lema 11.9) eliminan el *mismo* inductivo `ND` hacia dos
+motivos $\mathsf{Prop}$ distintos: la validez semántica aquí y la derivabilidad desde todo
+contexto mayor allá. El lema de Kalmár, en cambio, recurrirá sobre la sintaxis (`Formula.rec`).
+El paso `by_contra` es donde el nivel meta usa
 `Classical.choice`/`propext`, razón por la cual `correccion` aparece en la
 <Glosa termino="Auditoría de axiomas">auditoría de axiomas</Glosa> con esas constantes.
+
+Con la corrección cerrada, las dos páginas siguientes vuelven al objetivo del Capítulo 11: la
+dirección difícil, de $\mathrm{Taut}(\varphi)$ a $\varnothing\Provnd\varphi$.

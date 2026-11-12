@@ -225,6 +225,12 @@ $$
 $$
 </Definicion>
 
+Los términos de los dos ejemplos anteriores son legales: sus derivaciones exhiben el contexto
+(vacío) y el tipo. En cambio, la autoaplicación $x\, x$ no lo es: la regla (aplicación) exigiría
+que $x$ tuviera a la vez un tipo $\sigma \rightarrow \tau$ y el tipo $\sigma$ de su propio
+argumento, pero un contexto asigna a cada variable un único tipo, y ningún tipo $\sigma$
+coincide con $\sigma \rightarrow \tau$ (del que es una parte propia).
+
 ## El lema de variables libres
 
 La primera propiedad general de $\lambda\rightarrow$ conecta la sintaxis pura (el conjunto

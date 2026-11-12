@@ -18,11 +18,4 @@ const ancla = termino
   .replace(/^-|-$/g, '');
 ---
 
-<a
-  href={`/glosario#${ancla}`}
-  title={entrada.definicion}
-  class="no-underline decoration-dotted underline-offset-2 hover:underline"
-  style="border-bottom: 1px dotted currentColor;"
->
-  <slot>{termino}</slot>
-</a>
+<a href={`/glosario#${ancla}`} title={entrada.definicion} class="glosa"><slot>{termino}</slot></a>

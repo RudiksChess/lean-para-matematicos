@@ -57,6 +57,11 @@ $$
 
 <FigurasDelResultado id="def:eval" />
 
+Sobre la evaluación se definen las dos nociones semánticas que usa el resto del módulo: la
+tautología, que es la hipótesis del teorema de completitud, y la satisfacción de un contexto, que
+es la hipótesis del teorema de corrección. Un *contexto* $\Gamma$ es un conjunto de fórmulas: las
+hipótesis de las que parte una derivación (el cálculo se define en la página siguiente).
+
 <Definicion num="11.5" titulo="Tautología" id="def-tautologia">
 $\varphi$ es una <Glosa termino="Tautología">tautología</Glosa>, escrito
 $\mathrm{Taut}(\varphi)$, si y solo si $\llbracket \varphi \rrbracket_v$ se cumple para toda
@@ -77,6 +82,9 @@ En Lean es la premisa $\forall\,\psi\in\Gamma,\ \texttt{evaluar}\ v\ \psi$ del t
 </Definicion>
 
 <FigurasDelResultado id="def:sat" />
+
+La nota siguiente explica una decisión de implementación que reaparece en la auditoría de
+axiomas: los valores de verdad son proposiciones de Lean, no booleanos.
 
 <Nota num="11.7" titulo="Sobre la codificación de los valores de verdad como Prop" id="nota-evaluar-prop">
 Se toma `Valuacion := String → Prop`, de modo que el valor de un átomo es una proposición de Lean
@@ -135,3 +143,7 @@ núcleo genera automáticamente el <Glosa termino="Recursor (eliminador)">recurs
 `Formula.rec`, que es el principio de inducción estructural sobre fórmulas; las definiciones
 recursivas `evaluar` y (más adelante) `atomos` se compilan a él, y la «inducción sobre $\varphi$» de
 las páginas siguientes es exactamente su aplicación.
+
+Con el lenguaje y su semántica fijados, la página siguiente define la otra mitad del problema: el
+cálculo $\Gamma\Provnd\varphi$, la noción sintáctica de demostrabilidad que el teorema de
+completitud compara con $\mathrm{Taut}$.

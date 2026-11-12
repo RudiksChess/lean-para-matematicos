@@ -26,7 +26,7 @@ Para el **Cálculo de Construcciones puro** se toman dos sorts:
 $$
 \mathcal{S} = \lbrace \text{Set},\ \text{Type}_S \rbrace, \qquad \mathcal{A} = \lbrace\ \text{Set} : \text{Type}_S\ \rbrace, \qquad \mathcal{R} = \mathcal{S} \times \mathcal{S}.
 $$
-$\mathcal{A}$ fija que $\text{Set}$ vive en $\text{Type}_S$ (análogo al axioma $* : \square$ del cubo lambda), y $\mathcal{R} = \mathcal{S} \times \mathcal{S}$ indica que están permitidas todas las reglas de producto $(s_1, s_2)$ del cubo; el sort resultante es $s_2$. Este vértice, con las ocho reglas activas, es el sistema $\lambda C$ del módulo anterior.
+$\mathcal{A}$ fija que $\text{Set}$ vive en $\text{Type}_S$ (análogo al axioma $* : \square$ del cubo lambda), y $\mathcal{R} = \mathcal{S} \times \mathcal{S}$ indica que están permitidas todas las reglas de producto $(s_1, s_2)$ del cubo; la sort resultante es $s_2$. Este vértice, con las cuatro reglas activas, es el sistema $\lambda C$ del módulo anterior.
 </Definicion>
 
 El diccionario con la notación del cubo lambda es directo: $\Pi x{:}A.\,B \leftrightarrow (x{:}A)\,B$, $\lambda x{:}A.\,t \leftrightarrow [x{:}A]\,t$, $*$ (tipos habitables) $\leftrightarrow \text{Set}$, y $\square$ (kinds) $\leftrightarrow \text{Type}_S$.
@@ -76,3 +76,5 @@ El símbolo $\vdash$ aparece en este material con tres significados que conviene
 
 El primero pertenece a la metateoría del CIC; el segundo es un objeto *dentro* del CIC; el tercero es notación de la interfaz de usuario.
 </Nota>
+
+Con las sorts en su sitio, el cálculo está completo: productos dependientes, tipos inductivos con sus recursores, y la separación entre $\text{Prop}$ y $\text{Type}$. Falta solo la capa con la que se trabaja a diario: las tácticas, que construyen los términos del CIC sin escribirlos a mano. Es el tema de la última página del módulo.

@@ -20,22 +20,27 @@ import ArbolPrueba from '../../../components/matematica/ArbolPrueba.astro';
 El <Glosa termino="Cálculo lambda">cálculo lambda</Glosa> simplemente tipado garantiza que
 los cálculos terminan, pero paga un precio de expresividad. Para escribir la función
 identidad hay que dar una versión para $\texttt{nat}$, $\lambda x{:}\texttt{nat}.\,x$, otra
-para $\texttt{bool}$, $\lambda x{:}\texttt{bool}.\,x$, y así sucesivamente. Los detalles que
-se perdieron fueron las funciones *genéricas* o *polimórficas*, que operan sobre una familia
+para $\texttt{bool}$, $\lambda x{:}\texttt{bool}.\,x$, y así sucesivamente. Lo que se
+perdió fueron las funciones *genéricas* o *polimórficas*, que operan sobre una familia
 entera de tipos. Todo el material de este módulo sigue a
 <Cita clave="nederpelt2014type" narrativa />.
 
 El **Sistema $\lambda 2$** (también conocido como Cálculo Lambda Polimórfico o Sistema $F$)
-garantiza que los **términos dependan de los tipos**. En resumen, el propósito de
+permite que los **términos dependan de los tipos**. En resumen, el propósito de
 $\lambda 2$ es extender los conceptos de abstracción y aplicación: en $\lambda\rightarrow$
 operan solamente sobre términos, mientras que ahora operan también sobre tipos, con dos
 construcciones nuevas.
 
 - **Abstracción de tipos:** se crea un nuevo tipo de función, $\Lambda \alpha{:}*.\, M$, que
   toma un *tipo* $\alpha$ como argumento y devuelve un término $M$. Se usa la mayúscula
-  $\Lambda$ para distinguirla visualmente de la abstracción de términos $\lambda$.
+  $\Lambda$ para distinguirla visualmente de la abstracción de términos $\lambda$. La
+  anotación $\alpha{:}*$ se lee «$\alpha$ es un tipo»: el símbolo $*$ denota la colección de
+  todos los tipos.
 - **Aplicación de tipos:** se puede tomar una de estas funciones polimórficas y aplicarla a
-  un tipo concreto $\sigma$, escribiendo $M\,\sigma$.
+  un tipo concreto $\sigma$, escribiendo $M\,\sigma$. Como en la $\beta$-reducción ordinaria,
+  el argumento sustituye a la variable ligada, solo que ahora es un tipo:
+  $(\Lambda \alpha{:}*.\, M)\,\sigma \rightarrow_\beta M[\alpha := \sigma]$ (la
+  *$\beta$-reducción de segundo orden*).
 
 <Ejemplo num="8.1" titulo="La identidad genérica" id="ej-identidad-generica">
 En $\lambda 2$ se puede capturar la identidad en un único término polimórfico:
@@ -77,7 +82,8 @@ donde los nombres de las variables ligadas no importan, se tendría:
 $$
 \Lambda \alpha{:}*.\, \lambda x{:}\alpha.\, x \quad =_\alpha \quad \Lambda \beta{:}*.\, \lambda x{:}\beta.\, x.
 $$
-Si se usara el tipo tentativo, sus tipos serían:
+Si se usara el tipo tentativo, en el que la variable $\alpha$ queda libre (nada la liga), sus
+tipos serían:
 $$
 \Lambda \alpha{:}*.\, \lambda x{:}\alpha.\, x : * \rightarrow (\alpha \rightarrow \alpha),
 \qquad
@@ -160,7 +166,7 @@ mantienen sin cambios.
 <Ejemplo num="8.5" titulo="Derivación formal de la identidad polimórfica" id="ej-derivacion-identidad">
 Demostrar el juicio:
 $$
-\vdash (\Lambda \alpha.\, \lambda x{:}\alpha.\, x) : (\Pi \alpha{:}*.\, \alpha \rightarrow \alpha).
+\vdash (\Lambda \alpha{:}*.\, \lambda x{:}\alpha.\, x) : (\Pi \alpha{:}*.\, \alpha \rightarrow \alpha).
 $$
 </Ejemplo>
 
@@ -240,9 +246,11 @@ Unos ejemplos rápidos de uso; se utilizan los `--` para mostrar los resultados:
 #eval identidad_polimorfica "hola"  -- "hola"
 ```
 
-En resumen, Lean permite el polimorfismo porque la función se adapta al argumento. Esto
-muestra cómo se puede reutilizar código, usando definiciones anteriores y exhibiendo la
-utilidad del polimorfismo. El Sistema $\lambda 2$ hereda las mismas propiedades de
+En los tres casos Lean deduce por sí mismo el argumento de tipo implícito `α` (`Nat`, `Bool`
+y `String`, respectivamente) a partir del argumento explícito: una sola definición sirve para
+todos los tipos, que es exactamente la utilidad del polimorfismo.
+
+Por último, las propiedades. El Sistema $\lambda 2$ hereda las mismas propiedades de
 $\lambda\rightarrow$, incluyendo la confluencia (Church–Rosser) y la normalización fuerte
 para términos bien tipados, lo que garantiza que cualquier cómputo polimórfico bien formado
 terminará. La $\beta$-reducción se extiende incluyendo la aplicación de tipos:
