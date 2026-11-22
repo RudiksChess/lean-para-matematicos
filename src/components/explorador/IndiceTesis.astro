@@ -2,7 +2,7 @@
 /**
  * Índice de la tesis para el explorador (versión estática): por capítulo, las
  * definiciones y preliminares, las demostraciones de los capítulos teóricos
- * (sin Lean) y después las pruebas, en el orden de la tesis.
+ (con su formalización complementaria) y después las pruebas, en el orden de la tesis.
  */
 import { CHAPTERS, theoremLabel } from '../../lib/explorador/menu';
 
@@ -22,7 +22,7 @@ const { actual } = Astro.props;
       {chapter.definitions.map((d) => (
         <a href={`/explorador/${d.route}`} target="_blank" rel="noopener" aria-current={d.id === actual ? 'page' : undefined}>{d.label}</a>
       ))}
-      {chapter.theory.length > 0 && <p>Demostraciones (sin Lean)</p>}
+      {chapter.theory.length > 0 && <p>Demostraciones (con Lean complementario)</p>}
       {chapter.theory.map((t) => (
         <a href={`/explorador/${t.route}`} target="_blank" rel="noopener" aria-current={t.id === actual ? 'page' : undefined}>{t.label}</a>
       ))}

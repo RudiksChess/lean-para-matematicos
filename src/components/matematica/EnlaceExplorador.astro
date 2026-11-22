@@ -2,7 +2,7 @@
 /**
  * Enlace al explorador de pruebas de un resultado: la demostración verbatim de
  * la tesis junto al código Lean y sus estados reales. Para las demostraciones
- * de los capítulos teóricos (`teoria-…`) solo hay texto de la tesis, sin Lean.
+ * de los capítulos teóricos (`teoria-…`) hay texto de la tesis y código Lean complementario, sin estados.
  */
 import { pilotFor } from '../../data/explorador/pilotos';
 import { pruebaVisible } from '../../data/explorador/visibilidad';
@@ -22,7 +22,7 @@ const label = teoria?.label ?? pilot!.thesis.label;
     {texto ?? `Explorador: ${label}`}
   </a>
   <span>{teoria
-    ? 'enunciado y demostración originales de la tesis, con su contexto; este resultado no tiene código Lean (se abre en una pestaña nueva).'
+    ? 'enunciado y demostración originales de la tesis junto a su formalización en Lean, con los axiomas y las diferencias con el texto (se abre en una pestaña nueva).'
     : 'texto original de la tesis, código Lean y estados de prueba, paso a paso (se abre en una pestaña nueva).'}</span>
 </p>
 

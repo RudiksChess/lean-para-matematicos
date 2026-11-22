@@ -140,9 +140,11 @@ lección e índice del capítulo; el menú del explorador las lista antes de las
 ## Demostraciones de los capítulos teóricos (7, 8 y 9)
 
 Las demostraciones de los Capítulos 7 (teoría de tipos y cálculo lambda), 8 (cubo-λ) y
-9 (lógica proposicional y deducción natural) se publican con la misma estructura, pero
-sin Lean: la tesis no las formaliza (solo los Capítulos 11 y 12 y el Apéndice A tienen
-código), de modo que sus páginas no muestran código, estados ni pasos.
+9 (lógica proposicional y deducción natural) se publican con la misma estructura. La
+tesis no las formaliza (solo los Capítulos 11 y 12 y el Apéndice A); su formalización
+Lean es complementaria, posterior a la tesis, y vive en `Thesis/Teoria/` de
+`lean_execution`. Sus páginas muestran el código fijado, la correspondencia con el texto
+y los axiomas, pero no estados de prueba ni pasos.
 
 - `src/data/explorador/teoria.ts` es el catálogo editorial (`PRUEBAS_TEORIA`): una entrada
   por entorno `demostracion`, con identificador `teoria-<capítulo>-<n>`, ruta, etiqueta
@@ -153,16 +155,24 @@ código), de modo que sus páginas no muestran código, estados ni pasos.
   `.banderas`), y su verificador contrasta ese archivo con el catálogo y los hashes de
   origen. El JSON no se edita a mano.
 - `PaginaPruebaTeoria.astro` es la página (estática, sin isla React): enunciado,
-  demostración y un panel de contexto (método, sección, «Usa», lección, fuente y la nota
-  de que no hay formalización). La página se desplaza entera; lo ancho se desplaza dentro
-  de su bloque. `[id].astro` la enruta por `PruebaTeoria.route`.
+  demostración junto al panel Lean, y debajo la correspondencia con la tesis, los axiomas
+  y el contexto (método, sección, «Usa», lección y fuentes). La página se desplaza entera;
+  lo ancho se desplaza dentro de su bloque. `[id].astro` la enruta por `PruebaTeoria.route`.
 - `menu.ts` añade los capítulos 7–9 a `CHAPTERS` (campo `theory`) y al orden de lectura
-  (7, 8, 9, 11, 12, A). El índice de la tesis las lista como «Demostraciones (sin Lean)»;
+  (7, 8, 9, 11, 12, A). El índice de la tesis las lista como «Demostraciones (con Lean complementario)»;
   el selector del explorador interactivo y `SelectorExplorador.astro` (el mismo selector
   en HTML estático) ofrecen las mismas opciones. `CabeceraExplorador` omite el mapa de
   dependencias y las reglas (R1)–(R17) con `formalizado={false}`.
-- `<EnlaceExplorador id="teoria-…" />` enlaza desde la lección; el texto del enlace no
-  promete código Lean. `tests/explorador-teoria.test.ts` comprueba la correspondencia
+- `src/data/explorador/teoria-lean.ts` es el catálogo editorial de la formalización: por
+  demostración, el módulo, las declaraciones (principal, pasos, definiciones), la fidelidad
+  del enunciado, las diferencias con la tesis y cómo sigue la prueba en papel.
+- `node scripts/import-theory-lean.mjs /ruta/lean_execution [commit]` recorta el código de
+  cada declaración en el commit indicado y ejecuta `#print axioms` en ese checkout (que
+  debe estar en ese commit, con `lake build Thesis.Teoria` hecho) para guardar la salida
+  real de Lean en `generated/theory-lean.json`. La importación falla si aparece un axioma
+  fuera de los tres estándar. `scripts/verify-theory-lean.mjs` comprueba el archivo sin
+  red en el build, y con `--remote` contrasta cada recorte con el repositorio público.
+- `<EnlaceExplorador id="teoria-…" />` enlaza desde la lección. `tests/explorador-teoria.test.ts` comprueba la correspondencia
   entre catálogo y JSON, la unicidad de rutas y el orden de lectura.
 
 ## Figuras

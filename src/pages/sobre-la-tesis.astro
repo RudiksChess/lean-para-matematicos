@@ -69,6 +69,24 @@ import Base from '../layouts/Base.astro';
       conserva en el repositorio Lean sin formar parte de la guía.
     </p>
 
+    <h2>Formalización complementaria de los capítulos teóricos</h2>
+    <p>
+      Los capítulos teóricos de la tesis (7, 8 y 9) demuestran sus resultados en papel. Después de
+      la entrega se formalizaron también en Lean sus dieciséis demostraciones: los lemas del
+      cálculo lambda sin tipos, el lema de sustitución, las derivaciones y el lema de variables
+      libres de λ→, las derivaciones del cubo&#8209;λ y las dos proposiciones de deducción natural.
+      Ese código vive en <code>Thesis/Teoria/</code> del mismo repositorio, compila sin
+      <code>sorry</code> ni axiomas añadidos, y <strong>no forma parte de la tesis</strong>.
+    </p>
+    <p>
+      El <a href="/explorador/subterminos-reflexividad-transitividad">explorador de pruebas</a>
+      muestra cada demostración junto a su código, con los axiomas que imprime Lean y cada punto
+      en que el enunciado formal se aparta del texto. Los dos más importantes: el lema de
+      sustitución se demuestra como igualdad literal bajo la convención de variables, no módulo
+      α&#8209;conversión; y los corolarios de Church–Rosser toman la confluencia como hipótesis,
+      porque la tesis la cita sin demostrarla.
+    </p>
+
     <h2>Esta guía</h2>
     <p>
       La guía reordena el material de la tesis en una <a href="/ruta">ruta pedagógica</a> de un

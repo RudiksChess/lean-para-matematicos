@@ -16,6 +16,9 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 - Glosario en orden alfabético con buscador.
 - Revisión editorial de claridad de las 52 lecciones (términos definidos en su primer uso,
   motivación antes de las definiciones, puentes entre páginas).
+- El explorador incluye las 16 demostraciones de los capítulos 7, 8 y 9 de la tesis, con su
+  formalización Lean complementaria (`Thesis/Teoria/` de `lean_execution`): código fijado,
+  axiomas tal como los imprime Lean y diferencias con el enunciado de la tesis.
 
 ## [0.1.0] - 2026-08-12
 
