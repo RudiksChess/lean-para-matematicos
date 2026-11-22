@@ -4,13 +4,16 @@
  * teóricos (catálogo en src/data/explorador/teoria-lean.ts) a
  * src/data/explorador/generated/theory-lean.json:
  *
- *   node scripts/import-theory-lean.mjs /ruta/lean_execution [commit]
+ *   node scripts/import-theory-lean.mjs /ruta/lean_execution <commitFuentes> <commitArtefacto>
  *
  * - El código de cada declaración se recorta del módulo en el commit indicado
  *   (por defecto origin/main) y se fija con la huella del archivo.
  * - Los axiomas no se escriben a mano: se ejecuta `#print axioms` en ese
  *   checkout (que debe estar en el mismo árbol y tener `Thesis.Teoria`
  *   compilado con `lake build Thesis.Teoria`) y se guarda la salida de Lean.
+ * - Los estados de prueba se toman de `artifacts/explorer/theory.json` en
+ *   <commitArtefacto> (generado por `make proof-explorer-theory`), que debe
+ *   fijar esas mismas fuentes; no se editan ni se completan a mano.
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -20,10 +23,16 @@ import { sha256 } from './explorer-contract.mjs';
 import { loadTheoryLeanCatalog, leanDeclarations, moduleNamespace } from './theory-lean-contract.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const [lean, ref] = process.argv.slice(2);
-if (!lean) throw Error('Usage: node scripts/import-theory-lean.mjs /path/to/lean_execution [commit]');
+const [lean, ref, artifactRef] = process.argv.slice(2);
+if (!lean || !ref || !artifactRef) throw Error('Usage: node scripts/import-theory-lean.mjs /path/to/lean_execution <sourceCommit> <artifactCommit>');
 const git = (...args) => execFileSync('git', args, { cwd: lean, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const commit = git('rev-parse', ref ?? 'origin/main').trim();
+const commit = git('rev-parse', ref).trim();
+const artifactCommit = git('rev-parse', artifactRef).trim();
+const ARTIFACT = 'artifacts/explorer/theory.json';
+const artifactRaw = git('show', `${artifactCommit}:${ARTIFACT}`);
+const artifact = JSON.parse(artifactRaw);
+if (artifact.provenance.repositoryCommit !== commit) throw Error(`The artifact pins ${artifact.provenance.repositoryCommit.slice(0, 7)}, not ${commit.slice(0, 7)}`);
+const exported = Object.fromEntries(artifact.proofs.map(p => [p.declaration, p]));
 const catalog = loadTheoryLeanCatalog(root);
 const theory = JSON.parse(readFileSync(resolve(root, 'src/data/explorador/generated/thesis-theory.json'), 'utf8'));
 const ids = Object.keys(theory.proofs).sort();
@@ -75,11 +84,20 @@ for (const entry of catalog) {
   const pick = role => name => {
     const d = find(entry, name); const fullName = `${namespace}.${d.name}`;
     if (isTheorem(d) && !(fullName in axioms)) throw Error(`${entry.id}: Lean printed no axioms for ${fullName}`);
-    return { name: d.name, fullName, role, keyword: d.keyword, startLine: d.startLine, endLine: d.endLine, code: d.code, ...(isTheorem(d) ? { axioms: axioms[fullName] } : {}) };
+    let steps;
+    if (isTheorem(d)) {
+      // Estados reales del elaborador: el artefacto debe describir exactamente este recorte.
+      const states = exported[fullName];
+      if (!states) throw Error(`${entry.id}: the artifact has no states for ${fullName}`);
+      if (states.source.sha256 !== files[entry.modulo].sha256 || states.source.startLine !== d.startLine || states.source.endLine !== d.endLine) throw Error(`${entry.id}: the artifact describes another revision of ${fullName}`);
+      steps = states.steps.map(({ id, kind, label, startLine, endLine, before, after }) => ({ id, kind, label, startLine, endLine, before, after }));
+    }
+    return { name: d.name, fullName, role, keyword: d.keyword, startLine: d.startLine, endLine: d.endLine, code: d.code, ...(isTheorem(d) ? { axioms: axioms[fullName], steps } : {}) };
   };
   proofs[entry.id] = { path: entry.modulo, declarations: [...entry.principal.map(pick('principal')), ...entry.pasos.map(pick('paso')), ...entry.definiciones.map(pick('definicion'))] };
 }
 writeFileSync(resolve(root, 'src/data/explorador/generated/theory-lean.json'), JSON.stringify({
-  schemaVersion: 1, repository: 'RudiksChess/lean_execution', commit, leanVersion: git('show', `${commit}:lean-toolchain`).trim().replace(/^.*:v?/, ''), files, proofs,
+  schemaVersion: 2, repository: 'RudiksChess/lean_execution', commit,
+  states: { path: ARTIFACT, commit: artifactCommit, sha256: sha256(artifactRaw), subversoRevision: artifact.provenance.subversoRevision }, leanVersion: git('show', `${commit}:lean-toolchain`).trim().replace(/^.*:v?/, ''), files, proofs,
 }, null, 2) + '\n');
 console.log(`Imported Lean for ${catalog.length} theory proofs (${audited.length} audited theorems) from ${commit.slice(0, 7)}`);

@@ -24,7 +24,7 @@ Esta propiedad es la <Glosa termino="Completitud">completitud</Glosa>, y el argu
 demuestra, debido a Kalmár <Cita clave="Kalmar1935" />, tiene la virtud de ser
 completamente explícito.
 
-<Teorema num="9.12" titulo="Completitud de la lógica proposicional" id="teo-completitud">
+<Teorema num="9.14" titulo="Completitud de la lógica proposicional" id="teo-completitud">
 Si $\Gamma \vDash \psi$ (con $\Gamma = \{\phi_1, \ldots, \phi_n\}$), entonces
 $\Gamma \vdash \psi$. En resumen: **si $\Gamma \vDash \psi$, entonces $\Gamma \vdash \psi$**.
 </Teorema>
@@ -57,7 +57,7 @@ La prueba completa está en la sección 1.4.4 de <Cita clave="huth2004logic" /> 
   aplicaciones de modus ponens producen $\Gamma \vdash \psi$.
 </Demostracion>
 
-<Nota num="9.13" titulo="La completitud como programa" id="nota-completitud-programa">
+<Nota num="9.15" titulo="La completitud como programa" id="nota-completitud-programa">
 El <Glosa termino="Lema de Kalmár">lema de Kalmár</Glosa> es *constructivo*: no solo afirma
 que la derivación existe, sino que la *produce* a partir de la tabla de verdad de $\eta$.
 Leída así, la completitud es un programa que toma una tautología y devuelve su prueba, una
@@ -68,7 +68,7 @@ lugar de la disyunción para descargar los átomos. El caso $\Gamma=\emptyset$ d
 allí se demuestra y verifica por máquina.
 </Nota>
 
-<Corolario num="9.14" titulo="Equivalencia de sintaxis y semántica" id="cor-equivalencia">
+<Corolario num="9.16" titulo="Equivalencia de sintaxis y semántica" id="cor-equivalencia">
 La <Ref a="teo-solidez" texto="solidez" pagina="/modulos/03-logica-y-deduccion/03-solidez" />
 y la completitud establecen conjuntamente
 $$\Gamma \vdash \psi \quad \text{si y solo si} \quad \Gamma \vDash \psi,$$
@@ -82,7 +82,7 @@ ejecuta de verdad sobre la tautología que elijas (fragmento $\{\neg,\rightarrow
 átomos): construye la tabla, la derivación bilateral de cada fila y el árbol de descarga, y un
 verificador independiente comprueba que cada paso es una instancia correcta de su regla.
 Conviene empezar por `p -> p` y compararlo con el
-<Ref a="ej-kalmar-pp" texto="Ejemplo 9.15" /> de más abajo, que desarrolla ese mismo caso a
+<Ref a="ej-kalmar-pp" texto="Ejemplo 9.17" /> de más abajo, que desarrolla ese mismo caso a
 mano; después, probar una tautología con dos átomos, como `(p -> q) -> (~q -> ~p)`, y
 observar que la tabla tiene cuatro filas y que los átomos se descargan uno a uno.
 
@@ -90,7 +90,7 @@ observar que la tabla tiene cuatro filas y que los átomos se descargan uno a un
 
 ## El lema de Kalmár en acción
 
-<Ejemplo num="9.15" titulo="La completitud como construcción: p → p" id="ej-kalmar-pp">
+<Ejemplo num="9.17" titulo="La completitud como construcción: p → p" id="ej-kalmar-pp">
 Para ver el lema de Kalmár *en acción*, y no solo enunciado, se aplica a la tautología más
 simple, $\varphi \equiv p\rightarrow p$, en el fragmento $\{\neg,\rightarrow\}$. Tiene un
 solo átomo, así que su tabla de verdad consta de dos filas, y en ambas $\varphi$ es
@@ -133,6 +133,6 @@ devuelve el término de prueba resultante.
 </Ejemplo>
 
 El medio excluido aparece dos veces en este nivel: como regla que hace clásico al cálculo
-(<Ref a="nota-regla-clasica" texto="Nota 9.5" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />)
+(<Ref a="nota-regla-clasica" texto="Nota 9.7" pagina="/modulos/03-logica-y-deduccion/01-demostrabilidad" />)
 y ahora como la pieza que ensambla las $2^k$ derivaciones del lema de Kalmár. La página
 siguiente examina qué ocurre cuando se renuncia a él: la perspectiva constructiva.

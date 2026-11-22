@@ -16,12 +16,12 @@ import EspejoCurryHoward from '../../../components/widgets/EspejoCurryHoward.tsx
 # El isomorfismo
 
 Establecido el formalismo intuicionista
-(<Ref a="def-lenguaje-intuicionista" texto="Definición 9.19" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />),
+(<Ref a="def-lenguaje-intuicionista" texto="Definición 9.21" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />),
 puede revelarse la correspondencia exacta entre sistemas de prueba y lenguajes de programación
 tipados. La <Glosa termino="Correspondencia de Curry–Howard">correspondencia (o isomorfismo)
 de Curry–Howard</Glosa> dota de contenido computacional a la «construcción» de la
 interpretación BHK
-(<Ref a="def-bhk" texto="Definición 9.17" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />):
+(<Ref a="def-bhk" texto="Definición 9.19" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />):
 una prueba de $\phi_1 \to \phi_2$ es un método que transforma pruebas, y el
 <Glosa termino="Cálculo lambda">cálculo lambda</Glosa> simplemente tipado (el sistema
 $\lambda\rightarrow$ del nivel 2, que en este nivel se escribe $\lambda_\to$) es el lenguaje
@@ -39,7 +39,7 @@ intuicionista NJ; del lado computacional, los juicios de tipado $\Gamma \vdash M
 donde el contexto $\Gamma$ declara los tipos de las variables libres de $M$. El teorema afirma
 que, en el fragmento donde ambos lenguajes coinciden, cada estructura es traducción de la otra.
 
-<Teorema num="9.20" titulo="Isomorfismo de Curry–Howard" id="teo-curry-howard">
+<Teorema num="9.22" titulo="Isomorfismo de Curry–Howard" id="teo-curry-howard">
 Las derivaciones del fragmento implicacional de IPC (denotado IPC($\to$), con $\to$ como único
 conectivo) y los juicios de tipado en $\lambda_\to$ se corresponden en ambos sentidos:
 
@@ -50,7 +50,7 @@ conectivo) y los juicios de tipado en $\lambda_\to$ se corresponden en ambos sen
    $\Delta = \{(x_\varphi : \varphi) \mid \varphi \in \Gamma\}$.
 </Teorema>
 
-<Nota num="9.21" titulo="Sobre la biyectividad" id="nota-biyectividad">
+<Nota num="9.23" titulo="Sobre la biyectividad" id="nota-biyectividad">
 La demostración se encuentra en <Cita clave="sorensen2006lectures" narrativa />. La
 correspondencia es **biyectiva** cuando las derivaciones registran qué hipótesis descarga cada
 regla; con contextos como conjuntos, cada dirección preserva la estructura pero un mismo
@@ -81,7 +81,7 @@ variable del contexto.
 
 <EspejoCurryHoward client:visible />
 
-El <Ref a="teo-curry-howard" texto="Teorema 9.20" /> cubre solo la implicación. La página
+El <Ref a="teo-curry-howard" texto="Teorema 9.22" /> cubre solo la implicación. La página
 siguiente extiende la correspondencia a la conjunción y la disyunción, y la última la lleva a
 su nivel más profundo: la dinámica, donde normalizar una prueba y evaluar un programa resultan
 ser la misma operación.

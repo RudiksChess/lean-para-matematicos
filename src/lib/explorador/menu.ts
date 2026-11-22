@@ -17,7 +17,7 @@ export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: P
   .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)),
   // Definiciones, notas y preliminares del capítulo, en el orden de la tesis.
   definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number),
-  // Demostraciones de los capítulos teóricos (7–9), con formalización Lean complementaria y sin estados de prueba, en el orden de la tesis.
+  // Demostraciones de los capítulos teóricos (7–9), con formalización Lean complementaria, en el orden de la tesis.
   theory: PRUEBAS_TEORIA.filter(t => t.capitulo === chapter.number) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {

@@ -1,5 +1,33 @@
 # Auditoría editorial y de trazabilidad del contenido
 
+## Resincronización de la numeración del Capítulo 9 (2026-11-22)
+
+Fuente: `RudiksChess/tesis-mate` en `60ae62aa389198f28b146d22fdc34540cd2d2a2f`
+(`documento/capitulos/2_linkeo.tex` y `main.aux`; contador único por capítulo, calibrado con
+`nota:fragmento` 9.2, `nota:cajas` 9.5, `ej:distributividad` 9.6,
+`def:provable_equivalence_classic` 9.8, `ej:kalmar-pp` 9.17 y `def:bhk` 9.19). Las lecciones
+de los niveles 3 y 4 carecían de la Nota 9.5 y de la Proposición 9.6 de la tesis, de modo que
+todos los números desde el 9.5 estaban desplazados en dos. Cambios aplicados:
+
+- **Bloques añadidos** en `03-logica-y-deduccion/01-demostrabilidad`, en su posición de la
+  tesis (tras las reglas de la negación): Nota 9.5 «La disciplina de las cajas»
+  (`nota-disciplina-cajas`) y Proposición 9.6, $p \wedge (q \vee r) \vdash (p \wedge q) \vee
+  (p \wedge r)$, con su demostración en cajas (`prop-distributividad`) y el enlace a
+  `teoria-9-0` del explorador.
+- **Renumeración (+2).** Nota «La regla clásica que se formaliza» 9.5→9.7, equivalencia
+  demostrable 9.6→9.8, contrapositiva 9.7→9.9, verdad y valuación 9.8→9.10, consecuencia
+  semántica 9.9→9.11, tautología 9.10→9.12, solidez 9.11→9.13, completitud 9.12→9.14, «La
+  completitud como programa» 9.13→9.15, corolario de equivalencia 9.14→9.16, ejemplo de
+  Kalmár $p\rightarrow p$ 9.15→9.17, «Lo clásico y lo constructivo» 9.16→9.18, BHK 9.17→9.19,
+  tautologías bajo BHK 9.18→9.20, lenguaje intuicionista 9.19→9.21, Curry–Howard 9.20→9.22,
+  nota de biyectividad 9.21→9.23, *swap* 9.22→9.24, reglas de reducción 9.23→9.25. Los números
+  9.1–9.4 no cambian.
+- **Referencias.** Se actualizaron todos los `<Ref texto="… 9.x">` que apuntan a esos bloques
+  (niveles 3, 4, 5 y 7 y «Leyendo la tesis»).
+- **Explorador.** `teoria-9-0` enlaza ahora a la lección (`prop-distributividad`) y su
+  dependencia «Nota 9.5» a `nota-disciplina-cajas`; los rótulos de `teoria.ts` ya usaban la
+  numeración de la tesis.
+
 ## Resincronización con la tesis (2026-10-29)
 
 Fuente: `RudiksChess/tesis-mate` en `60ae62aa389198f28b146d22fdc34540cd2d2a2f`
@@ -114,7 +142,7 @@ esa revisión pública de manera temporal (`--remote`).
 | `03-logica-y-deduccion/03-solidez` | Revisado: dirección demostrabilidad a validez. |
 | `03-logica-y-deduccion/04-completitud-kalmar` | Revisado: presentación preparatoria, no sustituto del capítulo 11. |
 | `03-logica-y-deduccion/05-bhk-y-nj` | Revisado: BHK, NJ y numeración 9.x. |
-| `04-curry-howard/01-el-isomorfismo` | Revisado: teorema 9.20 y ejemplos. |
+| `04-curry-howard/01-el-isomorfismo` | Revisado: teorema 9.22 y ejemplos. |
 | `04-curry-howard/02-conectivos` | Revisado: interpretación de conectivos. |
 | `04-curry-howard/03-normalizacion` | Revisado: normalización y alcance del chequeo de tipos. |
 | `05-cubo-lambda/01-polimorfismo` | Revisado: λ2 y ejemplos Lean. |

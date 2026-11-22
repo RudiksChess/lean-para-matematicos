@@ -21,7 +21,7 @@ las fórmulas, es decir, de sus valores de verdad. La noción básica es la
 semántica $\vDash$ y la <Glosa termino="Tautología">tautología</Glosa>. La presentación
 sigue a <Cita clave="huth2004logic" narrativa />.
 
-<Definicion num="9.8" titulo="Verdad y valuación" id="def-valuacion">
+<Definicion num="9.10" titulo="Verdad y valuación" id="def-valuacion">
 El conjunto de valores de verdad es $\{T, F\}$. Una **valuación** (o modelo) es una función
 $v$ que asigna un valor de verdad a cada átomo. Por ejemplo, para $p \land \neg q$ una
 valuación posible es $v(p) = T$, $v(q) = F$.
@@ -89,14 +89,14 @@ $$
 La columna final da el valor de la fórmula para cada valuación de sus átomos. Esta
 maquinaria permite definir con precisión la consecuencia lógica.
 
-<Definicion num="9.9" titulo="Consecuencia semántica" id="def-consecuencia-semantica">
+<Definicion num="9.11" titulo="Consecuencia semántica" id="def-consecuencia-semantica">
 $\psi$ es **consecuencia semántica** de $\{\phi_1, \ldots, \phi_n\}$, escrito
 $\phi_1, \ldots, \phi_n \vDash \psi$, si ninguna valuación hace verdaderas a todas las
 premisas y falsa a la conclusión. Intuitivamente: en todo mundo donde las premisas son
 ciertas, la conclusión también lo es.
 </Definicion>
 
-<Definicion num="9.10" titulo="Tautología, contradicción y satisfacibilidad" id="def-tautologia">
+<Definicion num="9.12" titulo="Tautología, contradicción y satisfacibilidad" id="def-tautologia">
 - $\phi$ es una **tautología**, escrito $\vDash \phi$, si es verdadera para toda valuación
   (por ejemplo $p \lor \neg p$).
 - $\phi$ es una **contradicción** si es falsa para toda valuación (por ejemplo

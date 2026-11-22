@@ -233,11 +233,11 @@ export const PRUEBAS_TEORIA: PruebaTeoria[] = [
     seccion: `${S_SINTACTICO} · Reglas para cada conectivo`,
     resumen: 'De p ∧ (q ∨ r) se deriva (p ∧ q) ∨ (p ∧ r) en deducción natural. La premisa se descompone con la eliminación de la conjunción y la disyunción obtenida se trata por casos: en cada caja se forma la conjunción correspondiente y se introduce la misma disyunción, de modo que la eliminación de la disyunción pueda cerrar ambas ramas.',
     metodo: 'Derivación con cajas en deducción natural: ∧e, análisis por casos (∨e), ∧i y ∨i',
-    leccion: null,
+    leccion: { pagina: L_DEMOSTRABILIDAD, ancla: 'prop-distributividad' },
     usa: [
       { texto: 'Reglas de la conjunción: ∧e₁, ∧e₂ y ∧i' },
       { texto: 'Reglas de la disyunción: ∨i₁, ∨i₂ y ∨e (prueba por casos)' },
-      { texto: 'Nota 9.5: la disciplina de las cajas' },
+      { texto: 'Nota 9.5: la disciplina de las cajas', href: `${L_DEMOSTRABILIDAD}#nota-disciplina-cajas` },
     ],
   },
   {
