@@ -6,9 +6,10 @@
  * formaliza los Capítulos 11 y 12 y el Apéndice A.
  *
  * Cada entrada dice qué declaraciones realizan el resultado y en qué difiere
- * el enunciado Lean del de la tesis. El código y los axiomas no se escriben
- * aquí: los importa `scripts/import-theory-lean.mjs` del commit fijado y de
- * la salida real de `#print axioms`, a `generated/theory-lean.json`.
+ * el enunciado Lean del de la tesis. El código, los axiomas y los estados de
+ * prueba no se escriben aquí: los importa `scripts/import-theory-lean.mjs` del
+ * commit fijado, de la salida real de `#print axioms` y del artefacto
+ * `artifacts/explorer/theory.json`, a `generated/theory-lean.json`.
  *
  * Los nombres son relativos al espacio de nombres del módulo
  * (`Thesis.Teoria.<Módulo>`), p. ej. `Lambda2.identidad_paso1`.
@@ -25,7 +26,7 @@ export interface LeanDeTeoria {
   /** Definiciones sobre las que se enuncia */
   definiciones: string[];
   /** Si el enunciado Lean coincide con el de la tesis */
-  fidelidad: 'idéntico' | 'con hipótesis explícita' | 'más débil';
+  fidelidad: 'idéntico' | 'con hipótesis explícita';
   /** Una frase: cómo corresponde el enunciado Lean al de la tesis */
   correspondencia: string;
   /** Cada punto en que la formalización se aparta del texto de la tesis */
@@ -35,7 +36,7 @@ export interface LeanDeTeoria {
 }
 
 const LAMBDA = 'Thesis/Teoria/Lambda.lean';
-const SUSTITUCION = 'Thesis/Teoria/Sustitucion.lean';
+const SUSTITUCION_ALFA = 'Thesis/Teoria/SustitucionAlfa.lean';
 const TIPOS = 'Thesis/Teoria/TiposSimples.lean';
 const CUBO = 'Thesis/Teoria/Cubo.lean';
 const DEDUCCION = 'Thesis/Teoria/DeduccionNatural.lean';
@@ -58,18 +59,19 @@ export const LEAN_DE_TEORIA: LeanDeTeoria[] = [
     estructura: 'La reflexividad se prueba por casos sobre la forma de M. La transitividad, por inducción estructural sobre N con los mismos subcasos de la tesis (variable, aplicación y abstracción).',
   },
   {
-    id: 'teoria-7-1', modulo: SUSTITUCION, principal: ['lema_sustitucion'], pasos: ['sust_no_libre', 'lema_sustitucion_hipotesis_minima'],
-    definiciones: ['Termino', 'libres', 'ligadas', 'sust', 'ConvencionVariables'],
-    fidelidad: 'más débil',
-    correspondencia: 'Se demuestra la misma ecuación, M[x := N][y := L] = M[y := L][x := N[y := L]], pero como igualdad literal de términos y bajo la convención de variables, no módulo α como en la tesis.',
+    id: 'teoria-7-1', modulo: SUSTITUCION_ALFA, principal: ['lema_sustitucion_tesis', 'lema_sustitucion_alfa'],
+    pasos: ['alfaEq_iff_alfaTesis', 'aDeBruijn_sustitucion', 'sustLibre_conmuta', 'sustLibre_aDeBruijn_sin_libre', 'alfa_renombre'],
+    definiciones: ['Termino', 'libres', 'ligadas', 'renombrar', 'fresca', 'variableFresca', 'sustitucion', 'AlfaTesis', 'TerminoDB', 'aDeBruijn', 'sustLibre', 'AlfaEq'],
+    fidelidad: 'idéntico',
+    correspondencia: 'Con solo x ≠ y y x ∉ FV(L), M[x := N][y := L] y M[y := L][x := N[y := L]] son α-equivalentes: el enunciado de la tesis, con la sustitución que evita la captura y sin ninguna hipótesis de frescura sobre M.',
     diferencias: [
-      'El símbolo ≡ de la tesis identifica términos α-equivalentes. En Lean es la igualdad literal de términos: no se define la α-equivalencia ni un cociente.',
-      'Hay una hipótesis adicional, `ConvencionVariables M N L x y`: ninguna variable ligada de M es x ni y, ni aparece libre en N o en L. Es el paso de la demostración en papel «se puede renombrar z para que z ≢ x, z ≢ y y z ∉ FV(N) ∪ FV(L)», convertido en una suposición sobre M en lugar de un renombramiento.',
-      'La sustitución es la que no renombra: (λz.P)[x := N] = λz.P[x := N] si z ≠ x. Coincide con la Definición 7.20 solo cuando no hay captura; esa coincidencia se argumenta en los comentarios y no está demostrada en Lean.',
-      'Las hipótesis x ≠ y y x ∉ FV(L) son las de la tesis.',
-      'Queda pendiente la versión plenamente fiel: sustitución con renombramiento, α-equivalencia y el lema módulo α.',
+      'La sustitución es la de la Definición 7.20: cuando la variable ligada z capturaría una variable libre de N, se renombra antes a una variable fresca (`variableFresca`, una cadena que no aparece en N ni en el cuerpo y es distinta de x). La tesis no fija cuál es esa variable; Lean necesita una elección concreta, y el resultado no depende de ella porque la conclusión es módulo α.',
+      'El símbolo ≡ de la tesis es aquí `AlfaTesis`, la relación generada exactamente por las reglas de la Definición 7.16: renombramiento (con y ∉ FV(M) e y no ligada en M), compatibilidad, reflexividad, simetría y transitividad.',
+      'La demostración no razona directamente sobre `AlfaTesis`: traduce los términos a índices de De Bruijn (`aDeBruijn`) y define `AlfaEq` como la igualdad de las traducciones. `alfaEq_iff_alfaTesis` prueba que las dos relaciones coinciden, así que no se gana ni se pierde nada con el cambio.',
+      'La tesis demuestra el lema por inducción sobre M renombrando «sin pérdida de generalidad» la variable ligada. En Lean ese paso informal se sustituye por la traducción: el renombramiento no cambia la traducción (`aDeBruijn_renombrar`), y la inducción con los tres subcasos de la variable se hace sobre los términos traducidos (`sustLibre_conmuta`).',
+      'Existe además una versión previa, en `Thesis/Teoria/Sustitucion.lean`: la misma ecuación como igualdad literal de términos, bajo la convención de variables y con la sustitución que no renombra.',
     ],
-    estructura: 'Inducción sobre M, como en la tesis. El caso de la variable tiene los mismos tres subcasos (z = x, z = y, ninguno) y calcula ambos lados; el subcaso z = y usa `sust_no_libre` (si x ∉ FV(L), entonces L[x := N] = L), que la demostración en papel emplea de manera implícita. La aplicación es una cadena de igualdades con las dos hipótesis inductivas. En la abstracción, la convención de variables da z ≠ x y z ≠ y en lugar del renombramiento. `lema_sustitucion_hipotesis_minima` muestra que basta pedir que y no sea una variable ligada de M, y un contraejemplo comprobado por Lean muestra que esa condición no puede omitirse para la igualdad literal.',
+    estructura: 'Tres pasos. Primero, `aDeBruijn_sustitucion`: la traducción convierte la sustitución con nombres en la sustitución de una variable libre sobre términos de De Bruijn (inducción sobre el tamaño de M, con el caso del renombramiento). Segundo, `sustLibre_conmuta`: el lema de sustitución para esos términos, por inducción estructural con los tres subcasos de la tesis para la variable (z = x, z = y, ninguno) y `sustLibre_aDeBruijn_sin_libre` para x ∉ FV(L). Tercero, `lema_sustitucion_alfa` encadena los dos y `lema_sustitucion_tesis` lo traslada a la relación de la tesis con `alfaEq_iff_alfaTesis`.',
   },
   {
     id: 'teoria-7-2', modulo: LAMBDA, principal: ['lema_7_31'], pasos: ['reduceBeta_de_paso', 'reduceBeta_reflexiva', 'reduceBeta_transitiva', 'Cadena.concatenar'],

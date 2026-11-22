@@ -2,7 +2,7 @@
 /**
  * Página de una demostración de los capítulos teóricos de la tesis (7, 8 y 9)
  * en el explorador: enunciado y demostración verbatim junto a su formalización
- * Lean (código fijado, sin estados de prueba), y debajo la correspondencia con
+ * Lean (código fijado y estados de prueba reales, paso a paso), y debajo la correspondencia con
  * la tesis, los axiomas que imprime Lean y el contexto del resultado.
  *
  * La formalización es complementaria: la tesis solo formaliza los Capítulos 11
@@ -12,6 +12,7 @@
 import CabeceraExplorador from './CabeceraExplorador.astro';
 import NavegacionTesis from './NavegacionTesis.astro';
 import SelectorExplorador from './SelectorExplorador.astro';
+import DeclaracionesLean, { type PasoLean } from './DeclaracionesLean';
 import { pruebaTeoriaPorId } from '../../data/explorador/teoria';
 import { leanDeTeoria } from '../../data/explorador/teoria-lean';
 import teoria from '../../data/explorador/generated/thesis-theory.json';
@@ -25,7 +26,7 @@ interface DatosTeoria {
   statement: { kind: string; number: string | null; title: string; startLine: number; endLine: number; blocks: Bloque[]; within?: { kind: string; number: string | null } };
 }
 
-interface Declaracion { name: string; fullName: string; role: 'principal' | 'paso' | 'definicion'; keyword: string; startLine: number; endLine: number; code: string; axioms?: string[] }
+interface Declaracion { name: string; fullName: string; role: 'principal' | 'paso' | 'definicion'; keyword: string; startLine: number; endLine: number; code: string; axioms?: string[]; steps?: PasoLean[] }
 
 interface Props { id: string }
 const { id } = Astro.props;
@@ -42,20 +43,11 @@ const pasos = codigo.declarations.filter((d) => d.role === 'paso');
 const definiciones = codigo.declarations.filter((d) => d.role === 'definicion');
 const auditadas = codigo.declarations.filter((d) => d.axioms);
 const enLean = (desde?: number, hasta?: number) => `https://github.com/${leanGenerado.repository}/blob/${leanGenerado.commit}/${codigo.path}${desde ? `#L${desde}-L${hasta}` : ''}`;
-/** Líneas del recorte, con las de comentario marcadas (`--` y bloques `/- … -/`). */
-const lineasDe = (code: string) => {
-  let enBloque = false;
-  return code.split('\n').map((texto) => {
-    const abre = !enBloque && /^\s*\/-/.test(texto);
-    const comentario = enBloque || abre || /^\s*--/.test(texto);
-    if (abre) enBloque = true;
-    if (enBloque && texto.includes('-/')) enBloque = false;
-    return { texto, comentario };
-  });
-};
+const paraIsla = (d: Declaracion) => ({ name: d.name, role: d.role, startLine: d.startLine, endLine: d.endLine, code: d.code, href: enLean(d.startLine, d.endLine), steps: d.steps });
+const totalPasos = codigo.declarations.reduce((n, d) => n + (d.steps?.length ?? 0), 0);
 /** Texto editorial con los nombres Lean entre comillas invertidas como `<code>`. */
 const conCodigo = (texto: string) => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-const FIDELIDAD = { 'idéntico': 'Enunciado idéntico al de la tesis', 'con hipótesis explícita': 'Con una hipótesis explícita', 'más débil': 'Más débil que el enunciado de la tesis' }[lean.fidelidad];
+const FIDELIDAD = { 'idéntico': 'Enunciado idéntico al de la tesis', 'con hipótesis explícita': 'Con una hipótesis explícita' }[lean.fidelidad];
 const leccion = entrada.leccion ? `${entrada.leccion.pagina}#${entrada.leccion.ancla}` : undefined;
 const enlaces = [
   { href: '#enunciado', texto: '1. Enunciado' },
@@ -108,33 +100,18 @@ const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 
       </section>
       <aside class="ep-panel ep-lean ep-teoria-lean" id="lean" aria-label="Formalización Lean">
         <header class="ep-panel-head"><h2>Lean</h2><a class="ep-fuente" href={enLean()} target="_blank" rel="noopener" title={`${codigo.path} · ${leanGenerado.commit} · SHA-256 ${archivo.sha256}`}>Fuente · {leanGenerado.commit.slice(0, 7)} ↗</a></header>
-        <p class="ep-muted ep-panel-nota"><code>{codigo.path}</code> · Lean {leanGenerado.leanVersion} · formalización complementaria</p>
-        {principales.map((d) => (
-          <section class="ep-teoria-declaracion" data-rol="principal">
-            <h3><a href={enLean(d.startLine, d.endLine)} target="_blank" rel="noopener">{d.name}</a><span>líneas {d.startLine}–{d.endLine}</span></h3>
-            <pre class="ep-code ep-code-definicion"><code>{lineasDe(d.code).map((l) => <span class:list={[l.comentario && 'ep-comment']}>{l.texto + '\n'}</span>)}</code></pre>
-          </section>
-        ))}
+        <p class="ep-muted ep-panel-nota"><code>{codigo.path}</code> · Lean {leanGenerado.leanVersion} · formalización complementaria · {totalPasos} estados de prueba. Pulsa una línea resaltada para ver su estado.</p>
+        <DeclaracionesLean declaraciones={principales.map(paraIsla)} client:load />
         {pasos.length > 0 && (
           <details class="ep-teoria-grupo" open>
             <summary>Lemas y pasos intermedios ({pasos.length})</summary>
-            {pasos.map((d) => (
-              <section class="ep-teoria-declaracion" data-rol="paso">
-                <h3><a href={enLean(d.startLine, d.endLine)} target="_blank" rel="noopener">{d.name}</a><span>líneas {d.startLine}–{d.endLine}</span></h3>
-                <pre class="ep-code ep-code-definicion"><code>{lineasDe(d.code).map((l) => <span class:list={[l.comentario && 'ep-comment']}>{l.texto + '\n'}</span>)}</code></pre>
-              </section>
-            ))}
+            <DeclaracionesLean declaraciones={pasos.map(paraIsla)} client:load />
           </details>
         )}
         {definiciones.length > 0 && (
           <details class="ep-teoria-grupo">
             <summary>Definiciones sobre las que se enuncia ({definiciones.length})</summary>
-            {definiciones.map((d) => (
-              <section class="ep-teoria-declaracion" data-rol="definicion">
-                <h3><a href={enLean(d.startLine, d.endLine)} target="_blank" rel="noopener">{d.name}</a><span>líneas {d.startLine}–{d.endLine}</span></h3>
-                <pre class="ep-code ep-code-definicion"><code>{lineasDe(d.code).map((l) => <span class:list={[l.comentario && 'ep-comment']}>{l.texto + '\n'}</span>)}</code></pre>
-              </section>
-            ))}
+            <DeclaracionesLean declaraciones={definiciones.map(paraIsla)} client:idle />
           </details>
         )}
       </aside>
@@ -200,8 +177,9 @@ const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 
       <p class="ep-teoria-nota">
         Esta formalización es complementaria: se escribió después de la tesis y no forma parte del documento
         entregado, que formaliza el <a href="/explorador/debilitamiento">Capítulo 11</a>, el
-        <a href="/explorador/permutacion-quicksort">Capítulo 12</a> y el Apéndice A. Aquí se muestra el código
-        comprobado por Lean, sin los estados de prueba paso a paso de esos capítulos.
+        <a href="/explorador/permutacion-quicksort">Capítulo 12</a> y el Apéndice A. Los estados de prueba son
+        los que registra el elaborador de Lean (artefacto <a href={`https://github.com/${leanGenerado.repository}/blob/${leanGenerado.states.commit}/${leanGenerado.states.path}`} target="_blank" rel="noopener"><code>{leanGenerado.states.path}</code></a>);
+        a diferencia de esos capítulos, no se enlazan línea a línea con los párrafos de la demostración escrita.
       </p>
     </article>
   </section>

@@ -29,7 +29,7 @@ a <Cita clave="sorensen2006lectures" narrativa />.
 La interpretación de Brouwer–Heyting–Kolmogorov (BHK) define el significado de cada
 conectivo en términos de la construcción que lo prueba.
 
-<Definicion num="9.17" titulo="Interpretación BHK" id="def-bhk">
+<Definicion num="9.19" titulo="Interpretación BHK" id="def-bhk">
 Una **construcción** (o prueba) de una fórmula se define por recursión:
 
 - de $\phi_1 \land \phi_2$: un par formado por una prueba de $\phi_1$ y una de $\phi_2$;
@@ -46,7 +46,7 @@ que transforma toda prueba de $\phi$ en una de $\bot$.
 El carácter algorítmico de esta lectura es la base de Curry–Howard: la prueba deja de ser
 una derivación estática y se vuelve un objeto computacional.
 
-<Ejemplo num="9.18" titulo="Tautologías clásicas bajo BHK" id="ej-bhk-tautologias">
+<Ejemplo num="9.20" titulo="Tautologías clásicas bajo BHK" id="ej-bhk-tautologias">
 Muchas tautologías clásicas no son teoremas intuicionistas por carecer de contenido
 constructivo.
 
@@ -67,7 +67,7 @@ intuicionista), es una **restricción** del clásico: el núcleo de reglas sin R
 (módulo la abreviatura $\neg\varphi := \varphi\to\bot$ que NJ adopta, bajo la cual
 $\neg\mathrm{i}$ y $\neg\mathrm{e}$ son instancias de $\to$I y $\to$E).
 
-<Definicion num="9.19" titulo="Lenguaje proposicional intuicionista" id="def-lenguaje-intuicionista">
+<Definicion num="9.21" titulo="Lenguaje proposicional intuicionista" id="def-lenguaje-intuicionista">
 El conjunto $\Phi$ de fórmulas se define por la gramática
 $$\Phi ::= \bot \mid PV \mid (\Phi \to \Phi) \mid (\Phi \lor \Phi) \mid (\Phi \land \Phi),$$
 con $PV$ el conjunto de variables proposicionales. La negación $\neg \varphi$ abrevia
@@ -128,16 +128,16 @@ recupera la lógica clásica de las páginas anteriores: NJ es su corazón const
 
 La fórmula $p \vee \neg p$ es una <Glosa termino="Tautología">tautología</Glosa>: es
 verdadera bajo toda valuación
-(<Ref a="def-tautologia" texto="Definición 9.10" pagina="/modulos/03-logica-y-deduccion/02-verdad" />).
-Sin embargo, el punto 3 del <Ref a="ej-bhk-tautologias" texto="Ejemplo 9.18" /> muestra que
+(<Ref a="def-tautologia" texto="Definición 9.12" pagina="/modulos/03-logica-y-deduccion/02-verdad" />).
+Sin embargo, el punto 3 del <Ref a="ej-bhk-tautologias" texto="Ejemplo 9.20" /> muestra que
 carece de prueba constructiva: no es derivable en NJ. La lógica intuicionista es, por tanto,
 **incompleta** respecto de la semántica de tablas de verdad: existen fórmulas válidas en
 toda valuación que NJ no demuestra. Cada sistema es sólido y completo respecto de *su*
 semántica (NJ respecto de la de Kripke, el cálculo clásico respecto de las tablas), y ya se
 vio el fenómeno recíproco: RAA y LEM dejan de ser sólidas para la semántica de Kripke
-(<Ref a="teo-solidez" texto="Teorema 9.11" pagina="/modulos/03-logica-y-deduccion/03-solidez" />).
+(<Ref a="teo-solidez" texto="Teorema 9.13" pagina="/modulos/03-logica-y-deduccion/03-solidez" />).
 
-<Nota num="9.16" titulo="Lo clásico y lo constructivo en esta tesis" id="nota-clasico-constructivo">
+<Nota num="9.18" titulo="Lo clásico y lo constructivo en esta tesis" id="nota-clasico-constructivo">
 Vale la pena anticipar cómo encajan los dos mundos, porque el resto del recorrido vive en
 ambos. El teorema de completitud que se formaliza en Lean (nivel 7) es
 *clásico*: su cálculo objeto admite la reducción al absurdo. Pero la *herramienta* que lo
@@ -149,7 +149,7 @@ una derivación clásica se *construye* y se comprueba como un término. Vale la
 recordar por qué el teorema objeto debe ser clásico: la lógica intuicionista es *incompleta*
 respecto de las tablas de verdad ($p\vee\neg p$ es válida en toda valuación pero no es
 teorema intuicionista), y es esa laguna la que el argumento de Kalmár
-(<Ref a="teo-completitud" texto="Teorema 9.12" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />)
+(<Ref a="teo-completitud" texto="Teorema 9.14" pagina="/modulos/03-logica-y-deduccion/04-completitud-kalmar" />)
 salva apelando al medio excluido. La completitud respecto de tablas de verdad es, en este
 sentido, un fenómeno clásico.
 </Nota>

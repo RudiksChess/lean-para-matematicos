@@ -80,11 +80,12 @@ import Base from '../layouts/Base.astro';
     </p>
     <p>
       El <a href="/explorador/subterminos-reflexividad-transitividad">explorador de pruebas</a>
-      muestra cada demostración junto a su código, con los axiomas que imprime Lean y cada punto
-      en que el enunciado formal se aparta del texto. Los dos más importantes: el lema de
-      sustitución se demuestra como igualdad literal bajo la convención de variables, no módulo
-      α&#8209;conversión; y los corolarios de Church–Rosser toman la confluencia como hipótesis,
-      porque la tesis la cita sin demostrarla.
+      muestra cada demostración junto a su código y a los estados de prueba que registra Lean,
+      paso a paso, con los axiomas que imprime y cada punto en que el enunciado formal se aparta
+      del texto. El lema de sustitución se demuestra tal como lo enuncia la tesis: con la
+      sustitución que evita la captura y módulo α&#8209;conversión, sin hipótesis adicionales. Los
+      corolarios de Church–Rosser toman la confluencia como hipótesis, porque la tesis la cita sin
+      demostrarla.
     </p>
 
     <h2>Esta guía</h2>

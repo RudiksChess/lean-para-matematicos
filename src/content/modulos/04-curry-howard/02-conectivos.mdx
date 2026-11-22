@@ -15,12 +15,12 @@ import Glosa from '../../../components/matematica/Glosa.astro';
 
 # Conectivos como construcciones
 
-El <Ref a="teo-curry-howard" texto="Teorema 9.20" pagina="/modulos/04-curry-howard/01-el-isomorfismo" />
+El <Ref a="teo-curry-howard" texto="Teorema 9.22" pagina="/modulos/04-curry-howard/01-el-isomorfismo" />
 habla solo del fragmento implicacional, y no por capricho: el
 <Glosa termino="Cálculo lambda">cálculo lambda</Glosa> puro solo tiene funciones. Para
 extender el isomorfismo a los demás conectivos se añaden al cálculo construcciones que actúen
 como conjunción y disyunción, exactamente las construcciones que la interpretación BHK
-(<Ref a="def-bhk" texto="Definición 9.17" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />)
+(<Ref a="def-bhk" texto="Definición 9.19" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />)
 ya había anunciado: un par y una elección etiquetada. Esta es la **correspondencia estática**,
 *proposiciones como tipos*; la presentación sigue a <Cita clave="sorensen2006lectures" narrativa />
 y a <Cita clave="Wadler2015" narrativa />.
@@ -81,14 +81,14 @@ donde los tipos vacíos son un caso particular de
 
 La identidad formal se aprecia comparando estas reglas de tipado (las reglas «de Church») con
 las reglas de deducción natural de NJ (las reglas «de Gentzen»,
-<Ref a="def-lenguaje-intuicionista" texto="Definición 9.19" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />
+<Ref a="def-lenguaje-intuicionista" texto="Definición 9.21" pagina="/modulos/03-logica-y-deduccion/05-bhk-y-nj" />
 y el listado que la sigue). Al **borrar los términos** a la izquierda de los dos puntos
 ($M, N, L, \dots$) y sustituir $\times$ por $\land$ y $+$ por $\lor$, las reglas de Church se
 vuelven idénticas a las de Gentzen. La descarga de una suposición en lógica ($\to$I)
 corresponde al enlace de una variable en una abstracción lambda: la hipótesis que la regla
 descarga es exactamente la variable que la $\lambda$ liga.
 
-<Ejemplo num="9.22" titulo="La prueba como función swap" id="ej-swap">
+<Ejemplo num="9.24" titulo="La prueba como función swap" id="ej-swap">
 Considérese la prueba de $(B \land A) \to (A \land B)$: un procedimiento que, dada una prueba
 de $B \land A$, construye una de $A \land B$. La derivación de tipado siguiente es *un solo
 árbol* que contiene ambas lecturas a la vez. Para aligerar, se omite el contexto de cada

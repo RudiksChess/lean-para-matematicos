@@ -159,6 +159,9 @@ test('las demostraciones de los capítulos teóricos muestran su formalización 
     await expect(page.locator('.ep-lean .ep-teoria-declaracion[data-rol="principal"] .ep-code').first()).not.toBeEmpty();
     await expect(page.locator('#correspondencia .ep-teoria-fidelidad')).toBeVisible();
     await expect(page.locator('.ep-teoria-axiomas tbody tr').first()).toBeVisible();
+    // Estados de prueba reales: la declaración principal los muestra abiertos.
+    await expect(page.locator('.ep-teoria-declaracion[data-rol="principal"] .ep-teoria-estados').first()).toHaveAttribute('open', '');
+    await expect(page.locator('.ep-teoria-declaracion[data-rol="principal"] .ep-teoria-objetivo').first()).toBeVisible();
     await expect(page.locator('.ep-header select')).toHaveValue(t.route);
     await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length + PRUEBAS_TEORIA.length);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), t.route).toBe(true);
@@ -215,4 +218,23 @@ test('los enlaces internos del sitio generado existen', async ({ page, request }
   const links = await page.locator('a[href^="/"]').evaluateAll(elements =>
     [...new Set(elements.map(e => e.getAttribute('href')!).filter(href => !href.startsWith('//'))) ]);
   for (const href of links) expect((await request.get(href.split('#')[0])).status(), href).toBe(200);
+});
+
+test('los estados de prueba de un teorema teórico se recorren por pasos y por líneas', async ({ page }) => {
+  await page.goto('/explorador/lema-variables-libres');
+  await expect(page.locator('astro-island[component-url*="DeclaracionesLean"]').first()).not.toHaveAttribute('ssr');
+  const principal = page.locator('.ep-teoria-declaracion[data-rol="principal"]').first();
+  await expect(principal.locator('.ep-teoria-estado-nav')).toContainText('Paso 1 de');
+  const primera = await principal.locator('.ep-teoria-tactica').textContent();
+  await principal.getByRole('button', { name: /^Paso siguiente/ }).click();
+  await expect(principal.locator('.ep-teoria-estado-nav')).toContainText('Paso 2 de');
+  await expect(principal.locator('.ep-teoria-tactica')).not.toHaveText(primera!);
+  await principal.locator('.ep-teoria-linea-paso').last().click();
+  await expect(principal.locator('.ep-teoria-linea-paso.is-active').first()).toBeVisible();
+  await expect(principal.locator('.ep-teoria-estado-nav')).not.toContainText('Paso 2 de');
+  // Una prueba por término muestra el tipo esperado, sin pasos.
+  await page.goto('/explorador/derivacion-formal-completa');
+  const termino = page.locator('.ep-teoria-declaracion[data-rol="principal"]').first();
+  await expect(termino.locator('.ep-teoria-estados > summary')).toContainText('prueba por término');
+  await expect(termino.locator('.ep-teoria-objetivo')).toBeVisible();
 });

@@ -172,6 +172,27 @@
 .ep-teoria-declaracion[data-rol='principal'] h3 a { font-weight: 700; }
 .ep-teoria-declaracion .ep-code { margin: .35rem 0 0; padding: .6rem .75rem; border: 1px solid #403d4b; border-radius: var(--radio-sm); background: #1e1d27; white-space: pre; }
 .ep-teoria-declaracion[data-rol='principal'] .ep-code { border-color: #5466e6; box-shadow: inset 3px 0 #7a8df3; }
+.ep-teoria-linea-paso { display: block; margin-inline: -.75rem; padding-inline: .75rem; cursor: pointer; }
+.ep-teoria-linea-paso:hover { background: #2b2935; }
+.ep-teoria-linea-paso.is-active { background: #14532d; box-shadow: inset 3px 0 #4ade80; }
+.ep-teoria-linea-paso:focus-visible { outline: 2px solid #a3b3fa; outline-offset: -2px; }
+.ep-teoria-estados { margin-top: .35rem; border: 1px solid #403d4b; border-radius: var(--radio-sm); background: #17161f; font-size: .76rem; }
+.ep-teoria-estados > summary { padding: .4rem .7rem; cursor: pointer; font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #d2ccc0; }
+.ep-teoria-estado { padding: .15rem .7rem .7rem; border-top: 1px solid #403d4b; }
+.ep-teoria-estado-nav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; color: #d2ccc0; }
+.ep-teoria-estado-nav button { margin-left: .3rem; padding: .15rem .6rem; border: 1px solid #77726d; border-radius: .25rem; background: #2b2935; color: inherit; cursor: pointer; }
+.ep-teoria-estado-nav button:disabled { opacity: .4; cursor: not-allowed; }
+.ep-teoria-tactica { margin: .4rem 0; padding: .4rem .6rem; overflow-x: auto; border-left: 3px solid #4ade80; background: #1e1d27; font: .74rem/1.5 var(--font-mono); white-space: pre; }
+.ep-teoria-estado-rotulo { margin: .6rem 0 .25rem; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a29c93; }
+.ep-teoria-meta { padding: .4rem .6rem; border-left: 2px solid #77726d; background: #1e1d27; font-family: var(--font-mono); line-height: 1.55; overflow-wrap: anywhere; }
+.ep-teoria-meta + .ep-teoria-meta { margin-top: .35rem; }
+.ep-teoria-meta ul { margin: 0 0 .3rem; padding: 0; list-style: none; color: #d2ccc0; }
+.ep-teoria-meta li code { color: #a3b3fa; }
+.ep-teoria-meta-num { margin: 0 0 .25rem; font-family: var(--font-sans); font-size: .64rem; color: #a29c93; }
+.ep-teoria-objetivo { margin: 0; color: #ecebf2; }
+.ep-teoria-objetivo span { color: #4ade80; }
+.ep-teoria-meta-vacia { margin: 0; color: #86efac; }
+.ep-teoria-estado-nota { margin: .5rem 0 0; color: #a29c93; line-height: 1.5; }
 .ep-teoria-grupo { margin-top: 1.1rem; padding-top: .6rem; border-top: 1px solid #403d4b; }
 .ep-teoria-grupo > summary { cursor: pointer; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #d2ccc0; }
 /* Correspondencia, axiomas y contexto, bajo el explorador. */

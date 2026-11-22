@@ -19,6 +19,11 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 - El explorador incluye las 16 demostraciones de los capítulos 7, 8 y 9 de la tesis, con su
   formalización Lean complementaria (`Thesis/Teoria/` de `lean_execution`): código fijado,
   axiomas tal como los imprime Lean y diferencias con el enunciado de la tesis.
+- Las páginas de los capítulos 7, 8 y 9 muestran los estados de prueba reales de cada
+  teorema, paso a paso. El Lema 7.23 se muestra en su versión fiel a la tesis (sustitución
+  que evita la captura, módulo α).
+- La numeración del capítulo 9 en las lecciones coincide con la de la tesis; se añaden la
+  Nota 9.5 y la Proposición 9.6.
 
 ## [0.1.0] - 2026-08-12
 

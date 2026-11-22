@@ -143,8 +143,9 @@ Las demostraciones de los Capítulos 7 (teoría de tipos y cálculo lambda), 8 (
 9 (lógica proposicional y deducción natural) se publican con la misma estructura. La
 tesis no las formaliza (solo los Capítulos 11 y 12 y el Apéndice A); su formalización
 Lean es complementaria, posterior a la tesis, y vive en `Thesis/Teoria/` de
-`lean_execution`. Sus páginas muestran el código fijado, la correspondencia con el texto
-y los axiomas, pero no estados de prueba ni pasos.
+`lean_execution`. Sus páginas muestran el código fijado, los estados de prueba reales de
+cada teorema, la correspondencia con el texto y los axiomas. A diferencia de los
+Capítulos 11 y 12, los pasos no se enlazan con los párrafos de la demostración escrita.
 
 - `src/data/explorador/teoria.ts` es el catálogo editorial (`PRUEBAS_TEORIA`): una entrada
   por entorno `demostracion`, con identificador `teoria-<capítulo>-<n>`, ruta, etiqueta
@@ -166,12 +167,19 @@ y los axiomas, pero no estados de prueba ni pasos.
 - `src/data/explorador/teoria-lean.ts` es el catálogo editorial de la formalización: por
   demostración, el módulo, las declaraciones (principal, pasos, definiciones), la fidelidad
   del enunciado, las diferencias con la tesis y cómo sigue la prueba en papel.
-- `node scripts/import-theory-lean.mjs /ruta/lean_execution [commit]` recorta el código de
-  cada declaración en el commit indicado y ejecuta `#print axioms` en ese checkout (que
-  debe estar en ese commit, con `lake build Thesis.Teoria` hecho) para guardar la salida
-  real de Lean en `generated/theory-lean.json`. La importación falla si aparece un axioma
-  fuera de los tres estándar. `scripts/verify-theory-lean.mjs` comprueba el archivo sin
-  red en el build, y con `--remote` contrasta cada recorte con el repositorio público.
+- `node scripts/import-theory-lean.mjs /ruta/lean_execution <commitFuentes> <commitArtefacto>`
+  recorta el código de cada declaración en `<commitFuentes>`, ejecuta `#print axioms` en
+  ese checkout (que debe tener esas fuentes y `lake build Thesis.Teoria` hecho) y toma los
+  estados de prueba de `artifacts/explorer/theory.json` en `<commitArtefacto>` (lo genera
+  `make proof-explorer-theory` en `lean_execution`; debe fijar las mismas fuentes). Todo
+  queda en `generated/theory-lean.json`. La importación falla si aparece un axioma fuera
+  de los tres estándar o si el artefacto describe otra revisión de un teorema.
+  `scripts/verify-theory-lean.mjs` comprueba el archivo sin red en el build, y con
+  `--remote` contrasta cada recorte y cada estado con el repositorio público.
+- `DeclaracionesLean.tsx` es la isla que muestra cada declaración: las líneas que
+  corresponden a un paso se pueden pulsar y bajo el código se lee el estado antes y
+  después. Las pruebas en modo término tienen un único paso (`kind: "term"`) con el
+  contexto y el tipo esperado del cuerpo.
 - `<EnlaceExplorador id="teoria-…" />` enlaza desde la lección. `tests/explorador-teoria.test.ts` comprueba la correspondencia
   entre catálogo y JSON, la unicidad de rutas y el orden de lectura.
 
