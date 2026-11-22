@@ -24,6 +24,11 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
   que evita la captura, módulo α).
 - La numeración del capítulo 9 en las lecciones coincide con la de la tesis; se añaden la
   Nota 9.5 y la Proposición 9.6.
+- En los capítulos 7, 8 y 9, cada párrafo de la demostración escrita se enlaza con las
+  líneas de Lean que lo realizan, en los dos sentidos.
+- Pruebas con cajas cerradas (estilo de la tesis) para las Proposiciones 9.6 y 9.9 de la
+  lección; títulos de las Notas 9.2 y 9.23 como en la tesis; el índice «En esta página»
+  compone las fórmulas de los encabezados.
 
 ## [0.1.0] - 2026-08-12
 

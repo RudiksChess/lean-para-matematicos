@@ -174,6 +174,7 @@
 .ep-teoria-declaracion[data-rol='principal'] .ep-code { border-color: #5466e6; box-shadow: inset 3px 0 #7a8df3; }
 .ep-teoria-linea-paso { display: block; margin-inline: -.75rem; padding-inline: .75rem; cursor: pointer; }
 .ep-teoria-linea-paso:hover { background: #2b2935; }
+.ep-teoria-declaracion .is-enlazada { display: block; margin-inline: -.75rem; padding-inline: .75rem; background: #262c5e; box-shadow: inset 3px 0 #7a8df3; }
 .ep-teoria-linea-paso.is-active { background: #14532d; box-shadow: inset 3px 0 #4ade80; }
 .ep-teoria-linea-paso:focus-visible { outline: 2px solid #a3b3fa; outline-offset: -2px; }
 .ep-teoria-estados { margin-top: .35rem; border: 1px solid #403d4b; border-radius: var(--radio-sm); background: #17161f; font-size: .76rem; }
@@ -235,3 +236,14 @@
   .ep-teoria .ep-teoria-lean { position: static; max-height: none; }
   .ep-teoria-detalle { grid-template-columns: minmax(0, 1fr); }
 }
+/* Enlace entre la demostración escrita y el código Lean. */
+.ep-teoria-enlaces-aviso { margin: 0 0 .6rem; padding: .45rem .7rem; border: 1px solid var(--acento-borde); border-radius: var(--radio-sm); background: var(--acento-suave); font-family: var(--font-sans); font-size: .8rem; line-height: 1.5; color: var(--tinta-suave); }
+.ep-teoria .ep-thesis-block.ep-teoria-enlazado { cursor: pointer; border-left-color: var(--acento-borde); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; transition: background .15s, border-color .15s; }
+.ep-teoria .ep-thesis-block.ep-teoria-enlazado:hover { background: var(--acento-suave); border-left-color: var(--acento); }
+.ep-teoria .ep-thesis-block.ep-teoria-enlazado.is-active { background: var(--acento-suave); border-left-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento-borde); }
+.ep-teoria .ep-thesis-block.ep-teoria-enlazado:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.ep-teoria-enlace-pie { display: none; margin: .45rem 0 0; font-family: var(--font-sans); font-size: .74rem; line-height: 1.45; color: var(--acento); }
+.ep-teoria-enlazado:hover > .ep-teoria-enlace-pie, .ep-teoria-enlazado.is-active > .ep-teoria-enlace-pie, .ep-teoria-enlazado:focus-visible > .ep-teoria-enlace-pie { display: flex; flex-direction: column; gap: .15rem; }
+.ep-teoria-enlace-pie code { font-size: .95em; }
+.ep-teoria-enlace-pie em { color: var(--tinta-suave); }
+@media (hover: none) { .ep-teoria-enlace-pie { display: flex; flex-direction: column; gap: .15rem; } }

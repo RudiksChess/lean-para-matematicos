@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import teoria from '../src/data/explorador/generated/thesis-theory.json';
 import leanGenerado from '../src/data/explorador/generated/theory-lean.json';
+import { ENLACES_TEORIA } from '../src/data/explorador/enlaces-teoria';
 import { LEAN_DE_TEORIA, leanDeTeoria } from '../src/data/explorador/teoria-lean';
 import { PRUEBAS_TEORIA, pruebaTeoriaPorId, pruebaTeoriaPorRuta } from '../src/data/explorador/teoria';
 import { PILOTOS } from '../src/data/explorador/pilotos';
@@ -75,6 +76,25 @@ describe('demostraciones de los capítulos teóricos (7–9)', () => {
       }
       // Un enunciado que no es el de la tesis debe decirlo con una hipótesis o una diferencia explícita.
       if (lean.fidelidad !== 'idéntico') expect(lean.diferencias.join(' '), t.id).toMatch(/hipótesis/);
+    }
+  });
+
+  it('los enlaces entre la demostración escrita y Lean apuntan a bloques y líneas que existen', () => {
+    const codigo = leanGenerado.proofs as unknown as Record<string, { declarations: { name: string; role: string; startLine: number; endLine: number }[] }>;
+    expect(Object.keys(ENLACES_TEORIA).sort()).toEqual(PRUEBAS_TEORIA.map(t => t.id).sort());
+    for (const t of PRUEBAS_TEORIA) {
+      const enlaces = ENLACES_TEORIA[t.id];
+      expect(enlaces.length, t.id).toBeGreaterThan(0);
+      const usados = enlaces.flatMap(e => e.bloques);
+      // Cada párrafo enlaza a lo sumo con un fragmento de código.
+      expect(new Set(usados).size, t.id).toBe(usados.length);
+      for (const e of enlaces) {
+        expect(e.bloques.length, t.id).toBeGreaterThan(0);
+        for (const b of e.bloques) expect(b >= 0 && b < proofs[t.id].blocks.length, `${t.id}: bloque ${b}`).toBe(true);
+        const d = codigo[t.id].declarations.find(d => d.name === e.declaracion);
+        expect(d && d.role !== 'definicion', `${t.id}: ${e.declaracion}`).toBeTruthy();
+        expect(e.lineas[0] <= e.lineas[1] && e.lineas[0] >= d!.startLine && e.lineas[1] <= d!.endLine, `${t.id}: ${e.declaracion} ${e.lineas}`).toBe(true);
+      }
     }
   });
 });

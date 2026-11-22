@@ -15,6 +15,7 @@ import SelectorExplorador from './SelectorExplorador.astro';
 import DeclaracionesLean, { type PasoLean } from './DeclaracionesLean';
 import { pruebaTeoriaPorId } from '../../data/explorador/teoria';
 import { leanDeTeoria } from '../../data/explorador/teoria-lean';
+import { enlacesDeTeoria } from '../../data/explorador/enlaces-teoria';
 import teoria from '../../data/explorador/generated/thesis-theory.json';
 import leanGenerado from '../../data/explorador/generated/theory-lean.json';
 import '../../styles/explorador.css';
@@ -44,6 +45,10 @@ const definiciones = codigo.declarations.filter((d) => d.role === 'definicion');
 const auditadas = codigo.declarations.filter((d) => d.axioms);
 const enLean = (desde?: number, hasta?: number) => `https://github.com/${leanGenerado.repository}/blob/${leanGenerado.commit}/${codigo.path}${desde ? `#L${desde}-L${hasta}` : ''}`;
 const paraIsla = (d: Declaracion) => ({ name: d.name, role: d.role, startLine: d.startLine, endLine: d.endLine, code: d.code, href: enLean(d.startLine, d.endLine), steps: d.steps });
+const vinculos = enlacesDeTeoria(id);
+/** Enlace de cada bloque de la demostración con el código (a lo sumo uno). */
+const enlaceDeBloque = (i: number) => vinculos.findIndex((e) => e.bloques.includes(i));
+const bloquesEnlazados = new Set(vinculos.flatMap((e) => e.bloques)).size;
 const totalPasos = codigo.declarations.reduce((n, d) => n + (d.steps?.length ?? 0), 0);
 /** Texto editorial con los nombres Lean entre comillas invertidas como `<code>`. */
 const conCodigo = (texto: string) => texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -88,13 +93,21 @@ const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 
         </div>
         <h2 class="ep-teoria-titulo ep-teoria-demostracion" id="demostracion">Demostración</h2>
         <p class="ep-muted">Texto de la tesis, verbatim · <a href={fuente(datos.startLine, datos.endLine)}>{teoria.commit.slice(0, 7)}</a> (requiere acceso al repositorio privado)</p>
-        <div class="ep-proof-sections ep-verbatim" aria-label="Demostración original de la tesis">
-          {datos.blocks.map((block) => (
-            <div class="ep-thesis-block" style={sangria(block)}>
-              {block.marker && <span class="ep-thesis-marker">{block.marker}</span>}
-              <div set:html={block.html} />
-            </div>
-          ))}
+        {vinculos.length > 0 && <p class="ep-teoria-enlaces-aviso">{bloquesEnlazados} de {datos.blocks.length} párrafos están enlazados con el código: pulsa uno marcado con ↔ para ver sus líneas en Lean, o un paso de Lean para ver el párrafo que lo justifica.</p>}
+        <div class="ep-proof-sections ep-verbatim" aria-label="Demostración original de la tesis" data-enlaces={JSON.stringify(vinculos.map((e) => ({ declaracion: e.declaracion, lineas: e.lineas })))}>
+          {datos.blocks.map((block, i) => {
+            const n = enlaceDeBloque(i);
+            const enlace = n >= 0 ? vinculos[n] : undefined;
+            return (
+              <div class:list={['ep-thesis-block', enlace && 'ep-teoria-enlazado']} style={sangria(block)} data-enlace={enlace ? n : undefined}
+                role={enlace ? 'button' : undefined} tabindex={enlace ? 0 : undefined}
+                aria-label={enlace ? `Ver en Lean: ${enlace.declaracion}, líneas ${enlace.lineas[0]} a ${enlace.lineas[1]}` : undefined}>
+                {block.marker && <span class="ep-thesis-marker">{block.marker}</span>}
+                <div set:html={block.html} />
+                {enlace && <p class="ep-teoria-enlace-pie"><span>↔ <code>{enlace.declaracion}</code> · líneas {enlace.lineas[0]}–{enlace.lineas[1]}</span>{enlace.nota && <em>{enlace.nota}</em>}</p>}
+              </div>
+            );
+          })}
         </div>
         <p class="ep-teoria-qed" aria-label="Fin de la demostración">■</p>
       </section>
@@ -179,12 +192,45 @@ const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 
         entregado, que formaliza el <a href="/explorador/debilitamiento">Capítulo 11</a>, el
         <a href="/explorador/permutacion-quicksort">Capítulo 12</a> y el Apéndice A. Los estados de prueba son
         los que registra el elaborador de Lean (artefacto <a href={`https://github.com/${leanGenerado.repository}/blob/${leanGenerado.states.commit}/${leanGenerado.states.path}`} target="_blank" rel="noopener"><code>{leanGenerado.states.path}</code></a>);
-        a diferencia de esos capítulos, no se enlazan línea a línea con los párrafos de la demostración escrita.
+        los párrafos de la demostración se enlazan con sus líneas de código por criterio editorial.
       </p>
     </article>
   </section>
   <NavegacionTesis actual={id} posicion="abajo" />
 </div>
+
+<script>
+  // Enlace entre la demostración escrita y el código: los eventos que comparte con DeclaracionesLean.tsx.
+  import { EVENTO_BLOQUE, EVENTO_PASO, type DetalleBloque, type DetallePaso } from './DeclaracionesLean';
+
+  const contenedor = document.querySelector<HTMLElement>('.ep-teoria [data-enlaces]');
+  if (contenedor) {
+    const enlaces: { declaracion: string; lineas: [number, number] }[] = JSON.parse(contenedor.dataset.enlaces ?? '[]');
+    const bloques = [...contenedor.querySelectorAll<HTMLElement>('[data-enlace]')];
+    const marcar = (activos: (n: number) => boolean) => bloques.forEach((b) => b.classList.toggle('is-active', activos(Number(b.dataset.enlace))));
+    const elegir = (bloque: HTMLElement) => {
+      const n = Number(bloque.dataset.enlace);
+      const yaActivo = bloque.classList.contains('is-active');
+      marcar((m) => !yaActivo && m === n);
+      window.dispatchEvent(new CustomEvent<DetalleBloque>(EVENTO_BLOQUE, { detail: yaActivo ? { declaracion: null } : enlaces[n] }));
+    };
+    for (const bloque of bloques) {
+      // Un enlace o una nota al pie dentro del párrafo conserva su propio comportamiento.
+      bloque.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('a, summary, details')) elegir(bloque); });
+      bloque.addEventListener('keydown', (e) => { if (e.target === bloque && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); elegir(bloque); } });
+    }
+    // Un paso de Lean resalta los párrafos cuyo rango de líneas lo contiene.
+    window.addEventListener(EVENTO_PASO, (evento) => {
+      const { declaracion, lineas } = (evento as CustomEvent<DetallePaso>).detail;
+      marcar((n) => enlaces[n].declaracion === declaracion && lineas[0] >= enlaces[n].lineas[0] && lineas[0] <= enlaces[n].lineas[1]);
+      const primero = bloques.find((b) => b.classList.contains('is-active'));
+      if (primero) {
+        const { top, bottom } = primero.getBoundingClientRect();
+        if (top < 80 || bottom > window.innerHeight) primero.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+  }
+</script>
 
 <style>
   .explorador-pagina { max-width: 80rem; margin: 0 auto; }

@@ -1,0 +1,143 @@
+---
+/**
+ * Prueba en deducción natural con cajas cerradas (estilo Huth–Ryan, el de
+ * las tablas del capítulo 9 de la tesis).
+ *
+ * `pasos` es una estructura anidada: cada elemento es una línea
+ * `{ num, formula, razon }` o una caja `{ caja: [...] }` cuyo contenido son
+ * a su vez líneas y cajas. Así se expresan tanto las cajas hermanas (dos
+ * `caja` consecutivas, como en la prueba por casos) como las anidadas.
+ *
+ * Marcado: una lista ordenada plana, una <li> por línea, en orden de lectura.
+ * Cada caja se dibuja con un elemento decorativo (aria-hidden) colocado en la
+ * misma rejilla y que abarca sus filas; para quien no ve los bordes, las
+ * líneas que abren o cierran una caja lo dicen con texto visualmente oculto.
+ */
+import katex from 'katex';
+
+export interface LineaPrueba {
+  num: string;
+  /** Fórmula en TeX. */
+  formula: string;
+  razon?: string;
+}
+
+export interface CajaPrueba {
+  caja: PasoPrueba[];
+}
+
+export type PasoPrueba = LineaPrueba | CajaPrueba;
+
+interface Props {
+  pasos: PasoPrueba[];
+  /** Nombre accesible de la prueba. */
+  etiqueta?: string;
+}
+
+const { pasos, etiqueta = 'Prueba en deducción natural' } = Astro.props;
+
+interface Fila {
+  num: string;
+  html: string;
+  razon?: string;
+  /** Número de cajas que contienen la línea. */
+  prof: number;
+  /** Rangos «a–b» de las cajas que empiezan en esta línea, de fuera adentro. */
+  abre: string[];
+  /** Rangos de las cajas que terminan en esta línea, de dentro afuera. */
+  cierra: string[];
+}
+
+interface Marco {
+  desde: number;
+  hasta: number;
+  prof: number;
+  /** Cajas que abren en la misma línea y la contienen. */
+  antes: number;
+  /** Cajas que cierran en la misma línea y la contienen. */
+  despues: number;
+}
+
+const filas: Fila[] = [];
+const marcos: Marco[] = [];
+
+function recorrer(lista: PasoPrueba[], prof: number): void {
+  for (const paso of lista) {
+    if ('caja' in paso) {
+      const desde = filas.length;
+      const marco: Marco = { desde, hasta: desde, prof, antes: 0, despues: 0 };
+      marcos.push(marco);
+      recorrer(paso.caja, prof + 1);
+      if (filas.length === desde) throw new Error('PruebaConCajas: caja vacía');
+      marco.hasta = filas.length - 1;
+    } else {
+      filas.push({
+        num: paso.num,
+        html: katex.renderToString(paso.formula, { throwOnError: true, strict: false }),
+        razon: paso.razon,
+        prof,
+        abre: [],
+        cierra: [],
+      });
+    }
+  }
+}
+recorrer(pasos, 0);
+
+// `marcos` está en preorden: en una misma línea inicial, las exteriores van antes.
+for (const m of marcos) {
+  const rango = `${filas[m.desde].num}–${filas[m.hasta].num}`;
+  m.antes = filas[m.desde].abre.length;
+  filas[m.desde].abre.push(rango);
+}
+// Para los cierres, de dentro afuera: recorrido inverso del preorden.
+for (const m of [...marcos].reverse()) {
+  const rango = `${filas[m.desde].num}–${filas[m.hasta].num}`;
+  filas[m.hasta].cierra.push(rango);
+}
+for (const m of marcos) {
+  const lista = filas[m.hasta].cierra;
+  const rango = `${filas[m.desde].num}–${filas[m.hasta].num}`;
+  m.despues = lista.length - 1 - lista.indexOf(rango);
+}
+---
+
+<div class="prueba-cajas" role="group" aria-label={etiqueta} tabindex="0">
+  <ol>
+    {
+      marcos.map((m) => (
+        <li
+          class="pc-marco"
+          aria-hidden="true"
+          style={`grid-row:${m.desde + 1}/${m.hasta + 2};--prof:${m.prof};--antes:${m.antes};--despues:${m.despues}`}
+        />
+      ))
+    }
+    {
+      filas.map((f, i) => (
+        <li
+          class="pc-linea"
+          style={`grid-row:${i + 1};--prof:${f.prof};--abre:${f.abre.length};--cierra:${f.cierra.length}`}
+        >
+          <span class="pc-num">
+            {f.num}
+            <span class="pc-oculto">.</span>
+          </span>
+          <span class="pc-formula">
+            {f.abre.map((r) => (
+              <span class="pc-oculto">Abre caja (líneas {r}). </span>
+            ))}
+            <Fragment set:html={f.html} />
+          </span>
+          <span class="pc-razon">
+            <span class="pc-oculto">; </span>
+            {f.razon}
+            {f.cierra.map((r) => (
+              <span class="pc-oculto">. Cierra caja (líneas {r})</span>
+            ))}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>

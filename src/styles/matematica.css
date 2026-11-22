@@ -184,6 +184,102 @@
   white-space: nowrap;
 }
 
+/* ---------- Prueba con cajas cerradas (Huth–Ryan); véase PruebaConCajas.astro ---------- */
+
+.prueba-cajas {
+  --pc-sangria: 0.7rem; /* separación horizontal entre una caja y lo que contiene */
+  --pc-aire: 0.3rem;    /* separación vertical entre el borde de una caja y su contenido */
+  --pc-hueco: 0.3rem;   /* separación entre cajas hermanas */
+  font-size: 0.95rem;
+  margin: 1.25rem 0;
+  padding: 0.15rem 0.1rem;
+  overflow-x: auto;
+}
+
+.prueba-cajas:focus-visible {
+  outline: 2px solid var(--linea-fuerte);
+  outline-offset: 2px;
+}
+
+.prueba-cajas ol,
+.prosa .prueba-cajas ol {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  column-gap: 0.9rem;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prueba-cajas li,
+.prosa .prueba-cajas li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prueba-cajas li::before,
+.prueba-cajas li::marker { content: none; }
+
+.prueba-cajas li.pc-linea,
+.prosa .prueba-cajas li.pc-linea {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  position: relative;
+  z-index: 1;
+  padding-top: calc(0.2rem + var(--abre) * (var(--pc-aire) + var(--pc-hueco)));
+  padding-bottom: calc(0.2rem + var(--cierra) * (var(--pc-aire) + var(--pc-hueco)));
+}
+
+.prueba-cajas li.pc-marco,
+.prosa .prueba-cajas li.pc-marco {
+  grid-column: 2 / -1;
+  margin-top: calc(var(--pc-hueco) + var(--antes) * (var(--pc-aire) + var(--pc-hueco)));
+  margin-bottom: calc(var(--pc-hueco) + var(--despues) * (var(--pc-aire) + var(--pc-hueco)));
+  margin-inline: calc(var(--prof) * var(--pc-sangria));
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--radio-sm);
+  background: color-mix(in srgb, var(--superficie) 55%, transparent);
+  pointer-events: none;
+}
+
+.pc-num {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--tinta-tenue);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-formula {
+  padding-left: calc(var(--prof) * var(--pc-sangria));
+  white-space: nowrap;
+}
+
+.pc-razon {
+  padding-right: calc(0.6rem + var(--prof) * var(--pc-sangria));
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.pc-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Cita de una regla (R1)–(R17); véase Regla.astro */
 .prosa a.regla-cita, a.regla-cita {
   padding: 0 0.35em;

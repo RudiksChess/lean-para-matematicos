@@ -5,8 +5,17 @@
  * pueden pulsar, y bajo el código se lee el estado antes y después del paso.
  * Las pruebas en modo término tienen un solo paso: el contexto y el tipo
  * esperado del cuerpo.
+ *
+ * Enlace con la demostración escrita (PaginaPruebaTeoria.astro): al elegir un
+ * párrafo, la página emite `teoria:bloque` con la declaración y las líneas; al
+ * elegir un paso, esta isla emite `teoria:paso` para que la página resalte el
+ * párrafo que lo justifica.
  */
-import { useState } from 'react';
+export const EVENTO_BLOQUE = 'teoria:bloque';
+export const EVENTO_PASO = 'teoria:paso';
+export interface DetalleBloque { declaracion: string | null; lineas?: [number, number] }
+export interface DetallePaso { declaracion: string; lineas: [number, number] }
+import { useEffect, useRef, useState } from 'react';
 
 interface Hipotesis { name: string; type: string }
 interface Meta { target: string; id?: string; hypotheses: Hipotesis[] }
@@ -51,16 +60,40 @@ function Declaracion({ d }: { d: DeclaracionLean }) {
     });
     return mejor;
   };
+  const [enlazadas, setEnlazadas] = useState<[number, number] | null>(null);
+  const raiz = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const alElegirBloque = (evento: Event) => {
+      const { declaracion, lineas } = (evento as CustomEvent<DetalleBloque>).detail;
+      if (declaracion !== d.name || !lineas) { setEnlazadas(null); return; }
+      setEnlazadas(lineas);
+      // El paso que empieza dentro del rango; si no hay, el más interno que lo cubre.
+      const dentro = pasos.findIndex((p) => p.startLine >= lineas[0] && p.startLine <= lineas[1]);
+      const elegido = dentro >= 0 ? dentro : pasoDeLinea(lineas[0]);
+      if (elegido >= 0) { setIndice(elegido); setAbierto(true); }
+      // La declaración puede estar en un grupo plegado o fuera de la vista del panel.
+      const grupo = raiz.current?.closest('details');
+      if (grupo) grupo.open = true;
+      requestAnimationFrame(() => raiz.current?.querySelector('.is-enlazada')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    };
+    window.addEventListener(EVENTO_BLOQUE, alElegirBloque);
+    return () => window.removeEventListener(EVENTO_BLOQUE, alElegirBloque);
+  });
   const enModoTermino = pasos.length > 0 && pasos.every((p) => p.kind === 'term');
-  const elegir = (i: number) => { setIndice(i); setAbierto(true); };
+  const elegir = (i: number) => {
+    setIndice(i); setAbierto(true); setEnlazadas(null);
+    const p = pasos[i];
+    if (p) window.dispatchEvent(new CustomEvent<DetallePaso>(EVENTO_PASO, { detail: { declaracion: d.name, lineas: [p.startLine, p.endLine] } }));
+  };
   return (
-    <section className="ep-teoria-declaracion" data-rol={d.role}>
+    <section className="ep-teoria-declaracion" data-rol={d.role} data-declaracion={d.name} ref={raiz}>
       <h3><a href={d.href} target="_blank" rel="noopener">{d.name}</a><span>líneas {d.startLine}–{d.endLine}</span></h3>
       <pre className="ep-code ep-code-definicion"><code>{lineas.map((l, i) => {
         const numero = d.startLine + i;
         const deLinea = pasoDeLinea(numero);
         const activa = abierto && paso && numero >= paso.startLine && numero <= paso.endLine && deLinea === indice;
-        const clases = [l.comentario && 'ep-comment', deLinea >= 0 && 'ep-teoria-linea-paso', activa && 'is-active'].filter(Boolean).join(' ');
+        const enlazada = enlazadas !== null && numero >= enlazadas[0] && numero <= enlazadas[1];
+        const clases = [l.comentario && 'ep-comment', deLinea >= 0 && 'ep-teoria-linea-paso', enlazada && 'is-enlazada', activa && 'is-active'].filter(Boolean).join(' ');
         return deLinea >= 0
           ? <span key={i} className={clases} role="button" tabIndex={0} title="Ver el estado de prueba en esta línea"
               onClick={() => elegir(deLinea)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(deLinea); } }}>{l.texto + '\n'}</span>
@@ -75,8 +108,8 @@ function Declaracion({ d }: { d: DeclaracionLean }) {
                 <div className="ep-teoria-estado-nav">
                   <span>Paso {indice + 1} de {pasos.length} · línea{paso.startLine === paso.endLine ? ` ${paso.startLine}` : `s ${paso.startLine}–${paso.endLine}`}</span>
                   <span>
-                    <button type="button" onClick={() => setIndice(indice - 1)} disabled={indice === 0} aria-label={`Paso anterior de ${d.name}`}>←</button>
-                    <button type="button" onClick={() => setIndice(indice + 1)} disabled={indice === pasos.length - 1} aria-label={`Paso siguiente de ${d.name}`}>→</button>
+                    <button type="button" onClick={() => elegir(indice - 1)} disabled={indice === 0} aria-label={`Paso anterior de ${d.name}`}>←</button>
+                    <button type="button" onClick={() => elegir(indice + 1)} disabled={indice === pasos.length - 1} aria-label={`Paso siguiente de ${d.name}`}>→</button>
                   </span>
                 </div>
               )}
