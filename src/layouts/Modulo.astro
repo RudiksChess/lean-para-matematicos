@@ -10,7 +10,7 @@ interface Props {
   titulo: string;
   descripcion: string;
   /** Encabezados de la lección (h2 y h3) para el índice «En esta página». */
-  encabezados?: { depth: number; slug: string; text: string }[];
+  encabezados?: { depth: number; slug: string; text: string; html?: string }[];
   /** Minutos estimados de lectura. */
   minutos?: number;
 }
@@ -137,7 +137,9 @@ const resultados = capitulosDelModulo.flatMap((c) => c.proofs.map((p) => {
           <p class="lateral-rotulo">En esta página</p>
           <ol>
             {secciones.map((h) => (
-              <li class:list={[h.depth === 3 && 'toc-sub']}><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>
+              <li class:list={[h.depth === 3 && 'toc-sub']}>{h.html
+                ? <a href={`#${h.slug}`} data-toc={h.slug} set:html={h.html} />
+                : <a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a>}</li>
             ))}
           </ol>
         </nav>

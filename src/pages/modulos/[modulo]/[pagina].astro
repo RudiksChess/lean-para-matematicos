@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import katex from 'katex';
 import Modulo from '../../../layouts/Modulo.astro';
 
 export async function getStaticPaths() {
@@ -19,6 +20,68 @@ const { Content, headings } = await render(entrada);
 const palabras = (entrada.body ?? '').replace(/```[\s\S]*?```/g, ' ').split(/\s+/).length;
 const minutos = Math.max(1, Math.round(palabras / 180));
 const [moduloSlug, paginaSlug] = entrada.id.split('/');
+
+// Índice «En esta página». El `text` que da Astro para un encabezado con fórmulas concatena
+// el MathML, la anotación TeX y el HTML de KaTeX («Conjunción (∧\wedge∧)»). Por eso el rótulo
+// se deriva de la fuente MDX: las líneas `##`/`###` en orden, emparejadas con `headings`.
+const escapar = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Mismas opciones que rehype-katex en astro.config.mjs.
+const opcionesKatex = {
+  throwOnError: false,
+  strict: false,
+  trust: true,
+  macros: { '\\Provnd': '\\vdash_{\\mathrm{ND}}' },
+};
+const sinEnfasis = (t: string) =>
+  t
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(^|[^\w*])[*_]([^*_]+)[*_](?![\w*])/g, '$1$2');
+
+function rotuloHtml(fuente: string): string {
+  // Se parte en fórmulas `$…$`, código `` `…` `` y texto llano.
+  const partes = fuente.split(/(\$[^$]+\$|`[^`]+`)/);
+  return partes
+    .map((parte) => {
+      if (parte.length > 2 && parte.startsWith('$') && parte.endsWith('$')) {
+        return katex.renderToString(parte.slice(1, -1), opcionesKatex);
+      }
+      if (parte.length > 2 && parte.startsWith('`') && parte.endsWith('`')) {
+        return `<code>${escapar(parte.slice(1, -1))}</code>`;
+      }
+      return escapar(sinEnfasis(parte));
+    })
+    .join('');
+}
+
+function encabezadosFuente(cuerpo: string): { depth: number; fuente: string }[] {
+  const salida: { depth: number; fuente: string }[] = [];
+  let cerca: string | null = null;
+  for (const linea of cuerpo.split(/\r?\n/)) {
+    const valla = /^\s*(`{3,}|~{3,})/.exec(linea);
+    if (valla) {
+      if (cerca === null) cerca = valla[1][0];
+      else if (valla[1][0] === cerca) cerca = null;
+      continue;
+    }
+    if (cerca !== null) continue;
+    const m = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(linea);
+    if (m) salida.push({ depth: m[1].length, fuente: m[2] });
+  }
+  return salida;
+}
+
+const deFuente = encabezadosFuente(entrada.body ?? '');
+const coinciden =
+  deFuente.length === headings.length && deFuente.every((f, i) => f.depth === headings[i].depth);
+if (!coinciden) {
+  console.warn(`[indice] ${entrada.id}: los encabezados de la fuente no casan con los de Astro; se usa el texto plano.`);
+}
+const encabezados = headings.map((h, i) => ({
+  ...h,
+  html: coinciden ? rotuloHtml(deFuente[i].fuente) : escapar(h.text),
+}));
 ---
 
 <Modulo
@@ -26,7 +89,7 @@ const [moduloSlug, paginaSlug] = entrada.id.split('/');
   paginaSlug={paginaSlug}
   titulo={entrada.data.titulo}
   descripcion={entrada.data.descripcion}
-  encabezados={headings}
+  encabezados={encabezados}
   minutos={minutos}
 >
   <Content />

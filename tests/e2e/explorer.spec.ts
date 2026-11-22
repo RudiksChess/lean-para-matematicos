@@ -238,3 +238,23 @@ test('los estados de prueba de un teorema teórico se recorren por pasos y por l
   await expect(termino.locator('.ep-teoria-estados > summary')).toContainText('prueba por término');
   await expect(termino.locator('.ep-teoria-objetivo')).toBeVisible();
 });
+
+test('la demostración escrita y el código Lean se enlazan en los dos sentidos', async ({ page }) => {
+  await page.goto('/explorador/lema-variables-libres');
+  await expect(page.locator('astro-island[component-url*="DeclaracionesLean"]').first()).not.toHaveAttribute('ssr');
+  // Un párrafo enlazado resalta sus líneas en Lean y elige el paso que empieza en ellas.
+  const parrafo = page.locator('.ep-thesis-block.ep-teoria-enlazado').nth(4);
+  await parrafo.click();
+  await expect(parrafo).toHaveClass(/is-active/);
+  await expect(page.locator('.ep-teoria-declaracion .is-enlazada').first()).toBeVisible();
+  await expect(page.locator('.ep-teoria-declaracion[data-rol="principal"] .ep-teoria-linea-paso.is-active').first()).toBeVisible();
+  // Pulsarlo de nuevo retira el resaltado.
+  await parrafo.click();
+  await expect(parrafo).not.toHaveClass(/is-active/);
+  await expect(page.locator('.ep-teoria-declaracion .is-enlazada')).toHaveCount(0);
+  // Un paso de Lean resalta el párrafo que lo justifica.
+  await page.locator('.ep-teoria-declaracion[data-rol="principal"] .ep-teoria-linea-paso').last().click();
+  await expect(page.locator('.ep-thesis-block.ep-teoria-enlazado.is-active').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+

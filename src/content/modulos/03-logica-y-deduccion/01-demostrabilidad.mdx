@@ -13,7 +13,7 @@ import Demostracion from '../../../components/matematica/Demostracion.astro';
 import Ref from '../../../components/matematica/Ref.astro';
 import Cita from '../../../components/matematica/Cita.astro';
 import Glosa from '../../../components/matematica/Glosa.astro';
-import DerivacionBanderas from '../../../components/matematica/DerivacionBanderas.astro';
+import PruebaConCajas from '../../../components/matematica/PruebaConCajas.astro';
 import ExploradorDeduccion from '../../../components/widgets/ExploradorDeduccion.tsx';
 import EnlaceExplorador from '../../../components/matematica/EnlaceExplorador.astro';
 
@@ -51,7 +51,7 @@ sobre enunciados atómicos y los conectivos que los combinan.
   $\rightarrow$. En $\phi\rightarrow\psi$, $\phi$ es el **antecedente** y $\psi$ el
   **consecuente**.
 
-<Nota num="9.2" titulo="El fragmento mínimo {¬, →}" id="nota-fragmento">
+<Nota num="9.2" titulo="Una base de conectivos para la lógica clásica" id="nota-fragmento">
 Aunque aquí se presentan los cuatro conectivos, $\wedge$, $\vee$ y la constante $\bot$ son
 definibles a partir de $\neg$ y $\rightarrow$ (como se verifica con tablas de verdad):
 $$
@@ -173,18 +173,27 @@ $p \wedge (q \vee r) \;\vdash\; (p \wedge q) \vee (p \wedge r)$.
 De la premisa se extraen ambos componentes con $\wedge\mathrm{e}$; el segundo es una
 disyunción, que obliga a un análisis por casos:
 
-<DerivacionBanderas
+<PruebaConCajas
+  etiqueta="Prueba de la Proposición 9.6"
   pasos={[
-    { num: '1', formula: 'p \\wedge (q \\vee r)', razon: 'premisa', nivel: 0 },
-    { num: '2', formula: 'p', razon: '∧e₁ 1', nivel: 0 },
-    { num: '3', formula: 'q \\vee r', razon: '∧e₂ 1', nivel: 0 },
-    { num: '4', formula: 'q', razon: 'suposición (caso 1, para ∨e)', nivel: 1, bandera: true },
-    { num: '5', formula: 'p \\wedge q', razon: '∧i 2, 4', nivel: 1 },
-    { num: '6', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨i₁ 5', nivel: 1 },
-    { num: '7', formula: 'r', razon: 'suposición (caso 2, para ∨e)', nivel: 1, bandera: true },
-    { num: '8', formula: 'p \\wedge r', razon: '∧i 2, 7', nivel: 1 },
-    { num: '9', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨i₂ 8', nivel: 1 },
-    { num: '10', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨e 3, 4–6, 7–9', nivel: 0 },
+    { num: '1', formula: 'p \\wedge (q \\vee r)', razon: 'premisa' },
+    { num: '2', formula: 'p', razon: '∧e₁ 1' },
+    { num: '3', formula: 'q \\vee r', razon: '∧e₂ 1' },
+    {
+      caja: [
+        { num: '4', formula: 'q', razon: 'suposición (caso 1, para ∨e)' },
+        { num: '5', formula: 'p \\wedge q', razon: '∧i 2, 4' },
+        { num: '6', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨i₁ 5' },
+      ],
+    },
+    {
+      caja: [
+        { num: '7', formula: 'r', razon: 'suposición (caso 2, para ∨e)' },
+        { num: '8', formula: 'p \\wedge r', razon: '∧i 2, 7' },
+        { num: '9', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨i₂ 8' },
+      ],
+    },
+    { num: '10', formula: '(p \\wedge q) \\vee (p \\wedge r)', razon: '∨e 3, 4–6, 7–9' },
   ]}
 />
 
@@ -251,11 +260,54 @@ Se prueban ambas direcciones del secuente.
    dentro, se supone $p$ (para $\neg\mathrm{i}$); con $\rightarrow\mathrm{e}$ sobre la
    premisa se obtiene $q$, con $\neg\mathrm{e}$ se obtiene $\bot$, y las dos suposiciones se
    descargan sucesivamente con $\neg\mathrm{i}$ y $\rightarrow\mathrm{i}$.
+
+   <PruebaConCajas
+     etiqueta="Prueba de p → q ⊢ ¬q → ¬p"
+     pasos={[
+       { num: '1', formula: 'p \\rightarrow q', razon: 'premisa' },
+       {
+         caja: [
+           { num: '2', formula: '\\neg q', razon: 'suposición (para →i)' },
+           {
+             caja: [
+               { num: '3', formula: 'p', razon: 'suposición (para ¬i)' },
+               { num: '4', formula: 'q', razon: '→e 1, 3' },
+               { num: '5', formula: '\\bot', razon: '¬e 4, 2' },
+             ],
+           },
+           { num: '6', formula: '\\neg p', razon: '¬i 3–5' },
+         ],
+       },
+       { num: '7', formula: '\\neg q \\rightarrow \\neg p', razon: '→i 2–6' },
+     ]}
+   />
+
 2. **$\neg q \rightarrow \neg p \vdash p \rightarrow q$**, usando RAA para deducir $q$: se
    supone $p$ (para $\rightarrow\mathrm{i}$) y, dentro, se supone $\neg q$ (para RAA); con
    $\rightarrow\mathrm{e}$ sobre la premisa se obtiene $\neg p$, con $\neg\mathrm{e}$ se
    obtiene $\bot$, RAA descarga $\neg q$ y concluye $q$, y $\rightarrow\mathrm{i}$ descarga
    $p$.
+
+   <PruebaConCajas
+     etiqueta="Prueba de ¬q → ¬p ⊢ p → q"
+     pasos={[
+       { num: '1', formula: '\\neg q \\rightarrow \\neg p', razon: 'premisa' },
+       {
+         caja: [
+           { num: '2', formula: 'p', razon: 'suposición (para →i)' },
+           {
+             caja: [
+               { num: '3', formula: '\\neg q', razon: 'suposición (para RAA)' },
+               { num: '4', formula: '\\neg p', razon: '→e 1, 3' },
+               { num: '5', formula: '\\bot', razon: '¬e 2, 4' },
+             ],
+           },
+           { num: '6', formula: 'q', razon: 'RAA 3–5' },
+         ],
+       },
+       { num: '7', formula: 'p \\rightarrow q', razon: '→i 2–6' },
+     ]}
+   />
 
 Las dos derivaciones completas, línea por línea y con sus cajas de Fitch, se recorren en el
 explorador de abajo. Probadas ambas direcciones,

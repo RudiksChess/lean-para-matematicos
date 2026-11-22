@@ -144,8 +144,8 @@ Las demostraciones de los Capítulos 7 (teoría de tipos y cálculo lambda), 8 (
 tesis no las formaliza (solo los Capítulos 11 y 12 y el Apéndice A); su formalización
 Lean es complementaria, posterior a la tesis, y vive en `Thesis/Teoria/` de
 `lean_execution`. Sus páginas muestran el código fijado, los estados de prueba reales de
-cada teorema, la correspondencia con el texto y los axiomas. A diferencia de los
-Capítulos 11 y 12, los pasos no se enlazan con los párrafos de la demostración escrita.
+cada teorema, la correspondencia con el texto y los axiomas, y enlazan cada párrafo de
+la demostración escrita con las líneas de Lean que lo realizan.
 
 - `src/data/explorador/teoria.ts` es el catálogo editorial (`PRUEBAS_TEORIA`): una entrada
   por entorno `demostracion`, con identificador `teoria-<capítulo>-<n>`, ruta, etiqueta
@@ -180,6 +180,14 @@ Capítulos 11 y 12, los pasos no se enlazan con los párrafos de la demostració
   corresponden a un paso se pueden pulsar y bajo el código se lee el estado antes y
   después. Las pruebas en modo término tienen un único paso (`kind: "term"`) con el
   contexto y el tipo esperado del cuerpo.
+- `src/data/explorador/enlaces-teoria/` enlaza cada párrafo de la demostración escrita con
+  un rango de líneas de una declaración Lean (`EnlaceTeoria` en `tipos.ts`; un archivo por
+  grupo de capítulos, reunidos en `index.ts`). `node scripts/mostrar-teoria.mjs teoria-7-0`
+  lista los bloques con su índice y el código con sus líneas para redactarlos. La página
+  marca los párrafos enlazados; al pulsar uno emite `teoria:bloque` y la isla resalta sus
+  líneas y elige el paso, y al elegir un paso la isla emite `teoria:paso` y la página
+  resalta el párrafo. Son juicios editoriales: `tests/explorador-teoria.test.ts` solo
+  comprueba que bloques y líneas existen.
 - `<EnlaceExplorador id="teoria-…" />` enlaza desde la lección. `tests/explorador-teoria.test.ts` comprueba la correspondencia
   entre catálogo y JSON, la unicidad de rutas y el orden de lectura.
 
