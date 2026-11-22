@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import teoria from '../src/data/explorador/generated/thesis-theory.json';
+import leanGenerado from '../src/data/explorador/generated/theory-lean.json';
+import { LEAN_DE_TEORIA, leanDeTeoria } from '../src/data/explorador/teoria-lean';
 import { PRUEBAS_TEORIA, pruebaTeoriaPorId, pruebaTeoriaPorRuta } from '../src/data/explorador/teoria';
 import { PILOTOS } from '../src/data/explorador/pilotos';
 import { DEFINICIONES } from '../src/data/explorador/definiciones';
@@ -54,5 +56,25 @@ describe('demostraciones de los capítulos teóricos (7–9)', () => {
     const ultima = vecinosDeLectura(PRUEBAS_TEORIA.at(-1)!.id);
     expect(ultima.heading).toBe('Capítulo 9');
     expect(ultima.siguiente?.heading).toBe('Capítulo 11');
+  });
+
+  it('cada demostración tiene su formalización Lean importada, con los axiomas que imprime Lean', () => {
+    const codigo = leanGenerado.proofs as unknown as Record<string, { path: string; declarations: { name: string; role: string; keyword: string; code: string; axioms?: string[] }[] }>;
+    expect(LEAN_DE_TEORIA.map(l => l.id)).toEqual(PRUEBAS_TEORIA.map(t => t.id));
+    expect(Object.keys(codigo).sort()).toEqual(PRUEBAS_TEORIA.map(t => t.id).sort());
+    for (const t of PRUEBAS_TEORIA) {
+      const lean = leanDeTeoria(t.id)!;
+      const { path, declarations } = codigo[t.id];
+      expect(path, t.id).toBe(lean.modulo);
+      expect(declarations.map(d => d.name), t.id).toEqual([...lean.principal, ...lean.pasos, ...lean.definiciones]);
+      expect(lean.principal.length, t.id).toBeGreaterThan(0);
+      expect(lean.diferencias.length, t.id).toBeGreaterThan(0);
+      for (const d of declarations.filter(d => d.role === 'principal')) {
+        expect(d.keyword, d.name).toBe('theorem');
+        expect(d.axioms!.every(a => ['propext', 'Classical.choice', 'Quot.sound'].includes(a)), d.name).toBe(true);
+      }
+      // Un enunciado que no es el de la tesis debe decirlo con una hipótesis o una diferencia explícita.
+      if (lean.fidelidad !== 'idéntico') expect(lean.diferencias.join(' '), t.id).toMatch(/hipótesis/);
+    }
   });
 });

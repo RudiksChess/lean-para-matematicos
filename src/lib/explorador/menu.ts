@@ -17,7 +17,7 @@ export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: P
   .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)),
   // Definiciones, notas y preliminares del capítulo, en el orden de la tesis.
   definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number),
-  // Demostraciones de los capítulos teóricos (7–9), sin Lean, en el orden de la tesis.
+  // Demostraciones de los capítulos teóricos (7–9), con formalización Lean complementaria y sin estados de prueba, en el orden de la tesis.
   theory: PRUEBAS_TEORIA.filter(t => t.capitulo === chapter.number) }));
 
 export function navigationBranch(proofId: string, step: ProofStep): string {
@@ -78,7 +78,7 @@ export function stepLabel(proofId: string, step: ProofStep): string {
   return labels[action] ?? pilotFor(proofId)?.writtenProof.find(section => sectionContains(section, step))?.heading ?? step.label;
 }
 
-/** Orden de lectura de todas las páginas del explorador: por capítulo (7, 8, 9, 11, 12, A), definiciones y preliminares, demostraciones sin Lean y después las pruebas. */
+/** Orden de lectura de todas las páginas del explorador: por capítulo (7, 8, 9, 11, 12, A), definiciones y preliminares, demostraciones de los capítulos teóricos y después las pruebas. */
 export interface PaginaDelOrden { id: string; route: string; label: string; heading: string }
 export const ORDEN_DE_LECTURA: PaginaDelOrden[] = CHAPTERS.flatMap(chapter => [
   ...chapter.definitions.map(d => ({ id: d.id, route: d.route, label: d.label, heading: chapter.heading })),

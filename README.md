@@ -26,6 +26,8 @@ completitud y la corrección de Quicksort.
 - Laboratorios interactivos para reducción β, tablas de verdad, árboles de tipado, deducción
   natural, Kalmár, Lean y Quicksort.
 - Referencias cruzadas verificadas automáticamente entre definiciones, lemas y teoremas.
+- Las demostraciones de los capítulos teóricos (7, 8 y 9) con su formalización Lean
+  complementaria: código fijado, axiomas y diferencias con el texto de la tesis.
 - Un [explorador de pruebas](https://lean-para-matematicos.vercel.app/explorador) para
   los resultados de los capítulos 11 y 12: argumento escrito, código original y estados
   extraídos de Lean, con enlaces por paso, menú numerado y navegación por subdemostraciones.

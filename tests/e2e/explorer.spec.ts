@@ -143,7 +143,7 @@ test('las definiciones y preliminares de la tesis se leen en el explorador', asy
   expect(errors).toEqual([]);
 });
 
-test('las demostraciones de los capítulos teóricos se leen sin Lean', async ({ page }) => {
+test('las demostraciones de los capítulos teóricos muestran su formalización Lean', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -155,7 +155,10 @@ test('las demostraciones de los capítulos teóricos se leen sin Lean', async ({
     await expect(page.locator('.ep-thesis-block').first()).toBeVisible();
     await expect(page.locator('#contexto')).toBeVisible();
     await expect(page.locator('.katex-error, .ep-empty')).toHaveCount(0);
-    await expect(page.locator('.ep-lean, .ep-code, .ep-toolbar')).toHaveCount(0);
+    await expect(page.locator('.ep-toolbar')).toHaveCount(0);
+    await expect(page.locator('.ep-lean .ep-teoria-declaracion[data-rol="principal"] .ep-code').first()).not.toBeEmpty();
+    await expect(page.locator('#correspondencia .ep-teoria-fidelidad')).toBeVisible();
+    await expect(page.locator('.ep-teoria-axiomas tbody tr').first()).toBeVisible();
     await expect(page.locator('.ep-header select')).toHaveValue(t.route);
     await expect(page.locator('.ep-header select option')).toHaveCount(25 + DEFINICIONES.length + PRUEBAS_TEORIA.length);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), t.route).toBe(true);
@@ -171,7 +174,7 @@ test('se navega entre demostraciones teóricas y pruebas con Lean', async ({ pag
   await expect(page.locator('.ep-header h1')).toHaveText(segunda.label);
   await page.locator('details.ep-indice-desplegable > summary').click();
   const menu = page.getByRole('navigation', { name: 'Índice de pruebas de la tesis' });
-  await expect(menu.locator('details[open]')).toContainText('Demostraciones (sin Lean)');
+  await expect(menu.locator('details[open]')).toContainText('Demostraciones (con Lean complementario)');
   await expect(menu.locator('a[aria-current="page"]')).toHaveText(segunda.label);
   await page.locator('.ep-header select').selectOption('correccion-quicksort');
   await expect(page).toHaveURL(/explorador\/correccion-quicksort/);

@@ -128,6 +128,7 @@
     "src/data/explorador/pilotos.ts": "ae52af1421249baba31bfd9ef50a18f75ad03c15eb255e71ec2c437d0f9d443a",
     "src/data/explorador/preparacion.ts": "c9a0f2c928f73bfc439cadfd8312cfad4557ede4c76f88e7689eae0266f2b6af",
     "src/data/explorador/restantes.ts": "29cb084175bbbba91faf4f3464d8e56a3cdd09031a2a69174526537af4258504",
+    "src/data/explorador/teoria-lean.ts": "49d815d9c9c67dce7985fb916869990e043cd1d72cab33840c658d29e468c36f",
     "src/data/explorador/teoria.ts": "9958fa081e015343b006929a5315d5fbe2c11aeec045fd517ff099f064a7af4e",
     "src/data/explorador/visibilidad.ts": "ada2849d1b32c0def37fc13e6957ecf955c623726ce8cb98650996121174ee03",
     "src/data/glosario.ts": "d3cd20ba6a46cf9613afc352daa6eabfa87b64594745a19a27d72568325f5441",

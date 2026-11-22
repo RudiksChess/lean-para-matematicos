@@ -142,12 +142,12 @@
   .ep-toolbar-controls { width: auto; margin-left: auto; }
   .ep-global-status, .ep-local-status { margin: 0; }
 }
-/* Demostraciones de los capítulos teóricos (7–9): texto de la tesis sin Lean.
+/* Demostraciones de los capítulos teóricos (7–9): texto de la tesis y su formalización Lean complementaria.
    La página se desplaza entera; lo ancho (banderas, tablas, fórmulas) se desplaza dentro de su bloque. */
 .ep-shell.ep-teoria { overflow: clip; }
 .ep-teoria .ep-header > div { min-width: 0; }
 .ep-teoria-resumen { margin: 0; padding: .7rem 1.25rem; border-bottom: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--tinta-suave); font-size: .9rem; line-height: 1.5; }
-.ep-teoria-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); align-items: start; }
+.ep-teoria-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-items: start; }
 .ep-teoria .ep-math { padding: 1rem 1.25rem 1.5rem; overflow: visible; border-right: 1px solid var(--linea-fuerte); font-size: 1rem; }
 .ep-teoria .ep-panel h2.ep-teoria-titulo { margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--linea); font-family: var(--font-sans); font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
 .ep-teoria-titulo + .ep-muted { margin: -.3rem 0 .6rem; }
@@ -162,7 +162,42 @@
 .ep-teoria .banderas td { white-space: nowrap; }
 .ep-teoria .ep-thesis-block table, .ep-teoria .ep-thesis-statement table { font-size: .95em; }
 .ep-teoria-qed { margin: .25rem .65rem 0; text-align: right; color: var(--tinta-suave); }
-.ep-teoria .ep-teoria-contexto { position: sticky; top: calc(var(--alto-cabecera) + .75rem); max-height: calc(100vh - var(--alto-cabecera) - 1.5rem); border-left: 0; font-size: .85rem; line-height: 1.5; }
+.ep-teoria .ep-teoria-lean { position: sticky; top: calc(var(--alto-cabecera) + .75rem); max-height: calc(100vh - var(--alto-cabecera) - 1.5rem); overflow: auto; }
+.ep-teoria-lean .ep-panel-nota code { font-size: .72rem; }
+.ep-teoria-declaracion { margin-top: .9rem; }
+.ep-teoria-declaracion h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .75rem; margin: 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 400; }
+.ep-teoria-declaracion h3 a { color: #a3b3fa; text-decoration: none; overflow-wrap: anywhere; }
+.ep-teoria-declaracion h3 a:hover { text-decoration: underline; }
+.ep-teoria-declaracion h3 span { color: #a29c93; font-size: .68rem; white-space: nowrap; }
+.ep-teoria-declaracion[data-rol='principal'] h3 a { font-weight: 700; }
+.ep-teoria-declaracion .ep-code { margin: .35rem 0 0; padding: .6rem .75rem; border: 1px solid #403d4b; border-radius: var(--radio-sm); background: #1e1d27; white-space: pre; }
+.ep-teoria-declaracion[data-rol='principal'] .ep-code { border-color: #5466e6; box-shadow: inset 3px 0 #7a8df3; }
+.ep-teoria-grupo { margin-top: 1.1rem; padding-top: .6rem; border-top: 1px solid #403d4b; }
+.ep-teoria-grupo > summary { cursor: pointer; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #d2ccc0; }
+/* Correspondencia, axiomas y contexto, bajo el explorador. */
+.ep-teoria-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0 0; font-family: var(--font-sans); font-size: .9rem; line-height: 1.6; }
+.ep-teoria-tarjeta { min-width: 0; padding: 1.1rem 1.25rem 1.25rem; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra-1); scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+.ep-teoria-ancha { grid-column: 1 / -1; }
+.ep-teoria-tarjeta h2 { margin: 0 0 .6rem; font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; }
+.ep-teoria-tarjeta h3 { margin: 1.1rem 0 .35rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-tenue); }
+.ep-teoria-tarjeta p { margin: .5rem 0; }
+.ep-teoria-tarjeta ul { margin: .4rem 0 0; padding-left: 1.15rem; list-style: disc; }
+.ep-teoria-tarjeta li { margin: .35rem 0; }
+.ep-teoria-tarjeta a { color: var(--acento); text-decoration: underline; text-underline-offset: 2px; }
+.ep-teoria-tarjeta code { padding: .05em .3em; border: 1px solid var(--linea); border-radius: .3em; background: var(--superficie-2); font-size: .82em; overflow-wrap: anywhere; }
+.ep-teoria-ancha > p, .ep-teoria-ancha > ul { max-width: 62rem; }
+.ep-teoria-fidelidad { display: inline-block; margin: 0 0 .25rem !important; padding: .15rem .65rem; border: 1px solid; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .03em; }
+.ep-teoria-fidelidad[data-fidelidad='idéntico'] { border-color: color-mix(in srgb, var(--ej) 50%, transparent); background: var(--ej-fondo); color: var(--ej); }
+.ep-teoria-fidelidad[data-fidelidad='con hipótesis explícita'] { border-color: color-mix(in srgb, var(--def) 50%, transparent); background: var(--def-fondo); color: var(--def); }
+.ep-teoria-fidelidad[data-fidelidad='más débil'] { border-color: color-mix(in srgb, var(--nota) 55%, transparent); background: var(--nota-fondo); color: var(--nota); }
+.ep-teoria-axiomas { width: 100%; margin: .6rem 0; border-collapse: collapse; font-size: .85rem; }
+.ep-teoria-axiomas th { padding: .35rem .5rem; border-bottom: 1px solid var(--linea-fuerte); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; color: var(--tinta-tenue); }
+.ep-teoria-axiomas td { padding: .35rem .5rem; border-bottom: 1px solid var(--linea); vertical-align: baseline; }
+.ep-teoria-axiomas td code + code { margin-left: .3rem; }
+.ep-teoria-sin-axiomas { color: var(--ok); font-weight: 600; }
+.ep-teoria-comando { margin: .4rem 0 0; padding: .7rem .85rem; overflow-x: auto; border: 1px solid var(--linea); border-radius: var(--radio-sm); background: var(--superficie-2); font-size: .78rem; line-height: 1.6; }
+.ep-teoria-comando code { padding: 0; border: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+.ep-teoria-tarjeta .ep-teoria-ficha > div:first-child { padding-top: 0; }
 .ep-teoria-ficha { margin: 0; }
 .ep-teoria-ficha > div { padding: .55rem 0; border-bottom: 1px solid var(--linea); }
 .ep-teoria-ficha dt { margin: 0 0 .15rem; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); }
@@ -176,5 +211,6 @@
   .ep-teoria-grid { display: block; }
   .ep-teoria .ep-panel { display: block; height: auto; }
   .ep-teoria .ep-math { padding-inline: .9rem; border-right: 0; }
-  .ep-teoria .ep-teoria-contexto { position: static; max-height: none; border-top: 1px solid var(--linea-fuerte); }
+  .ep-teoria .ep-teoria-lean { position: static; max-height: none; }
+  .ep-teoria-detalle { grid-template-columns: minmax(0, 1fr); }
 }
