@@ -11,7 +11,6 @@
  */
 import CabeceraExplorador from './CabeceraExplorador.astro';
 import NavegacionTesis from './NavegacionTesis.astro';
-import SelectorExplorador from './SelectorExplorador.astro';
 import DeclaracionesLean, { type PasoLean } from './DeclaracionesLean';
 import { pruebaTeoriaPorId } from '../../data/explorador/teoria';
 import { leanDeTeoria } from '../../data/explorador/teoria-lean';
@@ -69,14 +68,13 @@ const sangria = (block: Bloque) => `padding-inline-start:${0.75 + block.depth * 
 ---
 
 <div class="explorador-pagina">
-  <CabeceraExplorador id={id} capitulo={entrada.capitulo} tipo="Demostración" enlaces={enlaces} formalizado={false} />
+  <CabeceraExplorador id={id} enlaces={enlaces} formalizado={false} />
   <section class="ep-shell ep-teoria">
     <header class="ep-header">
       <div>
         <p class="ep-kicker">Texto de la tesis · {teoria.commit.slice(0, 12)}</p>
         <h1>{entrada.label}</h1>
       </div>
-      <SelectorExplorador actual={entrada.route} />
     </header>
     <p class="ep-teoria-resumen">{entrada.resumen}</p>
     <div class="ep-teoria-grid">

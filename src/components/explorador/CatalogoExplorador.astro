@@ -1,0 +1,121 @@
+---
+/**
+ * Catálogo del explorador (`/explorador`): qué ofrece una página, los dos
+ * teoremas principales y, por capítulo en el orden de la tesis, todas las
+ * páginas agrupadas por clase, con un filtro por número o nombre.
+ * Los datos vienen de `lib/explorador/catalogo.ts`; el filtro, de `filtro.ts`.
+ */
+import { CATALOGO, DESTACADOS, ENTRADAS_DEL_CATALOGO, INSIGNIAS, type EntradaCatalogo } from '../../lib/explorador/catalogo';
+import { normalizar, textoDeCuenta } from '../../lib/explorador/filtro';
+import '../../styles/explorador.css';
+
+const total = ENTRADAS_DEL_CATALOGO.length;
+const COMO_SE_LEE = [
+  { titulo: 'El texto de la tesis', texto: 'El enunciado y la demostración, tal como están escritos en la tesis.' },
+  { titulo: 'El código Lean, al lado', texto: 'Cada paso del código muestra el estado de prueba que registra Lean.' },
+  { titulo: 'Lo que lo sostiene', texto: 'Figuras, resultados que usa, axiomas y la revisión exacta de las fuentes.' },
+];
+/** «Cap. 7», «Ap. A»: rótulo corto de los saltos por capítulo. */
+const corto = (heading: string) => heading.replace('Capítulo', 'Cap.').replace('Apéndice', 'Ap.');
+const cuentas = (grupos: { titulo: string; entradas: EntradaCatalogo[] }[]) => grupos.map((g) => `${g.entradas.length} ${g.titulo.toLowerCase()}`).join(' · ');
+---
+
+<div class="contenedor cat" data-catalogo>
+  <header class="cabecera-pagina">
+    <p class="kicker">Capítulos 7–9, 11 y 12 y Apéndice A de la tesis</p>
+    <h1>Explorador de pruebas</h1>
+    <p class="entradilla">
+      Cada página pone el texto de la tesis junto al código Lean que lo formaliza.
+      La demostración se recorre paso a paso, con los estados de prueba que registra Lean y los axiomas de los que depende.
+    </p>
+  </header>
+
+  <section class="cat-como" aria-labelledby="cat-como-titulo">
+    <h2 class="ep-solo-lector" id="cat-como-titulo">Cómo se lee una página</h2>
+    <ol>
+      {COMO_SE_LEE.map((paso, i) => (
+        <li><span class="nivel-num" aria-hidden="true">{i + 1}</span><p><strong>{paso.titulo}</strong>{paso.texto}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="cat-destacados" aria-labelledby="cat-destacados-titulo" data-filtro-ocultar>
+    <h2 class="cat-rotulo" id="cat-destacados-titulo">Los dos teoremas principales</h2>
+    <div class="rejilla-2">
+      {DESTACADOS.map((e) => (
+        <a class="tarjeta cat-destacado" href={`/explorador/${e.route}`}>
+          <span class="cat-numero">{e.numero}</span>
+          <span class="tarjeta-titulo">{e.nombre}</span>
+          <span class="tarjeta-texto">{e.resumen}</span>
+          <span class="tarjeta-pie">Abrir la prueba <span aria-hidden="true">→</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="cat-barra">
+    <div class="cat-filtro" role="search">
+      <label for="cat-filtro">Filtrar el catálogo</label>
+      <input class="ep-filtro-campo" id="cat-filtro" type="search" data-filtro-entrada placeholder="Número o nombre: 7.23, Kalmár, quicksort…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="cat-cuenta" />
+      <p class="cat-cuenta" id="cat-cuenta" data-filtro-cuenta role="status">{textoDeCuenta(total, total, false)}</p>
+    </div>
+    <nav class="cat-capitulos" aria-label="Capítulos del catálogo">
+      <ul>
+        {CATALOGO.map((c) => <li><a href={`#${c.ancla}`} title={`${c.heading} · ${c.title}`} data-cat-salto>{corto(c.heading)} <small>{c.total}</small></a></li>)}
+      </ul>
+    </nav>
+  </div>
+
+  {CATALOGO.map((c) => (
+    <section class="cat-capitulo" id={c.ancla} aria-labelledby={`${c.ancla}-titulo`} data-filtro-grupo>
+      <header>
+        <h2 class="titulo-seccion" id={`${c.ancla}-titulo`}><span class="cat-capitulo-num">{c.heading}</span> {c.title}</h2>
+        <p class="cat-capitulo-nota">{c.descripcion} <span class="cat-capitulo-cuentas">{cuentas(c.grupos)}.</span></p>
+      </header>
+      {c.grupos.map((g) => (
+        <div class="cat-grupo" data-filtro-grupo>
+          <h3 class="cat-rotulo">{g.titulo} <small>{g.nota}</small></h3>
+          <ul class="rejilla cat-lista">
+            {g.entradas.map((e) => (
+              <li class="tarjeta cat-entrada" data-filtro-item data-texto={normalizar(e.label)}>
+                <a href={`/explorador/${e.route}`}><span class="cat-numero">{e.numero}</span>{e.nombre && <Fragment><span class="ep-solo-lector">: </span><span class="cat-nombre">{e.nombre}</span></Fragment>}</a>
+                <p class="cat-resumen">{e.resumen}</p>
+                {e.insignias.length > 0 && (
+                  <ul class="cat-insignias" aria-label="Incluye">
+                    {e.insignias.map((i) => <li class="insignia insignia-neutra">{i}</li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  ))}
+
+  <div class="cat-vacio" data-filtro-vacio hidden>
+    <p><strong>Ninguna página coincide con el filtro.</strong></p>
+    <p>Prueba con el número de la tesis («11.15») o con una palabra del nombre («descarga»). La tecla Escape borra el filtro.</p>
+  </div>
+
+  <footer class="cat-leyenda">
+    <p>Las insignias de cada página dicen qué incluye:</p>
+    <dl>
+      {Object.entries(INSIGNIAS).map(([nombre, significado]) => (
+        <div><dt><span class="insignia insignia-neutra">{nombre}</span></dt><dd>{significado}</dd></div>
+      ))}
+    </dl>
+    <p>Para leer el código, la <a href="/guia-lean">Guía de Lean</a> explica los símbolos y las tácticas que aparecen.</p>
+  </footer>
+</div>
+
+<script>
+  import { conectarFiltro } from '../../lib/explorador/filtro';
+
+  const catalogo = document.querySelector<HTMLElement>('[data-catalogo]');
+  if (catalogo) {
+    const filtro = conectarFiltro(catalogo);
+    // Un salto a un capítulo borra antes el filtro, que podría tenerlo oculto.
+    for (const salto of catalogo.querySelectorAll('[data-cat-salto]')) salto.addEventListener('click', () => filtro?.limpiar());
+  }
+</script>

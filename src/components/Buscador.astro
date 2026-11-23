@@ -1,0 +1,416 @@
+---
+/**
+ * Buscador del sitio: un <dialog> con un cuadro de búsqueda (patrón combobox
+ * de WAI-ARIA) sobre el índice de `/buscar.json`.
+ *
+ * No dibuja ningún botón. Se abre con cualquier elemento que lleve el atributo
+ * `data-abrir-buscador`, con la tecla «/» (fuera de los campos de texto) y con
+ * ⌘K / Ctrl+K. Se cierra con Esc, al pulsar fuera del panel y al elegir un
+ * resultado. El índice se descarga la primera vez que se abre.
+ */
+---
+
+<dialog id="buscador" class="buscador" aria-label="Buscar en el sitio">
+  <div class="buscador-panel">
+    <div class="buscador-campo">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      <input
+        id="buscador-entrada"
+        type="text"
+        role="combobox"
+        aria-label="Buscar lecciones, resultados y términos"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="buscador-lista"
+        placeholder="Buscar lecciones, resultados, términos…"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+      <button type="button" class="buscador-cerrar" data-cerrar-buscador aria-label="Cerrar el buscador">Esc</button>
+    </div>
+    <div class="buscador-lista" id="buscador-lista" role="listbox" aria-label="Resultados" tabindex="-1"></div>
+    <p class="buscador-estado" id="buscador-estado" hidden></p>
+    <p class="buscador-anuncio" id="buscador-anuncio" role="status" aria-live="polite"></p>
+    <p class="buscador-pie" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> para moverse</span>
+      <span><kbd>Enter</kbd> para abrir</span>
+      <span><kbd>Esc</kbd> para cerrar</span>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { agrupar, buscar, prepararIndice, resaltar, TIPOS, type Entrada, type EntradaPreparada } from '../lib/buscador';
+
+  const dialogo = document.getElementById('buscador') as HTMLDialogElement | null;
+  const entrada = document.getElementById('buscador-entrada') as HTMLInputElement | null;
+  const lista = document.getElementById('buscador-lista');
+  const estado = document.getElementById('buscador-estado');
+  const anuncio = document.getElementById('buscador-anuncio');
+
+  if (dialogo && entrada && lista && estado && anuncio && typeof dialogo.showModal === 'function') {
+    let indice: EntradaPreparada[] | null = null;
+    let carga: Promise<void> | null = null;
+    let opciones: HTMLElement[] = [];
+    let activa = -1;
+    let origen: HTMLElement | null = null;
+
+    const crear = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, texto?: string) => {
+      const el = document.createElement(etiqueta);
+      if (clase) el.className = clase;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    };
+
+    function mostrarEstado(...nodos: (Node | string)[]) {
+      estado!.replaceChildren(...nodos);
+      estado!.hidden = nodos.length === 0;
+    }
+
+    function activar(i: number, desplazar: boolean) {
+      opciones[activa]?.setAttribute('aria-selected', 'false');
+      activa = i;
+      const opcion = opciones[i];
+      if (!opcion) {
+        entrada!.removeAttribute('aria-activedescendant');
+        return;
+      }
+      opcion.setAttribute('aria-selected', 'true');
+      entrada!.setAttribute('aria-activedescendant', opcion.id);
+      if (desplazar) {
+        // La primera opción arrastra consigo el rótulo de su grupo.
+        if (i === 0) lista!.scrollTop = 0;
+        else opcion.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function pintar() {
+      if (!indice) return;
+      const consulta = entrada!.value.trim();
+      const grupos = agrupar(buscar(indice, consulta));
+      const nodos: HTMLElement[] = [];
+      opciones = [];
+      activa = -1;
+
+      grupos.forEach((grupo, g) => {
+        const caja = crear('div', 'buscador-grupo');
+        caja.setAttribute('role', 'group');
+        const rotulo = crear('p', 'buscador-rotulo', consulta ? TIPOS[grupo.k].plural : grupo.k === 'p' ? 'Para empezar' : 'Los dos teoremas principales');
+        rotulo.id = `buscador-grupo-${g}`;
+        caja.setAttribute('aria-labelledby', rotulo.id);
+        caja.append(rotulo);
+
+        for (const { e } of grupo.resultados) {
+          const opcion = crear('div', 'buscador-opcion');
+          opcion.id = `buscador-opcion-${opciones.length}`;
+          opcion.setAttribute('role', 'option');
+          opcion.setAttribute('aria-selected', 'false');
+          opcion.dataset.indice = String(opciones.length);
+
+          const enlace = crear('a');
+          enlace.href = e.u;
+          enlace.tabIndex = -1;
+          const texto = crear('span', 'buscador-texto');
+          const titulo = crear('span', 'buscador-titulo');
+          for (const tramo of resaltar(e.t, consulta)) {
+            titulo.append(tramo.marca ? crear('mark', undefined, tramo.texto) : tramo.texto);
+          }
+          texto.append(titulo, crear('span', 'buscador-subtitulo', e.s));
+          enlace.append(texto, crear('span', 'buscador-tipo', TIPOS[e.k].nombre));
+          opcion.append(enlace);
+          caja.append(opcion);
+          opciones.push(opcion);
+        }
+        nodos.push(caja);
+      });
+
+      lista!.replaceChildren(...nodos);
+      lista!.scrollTop = 0;
+      entrada!.setAttribute('aria-expanded', String(opciones.length > 0));
+      if (opciones.length > 0) {
+        mostrarEstado();
+        activar(0, false);
+      } else {
+        entrada!.removeAttribute('aria-activedescendant');
+        mostrarEstado(`Nada coincide con «${consulta}». Prueba con otra palabra o con el número del resultado, como 7.23.`);
+      }
+      const n = opciones.length;
+      anuncio!.textContent = !consulta ? `${n} sugerencias` : n === 0 ? 'Sin resultados' : n === 1 ? '1 resultado' : `${n} resultados`;
+    }
+
+    function cargar() {
+      if (indice || carga) return;
+      mostrarEstado('Cargando…');
+      carga = fetch('/buscar.json')
+        .then((respuesta) => {
+          if (!respuesta.ok) throw new Error(String(respuesta.status));
+          return respuesta.json() as Promise<Entrada[]>;
+        })
+        .then((entradas) => {
+          indice = prepararIndice(entradas);
+          pintar();
+        })
+        .catch(() => {
+          carga = null; // se reintenta la próxima vez que se abra
+          lista!.replaceChildren();
+          entrada!.setAttribute('aria-expanded', 'false');
+          entrada!.removeAttribute('aria-activedescendant');
+          const enlace = crear('a', undefined, 'la ruta');
+          enlace.href = '/ruta';
+          mostrarEstado('No se pudo cargar el índice de búsqueda. Mientras tanto, todas las lecciones están en ', enlace, '.');
+          anuncio!.textContent = 'No se pudo cargar el índice de búsqueda';
+        });
+    }
+
+    function abrir(desde?: HTMLElement | null) {
+      if (dialogo!.open) return;
+      origen = desde ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      // Los menús <details> de la cabecera se cierran para no quedar abiertos bajo el diálogo.
+      origen?.closest('details[open]')?.removeAttribute('open');
+      dialogo!.showModal();
+      entrada!.value = '';
+      entrada!.focus();
+      if (indice) pintar();
+      else cargar();
+    }
+
+    function cerrar() {
+      if (dialogo!.open) dialogo!.close();
+    }
+
+    function ir(opcion: HTMLElement | undefined, nuevaPestana: boolean) {
+      const enlace = opcion?.querySelector('a');
+      if (!enlace) return;
+      if (nuevaPestana) window.open(enlace.href, '_blank', 'noopener');
+      else {
+        cerrar();
+        window.location.assign(enlace.href);
+      }
+    }
+
+    // Al cerrarse (Esc, fondo, botón o resultado), el foco vuelve a quien lo abrió.
+    dialogo.addEventListener('close', () => {
+      const destino = origen;
+      origen = null;
+      if (destino?.isConnected) destino.focus({ preventScroll: true });
+    });
+
+    // Pulsar el fondo: el clic cae en el propio <dialog>, fuera del panel.
+    dialogo.addEventListener('click', (ev) => {
+      const objetivo = ev.target as Element;
+      if (objetivo === dialogo || objetivo.closest('[data-cerrar-buscador]')) {
+        cerrar();
+        return;
+      }
+      // Elegir un resultado con clic normal cierra el diálogo; el enlace navega solo.
+      const pulsado = ev as MouseEvent;
+      if (objetivo.closest('.buscador-opcion a') && !pulsado.metaKey && !pulsado.ctrlKey && !pulsado.shiftKey) cerrar();
+    });
+
+    entrada.addEventListener('input', pintar);
+
+    lista.addEventListener('mousemove', (ev) => {
+      const opcion = (ev.target as Element).closest<HTMLElement>('.buscador-opcion');
+      if (!opcion) return;
+      const i = Number(opcion.dataset.indice);
+      if (i !== activa) activar(i, false);
+    });
+
+    entrada.addEventListener('keydown', (ev) => {
+      if (ev.isComposing) return;
+      const n = opciones.length;
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        ir(opciones[activa], ev.metaKey || ev.ctrlKey);
+        return;
+      }
+      if (n === 0 || ev.altKey || ev.metaKey || ev.ctrlKey) return;
+      let destino: number;
+      if (ev.key === 'ArrowDown') destino = (activa + 1) % n;
+      else if (ev.key === 'ArrowUp') destino = (activa - 1 + n) % n;
+      else if (ev.key === 'Home') destino = 0;
+      else if (ev.key === 'End') destino = n - 1;
+      else return;
+      ev.preventDefault();
+      activar(destino, true);
+    });
+
+    // Disparadores: cualquier elemento con `data-abrir-buscador`, presente o futuro.
+    document.addEventListener('click', (ev) => {
+      const disparador = (ev.target as Element | null)?.closest<HTMLElement>('[data-abrir-buscador]');
+      if (!disparador) return;
+      ev.preventDefault();
+      abrir(disparador);
+    });
+
+    const enCampoDeTexto = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.defaultPrevented || ev.isComposing) return;
+      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === 'k') {
+        ev.preventDefault();
+        if (dialogo.open) cerrar();
+        else abrir();
+      } else if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !dialogo.open && !enCampoDeTexto(ev.target)) {
+        ev.preventDefault();
+        abrir();
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  /* Global a propósito: los resultados los crea el script, y los estilos
+     acotados de Astro no alcanzan a los nodos creados en el navegador.
+     Todo cuelga de .buscador para no afectar al resto del sitio. */
+  .buscador {
+    width: min(40rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+    color: var(--tinta);
+    box-shadow: var(--sombra-2), 0 24px 60px -20px rgb(0 0 0 / 0.35);
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+  .buscador::backdrop { background: rgb(21 20 27 / 0.45); }
+  .buscador[open] { animation: buscador-entra 0.14s ease-out; }
+  @keyframes buscador-entra {
+    from { opacity: 0; transform: translateY(-6px); }
+  }
+
+  .buscador-panel { display: flex; flex-direction: column; max-height: min(34rem, 76vh); min-width: 0; }
+
+  .buscador-campo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.75rem 0 0.9rem;
+    border-bottom: 1px solid var(--linea);
+    color: var(--tinta-suave);
+  }
+  .buscador-campo svg { flex: none; }
+  .buscador-campo input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.85rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+  }
+  .buscador-campo input::placeholder { color: var(--tinta-tenue); opacity: 1; }
+  .buscador-campo:focus-within { box-shadow: inset 0 -2px 0 var(--acento); }
+  .buscador-cerrar,
+  .buscador-pie kbd {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background: var(--superficie-2);
+    color: var(--tinta-suave);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .buscador-cerrar { flex: none; cursor: pointer; }
+  .buscador-cerrar:hover { color: var(--tinta); border-color: var(--tinta-tenue); }
+
+  .buscador-lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem; }
+  .buscador-lista:empty { display: none; }
+  .buscador-grupo + .buscador-grupo { margin-top: 0.35rem; }
+  .buscador-rotulo {
+    margin: 0;
+    padding: 0.45rem 0.65rem 0.25rem;
+    color: var(--tinta-tenue);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .buscador-opcion { scroll-margin: 0.4rem; }
+  .buscador-opcion a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radio-sm);
+    color: inherit;
+    text-decoration: none;
+  }
+  .buscador-opcion[aria-selected='true'] a { background: var(--acento-suave); }
+  .buscador-opcion[aria-selected='true'] .buscador-titulo { color: var(--acento); }
+  .buscador-texto { display: grid; gap: 0.1rem; flex: 1; min-width: 0; }
+  .buscador-titulo { font-size: 0.9rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .buscador-titulo mark {
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+  .buscador-subtitulo {
+    overflow: hidden;
+    color: var(--tinta-tenue);
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .buscador-tipo {
+    flex: none;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 999px;
+    background: var(--superficie-2);
+    color: var(--tinta-suave);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+  .buscador-opcion[aria-selected='true'] .buscador-tipo { border-color: var(--acento-borde); background: var(--superficie); color: var(--acento); }
+
+  .buscador-estado { margin: 0; padding: 1.5rem 1.1rem; color: var(--tinta-suave); font-size: 0.9rem; line-height: 1.5; }
+  .buscador-estado a { color: var(--acento); }
+  .buscador-anuncio { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .buscador-pie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    border-top: 1px solid var(--linea);
+    background: var(--superficie-2);
+    color: var(--tinta-tenue);
+    font-size: 0.72rem;
+  }
+  .buscador-pie kbd { background: var(--superficie); }
+
+  /* Teléfonos: hoja a todo el ancho, pegada arriba. */
+  @media (max-width: 40rem) {
+    .buscador {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto auto;
+      border-width: 0 0 1px;
+      border-radius: 0 0 var(--radio) var(--radio);
+    }
+    .buscador-panel { max-height: min(34rem, 85dvh); }
+  }
+  /* Sin teclado físico, las teclas del pie no dicen nada. */
+  @media (hover: none) and (pointer: coarse) {
+    .buscador-pie { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .buscador[open] { animation: none; }
+  }
+</style>

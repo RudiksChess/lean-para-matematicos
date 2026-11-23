@@ -2,7 +2,7 @@
 /**
  * Página de una definición, nota o sección de preliminares de la tesis en el
  * explorador: texto verbatim de la tesis, declaración Lean fijada, figuras y
- * enlaces a la lección, al índice del capítulo y a las referencias.
+ * enlaces a la lección y al índice del explorador.
  */
 import CabeceraExplorador from './CabeceraExplorador.astro';
 import NavegacionTesis from './NavegacionTesis.astro';
@@ -30,7 +30,7 @@ const lean = (datos as { lean?: { path: string; commit: string; sha256: string; 
 ---
 
 <div class="explorador-pagina">
-  <CabeceraExplorador id={id} capitulo={entrada.capitulo} tipo={tipo} enlaces={enlaces} grafo={grafo} resaltar={false} />
+  <CabeceraExplorador id={id} enlaces={enlaces} grafo={grafo} resaltar={false} />
   {entrada.figura && (
     <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras">
       <h2>Figuras: {entrada.label}</h2>

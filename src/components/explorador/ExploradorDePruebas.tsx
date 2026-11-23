@@ -3,7 +3,7 @@ import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
 
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
 import type { ExportedProof, Goal, ProofDocument, ProofStep } from '../../lib/explorador/types';
-import { CHAPTERS, theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
+import { theoremLabel, caseLabel, stepLabel, navigationBranch } from '../../lib/explorador/menu';
 import { localizedLeanLines } from '../../lib/explorador/comments';
 import PruebaDeLaTesis from './PruebaDeLaTesis';
 import type { ThesisProof } from '../../lib/explorador/thesis-targets';
@@ -102,7 +102,6 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
   const [middleWidth, setMiddleWidth] = useState(32);
   const [codeWidth, setCodeWidth] = useState(26);
   const step = steps[clampStepIndex(stepIndex, steps)];
-  const pilot = proof ? pilotFor(proof.id) : undefined;
   const previousWritten = useRef<{ proofId?: string; heading?: string; tab: Tab } | null>(null);
 
   const selectStep = (index: number, replace = false) => {
@@ -184,13 +183,6 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
     <section className="ep-shell" style={{ '--ep-left': `${leftWidth}fr`, '--ep-middle': `${middleWidth}fr`, '--ep-code': `${codeWidth}fr` } as CSSProperties}>
       <header className="ep-header">
         <div><p className="ep-kicker">Exportación Lean · {document?.provenance.repositoryCommit.slice(0, 12)}</p><h1>{theoremLabel(proof.id)}</h1></div>
-        <label>Prueba <select value={pilot?.route ?? ''} onChange={(event) => { if (event.target.value) window.location.assign(`/explorador/${event.target.value}`); }}>
-          {CHAPTERS.map(chapter => <optgroup key={chapter.number} label={`${chapter.heading} · ${chapter.title}`}>
-            {chapter.definitions.map(candidate => <option key={candidate.id} value={candidate.route}>{candidate.label}</option>)}
-            {chapter.theory.map(candidate => <option key={candidate.id} value={candidate.route}>{candidate.label}</option>)}
-            {chapter.proofs.map(candidate => <option key={candidate.id} value={candidate.route}>{theoremLabel(candidate.id)}</option>)}
-          </optgroup>)}
-        </select></label>
       </header>
       <nav className="ep-tabs" aria-label="Paneles móviles">{(['ramas', 'prueba', 'lean', 'metas'] as Tab[]).map((value) => <button key={value} className={tab === value ? 'is-active' : ''} onClick={() => setTab(value)}>{value === 'ramas' ? 'Pasos' : value === 'prueba' ? 'Prueba' : value === 'lean' ? 'Lean' : 'Metas'}</button>)}</nav>
       <div className="ep-toolbar" aria-label="Navegación de la demostración"><span>Paso {stepIndex + 1} de {steps.length}</span><span className="ep-global-status">{proof.id === 'quicksort' ? '✓ Definición y terminación verificadas por Lean' : '✓ Prueba completa verificada por Lean'}</span><span className="ep-local-status">{step.origin === 'syntax' ? 'Estructura: sin transición de metas' : step.origin === 'block' ? 'Estados del bloque completo' : step.kind === 'closure' ? 'Cierre local' : 'Rama abierta'}</span><div className="ep-toolbar-controls"><button onClick={() => selectStep(stepIndex - 1)} disabled={stepIndex === 0}>← Anterior</button><button onClick={() => selectStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>Siguiente →</button></div></div>
