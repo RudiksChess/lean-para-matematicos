@@ -29,6 +29,10 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 - Pruebas con cajas cerradas (estilo de la tesis) para las Proposiciones 9.6 y 9.9 de la
   lección; títulos de las Notas 9.2 y 9.23 como en la tesis; el índice «En esta página»
   compone las fórmulas de los encabezados.
+- Menús: el encabezado ofrece «Aprender» con todos los módulos, un buscador de todo el
+  sitio (`/` o ⌘K) y menús que se abren al pasar el ratón y se recorren con el teclado.
+- `/explorador` es un catálogo de sus 60 páginas con filtro; cada página del explorador
+  tiene un único índice con filtro que navega en la misma pestaña, y migas de pan.
 
 ## [0.1.0] - 2026-08-12
 

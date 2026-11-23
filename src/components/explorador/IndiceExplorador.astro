@@ -1,0 +1,91 @@
+---
+/**
+ * Índice del explorador: un botón que abre un panel (un `<dialog>` modal) con
+ * todas las páginas por capítulo y clase, un filtro por número o nombre y la
+ * página actual resaltada. En pantallas anchas es un panel lateral; en el
+ * móvil ocupa toda la pantalla. Los enlaces navegan en la misma pestaña.
+ *
+ * El `<dialog>` da de serie el foco atrapado, Escape y la vuelta del foco al
+ * botón; el guion añade el foco inicial en el filtro, el cierre al pulsar
+ * fuera y el desplazamiento hasta la página actual.
+ */
+import { CATALOGO, ENTRADAS_DEL_CATALOGO } from '../../lib/explorador/catalogo';
+import { normalizar, textoDeCuenta } from '../../lib/explorador/filtro';
+
+interface Props { actual: string }
+const { actual } = Astro.props;
+const total = ENTRADAS_DEL_CATALOGO.length;
+---
+
+<button type="button" class="ep-indice-boton" data-ep-indice-abrir aria-haspopup="dialog" aria-controls="ep-indice" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+  <span>Índice del explorador</span>
+</button>
+
+<dialog class="ep-indice" id="ep-indice" aria-labelledby="ep-indice-titulo" data-ep-indice>
+  <div class="ep-indice-caja">
+    <header class="ep-indice-cabeza">
+      <div class="ep-indice-titulo">
+        <h2 id="ep-indice-titulo">Índice del explorador</h2>
+        <button type="button" class="ep-indice-cerrar" data-ep-indice-cerrar aria-label="Cerrar el índice">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <label class="ep-solo-lector" for="ep-indice-filtro">Filtrar por número o nombre</label>
+      <input class="ep-filtro-campo" id="ep-indice-filtro" type="text" data-filtro-entrada placeholder="Filtrar: 7.23, Kalmár, quicksort…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="ep-indice-cuenta" />
+      <p class="ep-indice-cuenta" id="ep-indice-cuenta" data-filtro-cuenta role="status">{textoDeCuenta(total, total, false)}</p>
+    </header>
+    <nav class="ep-indice-lista" aria-label="Páginas del explorador por capítulo">
+      {CATALOGO.map((capitulo) => (
+        <details data-filtro-grupo open={capitulo.grupos.some((g) => g.entradas.some((e) => e.id === actual))}>
+          <summary><span class="ep-indice-capitulo">{capitulo.heading}</span><span class="ep-indice-nombre">{capitulo.title}</span><small aria-label={`${capitulo.total} páginas`}>{capitulo.total}</small></summary>
+          {capitulo.grupos.map((grupo) => (
+            <div data-filtro-grupo>
+              <p class="ep-indice-clase">{grupo.titulo} <small>{grupo.nota}</small></p>
+              <ul>
+                {grupo.entradas.map((e) => (
+                  <li data-filtro-item data-texto={normalizar(e.label)}>
+                    <a href={`/explorador/${e.route}`} aria-current={e.id === actual ? 'page' : undefined}><strong>{e.numero}</strong>{e.nombre && `: ${e.nombre}`}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      ))}
+      <p class="ep-indice-vacio" data-filtro-vacio hidden>Ninguna página coincide con el filtro.</p>
+    </nav>
+    <footer class="ep-indice-pie">
+      <a href="/explorador">Ver todo el catálogo</a>
+      <a href="/guia-lean">Guía de Lean</a>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  import { conectarFiltro } from '../../lib/explorador/filtro';
+
+  const dialogo = document.querySelector<HTMLDialogElement>('dialog[data-ep-indice]');
+  const boton = document.querySelector<HTMLButtonElement>('[data-ep-indice-abrir]');
+  if (dialogo && boton) {
+    const filtro = conectarFiltro(dialogo);
+    const entrada = dialogo.querySelector<HTMLInputElement>('[data-filtro-entrada]');
+    const lista = dialogo.querySelector<HTMLElement>('.ep-indice-lista');
+    boton.addEventListener('click', () => {
+      dialogo.showModal();
+      boton.setAttribute('aria-expanded', 'true');
+      entrada?.focus();
+      // La página actual queda a media altura de la lista (solo se desplaza la lista).
+      const actual = dialogo.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (actual && lista) lista.scrollTop += actual.getBoundingClientRect().top - lista.getBoundingClientRect().top - lista.clientHeight / 2 + actual.offsetHeight / 2;
+    });
+    dialogo.querySelector('[data-ep-indice-cerrar]')?.addEventListener('click', () => dialogo.close());
+    // La caja ocupa todo el diálogo: un clic cuyo destino es el propio diálogo cayó en el fondo.
+    dialogo.addEventListener('click', (evento) => { if (evento.target === dialogo) dialogo.close(); });
+    dialogo.addEventListener('close', () => { filtro?.limpiar(); boton.setAttribute('aria-expanded', 'false'); boton.focus(); });
+    // Las flechas no deben mover los pasos del explorador que queda detrás.
+    dialogo.addEventListener('keydown', (evento) => { if (evento.key.startsWith('Arrow')) evento.stopPropagation(); });
+    // Al volver con el historial la página puede restaurarse con el índice abierto.
+    window.addEventListener('pageshow', (evento) => { if (evento.persisted && dialogo.open) dialogo.close(); });
+  }
+</script>

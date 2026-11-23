@@ -7,6 +7,8 @@ import '../styles/sitio.css';
 import '../styles/matematica.css';
 import '../styles/figuras.css';
 import 'katex/dist/katex.min.css';
+import Buscador from '../components/Buscador.astro';
+import { RUTA } from '../data/ruta';
 
 interface Props {
   titulo: string;
@@ -17,12 +19,19 @@ const { titulo, descripcion } = Astro.props;
 const ruta = Astro.url.pathname.replace(/\/$/, '') || '/';
 const enSeccion = (href: string) => ruta === href || ruta.startsWith(`${href}/`);
 
-/** Navegación principal: aprender (ruta), explorar (pruebas) y leer Lean. */
+/** Enlaces directos de la navegación principal. */
 const PRINCIPAL = [
-  { href: '/ruta', texto: 'Ruta', activo: enSeccion('/ruta') || enSeccion('/modulos') },
   { href: '/explorador', texto: 'Explorador de pruebas', activo: enSeccion('/explorador') },
   { href: '/guia-lean', texto: 'Guía de Lean', activo: enSeccion('/guia-lean') },
 ];
+/** El menú «Aprender» lleva a cualquier módulo: la ruta, en sus tres etapas. */
+const aprenderActivo = enSeccion('/ruta') || enSeccion('/modulos');
+const ETAPAS = [
+  { titulo: 'Empezar', slugs: ['preambulo', '00-por-que-verificar'] },
+  { titulo: 'Fundamentos', slugs: ['01-calculo-lambda', '02-tipos-simples', '03-logica-y-deduccion', '04-curry-howard', '05-cubo-lambda', '06-cic-y-lean'] },
+  { titulo: 'Experto', slugs: ['07-completitud', '08-quicksort'] },
+].map((e) => ({ titulo: e.titulo, modulos: RUTA.filter((m) => m.disponible && e.slugs.includes(m.slug)) }));
+const numero = (nivel: number) => (nivel < 0 ? 'P' : String(nivel));
 /** Páginas de consulta, agrupadas en un solo menú. */
 const CONSULTA = [
   { href: '/reglas', texto: 'Reglas (R1)–(R17)', nota: 'Las reglas con que se escriben las demostraciones' },
@@ -76,10 +85,33 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
         </a>
 
         <nav class="nav-escritorio" aria-label="Principal">
+          <details class="nav-menu" data-menu>
+            <summary class="nav-enlace" data-activo={aprenderActivo ? '' : undefined}>
+              Aprender
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </summary>
+            <div class="nav-menu-panel nav-menu-ruta">
+              {ETAPAS.map((etapa) => (
+                <div>
+                  <p class="nav-menu-rotulo">{etapa.titulo}</p>
+                  {etapa.modulos.map((m) => (
+                    <a href={`/modulos/${m.slug}`} class="nav-modulo" aria-current={enSeccion(`/modulos/${m.slug}`) ? 'page' : undefined}>
+                      <span class="nav-modulo-num">{numero(m.nivel)}</span>
+                      <span><strong>{m.titulo}</strong><small>{m.paginas.length} lecciones</small></span>
+                    </a>
+                  ))}
+                </div>
+              ))}
+              <p class="nav-menu-pie">
+                <a href="/modulos/preambulo/01-expresiones">Empieza aquí →</a>
+                <a href="/ruta" aria-current={ruta === '/ruta' ? 'page' : undefined}>Ver toda la ruta, lección por lección →</a>
+              </p>
+            </div>
+          </details>
           {PRINCIPAL.map((e) => (
             <a href={e.href} class="nav-enlace" aria-current={e.activo ? 'page' : undefined}>{e.texto}</a>
           ))}
-          <details class="nav-menu" data-cerrar-fuera>
+          <details class="nav-menu" data-menu>
             <summary class="nav-enlace" data-activo={consultaActiva ? '' : undefined}>
               Consulta
               <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -97,16 +129,33 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
         </nav>
 
         <div class="cabecera-acciones">
+          <button type="button" class="boton-buscar" data-abrir-buscador aria-label="Buscar en el sitio" aria-keyshortcuts="/ Control+K Meta+K">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+            <span>Buscar</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
           <button type="button" class="boton-icono" id="alternar-tema" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro u oscuro">
             <svg class="icono-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
             <svg class="icono-luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
           </button>
-          <details class="nav-movil" data-cerrar-fuera>
+          <details class="nav-movil" data-menu>
             <summary class="boton-icono" aria-label="Menú">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              <svg class="icono-abrir" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              <svg class="icono-cerrar" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
             </summary>
             <nav class="nav-movil-panel" aria-label="Principal (móvil)">
+              <button type="button" class="nav-movil-buscar" data-abrir-buscador>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                Buscar lecciones, resultados, términos…
+              </button>
               <p>Aprender</p>
+              <a href="/ruta" aria-current={ruta === '/ruta' ? 'page' : undefined}>Toda la ruta</a>
+              {ETAPAS.flatMap((e) => e.modulos).map((m) => (
+                <a href={`/modulos/${m.slug}`} class="nav-movil-modulo" aria-current={enSeccion(`/modulos/${m.slug}`) ? 'page' : undefined}>
+                  <span class="nav-modulo-num">{numero(m.nivel)}</span>{m.titulo}
+                </a>
+              ))}
+              <p>Explorar</p>
               {PRINCIPAL.map((e) => <a href={e.href} aria-current={e.activo ? 'page' : undefined}>{e.texto}</a>)}
               <p>Consulta</p>
               {CONSULTA.map((c) => <a href={c.href} aria-current={enSeccion(c.href) ? 'page' : undefined}>{c.texto}</a>)}
@@ -121,6 +170,8 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
     <main id="contenido" class="principal">
       <slot />
     </main>
+
+    <Buscador />
 
     <footer class="pie">
       <div class="pie-interior">
@@ -154,8 +205,29 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
 
     <script is:inline>
       document.getElementById('alternar-tema')?.addEventListener('click', () => window.__alternarTema?.());
-      // Los menús desplegables se cierran al pulsar fuera o con Escape.
-      const menus = [...document.querySelectorAll('details[data-cerrar-fuera]')];
+      // Menús desplegables: uno abierto a la vez; se cierran al pulsar fuera, con Escape,
+      // al elegir un destino o al abrir el buscador. En escritorio también se abren al pasar el ratón.
+      const menus = [...document.querySelectorAll('details[data-menu]')];
+      const cerrar = (salvo) => { for (const m of menus) if (m !== salvo) m.open = false; };
+      for (const menu of menus) {
+        menu.addEventListener('toggle', () => { if (menu.open) cerrar(menu); });
+        menu.addEventListener('click', (e) => { if (e.target.closest('a, [data-abrir-buscador]')) menu.open = false; });
+        if (menu.classList.contains('nav-menu') && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          let espera;
+          menu.addEventListener('mouseenter', () => { clearTimeout(espera); espera = setTimeout(() => { menu.open = true; }, 90); });
+          menu.addEventListener('mouseleave', () => { clearTimeout(espera); espera = setTimeout(() => { menu.open = false; }, 220); });
+        }
+        // Flechas arriba y abajo recorren los destinos del menú abierto.
+        menu.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          const destinos = [...menu.querySelectorAll('a, button[data-abrir-buscador]')];
+          if (!menu.open || destinos.length === 0) return;
+          e.preventDefault();
+          const actual = destinos.indexOf(document.activeElement);
+          const paso = e.key === 'ArrowDown' ? 1 : -1;
+          destinos[(actual + paso + destinos.length) % destinos.length].focus();
+        });
+      }
       document.addEventListener('click', (e) => {
         for (const m of menus) if (m.open && !m.contains(e.target)) m.open = false;
       });
@@ -219,6 +291,13 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
   }
   .marca-texto { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
   .marca-texto span { font-weight: 500; color: var(--tinta-suave); }
+  /* En pantallas estrechas el nombre cede sitio a las acciones en vez de desbordar la cabecera. */
+  @media (max-width: 480px) {
+    .cabecera-interior { gap: 0.5rem; }
+    .marca { flex: 0 1 auto; min-width: 0; }
+    .marca-texto { overflow: hidden; text-overflow: ellipsis; }
+    .cabecera-acciones { flex: none; gap: 0; }
+  }
 
   .nav-escritorio { display: none; align-items: center; gap: 0.15rem; margin-left: auto; font-size: 0.9rem; }
   .nav-enlace {
@@ -254,6 +333,16 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
     background: var(--superficie);
     box-shadow: var(--sombra-2);
   }
+  /* Puente invisible: el menú no se cierra al cruzar del botón al panel. */
+  .nav-menu[open] > summary::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 0.6rem; }
+  .nav-menu > summary { position: relative; }
+  .nav-menu-ruta { left: 0; right: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem 0.75rem; width: min(46rem, calc(100vw - 2rem)); padding: 0.75rem; }
+  .nav-menu-rotulo { margin: 0.15rem 0.65rem 0.35rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
+  .nav-menu-panel a.nav-modulo { display: flex; align-items: center; gap: 0.65rem; }
+  .nav-modulo > span:last-child { display: grid; gap: 0.05rem; min-width: 0; }
+  .nav-modulo-num { display: inline-grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 0.45rem; background: var(--acento-suave); color: var(--acento); font-size: 0.8rem; font-weight: 700; }
+  .nav-menu-pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 0.4rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--linea); }
+  .nav-menu-panel .nav-menu-pie a { display: inline-block; color: var(--acento); font-size: 0.85rem; font-weight: 600; }
   .nav-menu-panel a { display: grid; gap: 0.1rem; padding: 0.5rem 0.65rem; border-radius: var(--radio-sm); color: inherit; text-decoration: none; }
   .nav-menu-panel a:hover { background: var(--superficie-2); }
   .nav-menu-panel a[aria-current='page'] { background: var(--acento-suave); }
@@ -262,6 +351,27 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
   .nav-menu-panel small { font-size: 0.78rem; color: var(--tinta-tenue); }
 
   .cabecera-acciones { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+  .boton-buscar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.1rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background: var(--superficie);
+    color: var(--tinta-suave);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .boton-buscar:hover { border-color: var(--acento); color: var(--acento); }
+  .boton-buscar kbd { padding: 0 0.35rem; border: 1px solid var(--linea-fuerte); border-radius: 0.3rem; background: var(--superficie-2); font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.5; color: var(--tinta-tenue); }
+  @media (max-width: 1100px) { .boton-buscar span, .boton-buscar kbd { display: none; } .boton-buscar { width: 2.25rem; justify-content: center; padding: 0; border-color: transparent; background: transparent; } }
+  .icono-cerrar { display: none; }
+  .nav-movil[open] .icono-abrir { display: none; }
+  .nav-movil[open] .icono-cerrar { display: block; }
   .boton-icono {
     display: inline-grid;
     place-items: center;
@@ -297,6 +407,8 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
   .nav-movil-panel p { margin: 0.9rem 0 0.25rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
   .nav-movil-panel a { padding: 0.6rem 0.75rem; border-radius: var(--radio-sm); color: inherit; font-size: 1rem; font-weight: 500; text-decoration: none; }
   .nav-movil-panel a:hover { background: var(--superficie-2); }
+  .nav-movil-buscar { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin-top: 0.6rem; padding: 0.7rem 0.8rem; border: 1px solid var(--linea-fuerte); border-radius: var(--radio-sm); background: var(--superficie); color: var(--tinta-tenue); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
+  .nav-movil-panel a.nav-movil-modulo { display: flex; align-items: center; gap: 0.7rem; }
   .nav-movil-panel a[aria-current='page'] { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
 
   @media (min-width: 960px) {

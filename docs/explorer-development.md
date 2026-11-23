@@ -124,6 +124,39 @@ menú agrupa el apéndice aparte. El Lema 11.16 se divide en literales y context
 la Proposición 12.6 en la cota auxiliar y las obligaciones de la definición.
 La regla de `Pairwise.cons` está identificada como auxiliar del Lema 12.10.
 
+## Catálogo e índice del explorador
+
+`/explorador` es el catálogo (`CatalogoExplorador.astro`), no una prueba: qué ofrece una
+página, los dos teoremas principales y, por capítulo en el orden de la tesis
+(`#capitulo-7` … `#capitulo-12`, `#apendice-a`), todas las páginas agrupadas por clase
+(«Definiciones y preliminares», «Demostraciones» en 7–9, «Pruebas» en 11, 12 y A) con su
+número, nombre, resumen de una línea e insignias. El Lema 11.9, que antes ocupaba esa
+ruta, sigue en `/explorador/debilitamiento`.
+
+- `src/lib/explorador/catalogo.ts` (`CATALOGO`) deriva todo de `CHAPTERS`: no hay nada
+  escrito por resultado. El resumen es `resumen` (definiciones), `metodo` (capítulos 7–9) o
+  `summary` (pruebas). Las insignias salen de los datos: «Lean» y «Figuras» de
+  `EntradaDefinicion.lean`/`.figura`; «Estados» de los pasos exportados (`proofs.json`,
+  `theory-lean.json`); «Texto ↔ Lean» de `enlaces-teoria`. Solo se importa al generar el
+  sitio (carga los JSON); `menu.ts` sigue siendo lo que usa la isla React.
+- Cada página del explorador lleva en su cabecera (`CabeceraExplorador.astro`) las migas
+  (catálogo › capítulo en el catálogo › resultado), el botón «Índice del explorador», el
+  anterior/siguiente (`NavegacionTesis.astro`, cuya posición «15 de 60 · Capítulo 11» enlaza
+  con el capítulo en el catálogo) y los saltos «En esta página». El mapa de dependencias
+  es un desplegable aparte (capítulos 11, 12 y A).
+- `IndiceExplorador.astro` es el único menú para saltar a otra página: un `<dialog>` modal
+  (panel lateral en pantallas anchas, pantalla completa en el móvil) con los capítulos
+  plegables, el del resultado actual abierto y su enlace con `aria-current="page"`. Sustituye
+  al `<select>` de la cabecera de la prueba y al desplegable «Índice de la tesis»; los enlaces
+  navegan en la misma pestaña.
+- `src/lib/explorador/filtro.ts` es el filtro de ambos menús (sin mayúsculas ni
+  diacríticos; todas las palabras deben aparecer en la etiqueta). Funciona por atributos
+  `data-filtro-*`, descritos en el propio archivo. Intro abre la primera coincidencia;
+  Escape borra el filtro en el catálogo y cierra el índice en el diálogo.
+- Pruebas: `tests/explorador-catalogo.test.ts` (el catálogo coincide con
+  `ORDEN_DE_LECTURA`, insignias y filtro) y `tests/e2e/explorer.spec.ts` (catálogo, índice,
+  navegación en la misma pestaña y ausencia de desborde en el móvil).
+
 ## Definiciones, notas y preliminares
 
 `src/data/explorador/definiciones.ts` cataloga las definiciones (11.3–11.8, 11.12,
@@ -135,7 +168,7 @@ título o entre dos cadenas literales) y toma la declaración Lean anclada del m
 fijado (`sources.json`, o la revisión de `docs/lean-snippets.json` para `Syntax.lean`);
 `verify-thesis-definitions.mjs` forma parte del build. Cada entrada tiene su ruta
 `/explorador/<route>` (`PaginaDefinicion.astro`): texto de la tesis, Lean, figuras,
-lección e índice del capítulo; el menú del explorador las lista antes de las pruebas.
+y lección; el catálogo y el índice del explorador las listan antes de las pruebas.
 
 ## Demostraciones de los capítulos teóricos (7, 8 y 9)
 
@@ -160,10 +193,9 @@ la demostración escrita con las líneas de Lean que lo realizan.
   y el contexto (método, sección, «Usa», lección y fuentes). La página se desplaza entera;
   lo ancho se desplaza dentro de su bloque. `[id].astro` la enruta por `PruebaTeoria.route`.
 - `menu.ts` añade los capítulos 7–9 a `CHAPTERS` (campo `theory`) y al orden de lectura
-  (7, 8, 9, 11, 12, A). El índice de la tesis las lista como «Demostraciones (con Lean complementario)»;
-  el selector del explorador interactivo y `SelectorExplorador.astro` (el mismo selector
-  en HTML estático) ofrecen las mismas opciones. `CabeceraExplorador` omite el mapa de
-  dependencias y las reglas (R1)–(R17) con `formalizado={false}`.
+  (7, 8, 9, 11, 12, A). El catálogo y el índice del explorador las listan como «Demostraciones ·
+  con Lean complementario» (véase «Catálogo e índice del explorador»). `CabeceraExplorador`
+  omite el mapa de dependencias con `formalizado={false}`.
 - `src/data/explorador/teoria-lean.ts` es el catálogo editorial de la formalización: por
   demostración, el módulo, las declaraciones (principal, pasos, definiciones), la fidelidad
   del enunciado, las diferencias con la tesis y cómo sigue la prueba en papel.
@@ -215,9 +247,9 @@ cerrar una de ellas, el siguiente estado puede volver al contexto exterior con
 el resultado ya incorporado. Un cierre local no significa que todo el teorema
 haya terminado. No se interpolan estados entre tácticas.
 
-Cada ruta entrega únicamente los estados del resultado seleccionado. El selector
-cambia de ruta; los enlaces antiguos por fragmento siguen redirigiendo al resultado
-correspondiente. Las pruebas de la tesis y los módulos Lean originales no se editaron.
+Cada ruta entrega únicamente los estados del resultado seleccionado. El índice del
+explorador cambia de ruta; los enlaces antiguos por fragmento siguen redirigiendo al
+resultado correspondiente. Las pruebas de la tesis y los módulos Lean originales no se editaron.
 
 ## Dependencias
 

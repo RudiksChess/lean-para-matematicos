@@ -1,7 +1,7 @@
 ---
 /**
- * Página de un resultado en el explorador: cabecera con el orden de lectura,
- * el índice de la tesis y el mapa del capítulo; el explorador (prueba escrita,
+ * Página de un resultado en el explorador: cabecera con las migas, el índice
+ * del explorador, el orden de lectura y el mapa del capítulo; el explorador (prueba escrita,
  * Lean y estados, con los pasos en el panel izquierdo); las figuras; y las
  * referencias y dependencias del resultado.
  */
@@ -10,7 +10,7 @@ import CabeceraExplorador from './CabeceraExplorador.astro';
 import NavegacionTesis from './NavegacionTesis.astro';
 import ReferenciasResultado from './ReferenciasResultado.astro';
 import FigurasDelResultado from '../figuras/FigurasDelResultado.astro';
-import { chapterFor, pilotFor } from '../../data/explorador/pilotos';
+import { pilotFor } from '../../data/explorador/pilotos';
 import { leccionDe } from '../../data/explorador/lecciones';
 import exported from '../../data/explorador/generated/proofs.json';
 import thesis from '../../data/explorador/generated/thesis-proofs.json';
@@ -33,7 +33,7 @@ const enlaces = [
 ---
 
 <div class="explorador-pagina">
-  <CabeceraExplorador id={id} capitulo={chapterFor(id)} enlaces={enlaces} />
+  <CabeceraExplorador id={id} enlaces={enlaces} />
   <section id="figuras" class="explorador-figuras prosa" aria-label="Figuras del resultado">
     <h2>Figuras: {pilot.thesis.label}</h2>
     <p class="explorador-figuras-nota">

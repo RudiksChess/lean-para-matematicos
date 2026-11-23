@@ -2,13 +2,14 @@
 /**
  * Botones «Anterior» y «Siguiente» para recorrer las páginas del explorador
  * en el orden de la tesis (definiciones y pruebas de cada capítulo), con la
- * posición actual. Se muestra arriba y abajo de cada página del explorador.
+ * posición actual, que enlaza con el capítulo en el catálogo. Se muestra
+ * arriba y abajo de cada página del explorador.
  */
 import { vecinosDeLectura } from '../../lib/explorador/menu';
 
 interface Props { actual: string; posicion?: 'arriba' | 'abajo' }
 const { actual, posicion = 'arriba' } = Astro.props;
-const { anterior, siguiente, posicion: n, total, heading } = vecinosDeLectura(actual);
+const { anterior, siguiente, posicion: n, total, heading, ancla } = vecinosDeLectura(actual);
 ---
 
 <nav class={`ep-nav-tesis ep-nav-${posicion}`} aria-label={`Anterior y siguiente en la tesis (${posicion})`}>
@@ -18,7 +19,7 @@ const { anterior, siguiente, posicion: n, total, heading } = vecinosDeLectura(ac
       <span>{anterior.label}</span>
     </a>
   ) : <span class="ep-nav-boton ep-nav-vacio" aria-hidden="true"><small>← Anterior</small><span>Inicio de la tesis</span></span>}
-  <span class="ep-nav-posicion">{n} de {total}{heading && ` · ${heading}`}</span>
+  <a class="ep-nav-posicion" href={ancla ? `/explorador#${ancla}` : '/explorador'} title={heading ? `Ver el ${heading} en el catálogo del explorador` : 'Ver el catálogo del explorador'}>{n} de {total}{heading && ` · ${heading}`}</a>
   {siguiente ? (
     <a class="ep-nav-boton ep-nav-siguiente" href={`/explorador/${siguiente.route}`} rel="next">
       <small>Siguiente →</small>
@@ -36,7 +37,8 @@ const { anterior, siguiente, posicion: n, total, heading } = vecinosDeLectura(ac
   .ep-nav-siguiente { text-align: right; align-items: flex-end; }
   a.ep-nav-boton:hover { border-color: var(--acento); box-shadow: var(--sombra-2); }
   .ep-nav-vacio { opacity: 0.45; }
-  .ep-nav-posicion { align-self: center; font-size: 0.78rem; color: var(--tinta-suave); white-space: nowrap; }
+  .ep-nav-posicion { align-self: center; padding: 0.2rem 0.4rem; font-size: 0.78rem; color: var(--tinta-suave); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--linea-fuerte); text-underline-offset: 0.2em; }
+  .ep-nav-posicion:hover { color: var(--acento); text-decoration-color: currentColor; }
   @media (max-width: 640px) {
     .ep-nav-tesis { grid-template-columns: 1fr 1fr; }
     .ep-nav-posicion { grid-column: 1 / -1; order: -1; text-align: center; }

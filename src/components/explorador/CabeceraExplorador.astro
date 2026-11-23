@@ -1,56 +1,60 @@
 ---
 /**
- * Cabecera común de las páginas del explorador: dónde está el resultado en la
- * tesis, el orden de lectura y dos desplegables (índice de la tesis y mapa del
- * capítulo). El panel izquierdo del explorador queda así solo para los pasos.
- * Con `formalizado={false}` (capítulos teóricos 7–9, cuya formalización es complementaria y no sigue la Nota 11.2) se omiten el mapa de
- * dependencias y las reglas (R1)–(R17), que solo existen para 11, 12 y A.
+ * Cabecera común de las páginas del explorador, de lo general a lo particular:
+ * las migas (catálogo › capítulo › resultado), una barra con el índice del
+ * explorador y el anterior/siguiente en el orden de la tesis, y los saltos a
+ * las secciones de la propia página («En esta página»). El panel izquierdo del
+ * explorador queda así solo para los pasos.
+ *
+ * El mapa de dependencias es un desplegable aparte y solo existe para los
+ * capítulos formalizados en la tesis (11, 12 y A): con `formalizado={false}`
+ * (capítulos teóricos 7–9, de formalización complementaria) se omite.
+ * Reglas, símbolos y glosario están en el menú «Consulta» del sitio.
  */
-import IndiceTesis from './IndiceTesis.astro';
+import IndiceExplorador from './IndiceExplorador.astro';
 import MapaCapitulo from '../figuras/MapaCapitulo.astro';
 import NavegacionTesis from './NavegacionTesis.astro';
-import type { ThesisChapter } from '../../data/explorador/pilotos';
+import { ORDEN_DE_LECTURA } from '../../lib/explorador/menu';
+import { partirEtiqueta } from '../../lib/explorador/catalogo';
 
 interface Props {
   id: string;
-  capitulo: ThesisChapter;
-  tipo?: string;
+  /** Secciones de la página (`#ancla`) y, opcionalmente, la lección de la guía (cualquier otro destino). */
   enlaces: { href: string; texto: string }[];
   grafo?: 'completitud' | 'quicksort' | 'correccion' | 'global';
   resaltar?: boolean;
   formalizado?: boolean;
 }
-const { id, capitulo, tipo, enlaces, grafo, resaltar = true, formalizado = true } = Astro.props;
-const lugar = capitulo === 'A' ? 'Apéndice A de la tesis' : `Capítulo ${capitulo} de la tesis`;
+const { id, enlaces, grafo, resaltar = true, formalizado = true } = Astro.props;
+const pagina = ORDEN_DE_LECTURA.find((p) => p.id === id);
+if (!pagina) throw new Error(`Página fuera del orden de lectura: ${id}`);
+const secciones = enlaces.filter((e) => e.href.startsWith('#'));
+const externos = enlaces.filter((e) => !e.href.startsWith('#'));
 ---
 
 <header class="explorador-cabecera">
-  <p class="explorador-kicker">{lugar} · Explorador de pruebas{tipo && ` · ${tipo}`}</p>
-  <NavegacionTesis actual={id} />
-  <nav class="explorador-orden" aria-label="Orden de lectura">
-    {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
-    {formalizado && <a href="/reglas">Reglas (R1)–(R17)</a>}
-    <a href="/simbolos">Símbolos</a>
-    <a href="/glosario">Glosario</a>
+  <nav aria-label="Estás en">
+    <ol class="migas">
+      <li><a href="/explorador">Explorador</a></li>
+      <li><a href={`/explorador#${pagina.ancla}`}>{pagina.heading}</a></li>
+      <li aria-current="page">{partirEtiqueta(pagina.label).numero}</li>
+    </ol>
   </nav>
-  <div class="ep-desplegables">
-    <details class="ep-desplegable ep-indice-desplegable">
-      <summary>Índice de la tesis: definiciones y pruebas por capítulo</summary>
-      <div><IndiceTesis actual={id} /></div>
-    </details>
-    {formalizado && (
-      <details class="ep-desplegable">
-        <summary>Mapa de dependencias del capítulo</summary>
-        <div><MapaCapitulo actual={resaltar ? id : undefined} grafo={grafo} abierto /></div>
-      </details>
-    )}
+  <div class="ep-cab-barra">
+    <IndiceExplorador actual={id} />
+    <NavegacionTesis actual={id} />
   </div>
+  <nav class="ep-en-pagina" aria-labelledby="ep-en-pagina-rotulo">
+    <span class="ep-en-pagina-rotulo" id="ep-en-pagina-rotulo">En esta página</span>
+    <ul>
+      {secciones.map((e) => <li><a href={e.href}>{e.texto}</a></li>)}
+    </ul>
+    {externos.map((e) => <a class="ep-en-pagina-fuera" href={e.href}>{e.texto === 'Lección' ? 'Lección de la guía' : e.texto} <span aria-hidden="true">→</span></a>)}
+  </nav>
+  {formalizado && (
+    <details class="ep-desplegable">
+      <summary>Mapa de dependencias del capítulo</summary>
+      <div><MapaCapitulo actual={resaltar ? id : undefined} grafo={grafo} abierto /></div>
+    </details>
+  )}
 </header>
-
-<style>
-  .explorador-cabecera { margin-bottom: 0.5rem; }
-  .explorador-kicker { margin: 0 0 0.35rem; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acento); }
-  .explorador-orden { display: flex; flex-wrap: wrap; gap: 0.4rem; font-family: var(--font-sans); font-size: 0.82rem; }
-  .explorador-orden a { padding: 0.25rem 0.7rem; border: 1px solid var(--linea-fuerte); border-radius: 999px; background: var(--superficie); color: var(--tinta-suave); text-decoration: none; }
-  .explorador-orden a:hover { border-color: var(--acento); color: var(--acento); }
-</style>

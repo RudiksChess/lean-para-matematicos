@@ -13,7 +13,9 @@ const CHAPTER_HEADINGS: { number: ThesisChapter; title: string; heading: string 
   { number: 12, title: 'Quicksort', heading: 'Capítulo 12' },
   { number: 'A', title: 'Corrección y adecuación', heading: 'Apéndice A' },
 ];
-export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
+/** Ancla de la sección del capítulo en el catálogo: `/explorador#capitulo-7`, `/explorador#apendice-a`. */
+export const anclaDeCapitulo = (number: ThesisChapter) => number === 'A' ? 'apendice-a' : `capitulo-${number}`;
+export const CHAPTERS = CHAPTER_HEADINGS.map(chapter => ({ ...chapter, ancla: anclaDeCapitulo(chapter.number), proofs: PILOTOS.filter(pruebaVisible).filter(p => chapterFor(p.id) === chapter.number)
   .sort((a,b) => resultNumber(a.thesis.label) - resultNumber(b.thesis.label)),
   // Definiciones, notas y preliminares del capítulo, en el orden de la tesis.
   definitions: DEFINICIONES.filter(d => d.capitulo === chapter.number),
@@ -79,15 +81,15 @@ export function stepLabel(proofId: string, step: ProofStep): string {
 }
 
 /** Orden de lectura de todas las páginas del explorador: por capítulo (7, 8, 9, 11, 12, A), definiciones y preliminares, demostraciones de los capítulos teóricos y después las pruebas. */
-export interface PaginaDelOrden { id: string; route: string; label: string; heading: string }
+export interface PaginaDelOrden { id: string; route: string; label: string; heading: string; /** Ancla del capítulo en el catálogo. */ ancla: string }
 export const ORDEN_DE_LECTURA: PaginaDelOrden[] = CHAPTERS.flatMap(chapter => [
-  ...chapter.definitions.map(d => ({ id: d.id, route: d.route, label: d.label, heading: chapter.heading })),
-  ...chapter.theory.map(t => ({ id: t.id, route: t.route, label: t.label, heading: chapter.heading })),
-  ...chapter.proofs.map(p => ({ id: p.id, route: p.route, label: theoremLabel(p.id), heading: chapter.heading })),
+  ...chapter.definitions.map(d => ({ id: d.id, route: d.route, label: d.label, heading: chapter.heading, ancla: chapter.ancla })),
+  ...chapter.theory.map(t => ({ id: t.id, route: t.route, label: t.label, heading: chapter.heading, ancla: chapter.ancla })),
+  ...chapter.proofs.map(p => ({ id: p.id, route: p.route, label: theoremLabel(p.id), heading: chapter.heading, ancla: chapter.ancla })),
 ]);
 
-/** Página anterior y siguiente de `id` en el orden de lectura, con su posición. */
-export function vecinosDeLectura(id: string): { anterior?: PaginaDelOrden; siguiente?: PaginaDelOrden; posicion: number; total: number; heading?: string } {
+/** Página anterior y siguiente de `id` en el orden de lectura, con su posición y el capítulo (rótulo y ancla en el catálogo). */
+export function vecinosDeLectura(id: string): { anterior?: PaginaDelOrden; siguiente?: PaginaDelOrden; posicion: number; total: number; heading?: string; ancla?: string } {
   const index = ORDEN_DE_LECTURA.findIndex(p => p.id === id);
-  return { anterior: ORDEN_DE_LECTURA[index - 1], siguiente: ORDEN_DE_LECTURA[index + 1], posicion: index + 1, total: ORDEN_DE_LECTURA.length, heading: ORDEN_DE_LECTURA[index]?.heading };
+  return { anterior: ORDEN_DE_LECTURA[index - 1], siguiente: ORDEN_DE_LECTURA[index + 1], posicion: index + 1, total: ORDEN_DE_LECTURA.length, heading: ORDEN_DE_LECTURA[index]?.heading, ancla: ORDEN_DE_LECTURA[index]?.ancla };
 }
