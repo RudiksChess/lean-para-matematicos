@@ -274,3 +274,19 @@ describe('índice del sitio', () => {
     expect(titulos('xyzzy')).toEqual([]);
   });
 });
+
+describe('guía de notación en el índice', () => {
+  it('cada símbolo de la guía tiene un ancla única y nombre en texto plano', async () => {
+    const { NOTACION, TORNIQUETES } = await import('../src/data/notacion');
+    const entradas = NOTACION.flatMap((f) => f.simbolos);
+    const ids = [...NOTACION.map((f) => f.id), ...entradas.map((s) => s.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const s of entradas) {
+      expect(s.nombre, s.id).not.toMatch(/\\|\$/);
+      expect(s.lectura.length, s.id).toBeGreaterThan(0);
+      if (s.donde) expect(s.donde.href, s.id).toMatch(/^\//);
+    }
+    // El mapa de torniquetes enlaza con entradas que existen.
+    for (const t of TORNIQUETES) expect(entradas.some((s) => s.id === t.ancla), t.ancla).toBe(true);
+  });
+});
