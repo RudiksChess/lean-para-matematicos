@@ -27,7 +27,8 @@ export default defineConfig({
       styleOverrides: undefined,
     }),
     mdx(),
-    sitemap(),
+    // La consola oculta (/terminal) no se anuncia en el mapa del sitio.
+    sitemap({ filter: (pagina) => !pagina.includes('/terminal') }),
   ],
   markdown: {
     remarkPlugins: [remarkMath],

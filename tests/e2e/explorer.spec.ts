@@ -415,3 +415,27 @@ test('la demostración escrita y el código Lean se enlazan en los dos sentidos'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+test('la consola oculta reproduce la verificación y no se anuncia', async ({ page, request }) => {
+  // No está en los menús ni en el mapa del sitio; se llega tecleando «lean».
+  await page.goto('/glosario');
+  await expect(page.locator('a[href="/terminal"]')).toHaveCount(0);
+  expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain('/terminal');
+  await page.locator('h1').click();
+  await page.keyboard.type('lean');
+  await expect(page).toHaveURL(/\/terminal$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  // La reproducción termina con todos los resultados comprobados y dice que es una reproducción.
+  await expect(page.locator('#estado')).toHaveText('Verificado', { timeout: 60_000 });
+  await expect(page.locator('#n-verificados')).toHaveText('25');
+  // Los siete archivos de Thesis.lean quedan compilados, en su orden de importación.
+  await expect(page.locator('#n-archivos')).toHaveText('7/7');
+  await expect(page.locator('.archivo.ok')).toHaveCount(7);
+  await expect(page.locator('.archivo').first()).toContainText('Thesis.Prop.Syntax');
+  await expect(page.locator('.nodo.ok').first()).toBeVisible();
+  await expect(page.locator('.pie-nota')).toContainText('Lean no se ejecuta en el navegador');
+  await page.locator('#orden').fill('sorry');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#registro p').last()).toContainText('no se usa sorry');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
