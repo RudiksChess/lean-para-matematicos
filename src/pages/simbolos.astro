@@ -14,6 +14,15 @@ const texto = (s: string) => s.split(/(\$[^$]+\$|`[^`]+`)/g).map((parte) =>
 const F_SINTAXIS = String.raw`\Gamma \vdash_{\mathrm{ND}} \varphi`;
 const F_SEMANTICA = String.raw`v \models \Gamma \quad\Rightarrow\quad [\![\varphi]\!]_v`;
 const F_DEBILITAMIENTO = String.raw`\Gamma \vdash_{\mathrm{ND}} \varphi \quad\text{y}\quad \Gamma \subseteq \Delta \quad\Longrightarrow\quad \Delta \vdash_{\mathrm{ND}} \varphi`;
+// El ejemplo con que la propia tesis enseña a leer un juicio (Capítulo 7, «Formato explícito de tipado»).
+const F_TESIS = String.raw`x : \alpha \to \alpha,\ \ y : (\alpha \to \alpha) \to \beta \ \ \vdash\ \ (\lambda z{:}\beta.\, \lambda u{:}\gamma.\, z)(y\, x) \ :\ \gamma \to \beta`;
+const TESIS_PARTES = [
+  { tex: String.raw`x : \alpha \to \alpha,\ \ y : (\alpha \to \alpha) \to \beta`, glosa: 'el contexto: lo que se asume', rol: 'supone' },
+  { tex: String.raw`\vdash`, glosa: 'se demuestra que', rol: 'signo' },
+  { tex: String.raw`(\lambda z{:}\beta.\, \lambda u{:}\gamma.\, z)(y\, x)`, glosa: 'el término', rol: 'afirma' },
+  { tex: String.raw`:\ \gamma \to \beta`, glosa: 'su tipo', rol: 'afirma' },
+];
+const entradaPorId = Object.fromEntries(NOTACION.flatMap((f) => f.simbolos).map((e) => [e.id, e]));
 const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
 ---
 
@@ -26,11 +35,12 @@ const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
       <p class="kicker">Consulta · antes de empezar</p>
       <h1>Símbolos y notación</h1>
       <p class="entradilla">
-        La tesis usa pocos símbolos, pero varios se parecen y uno, el torniquete, significa cuatro
-        cosas distintas. Esta guía los reúne por familias: cómo se lee cada uno, un ejemplo, con
-        qué no confundirlo, cómo se escribe en Lean y dónde se define.
+        Cada símbolo de la tesis se puede leer en voz alta como una frase. Esta guía dice cuál: parte
+        el símbolo en trozos, pone debajo de cada uno lo que quiere decir, y lo acompaña de
+        fórmulas concretas con su lectura. Empieza por el torniquete, que significa cuatro cosas.
       </p>
       <nav class="notacion-saltos" aria-label="Familias de símbolos">
+        <a href="#como-se-lee">Cómo se lee</a>
         <a href="#mapa">El mapa</a>
         {NOTACION.map((f) => <a href={`#${f.id}`}>{f.titulo}</a>)}
         <a href="#lectura">Leer un enunciado</a>
@@ -38,6 +48,40 @@ const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
         <a href="#tabla">Tabla rápida</a>
       </nav>
     </header>
+
+    <section id="como-se-lee" class="notacion-seccion" aria-labelledby="t-como">
+      <h2 class="titulo-seccion" id="t-como">Cómo se lee una expresión con torniquete</h2>
+      <p class="subtitulo-seccion">
+        La tesis lo explica con un ejemplo de su Capítulo 7. Todo lo demás se lee igual: lo que
+        está a la izquierda se asume, y lo que está a la derecha es lo que se afirma.
+      </p>
+      <div class="tarjeta lectura-tesis">
+        <div class="anatomia anatomia-grande" role="group" aria-label="La expresión, por partes">
+          {TESIS_PARTES.map((parte) => (
+            <div class="anatomia-parte" data-rol={parte.rol}>
+              <span class="anatomia-formula" set:html={tex(parte.tex)} />
+              <span class="anatomia-glosa">{parte.glosa}</span>
+            </div>
+          ))}
+        </div>
+        <blockquote class="lectura-cita">
+          <p>
+            «Asumiendo que la variable <span set:html={tex('x')} /> tiene tipo <span set:html={tex(String.raw`\alpha \to \alpha`)} />
+            y la variable <span set:html={tex('y')} /> tiene tipo <span set:html={tex(String.raw`(\alpha \to \alpha) \to \beta`)} />
+            (el <strong>contexto</strong>), se demuestra que el <strong>término</strong>
+            <span set:html={tex(String.raw`(\lambda z{:}\beta.\, \lambda u{:}\gamma.\, z)(y\, x)`)} /> resulta en una función de
+            <strong>tipo</strong> <span set:html={tex(String.raw`\gamma \to \beta`)} />.»
+          </p>
+          <footer>Así lo lee la tesis, que añade: «El símbolo <span set:html={tex(String.raw`\vdash`)} /> separa el contexto de la afirmación principal».</footer>
+        </blockquote>
+        <ol class="lectura-receta">
+          <li><strong>Localiza el torniquete.</strong> Parte la expresión en dos.</li>
+          <li><strong>Lee la izquierda como «asumiendo…».</strong> Si no hay nada, o hay <span set:html={tex(String.raw`\varnothing`)} />, es «sin asumir nada».</li>
+          <li><strong>Lee el torniquete como «se demuestra que».</strong> Con <span set:html={tex(String.raw`\vDash`)} />, «es verdadero que».</li>
+          <li><strong>Lee la derecha como una afirmación completa.</strong> «<span set:html={tex(String.raw`M : \sigma`)} />» es «M tiene tipo σ»; una fórmula <span set:html={tex(String.raw`\varphi`)} /> es «φ».</li>
+        </ol>
+      </div>
+    </section>
 
     <section id="mapa" class="notacion-seccion" aria-labelledby="t-mapa">
       <h2 class="titulo-seccion" id="t-mapa">El mapa: un símbolo, cuatro relaciones</h2>
@@ -50,7 +94,7 @@ const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
           <a class="tarjeta torniquete" href={`#${t.ancla}`}>
             <span class="torniquete-formula" set:html={tex(t.tex)} />
             <span class="tarjeta-titulo">{t.nombre}</span>
-            <span class="tarjeta-texto">{t.que}</span>
+            <span class="torniquete-lectura">«{entradaPorId[t.ancla].seLee}»</span>
             <span class="torniquete-dato"><strong>A la izquierda:</strong> <Fragment set:html={texto(t.gamma)} /></span>
             <span class="torniquete-dato"><strong>Aparece en:</strong> {t.donde}</span>
           </a>
@@ -97,15 +141,34 @@ const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
         <div class="notacion-entradas">
           {familia.simbolos.map((s) => (
             <article class="tarjeta simbolo" id={s.id}>
-              <div class="simbolo-cabecera">
-                <div class="simbolo-formula" set:html={tex(s.tex)} />
-                <p class="simbolo-lectura">Se lee: «{s.lectura}»</p>
-              </div>
+              <header class="simbolo-cabecera">
+                <h3 class="simbolo-nombre">{s.nombre}</h3>
+                <div class="anatomia" role="group" aria-label="El símbolo, por partes">
+                  {s.partes.map((parte) => (
+                    <div class="anatomia-parte" data-rol={parte.rol}>
+                      <span class="anatomia-formula" set:html={tex(parte.tex)} />
+                      <span class="anatomia-glosa">{parte.glosa}</span>
+                    </div>
+                  ))}
+                </div>
+                <p class="simbolo-se-lee"><span>Se lee</span> «{s.seLee}»</p>
+              </header>
               <div class="simbolo-cuerpo">
+                <div class="simbolo-significan">
+                  <p class="simbolo-rotulo">Esto significa esto</p>
+                  <dl>
+                    {s.significan.map((par) => (
+                      <div>
+                        <dt set:html={tex(par.tex)} />
+                        <dd>{par.frase}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
                 <p set:html={texto(s.significado)} />
                 {s.ejemplo && (
                   <div class="simbolo-ejemplo">
-                    <p class="simbolo-rotulo">Ejemplo</p>
+                    <p class="simbolo-rotulo">En contexto</p>
                     <div class="simbolo-ejemplo-formula" set:html={tex(s.ejemplo.tex, true)} />
                     <p set:html={texto(s.ejemplo.texto)} />
                   </div>
@@ -216,31 +279,71 @@ const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
   .notacion-relaciones { display: grid; gap: 0.6rem; margin: 1.5rem 0 0; padding-left: 1.2rem; list-style: disc; line-height: 1.65; }
   .notacion-relaciones li::marker { color: var(--tinta-tenue); }
 
+  /* Anatomía: el símbolo por partes, con lo que quiere decir cada una */
+  .anatomia { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; }
+  .anatomia-parte {
+    --parte: var(--tinta-suave);
+    --parte-fondo: var(--superficie-2);
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--parte) 30%, transparent);
+    border-bottom: 3px solid var(--parte);
+    border-radius: var(--radio-sm);
+    background: var(--parte-fondo);
+  }
+  .anatomia-parte[data-rol='supone'] { --parte: var(--def); --parte-fondo: var(--def-fondo); }
+  .anatomia-parte[data-rol='signo'] { --parte: var(--acento); --parte-fondo: var(--acento-suave); }
+  .anatomia-parte[data-rol='afirma'] { --parte: var(--teo); --parte-fondo: var(--teo-fondo); }
+  .anatomia-formula { overflow-x: auto; overflow-y: hidden; padding: 0.1rem 0; font-size: 1.2rem; text-align: center; }
+  .anatomia-glosa { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; line-height: 1.35; text-align: center; color: var(--parte); }
+  .anatomia-grande .anatomia-formula { font-size: 1.1rem; }
+
+  /* Cómo se lee: el ejemplo de la tesis */
+  .lectura-tesis { display: grid; gap: 1.25rem; }
+  .lectura-cita { margin: 0; padding: 0.25rem 0 0.25rem 1.15rem; border-left: 3px solid var(--acento-borde); }
+  .lectura-cita p { margin: 0; font-size: 1.15rem; line-height: 1.7; }
+  .lectura-cita footer { margin-top: 0.6rem; font-family: var(--font-sans); font-size: 0.85rem; color: var(--tinta-suave); }
+  .lectura-receta { display: grid; gap: 0.45rem; margin: 0; padding-left: 1.4rem; list-style: decimal; line-height: 1.65; }
+  .lectura-receta li::marker { color: var(--acento); font-family: var(--font-sans); font-weight: 700; }
+  .torniquete-lectura { font-size: 0.95rem; line-height: 1.5; color: var(--tinta); }
+
   /* Entradas de cada familia */
-  .notacion-entradas { display: grid; gap: 1rem; }
-  .simbolo { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0 1.75rem; scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .notacion-entradas { display: grid; gap: 1.25rem; }
+  .simbolo { display: grid; gap: 1.1rem; scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
   .simbolo:target { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-borde); }
-  .simbolo-formula { overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; font-size: 1.35rem; color: var(--acento); }
-  /* Las entradas con varios símbolos parten línea en vez de desplazarse. */
-  .simbolo-formula :global(.katex) { white-space: normal; }
-  .simbolo-formula :global(.katex .base) { margin-block: 0.15em; }
-  .simbolo-lectura { margin: 0.5rem 0 0; font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.5; color: var(--tinta-suave); }
-  .simbolo-cuerpo > p { margin: 0 0 0.75rem; line-height: 1.65; }
+  .simbolo-cabecera { display: grid; gap: 0.75rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--linea); }
+  .simbolo-nombre { margin: 0; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
+  .simbolo-se-lee { margin: 0; font-size: 1.2rem; line-height: 1.55; }
+  .simbolo-se-lee span { margin-right: 0.4rem; font-family: var(--font-sans); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acento); vertical-align: 0.15em; }
+  .simbolo-cuerpo > p { margin: 0 0 0.75rem; line-height: 1.65; color: var(--tinta-suave); }
+  .simbolo-rotulo { margin: 0 0 0.4rem; font-family: var(--font-sans); font-size: 0.7rem !important; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); }
+  .simbolo-significan { margin-bottom: 1rem; }
+  .simbolo-significan dl { display: grid; gap: 0.45rem; margin: 0; }
+  .simbolo-significan dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 0.25rem 1.25rem; padding: 0.55rem 0.85rem; border: 1px solid var(--linea); border-radius: var(--radio-sm); background: var(--superficie-2); }
+  .simbolo-significan dt { overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; font-size: 1.05rem; }
+  .simbolo-significan dd { position: relative; margin: 0; padding-left: 1.4rem; line-height: 1.5; }
+  .simbolo-significan dd::before { content: '→'; position: absolute; left: 0; color: var(--tinta-tenue); font-family: var(--font-sans); }
   .simbolo-ejemplo { margin: 0 0 0.75rem; padding: 0.7rem 0.95rem; border-left: 3px solid var(--ej); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--ej-fondo); }
   .simbolo-ejemplo p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+  .simbolo-ejemplo .simbolo-rotulo { color: var(--ej); }
   .simbolo-ejemplo-formula { overflow-x: auto; overflow-y: hidden; }
   .simbolo-ejemplo-formula :global(.katex-display) { margin: 0.4rem 0 0.5rem; }
-  .simbolo-rotulo { font-family: var(--font-sans); font-size: 0.7rem !important; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ej); }
-  .simbolo-aviso { padding: 0.6rem 0.95rem; border-left: 3px solid var(--nota); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--nota-fondo); font-size: 0.95rem; }
+  .simbolo-cuerpo > p.simbolo-aviso { padding: 0.6rem 0.95rem; border-left: 3px solid var(--nota); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--nota-fondo); font-size: 0.95rem; color: var(--tinta); }
   .simbolo-aviso strong { color: var(--nota); }
   .simbolo-datos { display: grid; gap: 0.3rem; margin: 0; font-family: var(--font-sans); font-size: 0.85rem; line-height: 1.55; }
   .simbolo-datos div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; }
   .simbolo-datos dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); padding-top: 0.2rem; }
   .simbolo-datos dd { margin: 0; color: var(--tinta-suave); }
   .simbolo-datos a, .notacion-tabla a, .lectura a { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 760px) {
-    .simbolo { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  @media (max-width: 640px) {
+    .simbolo-significan dl > div { grid-template-columns: minmax(0, 1fr); }
     .simbolo-datos div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .simbolo-se-lee { font-size: 1.1rem; }
   }
 
   /* Lectura guiada y tablas */
