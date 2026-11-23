@@ -394,6 +394,8 @@ export interface FuentesIndice {
   lecciones: { id: string; descripcion: string; cuerpo: string }[];
   explorador: { route: string; label: string; heading: string }[];
   glosario: { termino: string; definicion: string }[];
+  /** Entradas de la guía de notación (`/simbolos`): nombre, ancla, lectura y familia. */
+  notacion?: { id: string; nombre: string; lectura: string; familia: string }[];
   reglas: { tag: string; nombre: string; corto: string; grupo?: string; lean?: string }[];
   /** Fábrica de sluggers (uno por página). */
   slugger: () => (texto: string) => string;
@@ -409,7 +411,7 @@ export const PAGINAS: Entrada[] = [
   { t: 'Guía de Lean', s: 'El lenguaje, de consulta rápida', u: '/guia-lean', k: 'p', x: 'tacticas sintaxis referencia', d: 1 },
   { t: 'Reglas (R1)–(R17)', s: 'Las reglas con que se escriben las demostraciones', u: '/reglas', k: 'p', x: 'inferencia deduccion', d: 1 },
   { t: 'Glosario', s: 'Los términos técnicos, en una línea', u: '/glosario', k: 'p', x: 'terminos definiciones vocabulario', d: 1 },
-  { t: 'Símbolos', s: 'La notación de la guía', u: '/simbolos', k: 'p', x: 'notacion simbolos unicode', d: 1 },
+  { t: 'Símbolos y notación', s: 'Los torniquetes y demás símbolos, con ejemplos', u: '/simbolos', k: 'p', x: 'notacion simbolos torniquete unicode', d: 1 },
   { t: 'Referencias', s: 'La bibliografía citada', u: '/referencias', k: 'p', x: 'bibliografia libros articulos citas', d: 1 },
   { t: 'Sobre la tesis', s: 'El origen de esta guía', u: '/sobre-la-tesis', k: 'p', x: 'autor pdf documento', d: 1 },
   { t: 'Inicio', s: 'La portada del sitio', u: '/', k: 'p', x: 'portada principal home', d: 1 },
@@ -470,5 +472,9 @@ export function construirIndice(f: FuentesIndice): Entrada[] {
     }),
   );
 
-  return [...PAGINAS, ...lecciones, ...resultados, ...explorador, ...secciones, ...glosario, ...reglas, ...modulos];
+  // Los símbolos comparten grupo con el glosario: son vocabulario de consulta.
+  const notacion = (f.notacion ?? []).map(
+    (n): Entrada => ({ t: n.nombre, s: `Símbolos y notación · ${n.familia}`, u: `/simbolos#${n.id}`, k: 'g', x: n.lectura }),
+  );
+  return [...PAGINAS, ...lecciones, ...resultados, ...explorador, ...secciones, ...glosario, ...notacion, ...reglas, ...modulos];
 }

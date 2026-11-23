@@ -33,6 +33,9 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
   sitio (`/` o ⌘K) y menús que se abren al pasar el ratón y se recorren con el teclado.
 - `/explorador` es un catálogo de sus 60 páginas con filtro; cada página del explorador
   tiene un único índice con filtro que navega en la misma pestaña, y migas de pan.
+- «Símbolos y notación» pasa de una tabla a una guía: los cuatro usos del torniquete y cómo
+  se relacionan, los dos niveles lógicos, contextos, cálculo lambda, tipos y listas, con
+  lectura, ejemplo, confusiones frecuentes, nombre en Lean y enlace a cada definición.
 
 ## [0.1.0] - 2026-08-12
 

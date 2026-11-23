@@ -36,7 +36,7 @@ const numero = (nivel: number) => (nivel < 0 ? 'P' : String(nivel));
 const CONSULTA = [
   { href: '/reglas', texto: 'Reglas (R1)–(R17)', nota: 'Las reglas con que se escriben las demostraciones' },
   { href: '/glosario', texto: 'Glosario', nota: 'Los términos técnicos, en una línea' },
-  { href: '/simbolos', texto: 'Símbolos', nota: 'La notación de la guía' },
+  { href: '/simbolos', texto: 'Símbolos y notación', nota: 'Los torniquetes y demás símbolos, con ejemplos' },
   { href: '/referencias', texto: 'Referencias', nota: 'La bibliografía citada' },
 ];
 const consultaActiva = CONSULTA.some((c) => enSeccion(c.href));

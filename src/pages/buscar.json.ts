@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import GithubSlugger from 'github-slugger';
 import { RUTA } from '../data/ruta';
 import { GLOSARIO } from '../data/glosario';
+import { NOTACION } from '../data/notacion';
 import { REGLAS } from '../data/reglas';
 import { ORDEN_DE_LECTURA } from '../lib/explorador/menu';
 import { construirIndice, TEOREMAS_DESTACADOS } from '../lib/buscador';
@@ -20,6 +21,7 @@ export const GET: APIRoute = async () => {
     lecciones: lecciones.map((l) => ({ id: l.id, descripcion: l.data.descripcion, cuerpo: l.body ?? '' })),
     explorador: ORDEN_DE_LECTURA,
     glosario: GLOSARIO,
+    notacion: NOTACION.flatMap((f) => f.simbolos.map((n) => ({ id: n.id, nombre: n.nombre, lectura: n.lectura, familia: f.titulo }))),
     reglas: REGLAS,
     // El mismo slugger que usa Astro para las anclas de los encabezados; uno nuevo por página.
     slugger: () => {

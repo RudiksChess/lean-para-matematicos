@@ -2,57 +2,257 @@
 import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import { SIMBOLOS } from '../data/simbolos';
+import { NOTACION, TORNIQUETES, LETRAS } from '../data/notacion';
+
+const opciones = { throwOnError: true, strict: false, macros: { '\\Provnd': '\\vdash_{\\mathrm{ND}}' } };
+const tex = (fuente: string, display = false) => katex.renderToString(fuente, { ...opciones, displayMode: display });
+const escapar = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Texto editorial: `$…$` es una fórmula y lo que va entre comillas invertidas, código. */
+const texto = (s: string) => s.split(/(\$[^$]+\$|`[^`]+`)/g).map((parte) =>
+  parte.startsWith('$') ? tex(parte.slice(1, -1)) : parte.startsWith('`') ? `<code>${escapar(parte.slice(1, -1))}</code>` : escapar(parte)).join('');
+// Las fórmulas sueltas de la página se declaran aquí: en la plantilla, `\\;` no llega intacto a KaTeX.
+const F_SINTAXIS = String.raw`\Gamma \vdash_{\mathrm{ND}} \varphi`;
+const F_SEMANTICA = String.raw`v \models \Gamma \quad\Rightarrow\quad [\![\varphi]\!]_v`;
+const F_DEBILITAMIENTO = String.raw`\Gamma \vdash_{\mathrm{ND}} \varphi \quad\text{y}\quad \Gamma \subseteq \Delta \quad\Longrightarrow\quad \Delta \vdash_{\mathrm{ND}} \varphi`;
+const total = NOTACION.reduce((n, f) => n + f.simbolos.length, 0);
 ---
 
-<Base titulo="Lista de símbolos" descripcion="La notación usada a lo largo de la guía, símbolo por símbolo.">
-  <div class="contenedor simbolos">
+<Base
+  titulo="Símbolos y notación"
+  descripcion="Guía de la notación de la tesis: los torniquetes, los dos niveles lógicos, los contextos, el cálculo lambda, los tipos y las listas, con ejemplos y sus relaciones."
+>
+  <div class="contenedor notacion">
     <header class="cabecera-pagina">
-      <p class="kicker">Consulta</p>
-      <h1>Lista de símbolos</h1>
+      <p class="kicker">Consulta · antes de empezar</p>
+      <h1>Símbolos y notación</h1>
       <p class="entradilla">
-        La notación de la guía es la misma de la tesis. Esta tabla sirve de referencia rápida: cada
-        fila dice cómo se lee el símbolo y, cuando existe, enlaza a la página donde se define.
+        La tesis usa pocos símbolos, pero varios se parecen y uno, el torniquete, significa cuatro
+        cosas distintas. Esta guía los reúne por familias: cómo se lee cada uno, un ejemplo, con
+        qué no confundirlo, cómo se escribe en Lean y dónde se define.
       </p>
+      <nav class="notacion-saltos" aria-label="Familias de símbolos">
+        <a href="#mapa">El mapa</a>
+        {NOTACION.map((f) => <a href={`#${f.id}`}>{f.titulo}</a>)}
+        <a href="#lectura">Leer un enunciado</a>
+        <a href="#letras">Letras</a>
+        <a href="#tabla">Tabla rápida</a>
+      </nav>
     </header>
-    <div class="tarjeta simbolos-tabla">
-      <table>
-        <thead>
-          <tr><th scope="col">Símbolo</th><th scope="col">Significado</th></tr>
-        </thead>
-        <tbody>
-          {
-            SIMBOLOS.map((s) => (
+
+    <section id="mapa" class="notacion-seccion" aria-labelledby="t-mapa">
+      <h2 class="titulo-seccion" id="t-mapa">El mapa: un símbolo, cuatro relaciones</h2>
+      <p class="subtitulo-seccion">
+        El torniquete separa siempre lo supuesto de lo afirmado. Lo que cambia es qué clase de
+        cosas hay a cada lado.
+      </p>
+      <div class="rejilla torniquetes">
+        {TORNIQUETES.map((t) => (
+          <a class="tarjeta torniquete" href={`#${t.ancla}`}>
+            <span class="torniquete-formula" set:html={tex(t.tex)} />
+            <span class="tarjeta-titulo">{t.nombre}</span>
+            <span class="tarjeta-texto">{t.que}</span>
+            <span class="torniquete-dato"><strong>A la izquierda:</strong> <Fragment set:html={texto(t.gamma)} /></span>
+            <span class="torniquete-dato"><strong>Aparece en:</strong> {t.donde}</span>
+          </a>
+        ))}
+      </div>
+
+      <h3 class="notacion-subtitulo">Cómo se relacionan</h3>
+      <div class="niveles" role="group" aria-label="Los niveles en que viven los símbolos">
+        <div class="nivel nivel-lean">
+          <p class="nivel-rotulo">Lógica de Lean · donde se enuncian y se prueban los teoremas</p>
+          <p class="nivel-simbolos" set:html={texto('$\\Rightarrow$ · $\\Longleftrightarrow$ · $\\forall$ · $\\mathrm{Verdadero}$ · $\\mathrm{Falso}$ · reglas (R1)–(R17) · meta `⊢` de la interfaz')} />
+          <div class="nivel-interior">
+            <div class="nivel nivel-sintaxis">
+              <p class="nivel-rotulo">Sintaxis · lo que se puede derivar</p>
+              <p class="nivel-formula" set:html={tex(F_SINTAXIS)} />
+              <p class="nivel-simbolos" set:html={texto('fórmulas con $\\neg$, $\\to$, $\\bot$ · reglas ${\\to}\\mathrm{I}$, $\\neg\\mathrm{E}$, RAA…')} />
+            </div>
+            <div class="nivel-puente" aria-hidden="true">
+              <span>corrección →</span>
+              <span>← completitud</span>
+            </div>
+            <div class="nivel nivel-semantica">
+              <p class="nivel-rotulo">Semántica · lo que es verdadero</p>
+              <p class="nivel-formula" set:html={tex(F_SEMANTICA)} />
+              <p class="nivel-simbolos" set:html={texto('valuaciones $v$ · valores $\\mathsf{V}$, $\\mathsf{F}$ · $\\mathrm{Taut}(\\varphi)$')} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="notacion-relaciones">
+        <li set:html={texto('**Corrección** (Teorema A.3): si $\\Gamma \\vdash_{\\mathrm{ND}} \\varphi$, entonces toda valuación que satisface $\\Gamma$ hace verdadera $\\varphi$. Lo derivable es verdadero.').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')} />
+        <li set:html={texto('**Completitud** (Teorema 11.18): si $\\mathrm{Taut}(\\varphi)$, entonces $\\varnothing \\vdash_{\\mathrm{ND}} \\varphi$. Lo verdadero en toda valuación es derivable.').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')} />
+        <li set:html={texto('**Formalización**: $\\Gamma \\vdash_{\\mathrm{ND}} \\varphi$ es el $\\Gamma \\vdash \\varphi$ del Capítulo 9, restringido a $\\{\\neg, \\to\\}$ y definido en Lean como `ND Γ φ`.').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')} />
+        <li set:html={texto('**Curry–Howard**: el tipado $\\Gamma \\vdash M : \\sigma$ y la derivabilidad $\\Gamma \\vdash \\varphi$ son la misma relación leída de dos maneras: un tipo es una fórmula y un término, su prueba. Por eso Lean puede comprobar demostraciones comprobando tipos.').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')} />
+        <li set:html={texto('**La meta de Lean** contiene a todo lo anterior: cuando se demuestra un lema sobre el cálculo, la pantalla muestra `h : Γ ⊆ Δ ⊢ ND Δ φ`, un torniquete de la interfaz con un juicio $\\vdash_{\\mathrm{ND}}$ dentro.').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')} />
+      </ul>
+    </section>
+
+    {NOTACION.map((familia) => (
+      <section id={familia.id} class="notacion-seccion" aria-labelledby={`t-${familia.id}`}>
+        <p class="kicker">{familia.capitulos}</p>
+        <h2 class="titulo-seccion" id={`t-${familia.id}`}>{familia.titulo}</h2>
+        <p class="subtitulo-seccion" set:html={texto(familia.entrada)} />
+        <div class="notacion-entradas">
+          {familia.simbolos.map((s) => (
+            <article class="tarjeta simbolo" id={s.id}>
+              <div class="simbolo-cabecera">
+                <div class="simbolo-formula" set:html={tex(s.tex)} />
+                <p class="simbolo-lectura">Se lee: «{s.lectura}»</p>
+              </div>
+              <div class="simbolo-cuerpo">
+                <p set:html={texto(s.significado)} />
+                {s.ejemplo && (
+                  <div class="simbolo-ejemplo">
+                    <p class="simbolo-rotulo">Ejemplo</p>
+                    <div class="simbolo-ejemplo-formula" set:html={tex(s.ejemplo.tex, true)} />
+                    <p set:html={texto(s.ejemplo.texto)} />
+                  </div>
+                )}
+                {s.noConfundir && <p class="simbolo-aviso"><strong>No confundir.</strong> <Fragment set:html={texto(s.noConfundir)} /></p>}
+                <dl class="simbolo-datos">
+                  {s.lean && <div><dt>En Lean</dt><dd set:html={texto(s.lean)} /></div>}
+                  {s.donde && <div><dt>Dónde se define</dt><dd><a href={s.donde.href}>{s.donde.texto}</a></dd></div>}
+                </dl>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id="lectura" class="notacion-seccion" aria-labelledby="t-lectura">
+      <h2 class="titulo-seccion" id="t-lectura">Leer un enunciado, símbolo a símbolo</h2>
+      <p class="subtitulo-seccion">
+        El lema de debilitamiento (Lema 11.9) reúne casi toda la notación del Capítulo 11. Así se
+        descompone.
+      </p>
+      <div class="tarjeta lectura">
+        <div class="lectura-formula" set:html={tex(F_DEBILITAMIENTO, true)} />
+        <ol class="lectura-pasos">
+          <li set:html={texto('$\\Gamma$ y $\\Delta$ son contextos: conjuntos de fórmulas. $\\varphi$ es una fórmula construida con $\\neg$ y $\\to$.')} />
+          <li set:html={texto('$\\Gamma \\vdash_{\\mathrm{ND}} \\varphi$ es un juicio del cálculo: existe una derivación de $\\varphi$ con hipótesis en $\\Gamma$. En Lean, un término de tipo `ND Γ φ`.')} />
+          <li set:html={texto('$\\Gamma \\subseteq \\Delta$ es una afirmación sobre conjuntos, en la lógica de Lean: toda fórmula de $\\Gamma$ está en $\\Delta$.')} />
+          <li set:html={texto('«y» y $\\Longrightarrow$ son la conjunción y la implicación de la lógica de Lean. No forman parte de ninguna fórmula: unen afirmaciones acerca del cálculo.')} />
+          <li set:html={texto('Todo junto: si $\\varphi$ se deriva de $\\Gamma$ y $\\Delta$ tiene al menos las mismas hipótesis, entonces $\\varphi$ también se deriva de $\\Delta$. Añadir hipótesis no estropea una derivación.')} />
+        </ol>
+        <p class="lectura-pie">
+          En Lean el mismo enunciado es <code>theorem debilitamiento (d : ND Γ φ) : ∀ &#123;Δ&#125;, Γ ⊆ Δ → ND Δ φ</code>.
+          Puedes recorrer su demostración, paso a paso, en el <a href="/explorador/debilitamiento">explorador</a>.
+        </p>
+      </div>
+    </section>
+
+    <section id="letras" class="notacion-seccion" aria-labelledby="t-letras">
+      <h2 class="titulo-seccion" id="t-letras">Qué denota cada letra</h2>
+      <p class="subtitulo-seccion">Las letras se usan de manera constante; cuando una cambia de papel, se indica aquí.</p>
+      <div class="tarjeta notacion-tabla">
+        <table>
+          <thead><tr><th scope="col">Letras</th><th scope="col">Denotan</th></tr></thead>
+          <tbody>
+            {LETRAS.map((l) => (
+              <tr><td class="celda-simbolo" set:html={tex(l.tex)} /><td set:html={texto(l.uso)} /></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tabla" class="notacion-seccion" aria-labelledby="t-tabla">
+      <h2 class="titulo-seccion" id="t-tabla">Tabla rápida</h2>
+      <p class="subtitulo-seccion">
+        La lista de símbolos de la tesis, en su orden, para consultar de un vistazo. Las {total}
+        entradas de arriba explican las que más se prestan a confusión.
+      </p>
+      <div class="tarjeta notacion-tabla">
+        <table>
+          <thead><tr><th scope="col">Símbolo</th><th scope="col">Significado</th></tr></thead>
+          <tbody>
+            {SIMBOLOS.map((s) => (
               <tr>
-                <td class="simbolo" set:html={katex.renderToString(s.tex, { throwOnError: true, strict: false })} />
-                <td>{s.significado}{s.href && <> <a href={s.href} target="_blank" rel="noopener">Ver definición ↗</a></>}</td>
+                <td class="celda-simbolo" set:html={tex(s.tex)} />
+                <td>{s.significado}{s.href && <> <a href={s.href}>Ver definición →</a></>}</td>
               </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </Base>
 
 <style>
-  .simbolos { max-width: 52rem; }
-  .simbolos-tabla { padding: 0; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    padding: 0.7rem 1.1rem;
-    border-bottom: 1px solid var(--linea);
-    background: var(--superficie-2);
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-align: left;
-    text-transform: uppercase;
-    color: var(--tinta-suave);
+  .notacion { max-width: 64rem; }
+  .notacion-saltos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.5rem; font-family: var(--font-sans); font-size: 0.85rem; }
+  .notacion-saltos a { padding: 0.3rem 0.8rem; border: 1px solid var(--linea-fuerte); border-radius: 999px; background: var(--superficie); color: var(--tinta-suave); text-decoration: none; }
+  .notacion-saltos a:hover { border-color: var(--acento); color: var(--acento); }
+  .notacion-seccion { margin-top: 4rem; scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .notacion-seccion :global(code) { padding: 0.1em 0.35em; border: 1px solid var(--linea); border-radius: 0.3em; background: var(--superficie-2); font-size: 0.85em; overflow-wrap: anywhere; }
+  .notacion-subtitulo { margin: 2.25rem 0 0.9rem; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acento); }
+
+  /* El mapa de los cuatro torniquetes */
+  .torniquetes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .torniquete { display: flex; flex-direction: column; gap: 0.35rem; }
+  .torniquete-formula { min-height: 2.4rem; padding: 0.15rem 0; overflow-x: auto; overflow-y: hidden; font-size: 1.2rem; color: var(--acento); }
+  .torniquete-dato { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.45; color: var(--tinta-suave); }
+  .torniquete-dato strong { color: var(--tinta); font-weight: 600; }
+
+  /* Niveles: la lógica de Lean contiene a la sintaxis y a la semántica del cálculo */
+  .niveles { font-family: var(--font-sans); }
+  .nivel { padding: 1rem 1.15rem; border: 1.5px solid var(--linea-fuerte); border-radius: var(--radio); background: var(--superficie); }
+  .nivel-lean { border-color: var(--acento-borde); background: var(--acento-suave); }
+  .nivel-sintaxis { border-color: color-mix(in srgb, var(--teo) 45%, transparent); background: var(--teo-fondo); }
+  .nivel-semantica { border-color: color-mix(in srgb, var(--ej) 45%, transparent); background: var(--ej-fondo); }
+  .nivel-rotulo { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-suave); }
+  .nivel-simbolos { margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--tinta-suave); }
+  .nivel-formula { margin: 0.2rem 0 0.4rem; padding: 0.15rem 0; overflow-x: auto; overflow-y: hidden; font-size: 1.2rem; }
+  .nivel-interior { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem; margin-top: 1rem; }
+  .nivel-puente { display: grid; gap: 0.5rem; font-size: 0.78rem; font-weight: 600; color: var(--tinta-suave); text-align: center; white-space: nowrap; }
+  @media (max-width: 720px) {
+    .nivel-interior { grid-template-columns: minmax(0, 1fr); }
+    .nivel-puente { grid-auto-flow: column; justify-content: center; gap: 1.5rem; }
   }
+  .notacion-relaciones { display: grid; gap: 0.6rem; margin: 1.5rem 0 0; padding-left: 1.2rem; list-style: disc; line-height: 1.65; }
+  .notacion-relaciones li::marker { color: var(--tinta-tenue); }
+
+  /* Entradas de cada familia */
+  .notacion-entradas { display: grid; gap: 1rem; }
+  .simbolo { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0 1.75rem; scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .simbolo:target { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-borde); }
+  .simbolo-formula { overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; font-size: 1.35rem; color: var(--acento); }
+  /* Las entradas con varios símbolos parten línea en vez de desplazarse. */
+  .simbolo-formula :global(.katex) { white-space: normal; }
+  .simbolo-formula :global(.katex .base) { margin-block: 0.15em; }
+  .simbolo-lectura { margin: 0.5rem 0 0; font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.5; color: var(--tinta-suave); }
+  .simbolo-cuerpo > p { margin: 0 0 0.75rem; line-height: 1.65; }
+  .simbolo-ejemplo { margin: 0 0 0.75rem; padding: 0.7rem 0.95rem; border-left: 3px solid var(--ej); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--ej-fondo); }
+  .simbolo-ejemplo p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+  .simbolo-ejemplo-formula { overflow-x: auto; overflow-y: hidden; }
+  .simbolo-ejemplo-formula :global(.katex-display) { margin: 0.4rem 0 0.5rem; }
+  .simbolo-rotulo { font-family: var(--font-sans); font-size: 0.7rem !important; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ej); }
+  .simbolo-aviso { padding: 0.6rem 0.95rem; border-left: 3px solid var(--nota); border-radius: 0 var(--radio-sm) var(--radio-sm) 0; background: var(--nota-fondo); font-size: 0.95rem; }
+  .simbolo-aviso strong { color: var(--nota); }
+  .simbolo-datos { display: grid; gap: 0.3rem; margin: 0; font-family: var(--font-sans); font-size: 0.85rem; line-height: 1.55; }
+  .simbolo-datos div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; }
+  .simbolo-datos dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-tenue); padding-top: 0.2rem; }
+  .simbolo-datos dd { margin: 0; color: var(--tinta-suave); }
+  .simbolo-datos a, .notacion-tabla a, .lectura a { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .simbolo { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+    .simbolo-datos div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+
+  /* Lectura guiada y tablas */
+  .lectura-formula { overflow-x: auto; overflow-y: hidden; font-size: 1.1rem; }
+  .lectura-pasos { display: grid; gap: 0.55rem; margin: 0.5rem 0 0; padding-left: 1.4rem; list-style: decimal; line-height: 1.65; }
+  .lectura-pasos li::marker { color: var(--acento); font-family: var(--font-sans); font-weight: 700; }
+  .lectura-pie { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--linea); font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.6; color: var(--tinta-suave); }
+  .notacion-tabla { padding: 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--linea); background: var(--superficie-2); font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-align: left; text-transform: uppercase; color: var(--tinta-suave); }
   td { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--linea); line-height: 1.55; vertical-align: baseline; }
   tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover td { background: color-mix(in srgb, var(--superficie-2) 55%, transparent); }
-  .simbolo { width: 1%; padding-right: 1.5rem; font-size: 1.05rem; white-space: nowrap; }
-  td a { color: var(--acento); font-family: var(--font-sans); font-size: 0.85rem; white-space: nowrap; }
+  .celda-simbolo { width: 1%; padding-right: 1.5rem; font-size: 1.05rem; white-space: nowrap; }
+  td a { font-family: var(--font-sans); font-size: 0.85rem; white-space: nowrap; }
 </style>
