@@ -205,6 +205,18 @@ const TESIS = { href: '/sobre-la-tesis', texto: 'Sobre la tesis', activo: enSecc
 
     <script is:inline>
       document.getElementById('alternar-tema')?.addEventListener('click', () => window.__alternarTema?.());
+      // Entrada oculta a /terminal: teclear «lean» fuera de un campo de texto, o el código Konami.
+      (() => {
+        const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let tecleado = '', konami = 0;
+        document.addEventListener('keydown', (e) => {
+          if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+          konami = e.key === KONAMI[konami] ? konami + 1 : e.key === KONAMI[0] ? 1 : 0;
+          tecleado = e.key.length === 1 ? (tecleado + e.key.toLowerCase()).slice(-4) : '';
+          if (tecleado === 'lean' || konami === KONAMI.length) window.location.assign('/terminal');
+        });
+        console.info('%cλ ⊢ ¿Buscas algo? Teclea «lean» en cualquier página.', 'color:#3dff9a;background:#030806;padding:4px 8px;font-family:monospace');
+      })();
       // Menús desplegables: uno abierto a la vez; se cierran al pulsar fuera, con Escape,
       // al elegir un destino o al abrir el buscador. En escritorio también se abren al pasar el ratón.
       const menus = [...document.querySelectorAll('details[data-menu]')];
