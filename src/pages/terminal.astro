@@ -1,55 +1,55 @@
 ---
 /**
- * Página oculta: la parte verificada de la tesis como una consola. Dibuja los
- * grafos de dependencias (Figuras 11.1, A.1 y 12.1) y reproduce, resultado a
- * resultado y en orden de dependencia, su comprobación.
+ * Página oculta: la parte verificada de la tesis como una consola de
+ * compilación. Recorre los archivos Lean en su orden real de importación,
+ * comprueba dentro de cada uno sus teoremas y los va encendiendo en los
+ * grafos de dependencias (Figuras 11.1, A.1 y 12.1).
  *
- * Es una REPRODUCCIÓN: Lean no se ejecuta en el navegador. Los nombres, el
- * número de estados de prueba y los axiomas son los datos reales exportados
- * de Lean (generated/proofs.json y la auditoría de las lecciones). No está en
- * los menús, el buscador ni el mapa del sitio; se llega tecleando «lean» en
- * cualquier página o con el código Konami (véase Base.astro).
+ * Es una REPRODUCCIÓN: Lean no se ejecuta en el navegador. Los módulos y su
+ * orden son los de `Thesis.lean`; los nombres, el archivo de cada teorema y
+ * sus estados de prueba salen de generated/proofs.json, y los axiomas, de las
+ * lecciones de auditoría. No está en los menús, el buscador ni el mapa del
+ * sitio; se llega tecleando «lean» en cualquier página o con el código Konami
+ * (véase Base.astro).
  */
 import '@fontsource-variable/inter/wght.css';
 import { DEPENDENCIAS, type GrafoDependencia } from '../data/figuras/dependencias';
 import { pilotFor } from '../data/explorador/pilotos';
+import { pruebaVisible } from '../data/explorador/visibilidad';
 import exportado from '../data/explorador/generated/proofs.json';
 
-const pruebas = Object.fromEntries(exportado.proofs.map((p) => [p.id, p]));
-const ANCHO = 168, ALTO = 46, PASO_X = 186, PASO_Y = 92, MARGEN = 14;
+const visibles = exportado.proofs.filter(pruebaVisible);
+const pruebas = Object.fromEntries(visibles.map((p) => [p.id, p]));
+const ANCHO = 172, ALTO = 48, PASO_X = 190, PASO_Y = 94, MARGEN = 14;
 
-/** Orden de comprobación: cada resultado después de aquellos de los que depende. */
-function ordenTopologico(grafo: GrafoDependencia): string[] {
-  const pendientes = new Map(grafo.nodos.map((n) => [n.id, grafo.aristas.filter(([, hasta]) => hasta === n.id).length]));
-  const orden: string[] = [];
-  while (orden.length < grafo.nodos.length) {
-    const libre = grafo.nodos.find((n) => !orden.includes(n.id) && pendientes.get(n.id) === 0);
-    if (!libre) throw new Error('El grafo de dependencias tiene un ciclo');
-    orden.push(libre.id);
-    for (const [desde, hasta] of grafo.aristas) if (desde === libre.id) pendientes.set(hasta, pendientes.get(hasta)! - 1);
-  }
-  return orden;
-}
+/** Los módulos de `Thesis.lean`, en el orden en que Lean los compila (cada uno después de los que importa). */
+const MODULOS = [
+  { modulo: 'Thesis.Prop.Syntax', ruta: 'Thesis/Prop/Syntax.lean', nota: 'fórmulas, valuaciones, tautología' },
+  { modulo: 'Thesis.Prop.NaturalDeduction', ruta: 'Thesis/Prop/NaturalDeduction.lean', nota: 'el cálculo ND y la corrección' },
+  { modulo: 'Thesis.Prop.Completeness', ruta: 'Thesis/Prop/Completeness.lean', nota: 'Kalmár, descarga, completitud' },
+  { modulo: 'Thesis.Prop.Main', ruta: 'Thesis/Prop/Main.lean', nota: 'ejemplos del cálculo' },
+  { modulo: 'Thesis.Sort.Quicksort', ruta: 'Thesis/Sort/Quicksort.lean', nota: 'el algoritmo y su corrección' },
+  { modulo: 'Thesis.Sort.Examples', ruta: 'Thesis/Sort/Examples.lean', nota: 'ejemplos ejecutados' },
+  { modulo: 'Thesis', ruta: 'Thesis.lean', nota: 'módulo raíz' },
+].map((m) => ({
+  ...m,
+  // Los teoremas del archivo, en el orden en que aparecen en él.
+  teoremas: visibles.filter((p) => p.source.path === m.ruta).sort((a, b) => a.source.startLine - b.source.startLine)
+    .map((p) => ({ id: p.id, declaracion: p.declaration, estados: p.steps.length, etiqueta: pilotFor(p.id)?.thesis.label.split(':')[0] ?? '', href: pilotFor(p.id) ? `/explorador/${pilotFor(p.id)!.route}` : '/explorador' })),
+}));
 
-function sector(clave: 'completitud' | 'correccion' | 'quicksort', titulo: string, archivo: string) {
-  const grafo = DEPENDENCIAS[clave];
+function sector(clave: 'completitud' | 'correccion' | 'quicksort', titulo: string) {
+  const grafo: GrafoDependencia = DEPENDENCIAS[clave];
   const filas = Math.max(...grafo.nodos.map((n) => n.fila)) + 1;
   const columnas = Math.max(...grafo.nodos.map((n) => n.col)) + 1;
   const centro = (id: string) => { const n = grafo.nodos.find((x) => x.id === id)!; return { x: MARGEN + n.col * PASO_X + ANCHO / 2, y: MARGEN + n.fila * PASO_Y }; };
   return {
-    clave, titulo, archivo,
+    clave, titulo,
     ancho: MARGEN * 2 + (columnas - 1) * PASO_X + ANCHO, alto: MARGEN * 2 + (filas - 1) * PASO_Y + ALTO,
-    orden: ordenTopologico(grafo),
-    nodos: grafo.nodos.map((n) => {
-      const prueba = pruebas[n.id];
-      const piloto = pilotFor(n.id);
-      return {
-        id: n.id, etiqueta: n.etiqueta, lean: n.lean, externo: !!n.externo,
-        x: MARGEN + n.col * PASO_X, y: MARGEN + n.fila * PASO_Y,
-        declaracion: prueba?.declaration ?? n.lean, estados: prueba?.steps.length ?? 0,
-        href: piloto ? `/explorador/${piloto.route}` : n.href ?? '/explorador',
-      };
-    }),
+    nodos: grafo.nodos.map((n) => ({
+      id: n.id, etiqueta: n.etiqueta, lean: n.lean, externo: !!n.externo, x: MARGEN + n.col * PASO_X, y: MARGEN + n.fila * PASO_Y,
+      href: pilotFor(n.id) ? `/explorador/${pilotFor(n.id)!.route}` : n.href ?? '/explorador',
+    })),
     aristas: grafo.aristas.map(([desde, hasta]) => {
       const a = centro(desde), b = centro(hasta);
       const y1 = a.y + ALTO, y2 = b.y, medio = (y1 + y2) / 2;
@@ -57,12 +57,13 @@ function sector(clave: 'completitud' | 'correccion' | 'quicksort', titulo: strin
     }),
   };
 }
-
 const SECTORES = [
-  sector('completitud', 'CAP. 11 · COMPLETITUD', 'Thesis/Prop/Completeness.lean'),
-  sector('correccion', 'APÉNDICE A · CORRECCIÓN', 'Thesis/Prop/NaturalDeduction.lean'),
-  sector('quicksort', 'CAP. 12 · QUICKSORT', 'Thesis/Sort/Quicksort.lean'),
+  sector('completitud', 'Capítulo 11 · Completitud'),
+  sector('correccion', 'Apéndice A · Corrección'),
+  sector('quicksort', 'Capítulo 12 · Quicksort'),
 ];
+for (const s of SECTORES) for (const n of s.nodos) if (!pruebas[n.id]) throw new Error(`Nodo sin prueba exportada: ${n.id}`);
+
 /** Salida de `#print axioms` de los seis teoremas principales, tal como la registran las lecciones de auditoría. */
 const AXIOMAS = [
   ['completitud_ND', 'propext, Classical.choice, Quot.sound'],
@@ -72,13 +73,15 @@ const AXIOMAS = [
   ['quicksort_ordenada', 'propext, Quot.sound'],
   ['quicksort_correcto', 'propext, Quot.sound'],
 ];
+const totalTeoremas = MODULOS.reduce((n, m) => n + m.teoremas.length, 0);
+const totalEstados = MODULOS.reduce((n, m) => n + m.teoremas.reduce((k, t) => k + t.estados, 0), 0);
 const datos = {
   version: exportado.proofs[0].leanVersion,
   commit: exportado.provenance.repositoryCommit.slice(0, 7),
-  sectores: SECTORES.map((s) => ({ clave: s.clave, titulo: s.titulo, archivo: s.archivo, orden: s.orden, nodos: s.nodos.map(({ id, etiqueta, declaracion, estados, externo, href }) => ({ id, etiqueta, declaracion, estados, externo, href })), aristas: s.aristas.map(({ desde, hasta }) => ({ desde, hasta })) })),
+  modulos: MODULOS.map(({ modulo, ruta, teoremas }) => ({ modulo, ruta, teoremas })),
+  enArbol: [...new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id)))],
   axiomas: AXIOMAS,
 };
-const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
 ---
 
 <!doctype html>
@@ -86,37 +89,60 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>lean4@tesis · terminal</title>
-    <meta name="description" content="La parte verificada de la tesis, como una consola." />
+    <title>lake build Thesis</title>
+    <meta name="description" content="La parte verificada de la tesis, como una consola de compilación." />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#030806" />
+    <meta name="theme-color" content="#07080c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <canvas id="lluvia" aria-hidden="true"></canvas>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="marco">
       <header class="barra">
-        <span class="luces" aria-hidden="true"><i></i><i></i><i></i></span>
-        <p class="barra-titulo">lean4@tesis:~/Thesis <span>— kernel v{datos.version} · {datos.commit}</span></p>
-        <p class="barra-estado" id="estado" role="status">EN ESPERA</p>
-        <a class="barra-salir" href="/">[ esc ] salir</a>
+        <span class="marca" aria-hidden="true">λ</span>
+        <p class="barra-orden"><span>~/Thesis</span> lake build Thesis</p>
+        <p class="barra-meta">Lean {datos.version} · {datos.commit}</p>
+        <p class="estado" id="estado" role="status" data-fase="espera"><i aria-hidden="true"></i><span>En espera</span></p>
+        <a class="salir" href="/">Salir <kbd>esc</kbd></a>
       </header>
 
       <main class="cuerpo">
+        <section class="panel archivos" aria-label="Archivos que se compilan">
+          <h2 class="panel-titulo">Archivos <span id="n-archivos">0/{MODULOS.length}</span></h2>
+          <ol class="cola">
+            {MODULOS.map((m, i) => (
+              <li class="archivo" data-archivo={m.modulo}>
+                <span class="archivo-icono" aria-hidden="true"></span>
+                <div class="archivo-texto">
+                  <p class="archivo-nombre">{m.modulo}</p>
+                  <p class="archivo-nota">{m.teoremas.length > 0 ? `${m.teoremas.length} teoremas · ${m.nota}` : m.nota}</p>
+                  <div class="archivo-barra"><span></span></div>
+                </div>
+                <span class="archivo-orden">{i + 1}/{MODULOS.length}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section class="panel arbol" aria-label="Árbol de dependencias de los resultados verificados">
-          <h1 class="panel-titulo">▚ ÁRBOL DE DEPENDENCIAS <span>{total} resultados · 3 módulos</span></h1>
+          <h1 class="panel-titulo">Dependencias <span>{datos.enArbol.length} resultados</span></h1>
           <div class="sectores">
             {SECTORES.map((s) => (
               <figure class="sector" data-sector={s.clave}>
-                <figcaption><span>{s.titulo}</span><code>{s.archivo}</code></figcaption>
+                <figcaption>{s.titulo}</figcaption>
                 <svg viewBox={`0 0 ${s.ancho} ${s.alto}`} role="img" aria-label={`Dependencias: ${s.titulo}`} style={`max-width:${s.ancho}px`}>
-                  {s.aristas.map((a) => <path class="arista" data-desde={a.desde} data-hasta={a.hasta} d={a.d} />)}
+                  <defs>
+                    <linearGradient id={`trazo-${s.clave}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#9d8cff" /><stop offset="1" stop-color="#4fd8ff" />
+                    </linearGradient>
+                  </defs>
+                  {s.aristas.map((a) => <path class="arista" data-desde={a.desde} data-hasta={a.hasta} d={a.d} style={`--trazo:url(#trazo-${s.clave})`} />)}
                   {s.nodos.map((n) => (
                     <a href={n.href} class="nodo" data-nodo={n.id} data-externo={n.externo ? '' : undefined} aria-label={`${n.etiqueta}: ${n.lean}`}>
-                      <rect x={n.x} y={n.y} width={ANCHO} height={ALTO} rx="3" />
-                      <text class="nodo-etiqueta" x={n.x + 10} y={n.y + 18}>{n.etiqueta}</text>
-                      <text class="nodo-lean" x={n.x + 10} y={n.y + 34}>{n.lean.length > 24 ? `${n.lean.slice(0, 23)}…` : n.lean}</text>
-                      <text class="nodo-marca" x={n.x + ANCHO - 10} y={n.y + 18} text-anchor="end">·</text>
+                      <rect x={n.x} y={n.y} width={ANCHO} height={ALTO} rx="9" style={`--trazo:url(#trazo-${s.clave})`} />
+                      <text class="nodo-etiqueta" x={n.x + 12} y={n.y + 19}>{n.etiqueta}</text>
+                      <text class="nodo-lean" x={n.x + 12} y={n.y + 36}>{n.lean.length > 23 ? `${n.lean.slice(0, 22)}…` : n.lean}</text>
+                      <circle class="nodo-luz" cx={n.x + ANCHO - 14} cy={n.y + 15} r="3.2" />
                     </a>
                   ))}
                 </svg>
@@ -126,10 +152,10 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
         </section>
 
         <section class="panel consola" aria-label="Consola">
-          <h2 class="panel-titulo">▚ KERNEL <span>reproducción</span></h2>
+          <h2 class="panel-titulo">Salida <span>reproducción</span></h2>
           <div class="registro" id="registro" role="log" aria-live="off" tabindex="0"></div>
           <form class="entrada" id="entrada" autocomplete="off">
-            <label for="orden">λ&gt;</label>
+            <label for="orden">›</label>
             <input id="orden" type="text" spellcheck="false" autocapitalize="off" placeholder="help" aria-label="Orden" />
           </form>
         </section>
@@ -137,24 +163,24 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
 
       <footer class="pie">
         <div class="medidor"><span id="barra-progreso"></span></div>
-        <p><b id="n-verificados">0</b>/{total} resultados</p>
-        <p><b id="n-estados">0</b> estados de prueba</p>
-        <p><b>0</b> sorry</p>
-        <p class="pie-teclas">[espacio] pausa · [r] repetir · clic en un nodo: abrir la prueba</p>
+        <p><b id="n-verificados">0</b><span>/{totalTeoremas} teoremas</span></p>
+        <p><b id="n-estados">0</b><span>/{totalEstados} estados de prueba</span></p>
+        <p><b>0</b><span> sorry</span></p>
+        <p class="pie-teclas"><kbd>espacio</kbd> pausa <kbd>r</kbd> repetir · clic en un nodo: abrir la prueba</p>
         <p class="pie-nota">Reproducción con datos reales exportados de Lean {datos.version}; Lean no se ejecuta en el navegador.</p>
       </footer>
     </div>
 
     <script type="application/json" id="datos" set:html={JSON.stringify(datos)} />
     <script>
-      interface Nodo { id: string; etiqueta: string; declaracion: string; estados: number; externo: boolean; href: string }
-      interface Sector { clave: string; titulo: string; archivo: string; orden: string[]; nodos: Nodo[]; aristas: { desde: string; hasta: string }[] }
-      const datos: { version: string; commit: string; sectores: Sector[]; axiomas: [string, string][] } = JSON.parse(document.getElementById('datos')!.textContent!);
+      interface Teorema { id: string; declaracion: string; estados: number; etiqueta: string; href: string }
+      interface Modulo { modulo: string; ruta: string; teoremas: Teorema[] }
+      const datos: { version: string; commit: string; modulos: Modulo[]; enArbol: string[]; axiomas: [string, string][] } = JSON.parse(document.getElementById('datos')!.textContent!);
 
       const registro = document.getElementById('registro')!;
       const estado = document.getElementById('estado')!;
       const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let pausa = false, corrida = 0;
+      let pausa = false, corrida = 0, faseAntes = 'En espera';
 
       const dormir = (ms: number) => new Promise<void>((listo) => setTimeout(listo, sinMovimiento ? 0 : ms));
       /** Espera mientras dure la pausa; devuelve false si empezó otra corrida. */
@@ -162,6 +188,11 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
         await dormir(ms);
         while (pausa && mia === corrida) await new Promise((listo) => setTimeout(listo, 80));
         return mia === corrida;
+      }
+      function fase(texto: string, tipo: 'espera' | 'activo' | 'ok' | 'pausa' = 'activo') {
+        estado.dataset.fase = tipo;
+        estado.querySelector('span')!.textContent = texto;
+        if (tipo !== 'pausa') faseAntes = texto;
       }
       function linea(texto: string, clase = '') {
         const p = document.createElement('p');
@@ -176,142 +207,139 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
         for (const letra of texto) {
           if (mia !== corrida) return;
           p.textContent += letra;
-          await dormir(14);
+          await dormir(13);
         }
       }
-      const elementos = (id: string) => [...document.querySelectorAll<SVGElement>(`[data-nodo="${CSS.escape(id)}"]`)];
-      function marcar(id: string, fase: 'activo' | 'ok') {
-        for (const nodo of elementos(id)) {
+      function marcar(id: string, clase: 'activo' | 'ok') {
+        for (const nodo of document.querySelectorAll<SVGElement>(`[data-nodo="${CSS.escape(id)}"]`)) {
           nodo.classList.remove('activo');
-          nodo.classList.add(fase);
-          if (fase === 'ok') nodo.querySelector('.nodo-marca')!.textContent = '✓';
+          nodo.classList.add(clase);
+          if (clase === 'activo') nodo.closest('.sector')?.scrollIntoView({ block: 'nearest', behavior: sinMovimiento ? 'auto' : 'smooth' });
         }
-        if (fase === 'ok') for (const arista of document.querySelectorAll<SVGElement>(`.arista[data-desde="${CSS.escape(id)}"]`)) arista.classList.add('ok');
+        if (clase === 'ok') for (const arista of document.querySelectorAll<SVGElement>(`.arista[data-desde="${CSS.escape(id)}"]`)) arista.classList.add('ok');
       }
-      function contador(id: string, valor: number) { document.getElementById(id)!.textContent = String(valor); }
+      const texto = (id: string, valor: string | number) => { document.getElementById(id)!.textContent = String(valor); };
 
       async function correr() {
         const mia = ++corrida;
         pausa = false;
         registro.replaceChildren();
-        document.querySelectorAll('.nodo, .arista').forEach((e) => e.classList.remove('activo', 'ok'));
-        document.querySelectorAll('.nodo-marca').forEach((e) => { e.textContent = '·'; });
-        const unicos = new Set(datos.sectores.flatMap((s) => s.nodos.map((n) => n.id)));
-        const hechos = new Set<string>();
-        let estados = 0;
-        const progreso = () => {
-          contador('n-verificados', hechos.size);
-          contador('n-estados', estados);
-          document.getElementById('barra-progreso')!.style.width = `${(100 * hechos.size) / unicos.size}%`;
+        document.querySelectorAll('.nodo, .arista, .archivo').forEach((e) => e.classList.remove('activo', 'ok'));
+        document.querySelectorAll<HTMLElement>('.archivo-barra span').forEach((e) => { e.style.width = '0'; });
+        const total = datos.modulos.reduce((n, m) => n + m.teoremas.length, 0);
+        let hechos = 0, estados = 0;
+        const progreso = (archivos: number) => {
+          texto('n-verificados', hechos);
+          texto('n-estados', estados);
+          texto('n-archivos', `${archivos}/${datos.modulos.length}`);
+          document.getElementById('barra-progreso')!.style.width = `${(100 * hechos) / total}%`;
         };
-        progreso();
-        estado.textContent = 'ARRANCANDO';
-        estado.dataset.fase = 'activo';
+        progreso(0);
+        fase('Arrancando');
 
         await teclear('lean --version', mia);
-        if (!(await vivo(mia, 160))) return;
+        if (!(await vivo(mia, 140))) return;
         linea(`Lean (version ${datos.version})`, 'tenue');
         await teclear('lake build Thesis', mia);
-        if (!(await vivo(mia, 220))) return;
-        linea(`fuentes fijadas en ${datos.commit}`, 'tenue');
+        if (!(await vivo(mia, 200))) return;
+        linea(`fuentes fijadas en ${datos.commit} · ${datos.modulos.length} archivos`, 'tenue');
 
-        for (const sector of datos.sectores) {
-          if (!(await vivo(mia, 260))) return;
-          linea(`── ${sector.titulo} ── ${sector.archivo}`, 'titulo');
-          // El módulo que se comprueba queda a la vista en el panel del árbol.
-          document.querySelector(`.sector[data-sector="${sector.clave}"]`)?.scrollIntoView({ block: 'nearest', behavior: sinMovimiento ? 'auto' : 'smooth' });
-          estado.textContent = `COMPROBANDO ${sector.titulo.split(' · ')[0]}`;
-          for (const id of sector.orden) {
-            const nodo = sector.nodos.find((n) => n.id === id)!;
-            if (hechos.has(id)) { marcar(id, 'ok'); linea(`  = ${nodo.declaracion}  ya comprobado`, 'tenue'); continue; }
-            marcar(id, 'activo');
-            const p = linea(`  ⟳ ${nodo.declaracion}`, 'activo');
-            // El contador recorre los estados de prueba reales del resultado.
-            const saltos = Math.min(nodo.estados, 12);
-            for (let i = 1; i <= saltos; i++) {
-              if (!(await vivo(mia, 26))) return;
-              p.textContent = `  ⟳ ${nodo.declaracion}  ${Math.round((nodo.estados * i) / saltos)}/${nodo.estados}`;
-            }
-            if (!(await vivo(mia, 120))) return;
-            estados += nodo.estados;
-            hechos.add(id);
-            p.className = 'ok';
-            p.textContent = `  ✓ ${nodo.declaracion}  ${nodo.etiqueta} · ${nodo.estados} estados`;
-            marcar(id, 'ok');
-            progreso();
+        for (const [i, modulo] of datos.modulos.entries()) {
+          if (!(await vivo(mia, 180))) return;
+          const fila = document.querySelector<HTMLElement>(`.archivo[data-archivo="${CSS.escape(modulo.modulo)}"]`)!;
+          const barra = fila.querySelector<HTMLElement>('.archivo-barra span')!;
+          fila.classList.add('activo');
+          fila.scrollIntoView({ block: 'nearest', behavior: sinMovimiento ? 'auto' : 'smooth' });
+          fase(`Compilando ${modulo.modulo}`);
+          const cabecera = linea(`[${i + 1}/${datos.modulos.length}] Compilando ${modulo.modulo}`, 'archivo-linea activo');
+
+          if (modulo.teoremas.length === 0) {
+            // Archivo sin teoremas exportados (definiciones, ejemplos o el módulo raíz).
+            for (const tramo of [35, 70, 100]) { if (!(await vivo(mia, 110))) return; barra.style.width = `${tramo}%`; }
           }
+          for (const [k, teorema] of modulo.teoremas.entries()) {
+            marcar(teorema.id, 'activo');
+            const nombre = teorema.declaracion.split('.').at(-1)!;
+            const p = linea(`    ${nombre}`, 'teorema activo');
+            // El contador recorre los estados de prueba reales del teorema.
+            const saltos = Math.min(teorema.estados, 10);
+            for (let s = 1; s <= saltos; s++) {
+              if (!(await vivo(mia, 24))) return;
+              p.textContent = `    ${nombre}  ${Math.round((teorema.estados * s) / saltos)}/${teorema.estados}`;
+            }
+            if (!(await vivo(mia, 90))) return;
+            estados += teorema.estados;
+            hechos++;
+            p.className = 'teorema ok';
+            p.textContent = `  ✓ ${nombre}  ${teorema.etiqueta ? `${teorema.etiqueta} · ` : ''}${teorema.estados} estados`;
+            marcar(teorema.id, 'ok');
+            barra.style.width = `${(100 * (k + 1)) / modulo.teoremas.length}%`;
+            progreso(i);
+          }
+          if (!(await vivo(mia, 120))) return;
+          fila.classList.remove('activo');
+          fila.classList.add('ok');
+          cabecera.className = 'archivo-linea ok';
+          cabecera.textContent = `✔ [${i + 1}/${datos.modulos.length}] Compilado ${modulo.modulo}`;
+          progreso(i + 1);
         }
 
-        if (!(await vivo(mia, 320))) return;
-        estado.textContent = 'AUDITANDO AXIOMAS';
+        if (!(await vivo(mia, 260))) return;
+        linea(`Build completed successfully (${datos.modulos.length} jobs).`, 'ok');
+        fase('Auditando axiomas');
         await teclear('#print axioms', mia);
         for (const [nombre, axiomas] of datos.axiomas) {
-          if (!(await vivo(mia, 110))) return;
+          if (!(await vivo(mia, 100))) return;
           linea(`  '${nombre}' depends on axioms: [${axiomas}]`, 'tenue');
         }
-        if (!(await vivo(mia, 260))) return;
-        linea('  sorry: 0 · axiomas añadidos: 0', 'ok');
-        for (const fila of ['', '   ██████╗    ███████╗   ██████╗ ', '  ██╔═══██╗   ██╔════╝   ██╔══██╗', '  ██║   ██║   █████╗     ██║  ██║', '  ██║▄▄ ██║   ██╔══╝     ██║  ██║', '  ╚██████╔╝██╗███████╗██╗██████╔╝██╗', '   ╚══▀▀═╝ ╚═╝╚══════╝╚═╝╚═════╝ ╚═╝', '']) linea(fila, 'cartel');
-        linea('Toda tautología es derivable. Quicksort ordena. Escribe «help».', 'ok');
-        estado.textContent = 'VERIFICADO';
-        estado.dataset.fase = 'ok';
+        if (!(await vivo(mia, 240))) return;
+        const cierre = document.createElement('div');
+        cierre.className = 'cierre';
+        cierre.innerHTML = '<strong>Q.E.D.</strong><span></span>';
+        cierre.querySelector('span')!.textContent = `${hechos} teoremas · ${estados} estados de prueba · 0 sorry · 0 axiomas añadidos`;
+        registro.append(cierre);
+        linea('Toda tautología es derivable. Quicksort ordena. Escribe «help».', 'tenue');
+        registro.scrollTop = registro.scrollHeight;
+        fase('Verificado', 'ok');
       }
 
       // ---------- Órdenes ----------
-      const todos = datos.sectores.flatMap((s) => s.nodos);
+      const todos = datos.modulos.flatMap((m) => m.teoremas);
       const ORDENES: Record<string, (resto: string) => void> = {
-        help: () => ['órdenes:', '  run            repetir la comprobación', '  ls             listar los resultados', '  open <nombre>  abrir una prueba en el explorador (p. ej. open kalmar)', '  axioms         axiomas de los teoremas principales', '  clear          limpiar la consola', '  exit           volver al sitio'].forEach((t) => linea(t, 'tenue')),
+        help: () => ['órdenes', '  run            repetir la compilación', '  ls             archivos y teoremas', '  open <nombre>  abrir una prueba en el explorador (p. ej. open kalmar)', '  axioms         axiomas de los teoremas principales', '  clear          limpiar la salida', '  exit           volver al sitio'].forEach((t) => linea(t, 'tenue')),
         run: () => { void correr(); },
-        ls: () => { for (const s of datos.sectores) { linea(s.titulo, 'titulo'); for (const n of s.nodos) if (!n.externo) linea(`  ${n.etiqueta.padEnd(18)} ${n.declaracion}`, 'tenue'); } },
+        ls: () => { for (const m of datos.modulos) { linea(m.ruta, 'archivo-linea ok'); for (const t of m.teoremas) linea(`    ${t.declaracion.split('.').at(-1)!.padEnd(34)} ${t.etiqueta}`, 'tenue'); } },
         axioms: () => datos.axiomas.forEach(([n, a]) => linea(`  '${n}' depends on axioms: [${a}]`, 'tenue')),
         clear: () => registro.replaceChildren(),
         exit: () => { window.location.assign('/'); },
         open: (resto) => {
           const q = resto.trim().toLowerCase();
-          const hallado = q && todos.find((n) => n.declaracion.toLowerCase().includes(q) || n.etiqueta.toLowerCase().includes(q) || n.id.toLowerCase() === q);
-          if (hallado) { linea(`  abriendo ${hallado.etiqueta}…`, 'ok'); window.location.assign(hallado.href); } else linea(`  no hay ningún resultado que coincida con «${resto.trim()}»; prueba ls`, 'error');
+          const hallado = q && todos.find((t) => t.declaracion.toLowerCase().includes(q) || t.etiqueta.toLowerCase().includes(q) || t.id.toLowerCase() === q);
+          if (hallado) { linea(`  abriendo ${hallado.etiqueta || hallado.declaracion}…`, 'ok'); window.location.assign(hallado.href); } else linea(`  ningún teorema coincide con «${resto.trim()}»; prueba ls`, 'error');
         },
         sorry: () => linea('  error: en esta tesis no se usa sorry', 'error'),
       };
       const orden = document.getElementById('orden') as HTMLInputElement;
       document.getElementById('entrada')!.addEventListener('submit', (evento) => {
         evento.preventDefault();
-        const texto = orden.value.trim();
+        const entrada = orden.value.trim();
         orden.value = '';
-        if (!texto) return;
-        linea(texto, 'orden');
-        const [nombre, ...resto] = texto.split(/\s+/);
+        if (!entrada) return;
+        linea(entrada, 'orden');
+        const [nombre, ...resto] = entrada.split(/\s+/);
         (ORDENES[nombre.toLowerCase()] ?? (() => linea(`  orden desconocida: ${nombre}. Escribe «help».`, 'error')))(resto.join(' '));
       });
       document.addEventListener('keydown', (evento) => {
         if (evento.key === 'Escape') { window.location.assign('/'); return; }
         if (evento.target === orden || evento.metaKey || evento.ctrlKey || evento.altKey) return;
-        if (evento.key === ' ') { evento.preventDefault(); pausa = !pausa; estado.textContent = pausa ? 'EN PAUSA' : 'COMPROBANDO'; }
-        else if (evento.key.toLowerCase() === 'r') void correr();
+        if (evento.key === ' ') {
+          evento.preventDefault();
+          if (estado.dataset.fase === 'ok') return;
+          pausa = !pausa;
+          if (pausa) fase('En pausa', 'pausa'); else fase(faseAntes);
+        } else if (evento.key.toLowerCase() === 'r') void correr();
         else if (evento.key.length === 1 && /[a-zñ#]/i.test(evento.key)) orden.focus();
       });
-
-      // ---------- Lluvia de símbolos ----------
-      const lienzo = document.getElementById('lluvia') as HTMLCanvasElement;
-      const tinta = lienzo.getContext('2d');
-      if (tinta && !sinMovimiento) {
-        const simbolos = 'λ⊢⊨→¬⊥∀∃ΓΔφψσ∗□≡β∴'.split('');
-        let columnas: number[] = [];
-        const ajustar = () => { lienzo.width = innerWidth; lienzo.height = innerHeight; columnas = Array.from({ length: Math.ceil(innerWidth / 22) }, () => Math.random() * -60); };
-        ajustar();
-        addEventListener('resize', ajustar);
-        setInterval(() => {
-          if (document.hidden) return;
-          tinta.fillStyle = 'rgba(3, 8, 6, 0.16)';
-          tinta.fillRect(0, 0, lienzo.width, lienzo.height);
-          tinta.font = '15px JuliaMono, ui-monospace, monospace';
-          columnas.forEach((y, i) => {
-            tinta.fillStyle = Math.random() > 0.97 ? '#d6ffe6' : '#1f8f55';
-            tinta.fillText(simbolos[Math.floor(Math.random() * simbolos.length)], i * 22, y * 20);
-            columnas[i] = y * 20 > lienzo.height && Math.random() > 0.975 ? 0 : y + 1;
-          });
-        }, 70);
-      }
 
       void correr();
     </script>
@@ -319,96 +347,129 @@ const total = new Set(SECTORES.flatMap((s) => s.nodos.map((n) => n.id))).size;
     <style is:global>
       @font-face { font-family: 'JuliaMono'; src: url('/fonts/JuliaMono-Regular.woff2') format('woff2'); font-display: swap; }
       :root {
-        --fondo: #030806; --panel: rgba(4, 14, 10, 0.86); --verde: #3dff9a; --verde-suave: #1f8f55; --verde-tenue: #14573a;
-        --texto: #b9f5d2; --ambar: #ffc857; --rojo: #ff6b6b; --mono: 'JuliaMono', ui-monospace, 'SF Mono', Menlo, monospace;
+        --fondo: #07080c; --panel: rgba(18, 20, 30, 0.62); --borde: rgba(255, 255, 255, 0.08); --borde-fuerte: rgba(255, 255, 255, 0.16);
+        --texto: #e9ebf3; --suave: #9aa0b6; --tenue: #5d6379; --violeta: #9d8cff; --cian: #4fd8ff; --menta: #6ee7c7; --rosa: #ff7a9c;
+        --degradado: linear-gradient(100deg, #9d8cff, #4fd8ff);
+        --mono: 'JuliaMono', ui-monospace, 'SF Mono', Menlo, monospace; --sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
-      body { background: var(--fondo); color: var(--texto); font: 13px/1.5 var(--mono); overflow: hidden; }
-      #lluvia { position: fixed; inset: 0; z-index: 0; opacity: 0.2; }
-      /* Líneas de barrido y viñeta de monitor de fósforo. */
-      body::after { content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55)); }
+      body { background: var(--fondo); color: var(--texto); font: 13px/1.55 var(--mono); overflow: hidden; -webkit-font-smoothing: antialiased; }
       a { color: inherit; }
-      :focus-visible { outline: 1px solid var(--verde); outline-offset: 2px; }
+      kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--borde-fuerte); border-radius: 0.35rem; background: rgba(255, 255, 255, 0.05); color: var(--suave); font: 0.72rem var(--mono); }
+      :focus-visible { outline: 2px solid var(--violeta); outline-offset: 2px; border-radius: 4px; }
 
-      .marco { position: relative; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; padding: 0.6rem; gap: 0.6rem; }
-      .barra, .panel, .pie { border: 1px solid var(--verde-tenue); background: var(--panel); box-shadow: 0 0 18px rgba(61, 255, 154, 0.07), inset 0 0 24px rgba(61, 255, 154, 0.03); }
-      .barra { display: flex; align-items: center; gap: 0.9rem; padding: 0.4rem 0.75rem; }
-      .luces { display: flex; gap: 0.35rem; }
-      .luces i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--verde-tenue); }
-      .luces i:first-child { background: var(--verde); box-shadow: 0 0 8px var(--verde); animation: latido 1.6s ease-in-out infinite; }
+      /* Fondo: tres luces lentas y una retícula de puntos. */
+      .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 0) 0 0 / 26px 26px; }
+      .aurora i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(110px); opacity: 0.34; animation: deriva 26s ease-in-out infinite alternate; }
+      .aurora i:nth-child(1) { left: -12vmax; top: -18vmax; background: #6b4dff; }
+      .aurora i:nth-child(2) { right: -14vmax; top: 10vmax; background: #0aa6d6; animation-duration: 32s; animation-delay: -8s; }
+      .aurora i:nth-child(3) { left: 28vmax; bottom: -30vmax; background: #c13fa8; opacity: 0.2; animation-duration: 38s; }
+
+      .marco { position: relative; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100%; padding: 0.75rem; gap: 0.75rem; }
+      .barra, .panel, .pie { border: 1px solid var(--borde); border-radius: 14px; background: var(--panel); backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.8); }
+
+      .barra { display: flex; align-items: center; gap: 0.9rem; min-width: 0; padding: 0.55rem 0.9rem; }
       .barra p { margin: 0; }
-      .barra, .cuerpo, .pie { min-width: 0; }
-      .barra-titulo { flex: 0 1 auto; min-width: 0; }
-      .barra-titulo { color: var(--verde); text-shadow: 0 0 8px rgba(61, 255, 154, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .barra-titulo span { color: var(--verde-suave); text-shadow: none; }
-      .barra-estado { margin-left: auto !important; padding: 0.05rem 0.6rem; border: 1px solid var(--verde-tenue); color: var(--ambar); letter-spacing: 0.12em; white-space: nowrap; }
-      .barra-estado[data-fase='ok'] { border-color: var(--verde); color: var(--verde); text-shadow: 0 0 8px var(--verde); }
-      .barra-salir { color: var(--verde-suave); text-decoration: none; white-space: nowrap; }
-      .barra-salir:hover { color: var(--verde); }
+      .marca { display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 0.5rem; background: var(--degradado); color: #0b0c12; font: 600 1.05rem Georgia, serif; }
+      .barra-orden { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .barra-orden span { margin-right: 0.5rem; color: var(--tenue); }
+      .barra-meta { color: var(--tenue); white-space: nowrap; }
+      .estado { display: flex; align-items: center; gap: 0.5rem; margin-left: auto !important; padding: 0.2rem 0.75rem 0.2rem 0.6rem; border: 1px solid var(--borde); border-radius: 999px; background: rgba(255, 255, 255, 0.04); font: 500 0.78rem var(--sans); white-space: nowrap; max-width: 46%; overflow: hidden; }
+      .estado span { overflow: hidden; text-overflow: ellipsis; }
+      .estado i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--tenue); }
+      .estado[data-fase='activo'] i { background: var(--violeta); box-shadow: 0 0 0 0 rgba(157, 140, 255, 0.6); animation: onda 1.3s ease-out infinite; }
+      .estado[data-fase='pausa'] i { background: #f5b971; }
+      .estado[data-fase='ok'] { border-color: rgba(110, 231, 199, 0.4); color: var(--menta); }
+      .estado[data-fase='ok'] i { background: var(--menta); box-shadow: 0 0 12px var(--menta); }
+      .salir { display: flex; align-items: center; gap: 0.4rem; color: var(--suave); font: 500 0.78rem var(--sans); text-decoration: none; white-space: nowrap; }
+      .salir:hover { color: var(--texto); }
 
-      .cuerpo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0.6rem; min-height: 0; }
-      .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-      .panel-titulo { margin: 0; padding: 0.35rem 0.75rem; border-bottom: 1px solid var(--verde-tenue); color: var(--verde); font: inherit; font-size: 0.78rem; letter-spacing: 0.14em; }
-      .panel-titulo span { float: right; color: var(--verde-suave); letter-spacing: 0.06em; }
+      .cuerpo { display: grid; grid-template-columns: 17.5rem minmax(0, 1.5fr) minmax(0, 1fr); gap: 0.75rem; min-height: 0; min-width: 0; }
+      .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+      .panel-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin: 0; padding: 0.6rem 0.95rem; border-bottom: 1px solid var(--borde); font: 600 0.72rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--suave); }
+      .panel-titulo span { font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--tenue); }
 
-      .sectores { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1rem 1.4rem; padding: 0.9rem; overflow: auto; }
-      .sector { flex: 1 1 30rem; min-width: 0; margin: 0; scroll-margin: 0.75rem; }
-      .sector svg { margin-inline: auto; }
-      .sector figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin-bottom: 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px dashed var(--verde-tenue); color: var(--verde); font-size: 0.74rem; letter-spacing: 0.12em; }
-      .sector figcaption code { color: var(--verde-suave); font: inherit; letter-spacing: 0; }
-      .sector svg { display: block; width: 100%; height: auto; }
-      .arista { fill: none; stroke: var(--verde-tenue); stroke-width: 1.2; stroke-dasharray: 4 5; transition: stroke 0.4s; }
-      .arista.ok { stroke: var(--verde); stroke-dasharray: 6 6; filter: drop-shadow(0 0 3px var(--verde)); animation: fluir 0.9s linear infinite; }
+      /* Cola de archivos */
+      .cola { margin: 0; padding: 0.5rem; list-style: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent; }
+      .archivo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.6rem; padding: 0.55rem 0.5rem; border: 1px solid transparent; border-radius: 10px; transition: background 0.3s, border-color 0.3s; }
+      .archivo.activo { border-color: rgba(157, 140, 255, 0.35); background: rgba(157, 140, 255, 0.08); }
+      .archivo-icono { width: 0.95rem; height: 0.95rem; margin-top: 0.2rem; border: 1.5px solid var(--tenue); border-radius: 50%; }
+      .archivo.activo .archivo-icono { border-color: rgba(157, 140, 255, 0.25); border-top-color: var(--violeta); animation: girar 0.7s linear infinite; }
+      .archivo.ok .archivo-icono { border: 0; background: var(--degradado); -webkit-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.1-4.2 4.6a.7.7 0 0 1-1 0L4.3 8.6a.7.7 0 0 1 1-1l1.7 1.6 3.7-4a.7.7 0 0 1 1 .9Z"/></svg>') center / contain no-repeat; mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 6.1-4.2 4.6a.7.7 0 0 1-1 0L4.3 8.6a.7.7 0 0 1 1-1l1.7 1.6 3.7-4a.7.7 0 0 1 1 .9Z"/></svg>') center / contain no-repeat; }
+      .archivo-nombre { margin: 0; color: var(--suave); font-size: 0.78rem; overflow-wrap: anywhere; transition: color 0.3s; }
+      .archivo.activo .archivo-nombre, .archivo.ok .archivo-nombre { color: var(--texto); }
+      .archivo-nota { margin: 0.05rem 0 0.4rem; color: var(--tenue); font: 0.7rem/1.4 var(--sans); }
+      .archivo-barra { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+      .archivo-barra span { display: block; width: 0; height: 100%; border-radius: 3px; background: var(--degradado); transition: width 0.25s ease-out; }
+      .archivo-orden { margin-top: 0.1rem; color: var(--tenue); font-size: 0.68rem; }
+
+      /* Árbol de dependencias */
+      .sectores { display: flex; flex-direction: column; gap: 1.4rem; padding: 1rem; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent; }
+      .sector { min-width: 0; margin: 0; scroll-margin: 0.75rem; }
+      .sector figcaption { margin-bottom: 0.6rem; color: var(--suave); font: 600 0.72rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+      .sector svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+      .arista { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 1.3; transition: stroke 0.5s; }
+      .arista.ok { stroke: var(--trazo); stroke-width: 1.7; stroke-dasharray: 5 7; filter: drop-shadow(0 0 4px rgba(79, 216, 255, 0.5)); animation: fluir 1.1s linear infinite; }
       .nodo { cursor: pointer; text-decoration: none; }
-      .nodo rect { fill: rgba(3, 12, 8, 0.9); stroke: var(--verde-tenue); stroke-width: 1; transition: stroke 0.3s, fill 0.3s; }
+      .nodo rect { fill: rgba(22, 24, 36, 0.92); stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; transition: stroke 0.35s, fill 0.35s; }
       .nodo[data-externo] rect { stroke-dasharray: 5 4; }
-      .nodo text { font-family: var(--mono); }
-      .nodo-etiqueta { fill: var(--verde-suave); font-size: 11.5px; letter-spacing: 0.04em; }
-      .nodo-lean { fill: var(--verde-tenue); font-size: 10.5px; }
-      .nodo-marca { fill: var(--verde-tenue); font-size: 13px; }
-      .nodo.activo rect { stroke: var(--ambar); fill: rgba(255, 200, 87, 0.08); animation: pulso 0.5s ease-in-out infinite alternate; }
-      .nodo.activo .nodo-etiqueta { fill: var(--ambar); }
-      .nodo.ok rect { stroke: var(--verde); fill: rgba(61, 255, 154, 0.09); filter: drop-shadow(0 0 5px rgba(61, 255, 154, 0.55)); }
-      .nodo.ok .nodo-etiqueta, .nodo.ok .nodo-marca { fill: var(--verde); }
-      .nodo.ok .nodo-lean { fill: var(--texto); }
-      .nodo:hover rect, .nodo:focus-visible rect { stroke: #d6ffe6; }
+      .nodo-etiqueta { fill: var(--suave); font: 600 11.5px var(--sans); }
+      .nodo-lean { fill: var(--tenue); font: 10.5px var(--mono); }
+      .nodo-luz { fill: rgba(255, 255, 255, 0.14); transition: fill 0.3s; }
+      .nodo.activo rect { stroke: var(--violeta); stroke-width: 1.5; fill: rgba(157, 140, 255, 0.14); filter: drop-shadow(0 0 10px rgba(157, 140, 255, 0.55)); }
+      .nodo.activo .nodo-etiqueta { fill: #fff; }
+      .nodo.activo .nodo-luz { fill: var(--violeta); animation: parpadeo 0.5s ease-in-out infinite alternate; }
+      .nodo.ok rect { stroke: var(--trazo); stroke-width: 1.4; fill: rgba(79, 216, 255, 0.07); }
+      .nodo.ok .nodo-etiqueta { fill: var(--texto); }
+      .nodo.ok .nodo-lean { fill: var(--suave); }
+      .nodo.ok .nodo-luz { fill: var(--menta); filter: drop-shadow(0 0 4px var(--menta)); }
+      .nodo:hover rect, .nodo:focus-visible rect { stroke: #fff; }
 
-      .registro { flex: 1; min-height: 0; padding: 0.6rem 0.75rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--verde-tenue) transparent; }
+      /* Salida */
+      .registro { flex: 1; min-height: 0; padding: 0.7rem 0.95rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent; font-size: 0.78rem; }
       .registro p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .registro .orden { color: #d6ffe6; }
-      .registro .orden::before { content: 'λ> '; color: var(--verde); }
-      .registro .tenue { color: var(--verde-suave); }
-      .registro .titulo { margin-top: 0.4rem; color: var(--verde); letter-spacing: 0.08em; }
-      .registro .activo { color: var(--ambar); }
-      .registro .ok { color: var(--verde); text-shadow: 0 0 6px rgba(61, 255, 154, 0.45); }
-      .registro .error { color: var(--rojo); }
-      .registro .cartel { color: var(--verde); line-height: 1.15; white-space: pre; overflow: hidden; text-shadow: 0 0 10px var(--verde); }
-      .entrada { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.75rem; border-top: 1px solid var(--verde-tenue); }
-      .entrada label { color: var(--verde); text-shadow: 0 0 8px var(--verde); }
-      .entrada input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #d6ffe6; font: inherit; caret-color: var(--verde); }
-      .entrada input::placeholder { color: var(--verde-tenue); }
+      .registro .orden { margin-top: 0.3rem; color: var(--texto); }
+      .registro .orden::before { content: '› '; color: var(--violeta); }
+      .registro .tenue { color: var(--tenue); }
+      .registro .ok { color: var(--menta); }
+      .registro .archivo-linea { margin-top: 0.5rem; color: var(--suave); }
+      .registro .archivo-linea.activo { color: var(--violeta); }
+      .registro .archivo-linea.ok { color: var(--cian); }
+      .registro .teorema.activo { color: var(--texto); }
+      .registro .teorema.ok { color: var(--suave); }
+      .registro .error { color: var(--rosa); }
+      .cierre { margin: 0.9rem 0 0.6rem; padding: 0.9rem 1rem; border: 1px solid rgba(157, 140, 255, 0.3); border-radius: 12px; background: linear-gradient(135deg, rgba(157, 140, 255, 0.14), rgba(79, 216, 255, 0.08)); }
+      .cierre strong { display: block; font: 700 2.4rem/1 var(--sans); letter-spacing: -0.02em; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .cierre span { display: block; margin-top: 0.45rem; color: var(--suave); font: 0.76rem var(--sans); }
+      .entrada { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; border-top: 1px solid var(--borde); }
+      .entrada label { color: var(--violeta); font-size: 1rem; }
+      .entrada input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; caret-color: var(--cian); }
+      .entrada input::placeholder { color: var(--tenue); }
 
-      .pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.4rem; padding: 0.4rem 0.75rem; color: var(--verde-suave); font-size: 0.78rem; }
+      .pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.5rem; min-width: 0; padding: 0.55rem 0.95rem; color: var(--tenue); font: 0.78rem var(--sans); }
       .pie p { margin: 0; }
-      .pie b { color: var(--verde); font-weight: 400; text-shadow: 0 0 8px rgba(61, 255, 154, 0.6); }
-      .medidor { flex: 1 1 10rem; height: 0.5rem; border: 1px solid var(--verde-tenue); }
-      .medidor span { display: block; width: 0; height: 100%; background: repeating-linear-gradient(90deg, var(--verde) 0 6px, transparent 6px 8px); box-shadow: 0 0 10px var(--verde); transition: width 0.3s; }
+      .pie b { color: var(--texto); font: 600 0.95rem var(--sans); font-variant-numeric: tabular-nums; }
+      .medidor { flex: 1 1 12rem; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+      .medidor span { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--degradado); box-shadow: 0 0 14px rgba(79, 216, 255, 0.6); transition: width 0.3s ease-out; }
       .pie-teclas { margin-left: auto !important; }
-      .pie-nota { flex-basis: 100%; color: var(--verde-tenue); font-family: 'Inter Variable', system-ui, sans-serif; font-size: 0.72rem; }
+      .pie-nota { flex-basis: 100%; font-size: 0.7rem; }
 
-      @keyframes latido { 50% { opacity: 0.35; } }
-      @keyframes pulso { to { filter: drop-shadow(0 0 7px var(--ambar)); } }
+      @keyframes deriva { to { transform: translate(6vmax, 4vmax) scale(1.15); } }
+      @keyframes onda { to { box-shadow: 0 0 0 7px rgba(157, 140, 255, 0); } }
+      @keyframes girar { to { transform: rotate(360deg); } }
+      @keyframes parpadeo { to { opacity: 0.35; } }
       @keyframes fluir { to { stroke-dashoffset: -12; } }
-      @media (max-width: 900px) {
+      @media (max-width: 1100px) {
         body { overflow: hidden auto; }
-        .marco { grid-template-columns: minmax(0, 1fr); }
-        .barra { flex-wrap: wrap; gap: 0.3rem 0.75rem; }
-        .registro .cartel { font-size: 0.5rem; }
         .marco { height: auto; min-height: 100%; }
         .cuerpo { grid-template-columns: minmax(0, 1fr); }
         .consola { height: 22rem; order: -1; }
-        .barra-titulo span, .pie-teclas { display: none; }
+        .archivos { order: -2; }
+        .cola { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+        .barra { flex-wrap: wrap; gap: 0.4rem 0.75rem; }
+        .barra-meta, .pie-teclas { display: none; }
+        .estado { max-width: 100%; }
       }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>

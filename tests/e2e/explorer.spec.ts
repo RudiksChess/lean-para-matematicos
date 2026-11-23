@@ -425,8 +425,12 @@ test('la consola oculta reproduce la verificación y no se anuncia', async ({ pa
   await expect(page).toHaveURL(/\/terminal$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   // La reproducción termina con todos los resultados comprobados y dice que es una reproducción.
-  await expect(page.locator('#estado')).toHaveText('VERIFICADO', { timeout: 60_000 });
-  await expect(page.locator('#n-verificados')).toHaveText('22');
+  await expect(page.locator('#estado')).toHaveText('Verificado', { timeout: 60_000 });
+  await expect(page.locator('#n-verificados')).toHaveText('25');
+  // Los siete archivos de Thesis.lean quedan compilados, en su orden de importación.
+  await expect(page.locator('#n-archivos')).toHaveText('7/7');
+  await expect(page.locator('.archivo.ok')).toHaveCount(7);
+  await expect(page.locator('.archivo').first()).toContainText('Thesis.Prop.Syntax');
   await expect(page.locator('.nodo.ok').first()).toBeVisible();
   await expect(page.locator('.pie-nota')).toContainText('Lean no se ejecuta en el navegador');
   await page.locator('#orden').fill('sorry');
