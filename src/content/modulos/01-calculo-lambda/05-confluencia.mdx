@@ -1,6 +1,6 @@
 ---
 titulo: 'Confluencia: Church–Rosser'
-descripcion: 'El Teorema de Church-Rosser, el esbozo de Tait y Martin-Löf mediante reducción paralela, y la unicidad de la forma normal.'
+descripcion: 'El Teorema de Church-Rosser, demostrado por el método de Tait y Martin-Löf mediante reducción paralela, y la unicidad de la forma normal.'
 nivel: 1
 orden: 5
 capituloTesis: 'Capítulo 7 de la tesis, §Cálculo Lambda no tipado'
@@ -23,8 +23,8 @@ Un término puede tener múltiples rutas de reducción. Esto sería un problema 
 cualquier sistema de cálculo: si se toman dos caminos diferentes, ¿podría llegarse a dos
 resultados finales distintos e incompatibles? Si la respuesta fuera sí, el cálculo lambda sería
 impredecible y poco confiable como modelo de computación. Afortunadamente, la respuesta es no,
-debido a la propiedad que da título a la página. Aquí se enuncia el teorema, se esboza su
-demostración y se extraen sus dos consecuencias principales: la versión para la conversión
+debido a la propiedad que da título a la página. Aquí se enuncia el teorema, se demuestra por
+el método de la reducción paralela y se extraen sus dos consecuencias principales: la versión para la conversión
 $=_\beta$ y la unicidad de la forma normal.
 
 ## El teorema
@@ -62,14 +62,22 @@ La demostración de este teorema se puede encontrar en
 en la Definición 3.2.3 y los Lemas 3.2.4 y 3.2.6.
 </Nota>
 
-## El esbozo de Tait y Martin-Löf
+La tesis remite a esa fuente y da solo el esbozo. En esta página el esbozo se completa: los dos
+lemas del Paso 2 y la conclusión del Paso 3 llevan su demostración, de modo que el teorema queda
+probado [al final del Paso 3](#dem-church-rosser). Esas tres demostraciones son un complemento de
+esta guía; no figuran en la tesis.
 
-La demostración directa del Teorema de Church-Rosser es notablemente compleja. La estrategia
+## El método de Tait y Martin-Löf
+
+La demostración directa del Teorema de Church-Rosser es notablemente compleja: la dificultad es
+que $\rightarrow_\beta$ *no* tiene la propiedad del diamante en un paso, porque contraer un redex
+puede duplicar otro (en $(\lambda x .\, x\, x)\, R$, con $R$ un redex, contraer el redex externo
+deja dos copias de $R$, y cerrar el rombo exige entonces dos pasos, no uno). La estrategia
 moderna y más intuitiva, debida a Tait y Martin-Löf, consiste en introducir una relación de
 reducción auxiliar, más fuerte, llamada **reducción paralela**, denotada por $\Rightarrow$. Para
 un tratamiento exhaustivo del cálculo lambda y sus propiedades, la obra de
 <Cita clave="barendregt1984introduction" narrativa /> sigue siendo la referencia más completa.
-El esbozo consta de tres pasos.
+La demostración consta de tres pasos.
 
 ### Paso 1: definir la reducción paralela
 
@@ -94,12 +102,58 @@ argumento.
 
 ### Paso 2: los lemas fundamentales para ⇒
 
-Esta nueva relación tiene propiedades muy convenientes, que se enuncian aquí sin demostración;
-las pruebas pueden consultarse en <Cita clave="barendregt1984introduction" narrativa />.
+Esta nueva relación tiene dos propiedades muy convenientes. La tesis las enuncia sin demostración
+y remite a <Cita clave="barendregt1984introduction" narrativa />; aquí se demuestran. En ambas
+pruebas los términos se identifican módulo $\alpha$ y las variables ligadas se eligen frescas
+(<Ref a="nota-convencion-alfa" texto="convención de identificación módulo α" pagina="/modulos/01-calculo-lambda/02-sustitucion" />):
+al tratar una abstracción $\lambda y .\, P$ frente a una sustitución $[x := N]$ se supone
+$y \not\equiv x$ e $y \notin FV(N)$, de modo que
+$(\lambda y .\, P)[x := N] \equiv \lambda y .\, (P[x := N])$
+(<Ref a="def-sustitucion" texto="Definición 7.20" pagina="/modulos/01-calculo-lambda/02-sustitucion" />,
+cláusula 3 sin renombre).
 
 <Lema num="7.40" titulo="Lema de sustitución para ⇒" id="lem-sustitucion-paralela">
 Si $M \Rightarrow M'$ y $N \Rightarrow N'$, entonces $M[x := N] \Rightarrow M'[x := N']$.
 </Lema>
+
+<Demostracion>
+**A probar:** $M[x := N] \Rightarrow M'[x := N']$.
+
+Por inducción sobre la derivación de $M \Rightarrow M'$, con $N \Rightarrow N'$ fija. Hay un caso
+por cada regla de la <Ref a="def-reduccion-paralela" texto="Definición 7.39" />; las variables
+ligadas $y$ se eligen con $y \not\equiv x$ e $y \notin FV(N) \cup FV(N')$.
+
+1. **Caso (Variable):** $M \equiv y \Rightarrow y \equiv M'$.
+   - Si $y \equiv x$, entonces $M[x := N] \equiv N$ y $M'[x := N'] \equiv N'$ (cláusula 1a), y
+     la hipótesis $N \Rightarrow N'$ es la meta.
+   - Si $y \not\equiv x$, ambos lados son $y$ (cláusula 1b), e $y \Rightarrow y$ por la regla 1.
+2. **Caso (Abstracción):** $M \equiv \lambda y .\, P \Rightarrow \lambda y .\, P' \equiv M'$, con
+   premisa $P \Rightarrow P'$. La hipótesis inductiva da $P[x := N] \Rightarrow P'[x := N']$, y la
+   regla 2 da
+   $$\lambda y .\, (P[x := N]) \Rightarrow \lambda y .\, (P'[x := N']).$$
+   Por la elección de $y$, el lado izquierdo es $(\lambda y .\, P)[x := N]$ y el derecho es
+   $(\lambda y .\, P')[x := N']$.
+3. **Caso (Aplicación):** $M \equiv P\, Q \Rightarrow P'\, Q' \equiv M'$, con premisas
+   $P \Rightarrow P'$ y $Q \Rightarrow Q'$. Las dos hipótesis inductivas y la regla 3 dan
+   $$(P[x := N])\,(Q[x := N]) \Rightarrow (P'[x := N'])\,(Q'[x := N']),$$
+   que por la cláusula 2 de la sustitución es $(P\, Q)[x := N] \Rightarrow (P'\, Q')[x := N']$.
+4. **Caso (Contracción paralela):** $M \equiv (\lambda y .\, P)\, Q \Rightarrow P'[y := Q'] \equiv M'$,
+   con premisas $P \Rightarrow P'$ y $Q \Rightarrow Q'$. Las hipótesis inductivas dan
+   $P[x := N] \Rightarrow P'[x := N']$ y $Q[x := N] \Rightarrow Q'[x := N']$, y la regla 4, aplicada a
+   ellas, da
+   $$(\lambda y .\, P[x := N])\,(Q[x := N]) \Rightarrow P'[x := N'][y := Q'[x := N']].$$
+   El lado izquierdo es $((\lambda y .\, P)\, Q)[x := N]$. Para el derecho se usa el
+   <Ref a="lem-sustitucion" texto="Lema 7.23" pagina="/modulos/01-calculo-lambda/02-sustitucion" />
+   con $y$ en el papel de su primera variable y $x$ en el de la segunda: sus hipótesis son
+   $y \not\equiv x$ e $y \notin FV(N')$, que valen por la elección de $y$, y su conclusión es
+   $$P'[y := Q'][x := N'] \equiv P'[x := N'][y := Q'[x := N']].$$
+   Luego el lado derecho es $(P'[y := Q'])[x := N'] \equiv M'[x := N']$.
+
+En los cuatro casos se obtiene la meta.
+$$
+\therefore\quad M[x := N] \Rightarrow M'[x := N'].
+$$
+</Demostracion>
 
 <Lema num="7.41" titulo="Lema del diamante para ⇒" id="lem-diamante-paralelo">
 La relación $\Rightarrow$ satisface la propiedad del diamante. Es decir, si $M \Rightarrow N_1$ y
@@ -107,14 +161,128 @@ $M \Rightarrow N_2$, entonces existe un término $L$ tal que $N_1 \Rightarrow L$
 $N_2 \Rightarrow L$.
 </Lema>
 
+La prueba sigue la técnica del *desarrollo completo* de Takahashi («Parallel reductions in
+λ-calculus», *Information and Computation* 118, 1995): en lugar de comparar $N_1$ con $N_2$, se
+exhibe un término $M^*$, que depende solo de $M$, al que llega en un paso paralelo *todo* reducto
+paralelo de $M$. Intuitivamente, $M^*$ contrae a la vez todos los redexes presentes en $M$.
+
+<Definicion titulo="Desarrollo completo, M*" id="def-desarrollo-completo">
+El término $M^*$ se define por recursión sobre $M$:
+
+1. $x^* \equiv x$.
+2. $(\lambda x .\, P)^* \equiv \lambda x .\, P^*$.
+3. $(P\, Q)^* \equiv P^*\, Q^*$, si $P$ no es una abstracción.
+4. $((\lambda x .\, P)\, Q)^* \equiv P^*[x := Q^*]$.
+</Definicion>
+
+<Demostracion>
+**A probar:** existe $L$ con $N_1 \Rightarrow L$ y $N_2 \Rightarrow L$.
+
+**Subprueba 1** (si $M \Rightarrow N$, entonces $N \Rightarrow M^*$). Por inducción sobre el
+tamaño de $M$, para todo $N$: la hipótesis inductiva vale para todos los subtérminos propios de
+$M$. En cada caso se examina qué regla de la
+<Ref a="def-reduccion-paralela" texto="Definición 7.39" /> pudo concluir $M \Rightarrow N$.
+
+1. **$M \equiv x$.** Solo aplica la regla 1, así que $N \equiv x$; y $x \Rightarrow x \equiv x^*$
+   por la regla 1.
+2. **$M \equiv \lambda x .\, P$.** Solo aplica la regla 2: $N \equiv \lambda x .\, P'$ con
+   $P \Rightarrow P'$. La hipótesis inductiva sobre $P$ da $P' \Rightarrow P^*$, y la regla 2 da
+   $\lambda x .\, P' \Rightarrow \lambda x .\, P^* \equiv M^*$.
+3. **$M \equiv P\, Q$, con $P$ que no es una abstracción.** La regla 4 exige una abstracción a la
+   izquierda, así que solo aplica la regla 3: $N \equiv P'\, Q'$ con $P \Rightarrow P'$ y
+   $Q \Rightarrow Q'$. Las hipótesis inductivas dan $P' \Rightarrow P^*$ y $Q' \Rightarrow Q^*$, y la
+   regla 3 da $P'\, Q' \Rightarrow P^*\, Q^* \equiv M^*$.
+4. **$M \equiv (\lambda x .\, P)\, Q$.** Aquí $M^* \equiv P^*[x := Q^*]$, y hay dos reglas posibles.
+   - *Regla 3:* $N \equiv R\, Q'$ con $\lambda x .\, P \Rightarrow R$ y $Q \Rightarrow Q'$. Como en el
+     caso 2, $R \equiv \lambda x .\, P'$ con $P \Rightarrow P'$. Las hipótesis inductivas sobre los
+     subtérminos $P$ y $Q$ dan $P' \Rightarrow P^*$ y $Q' \Rightarrow Q^*$, y la regla 4, aplicada a
+     ellas, da $(\lambda x .\, P')\, Q' \Rightarrow P^*[x := Q^*]$.
+   - *Regla 4:* $N \equiv P'[x := Q']$ con $P \Rightarrow P'$ y $Q \Rightarrow Q'$. Las hipótesis
+     inductivas dan $P' \Rightarrow P^*$ y $Q' \Rightarrow Q^*$, y el
+     <Ref a="lem-sustitucion-paralela" texto="Lema 7.40" /> da
+     $P'[x := Q'] \Rightarrow P^*[x := Q^*]$.
+
+Los cuatro casos agotan las formas de $M$, y en todos $N \Rightarrow M^*$.
+
+**Cierre.** Sea $L :\equiv M^*$. La Subprueba 1, aplicada a $M \Rightarrow N_1$ y a
+$M \Rightarrow N_2$, da $N_1 \Rightarrow M^*$ y $N_2 \Rightarrow M^*$.
+$$
+\therefore\quad N_1 \Rightarrow L \quad\text{y}\quad N_2 \Rightarrow L.
+$$
+</Demostracion>
+
+En el ejemplo $(\lambda x .\, x\, x)\, R$, con $R \equiv (\lambda z .\, z)\, w$, el desarrollo
+completo es $w\, w$: tanto $R\, R$ (contraer fuera) como $(\lambda x .\, x\, x)\, w$ (contraer
+dentro) llegan a $w\, w$ en *un* paso paralelo, aunque el primero necesita dos pasos
+$\rightarrow_\beta$. Esa es la ventaja de $\Rightarrow$ sobre $\rightarrow_\beta$.
+
 ### Paso 3: conclusión
 
-La demostración finaliza conectando $\Rightarrow$ con la reducción β estándar, mostrando que sus
-clausuras transitivas son equivalentes: todo paso $\rightarrow_\beta$ es un paso $\Rightarrow$, y
-todo paso $\Rightarrow$ es una reducción $\twoheadrightarrow_\beta$, de modo que la clausura
-transitiva de $\Rightarrow$ es exactamente $\twoheadrightarrow_\beta$. Un resultado general de la teoría de reescritura afirma
-que si una relación ($\Rightarrow$) satisface la propiedad del diamante, su clausura transitiva
-($\twoheadrightarrow_\beta$) también la satisface, probando así la confluencia.
+La demostración finaliza conectando $\Rightarrow$ con la reducción β estándar: sus clausuras
+transitivas coinciden, y la propiedad del diamante pasa de una relación a su clausura transitiva.
+Se escribe $\Rightarrow^*$ para cero o más pasos $\Rightarrow$.
+
+<div id="dem-church-rosser"></div>
+
+<Demostracion titulo="Demostración del Teorema 7.37">
+**A probar:** si $M \twoheadrightarrow_\beta N_1$ y $M \twoheadrightarrow_\beta N_2$, existe $L$ con
+$N_1 \twoheadrightarrow_\beta L$ y $N_2 \twoheadrightarrow_\beta L$.
+
+**Subprueba 1** (si $M \rightarrow_\beta N$, entonces $M \Rightarrow N$). Por inducción sobre la
+<Ref a="def-beta-reduccion" texto="Definición 7.24" pagina="/modulos/01-calculo-lambda/03-beta-reduccion" />,
+usando que $P \Rightarrow P$ para todo $P$.
+- *Base:* $(\lambda x .\, P)\, Q \rightarrow_\beta P[x := Q]$. La regla 4, con $P \Rightarrow P$ y
+  $Q \Rightarrow Q$, da $(\lambda x .\, P)\, Q \Rightarrow P[x := Q]$.
+- *Compatibilidad:* si el paso es $P\, L \rightarrow_\beta P'\, L$ con $P \rightarrow_\beta P'$, la
+  hipótesis inductiva da $P \Rightarrow P'$, y la regla 3 con $L \Rightarrow L$ da
+  $P\, L \Rightarrow P'\, L$. El paso $L\, P \rightarrow_\beta L\, P'$ se trata igual, con la
+  regla 3 y $L \Rightarrow L$ a la izquierda; y $\lambda x .\, P \rightarrow_\beta \lambda x .\, P'$,
+  con la regla 2 aplicada a $P \Rightarrow P'$.
+
+**Subprueba 2** (si $M \Rightarrow N$, entonces $M \twoheadrightarrow_\beta N$). Por inducción sobre
+la derivación de $M \Rightarrow N$; se usa que $\twoheadrightarrow_\beta$ es reflexiva y transitiva
+(Lema 7.31 de la tesis) y que un paso $\rightarrow_\beta$ puede darse dentro de cualquier contexto
+(compatibilidad), de donde lo mismo vale para $\twoheadrightarrow_\beta$.
+- *Regla 1:* $x \twoheadrightarrow_\beta x$ en cero pasos.
+- *Regla 2:* de $P \twoheadrightarrow_\beta P'$ se sigue
+  $\lambda x .\, P \twoheadrightarrow_\beta \lambda x .\, P'$.
+- *Regla 3:* de $P \twoheadrightarrow_\beta P'$ y $Q \twoheadrightarrow_\beta Q'$ se sigue
+  $P\, Q \twoheadrightarrow_\beta P'\, Q \twoheadrightarrow_\beta P'\, Q'$.
+- *Regla 4:* de las mismas premisas,
+  $(\lambda x .\, P)\, Q \twoheadrightarrow_\beta (\lambda x .\, P')\, Q' \rightarrow_\beta P'[x := Q']$.
+
+**Subprueba 3** ($M \twoheadrightarrow_\beta N$ si y solo si $M \Rightarrow^* N$). Una cadena de
+pasos $\rightarrow_\beta$ es, por la Subprueba 1, una cadena de pasos $\Rightarrow$. Recíprocamente,
+cada paso de una cadena $\Rightarrow^*$ es, por la Subprueba 2, una reducción
+$\twoheadrightarrow_\beta$, y la transitividad las compone.
+
+**Subprueba 4** (franja: si $M \Rightarrow N_1$ y $M \Rightarrow^* N_2$, existe $L$ con
+$N_1 \Rightarrow^* L$ y $N_2 \Rightarrow L$). Por inducción sobre el número $k$ de pasos de
+$M \Rightarrow^* N_2$.
+- Si $k = 0$, entonces $N_2 \equiv M$ y basta $L :\equiv N_1$.
+- Si $k > 0$, la cadena es $M \Rightarrow^* P \Rightarrow N_2$, con $k - 1$ pasos hasta $P$. La
+  hipótesis inductiva da $L'$ con $N_1 \Rightarrow^* L'$ y $P \Rightarrow L'$. El
+  <Ref a="lem-diamante-paralelo" texto="Lema 7.41" />, aplicado a $P \Rightarrow L'$ y
+  $P \Rightarrow N_2$, da $L$ con $L' \Rightarrow L$ y $N_2 \Rightarrow L$. Entonces
+  $N_1 \Rightarrow^* L' \Rightarrow L$.
+
+**Subprueba 5** (diamante para $\Rightarrow^*$: si $M \Rightarrow^* N_1$ y $M \Rightarrow^* N_2$,
+existe $L$ con $N_1 \Rightarrow^* L$ y $N_2 \Rightarrow^* L$). Por inducción sobre el número $j$ de
+pasos de $M \Rightarrow^* N_1$, para todo $M$ y todo $N_2$.
+- Si $j = 0$, entonces $N_1 \equiv M$ y basta $L :\equiv N_2$.
+- Si $j > 0$, la cadena es $M \Rightarrow P \Rightarrow^* N_1$, con $j - 1$ pasos desde $P$. La
+  Subprueba 4, aplicada a $M \Rightarrow P$ y $M \Rightarrow^* N_2$, da $L'$ con
+  $P \Rightarrow^* L'$ y $N_2 \Rightarrow L'$. La hipótesis inductiva, aplicada a
+  $P \Rightarrow^* N_1$ y $P \Rightarrow^* L'$, da $L$ con $N_1 \Rightarrow^* L$ y
+  $L' \Rightarrow^* L$. Entonces $N_2 \Rightarrow L' \Rightarrow^* L$.
+
+**Cierre.** Por la Subprueba 3, las hipótesis son $M \Rightarrow^* N_1$ y $M \Rightarrow^* N_2$. La
+Subprueba 5 da $L$ con $N_1 \Rightarrow^* L$ y $N_2 \Rightarrow^* L$, y la Subprueba 3 las devuelve a
+la reducción β.
+$$
+\therefore\quad N_1 \twoheadrightarrow_\beta L \quad\text{y}\quad N_2 \twoheadrightarrow_\beta L.
+$$
+</Demostracion>
 
 <Ejemplo num="7.42" titulo="Ilustración de la confluencia">
 Considérese de nuevo el término $M \equiv (\lambda x .\, (\lambda y .\, y\, x)\, z)\, v$. Este

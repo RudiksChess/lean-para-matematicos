@@ -75,6 +75,20 @@ $$\Gamma \vdash \psi \quad \text{si y solo si} \quad \Gamma \vDash \psi,$$
 es decir, la demostrabilidad sintáctica captura exactamente la consecuencia semántica.
 </Corolario>
 
+<Demostracion>
+Sean $\Gamma = \{\phi_1, \ldots, \phi_n\}$ y $\psi$ cualesquiera. Las dos direcciones son los dos
+teoremas anteriores.
+
+- **($\Rightarrow$)** Si $\Gamma \vdash \psi$, el
+  <Ref a="teo-solidez" texto="Teorema 9.13" pagina="/modulos/03-logica-y-deduccion/03-solidez" />
+  (solidez) da $\Gamma \vDash \psi$.
+- **($\Leftarrow$)** Si $\Gamma \vDash \psi$, el
+  <Ref a="teo-completitud" texto="Teorema 9.14" /> (completitud) da $\Gamma \vdash \psi$.
+
+La equivalencia vale con el mismo alcance que la completitud: para conjuntos *finitos* de
+premisas, que es como está enunciado el Teorema 9.14.
+</Demostracion>
+
 ## Ejecuta el algoritmo
 
 El argumento anterior no es solo un esquema: es un **programa**. El siguiente componente lo
