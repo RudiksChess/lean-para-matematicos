@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PILOTOS, pilotFor } from '../../data/explorador/pilotos';
 
 import { clampStepIndex, isEditableTarget, parseStepFragment, stepFragment } from '../../lib/explorador/navigation';
@@ -81,7 +81,7 @@ function Goals({ step }: { step: ReadingStep }) {
 }
 
 /** Código Lean completo; bajo la línea del paso elegido se despliega su estado de prueba. */
-function Code({ proof, step, steps, onPickLine }: { proof: ExportedProof; step: ReadingStep; steps: ReadingStep[]; onPickLine: (line: number) => void }) {
+const Code = memo(function Code({ proof, step, steps, onPickLine }: { proof: ExportedProof; step: ReadingStep; steps: ReadingStep[]; onPickLine: (line: number) => void }) {
   const lines = localizedLeanLines(proof.source.code);
   const lastActive = step.origin === 'block' ? step.startLine : step.endLine;
   return (
@@ -101,7 +101,8 @@ function Code({ proof, step, steps, onPickLine }: { proof: ExportedProof; step: 
       })}
     </div>
   );
-}
+});
+const Prueba = memo(PruebaDeLaTesis);
 
 function EmptyExplorer() {
   return (
@@ -145,14 +146,18 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
   const sinSeguirHasta = useRef(0);
   /** Párrafos de la tesis que realiza cada paso. */
   const targets = useMemo(() => proof && thesisProof ? steps.map((candidate) => thesisTarget(proof.id, candidate)) : [], [steps, proof, thesisProof]);
-  const stepForBlock = (block: number | 'statement') => targets.findIndex((target) => block === 'statement' ? target === 'statement' : target !== 'statement' && block >= target[0] && block <= target[1]);
+  const stepForBlock = useCallback((block: number | 'statement') => targets.findIndex((target) => block === 'statement' ? target === 'statement' : target !== 'statement' && block >= target[0] && block <= target[1]), [targets]);
 
-  const selectStep = (index: number, options: { replace?: boolean; scroll?: boolean } = {}) => {
+  const selectStep = useCallback((index: number, options: { replace?: boolean; scroll?: boolean } = {}) => {
     const next = clampStepIndex(index, steps);
     if (options.scroll !== false) llevarALaVista.current = 'smooth';
     setStepIndex(next);
     if (proof && steps[next]) history[options.replace ? 'replaceState' : 'pushState'](null, '', stepFragment(proof.id, steps[next].id));
-  };
+  }, [steps, proof]);
+  // Las columnas son costosas de pintar: sus manejadores son estables para que solo se repinten al cambiar de paso.
+  const pickable = useCallback((block: number | 'statement') => stepForBlock(block) >= 0, [stepForBlock]);
+  const pickBlock = useCallback((block: number | 'statement') => { const index = stepForBlock(block); if (index >= 0) selectStep(index, { scroll: false }); }, [stepForBlock, selectStep]);
+  const pickLine = useCallback((line: number) => { const index = indexForLine(steps, line); if (index >= 0) selectStep(index); }, [steps, selectStep]);
 
   useEffect(() => {
     const fromHash = () => {
@@ -260,7 +265,6 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
   if (!proof || !step) return <EmptyExplorer />;
 
   const cambiarPestana = (value: Tab) => { llevarALaVista.current = 'instant'; setTab(value); };
-  const pickBlock = (block: number | 'statement') => { const index = stepForBlock(block); if (index >= 0) selectStep(index, { scroll: false }); };
   const estado = step.origin === 'syntax' ? 'Estructura: sin transición de metas' : step.origin === 'block' ? 'Estados del bloque completo' : step.kind === 'closure' ? 'Cierre local' : 'Rama abierta';
 
   return (
@@ -281,13 +285,13 @@ export default function ExploradorDePruebas({ document, initialProofId, thesisPr
       <div className={`ep-grid ep-tab-${tab}`}>
         <section className="ep-panel ep-math" ref={mathRef}>
           <header className="ep-panel-head"><h2>Prueba escrita</h2>{thesisProof && <a className="ep-fuente" href={`https://github.com/RudiksChess/tesis-mate/blob/${thesisCommit}/${thesisProof.path}#L${thesisProof.startLine}`} target="_blank" rel="noopener" title={`Texto literal de la tesis, commit ${thesisCommit}`}>Tesis · {thesisCommit?.slice(0,7)} ↗</a>}</header>
-          {thesisProof ? <PruebaDeLaTesis proof={thesisProof} id={proof.id} step={step} pickable={(block) => stepForBlock(block) >= 0} onPick={pickBlock} /> : <p>No se dispone del texto original de esta prueba.</p>}
+          {thesisProof ? <Prueba proof={thesisProof} id={proof.id} step={step} pickable={pickable} onPick={pickBlock} /> : <p>No se dispone del texto original de esta prueba.</p>}
         </section>
         <aside className="ep-panel ep-lean" style={{ minHeight: offset ? offset + altoLean + 32 : undefined }}>
           <div className="ep-lean-sigue" ref={leanRef} style={{ transform: offset ? `translateY(${offset}px)` : undefined }}>
             <header className="ep-panel-head"><h2>Lean original</h2><a className="ep-fuente" href={`https://github.com/RudiksChess/lean_execution/blob/${proof.source.commit}/${proof.source.path}#L${proof.source.startLine}-L${proof.source.endLine}`} target="_blank" rel="noopener" title={`Fuente ${proof.source.commit} · Lean ${proof.leanVersion} · SHA-256 ${proof.source.sha256}`}>Fuente · {proof.source.commit.slice(0, 7)} ↗</a></header>
             <p className="ep-muted ep-panel-nota">{step.origin === 'syntax' ? 'Declaración o estructura del código' : presentationRole(step)} · Lean {proof.leanVersion}</p>
-            <Code proof={proof} step={step} steps={steps} onPickLine={(line) => { const index = indexForLine(steps, line); if (index >= 0) selectStep(index); }} />
+            <Code proof={proof} step={step} steps={steps} onPickLine={pickLine} />
           </div>
         </aside>
       </div>

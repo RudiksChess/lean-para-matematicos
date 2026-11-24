@@ -29,6 +29,7 @@ async function irDesdeElIndice(page: Page, capitulo: string, etiqueta: string) {
 }
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
+  test.slow(); // Recorre las 25 páginas de prueba.
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   for (const result of PILOTOS.filter(pruebaVisible)) {
@@ -199,6 +200,7 @@ test('el catálogo y el índice abierto no desbordan en un móvil estrecho', asy
 
 for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort']) {
   test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
+    test.slow(); // Recorre todos los párrafos de la prueba, ahora a toda su longitud.
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`/explorador/${slug}`);
