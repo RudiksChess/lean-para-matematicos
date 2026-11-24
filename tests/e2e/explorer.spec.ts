@@ -29,6 +29,7 @@ async function irDesdeElIndice(page: Page, capitulo: string, etiqueta: string) {
 }
 
 test('todos los resultados cargan estados reales sin errores de hidratación', async ({ page }) => {
+  test.slow(); // Recorre las 25 páginas de prueba.
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   for (const result of PILOTOS.filter(pruebaVisible)) {
@@ -199,6 +200,7 @@ test('el catálogo y el índice abierto no desbordan en un móvil estrecho', asy
 
 for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descarga', 'ordenamiento-quicksort', 'terminacion-quicksort']) {
   test(`${slug}: navegación y enlace persistente`, async ({ page }, testInfo) => {
+    test.slow(); // Recorre todos los párrafos de la prueba, ahora a toda su longitud.
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`/explorador/${slug}`);
@@ -217,16 +219,16 @@ for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descar
     await page.keyboard.press('ArrowRight');
     await expect(page).not.toHaveURL(stepURL);
     if (testInfo.project.name === 'mobile') {
-      await page.getByRole('button', { name: 'Lean', exact: true }).click();
+      // En pantallas estrechas las dos columnas se alternan con dos pestañas; el estado va bajo la línea activa.
+      await page.getByRole('button', { name: 'Lean y estados', exact: true }).click();
       await expect(page.locator('.ep-code')).toBeVisible();
-      const selectedURL = page.url();
-      await page.getByRole('button', { name: 'Metas', exact: true }).click();
       await expect(page.locator('.ep-goals')).toBeVisible();
-      await expect(page).toHaveURL(selectedURL);
+      await expect(page.locator('.ep-math')).toBeHidden();
+      const selectedURL = page.url();
       await page.getByRole('button', { name: 'Siguiente →', exact: true }).click();
       await expect(page).not.toHaveURL(selectedURL);
       await expect(page.locator('.ep-goals')).toBeVisible();
-      await page.getByRole('button', { name: 'Prueba', exact: true }).click();
+      await page.getByRole('button', { name: 'Prueba escrita', exact: true }).click();
       await expect(page.locator('.ep-math')).toBeVisible();
       const panel = await page.locator('.ep-math').boundingBox();
       for (const section of await page.locator('.ep-thesis-block').all()) {
@@ -234,20 +236,24 @@ for (const slug of ['debilitamiento', 'permutacion-quicksort', 'kalmar', 'descar
         expect(box!.x + box!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
       }
     } else {
+      // En pantallas anchas la prueba y el código se leen lado a lado, a toda su longitud.
+      await expect(page.locator('.ep-math')).toBeVisible();
       await expect(page.locator('.ep-code')).toBeVisible();
       await expect(page.locator('.ep-goals')).toBeVisible();
       const before = page.url();
-      await page.locator('.ep-branch button').last().click();
+      await page.locator('.ep-code-line[role="button"]').last().click();
       await expect(page).not.toHaveURL(before);
       await expect(page.locator('.ep-code-line.is-active').first()).toBeVisible();
-      for (const handle of await page.locator('.ep-resizer').all()) {
-        await handle.focus();
-        for (let n = 0; n < 12; n++) await page.keyboard.press('ArrowRight');
-      }
       const bounds = await page.locator('.ep-shell').boundingBox();
       const goals = await page.locator('.ep-goals').boundingBox();
       expect(goals!.x + goals!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
     }
+    // Vista de lectura: ningún panel con barra de desplazamiento propia ni divisores que arrastrar.
+    await expect(page.locator('.ep-resizer, .ep-branches')).toHaveCount(0);
+    expect(await page.locator('.ep-shell').evaluate(shell => [...shell.querySelectorAll<HTMLElement>('*')].filter(e => {
+      const estilo = getComputedStyle(e);
+      return /auto|scroll/.test(estilo.overflowY + estilo.overflowX) && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2);
+    }).map(e => e.className))).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('.ep-shell')).toBeVisible();
@@ -261,10 +267,10 @@ test('el código resalta la prueba escrita sin añadir botones', async ({ page }
   await expect(page.locator('astro-island[component-url*="ExploradorDePruebas"]')).not.toHaveAttribute('ssr');
   await expect(page.locator('.ep-math button')).toHaveCount(0);
   await expect(page.locator('.ep-math dialog')).toHaveCount(0);
-  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean', exact: true }).click();
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Lean y estados', exact: true }).click();
   await page.locator('.ep-code-line').filter({ hasText: 'have hDerecha :' }).click();
   await expect(page).toHaveURL(/quicksort_perm.cons.right$/);
-  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba', exact: true }).click();
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Prueba escrita', exact: true }).click();
   await expect(page.locator('.ep-thesis-block.is-active')).toContainText('la congruencia de');
 });
 
@@ -448,4 +454,25 @@ test('«Siguiente» recorre el capítulo 11 en el orden de la tesis, sin saltar 
     await siguiente.click();
     await expect(page).toHaveTitle(titulo);
   }
+});
+
+test('vista de lectura: el código se coloca junto al párrafo elegido y sigue la lectura', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', 'En pantallas estrechas las columnas se alternan con pestañas.');
+  await page.goto('/explorador/kalmar');
+  const altura = (selector: string) => page.locator(selector).first().evaluate(e => Math.round(e.getBoundingClientRect().top));
+  const alineados = async () => Math.abs(await altura('.ep-math [data-math-active="true"]') - await altura('.ep-code-line.is-active'));
+  // Un clic en un párrafo de la prueba elige su paso: la línea de Lean queda a su altura, con su estado debajo.
+  const parrafo = page.locator('.ep-thesis-block.is-pickable').nth(6);
+  await parrafo.scrollIntoViewIfNeeded();
+  await parrafo.click({ position: { x: 12, y: 6 } });
+  await expect(parrafo).toHaveClass(/is-active/);
+  await expect.poll(alineados).toBeLessThan(40);
+  await expect(page.locator('.ep-code-line.is-active').first()).toBeInViewport();
+  await expect(page.locator('.ep-goals')).toBeVisible();
+  // Al seguir leyendo hacia abajo, el paso avanza solo y el código acompaña al párrafo.
+  const paso = await page.locator('.ep-paso-cuenta').textContent();
+  await page.locator('.ep-thesis-block').nth(30).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator('.ep-paso-cuenta')).not.toHaveText(paso!);
+  await expect(page.locator('.ep-code-line.is-active').first()).toBeInViewport();
 });
