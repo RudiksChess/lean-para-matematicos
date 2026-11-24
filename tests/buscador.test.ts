@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { RUTA } from '../src/data/ruta';
 import { GLOSARIO } from '../src/data/glosario';
 import { REGLAS } from '../src/data/reglas';
-import { ORDEN_DE_LECTURA } from '../src/lib/explorador/menu';
+import { ORDEN_DE_LECTURA } from '../src/lib/explorador/orden';
 import {
   agrupar, anclaGlosario, bloquesDe, buscar, construirIndice, normalizar, normalizarConMapa, prepararIndice,
   resaltar, seccionesDe, sinCodigo, textoPlano, LIMITE, NIVEL, PAGINAS, TEOREMAS_DESTACADOS, type Entrada,

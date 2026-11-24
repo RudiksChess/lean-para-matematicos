@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGO, DESTACADOS, ENTRADAS_DEL_CATALOGO, INSIGNIAS, partirEtiqueta } from '../src/lib/explorador/catalogo';
 import { coincide, normalizar, palabrasDe, textoDeCuenta } from '../src/lib/explorador/filtro';
-import { CHAPTERS, ORDEN_DE_LECTURA, anclaDeCapitulo, vecinosDeLectura } from '../src/lib/explorador/menu';
+import { CHAPTERS, anclaDeCapitulo } from '../src/lib/explorador/menu';
+import { ORDEN_DE_LECTURA, ORDEN_POR_CAPITULO, vecinosDeLectura } from '../src/lib/explorador/orden';
 import { DEFINICIONES } from '../src/data/explorador/definiciones';
 import { PRUEBAS_TEORIA } from '../src/data/explorador/teoria';
 
@@ -14,18 +15,38 @@ describe('catálogo del explorador', () => {
     expect(CATALOGO.reduce((n, c) => n + c.total, 0)).toBe(ORDEN_DE_LECTURA.length);
   });
 
-  it('conserva los capítulos, con ancla y descripción, y agrupa por clase', () => {
+  it('conserva los capítulos, con ancla y descripción, y los lista en el orden de la tesis', () => {
     expect(CATALOGO.map(c => c.ancla)).toEqual(['capitulo-7', 'capitulo-8', 'capitulo-9', 'capitulo-11', 'capitulo-12', 'apendice-a']);
     expect(CATALOGO.map(c => c.ancla)).toEqual(CHAPTERS.map(c => anclaDeCapitulo(c.number)));
     for (const capitulo of CATALOGO) {
       expect(capitulo.descripcion, capitulo.heading).toBeTruthy();
       expect(capitulo.grupos.every(g => g.entradas.length > 0), capitulo.heading).toBe(true);
-      expect(capitulo.grupos.every(g => g.entradas.every(e => e.clase === g.clase)), capitulo.heading).toBe(true);
+      expect(capitulo.grupos, capitulo.heading).toHaveLength(1);
+      expect(capitulo.grupos.every(g => g.clase === 'mixto' || g.entradas.every(e => e.clase === g.clase)), capitulo.heading).toBe(true);
     }
     expect(CATALOGO.flatMap(c => c.grupos.filter(g => g.clase === 'teoria').map(() => c.number))).toEqual([7, 8, 9]);
-    expect(CATALOGO.flatMap(c => c.grupos.filter(g => g.clase === 'prueba').map(() => c.number))).toEqual([11, 12, 'A']);
+    expect(CATALOGO.flatMap(c => c.grupos.filter(g => g.clase === 'mixto').map(() => c.number))).toEqual([11, 12]);
+    expect(CATALOGO.flatMap(c => c.grupos.filter(g => g.clase === 'prueba').map(() => c.number))).toEqual(['A']);
+    expect(CATALOGO.find(c => c.number === 11)!.cuentas).toBe('14 definiciones y preliminares · 9 pruebas');
     expect(ORDEN_DE_LECTURA.every(p => CATALOGO.some(c => c.ancla === p.ancla && c.heading === p.heading))).toBe(true);
     expect(vecinosDeLectura('teoria-7-1')).toMatchObject({ posicion: 2, heading: 'Capítulo 7', ancla: 'capitulo-7' });
+  });
+
+  it('«Siguiente» sigue la tesis: ningún resultado queda detrás de las definiciones posteriores', () => {
+    const etiquetas = ORDEN_DE_LECTURA.map(p => p.label);
+    const tras = (inicio: string) => etiquetas[etiquetas.findIndex(l => l.startsWith(inicio)) + 1];
+    // Definición 11.8 → Sección 11.3.2 (convenios, que la tesis pone a continuación) → Lema 11.9.
+    expect(vecinosDeLectura('def-falsedad').siguiente?.id).toBe('nd-convenios');
+    expect(vecinosDeLectura('nd-convenios').siguiente?.id).toBe('weakening');
+    expect(tras('Lema 11.9')).toMatch(/^Lema 11\.10/);
+    expect(tras('Lema 11.11')).toMatch(/^Sección 11\.5\.1/);
+    expect(tras('Definición 11.13')).toMatch(/^Lema 11\.14/);
+    expect(tras('Definición 12.4')).toMatch(/^Lema 12\.5/);
+    // Los números de la tesis (11.3, 11.4, …, 11.18) no retroceden dentro de un capítulo.
+    for (const capitulo of ORDEN_POR_CAPITULO) {
+      const numeros = capitulo.paginas.map(p => p.label.match(/^(?:Definición|Nota|Lema|Teorema|Proposición|Corolario|Ejemplo) (?:\d+|A)\.(\d+)/)?.[1]).filter(Boolean).map(Number);
+      expect(numeros, String(capitulo.number)).toEqual([...numeros].sort((a, b) => a - b));
+    }
   });
 
   it('da a cada entrada número, nombre, resumen e insignias deducidas de los datos', () => {

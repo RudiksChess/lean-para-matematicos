@@ -7,7 +7,8 @@ import { PRUEBAS_TEORIA, pruebaTeoriaPorId, pruebaTeoriaPorRuta } from '../src/d
 import { PILOTOS } from '../src/data/explorador/pilotos';
 import { DEFINICIONES } from '../src/data/explorador/definiciones';
 import { pruebaVisible } from '../src/data/explorador/visibilidad';
-import { CHAPTERS, ORDEN_DE_LECTURA, vecinosDeLectura } from '../src/lib/explorador/menu';
+import { CHAPTERS } from '../src/lib/explorador/menu';
+import { ORDEN_DE_LECTURA, vecinosDeLectura } from '../src/lib/explorador/orden';
 
 type Bloque = { html: string; depth: number; marker: string };
 type Datos = { id: string; chapter: number; path: string; startLine: number; endLine: number; blocks: Bloque[]; statement: { kind: string; number: string | null; startLine: number; endLine: number; blocks: Bloque[] } };

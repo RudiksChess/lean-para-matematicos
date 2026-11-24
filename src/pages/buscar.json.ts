@@ -9,7 +9,7 @@ import { RUTA } from '../data/ruta';
 import { GLOSARIO } from '../data/glosario';
 import { NOTACION } from '../data/notacion';
 import { REGLAS } from '../data/reglas';
-import { ORDEN_DE_LECTURA } from '../lib/explorador/menu';
+import { ORDEN_DE_LECTURA } from '../lib/explorador/orden';
 import { construirIndice, TEOREMAS_DESTACADOS } from '../lib/buscador';
 
 export const prerender = true;

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { CHAPTERS, ORDEN_DE_LECTURA } from '../../src/lib/explorador/menu';
+import { CHAPTERS } from '../../src/lib/explorador/menu';
+import { ORDEN_DE_LECTURA } from '../../src/lib/explorador/orden';
 import { PILOTOS } from '../../src/data/explorador/pilotos';
 import { pruebaVisible } from '../../src/data/explorador/visibilidad';
 import { DEFINICIONES } from '../../src/data/explorador/definiciones';
@@ -134,7 +135,7 @@ test('el índice del explorador se abre, filtra, resalta la página actual y nav
   await expect(actual).toHaveText('Lema 11.15: Kalmár');
   await expect(actual).toBeInViewport();
   await expect(indice.locator('details[open]')).toHaveCount(1);
-  await expect(indice.locator('details[open]')).toContainText('Pruebas');
+  await expect(indice.locator('details[open]')).toContainText('En el orden de la tesis');
   await expect(indice.getByRole('link', { name: 'Ver todo el catálogo' })).toHaveAttribute('href', '/explorador');
   await expect(indice.locator('a[target]')).toHaveCount(0);
   expect(await sinDesbordeHorizontal(page)).toBe(true);
@@ -439,3 +440,12 @@ test('la consola oculta reproduce la verificación y no se anuncia', async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+
+test('«Siguiente» recorre el capítulo 11 en el orden de la tesis, sin saltar los lemas', async ({ page }) => {
+  await page.goto('/explorador/definicion-falsedad');
+  const siguiente = page.getByRole('navigation', { name: 'Anterior y siguiente en la tesis (arriba)' }).locator('a[rel="next"]');
+  for (const titulo of [/Sección 11\.3\.2/, /Lema 11\.9/, /Lema 11\.10/, /Lema 11\.11/, /Sección 11\.5\.1/]) {
+    await siguiente.click();
+    await expect(page).toHaveTitle(titulo);
+  }
+});

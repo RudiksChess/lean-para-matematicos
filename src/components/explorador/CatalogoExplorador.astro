@@ -2,7 +2,7 @@
 /**
  * Catálogo del explorador (`/explorador`): qué ofrece una página, los dos
  * teoremas principales y, por capítulo en el orden de la tesis, todas las
- * páginas agrupadas por clase, con un filtro por número o nombre.
+ * páginas en el orden de la tesis, con un filtro por número o nombre.
  * Los datos vienen de `lib/explorador/catalogo.ts`; el filtro, de `filtro.ts`.
  */
 import { CATALOGO, DESTACADOS, ENTRADAS_DEL_CATALOGO, INSIGNIAS, type EntradaCatalogo } from '../../lib/explorador/catalogo';
@@ -17,7 +17,6 @@ const COMO_SE_LEE = [
 ];
 /** «Cap. 7», «Ap. A»: rótulo corto de los saltos por capítulo. */
 const corto = (heading: string) => heading.replace('Capítulo', 'Cap.').replace('Apéndice', 'Ap.');
-const cuentas = (grupos: { titulo: string; entradas: EntradaCatalogo[] }[]) => grupos.map((g) => `${g.entradas.length} ${g.titulo.toLowerCase()}`).join(' · ');
 ---
 
 <div class="contenedor cat" data-catalogo>
@@ -70,7 +69,7 @@ const cuentas = (grupos: { titulo: string; entradas: EntradaCatalogo[] }[]) => g
     <section class="cat-capitulo" id={c.ancla} aria-labelledby={`${c.ancla}-titulo`} data-filtro-grupo>
       <header>
         <h2 class="titulo-seccion" id={`${c.ancla}-titulo`}><span class="cat-capitulo-num">{c.heading}</span> {c.title}</h2>
-        <p class="cat-capitulo-nota">{c.descripcion} <span class="cat-capitulo-cuentas">{cuentas(c.grupos)}.</span></p>
+        <p class="cat-capitulo-nota">{c.descripcion} <span class="cat-capitulo-cuentas">{c.cuentas}.</span></p>
       </header>
       {c.grupos.map((g) => (
         <div class="cat-grupo" data-filtro-grupo>

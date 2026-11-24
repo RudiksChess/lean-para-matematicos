@@ -79,17 +79,3 @@ export function stepLabel(proofId: string, step: ProofStep): string {
   if (action === 'close') return step.branch.includes('decrease-') ? 'Aplicar la cota de longitud' : 'Concluir el caso';
   return labels[action] ?? pilotFor(proofId)?.writtenProof.find(section => sectionContains(section, step))?.heading ?? step.label;
 }
-
-/** Orden de lectura de todas las páginas del explorador: por capítulo (7, 8, 9, 11, 12, A), definiciones y preliminares, demostraciones de los capítulos teóricos y después las pruebas. */
-export interface PaginaDelOrden { id: string; route: string; label: string; heading: string; /** Ancla del capítulo en el catálogo. */ ancla: string }
-export const ORDEN_DE_LECTURA: PaginaDelOrden[] = CHAPTERS.flatMap(chapter => [
-  ...chapter.definitions.map(d => ({ id: d.id, route: d.route, label: d.label, heading: chapter.heading, ancla: chapter.ancla })),
-  ...chapter.theory.map(t => ({ id: t.id, route: t.route, label: t.label, heading: chapter.heading, ancla: chapter.ancla })),
-  ...chapter.proofs.map(p => ({ id: p.id, route: p.route, label: theoremLabel(p.id), heading: chapter.heading, ancla: chapter.ancla })),
-]);
-
-/** Página anterior y siguiente de `id` en el orden de lectura, con su posición y el capítulo (rótulo y ancla en el catálogo). */
-export function vecinosDeLectura(id: string): { anterior?: PaginaDelOrden; siguiente?: PaginaDelOrden; posicion: number; total: number; heading?: string; ancla?: string } {
-  const index = ORDEN_DE_LECTURA.findIndex(p => p.id === id);
-  return { anterior: ORDEN_DE_LECTURA[index - 1], siguiente: ORDEN_DE_LECTURA[index + 1], posicion: index + 1, total: ORDEN_DE_LECTURA.length, heading: ORDEN_DE_LECTURA[index]?.heading, ancla: ORDEN_DE_LECTURA[index]?.ancla };
-}
