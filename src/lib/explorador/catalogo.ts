@@ -1,19 +1,20 @@
 /**
  * Catálogo del explorador para sus dos menús (la página `/explorador` y el
- * índice de cada página): los capítulos de `CHAPTERS` con sus entradas
- * agrupadas por clase, un resumen de una línea y las insignias de lo que
+ * índice de cada página): los capítulos de `CHAPTERS` con sus entradas en el
+ * orden de la tesis (`orden.ts`), un resumen de una línea y las insignias de lo que
  * ofrece cada página, deducidas de los datos (no se escriben por resultado).
  *
  * Solo se usa al generar el sitio: importa los JSON exportados, así que no
  * debe importarse desde una isla React.
  */
 import { CHAPTERS, theoremLabel } from './menu';
+import { ORDEN_POR_CAPITULO, type ClaseDePagina } from './orden';
 import { enlacesDeTeoria } from '../../data/explorador/enlaces-teoria';
 import type { ThesisChapter } from '../../data/explorador/pilotos';
 import exported from '../../data/explorador/generated/proofs.json';
 import leanGenerado from '../../data/explorador/generated/theory-lean.json';
 
-export type ClaseDeEntrada = 'definicion' | 'teoria' | 'prueba';
+export type ClaseDeEntrada = ClaseDePagina;
 export interface EntradaCatalogo {
   id: string;
   route: string;
@@ -27,8 +28,9 @@ export interface EntradaCatalogo {
   insignias: string[];
   clase: ClaseDeEntrada;
 }
-export interface GrupoCatalogo { clase: ClaseDeEntrada; titulo: string; nota: string; entradas: EntradaCatalogo[] }
-export interface CapituloCatalogo { number: ThesisChapter; heading: string; title: string; ancla: string; descripcion: string; grupos: GrupoCatalogo[]; total: number }
+/** Un capítulo es un solo grupo, en el orden de la tesis; es `mixto` si intercala definiciones y pruebas. */
+export interface GrupoCatalogo { clase: ClaseDeEntrada | 'mixto'; titulo: string; nota: string; entradas: EntradaCatalogo[] }
+export interface CapituloCatalogo { number: ThesisChapter; heading: string; title: string; ancla: string; descripcion: string; grupos: GrupoCatalogo[]; /** «14 definiciones y preliminares · 9 pruebas». */ cuentas: string; total: number }
 
 /** Qué significa cada insignia; el catálogo lo muestra como leyenda. */
 export const INSIGNIAS = {
@@ -47,11 +49,13 @@ const DESCRIPCIONES: Record<string, string> = {
   A: 'Corrección de ⊢ND, consistencia y adecuación.',
 };
 
-const GRUPOS: Record<ClaseDeEntrada, { titulo: string; nota: string }> = {
+const GRUPOS: Record<ClaseDeEntrada | 'mixto', { titulo: string; nota: string }> = {
   definicion: { titulo: 'Definiciones y preliminares', nota: 'texto de la tesis y su declaración Lean' },
   teoria: { titulo: 'Demostraciones', nota: 'con Lean complementario' },
   prueba: { titulo: 'Pruebas', nota: 'formalizadas en la tesis' },
+  mixto: { titulo: 'En el orden de la tesis', nota: 'definiciones, preliminares y pruebas formalizadas' },
 };
+const CLASES: ClaseDeEntrada[] = ['definicion', 'teoria', 'prueba'];
 
 /** Separa «Lema 7.23: lema de sustitución» en número y nombre. */
 export function partirEtiqueta(label: string): { numero: string; nombre: string } {
@@ -65,22 +69,25 @@ const presentes = (insignias: (string | false | undefined)[]) => insignias.filte
 const entrada = (clase: ClaseDeEntrada, id: string, route: string, label: string, resumen: string, insignias: (string | false | undefined)[]): EntradaCatalogo =>
   ({ id, route, label, ...partirEtiqueta(label), resumen, insignias: presentes(insignias), clase });
 
-export const CATALOGO: CapituloCatalogo[] = CHAPTERS.map((chapter) => {
-  const porClase: Record<ClaseDeEntrada, EntradaCatalogo[]> = {
-    definicion: chapter.definitions.map((d) => entrada('definicion', d.id, d.route, d.label, d.resumen, [d.lean && 'Lean', d.figura && 'Figuras'])),
-    teoria: chapter.theory.map((t) => {
+export const CATALOGO: CapituloCatalogo[] = CHAPTERS.map((chapter, i) => {
+  const porId = new Map<string, EntradaCatalogo>([
+    ...chapter.definitions.map((d) => entrada('definicion', d.id, d.route, d.label, d.resumen, [d.lean && 'Lean', d.figura && 'Figuras'])),
+    ...chapter.theory.map((t) => {
       const declaraciones = teoriaLean[t.id]?.declarations;
       return entrada('teoria', t.id, t.route, t.label, t.metodo, [
         declaraciones && 'Lean', declaraciones?.some((d) => d.steps?.length) && 'Estados', enlacesDeTeoria(t.id).length > 0 && 'Texto ↔ Lean',
       ]);
     }),
     // Toda página de prueba muestra el código exportado y las figuras del resultado (PaginaExplorador).
-    prueba: chapter.proofs.map((p) => entrada('prueba', p.id, p.route, theoremLabel(p.id), p.summary, ['Lean', conEstados.has(p.id) && 'Estados', 'Figuras'])),
-  };
-  const grupos = (Object.keys(GRUPOS) as ClaseDeEntrada[]).filter((clase) => porClase[clase].length > 0)
-    .map((clase) => ({ clase, ...GRUPOS[clase], entradas: porClase[clase] }));
+    ...chapter.proofs.map((p) => entrada('prueba', p.id, p.route, theoremLabel(p.id), p.summary, ['Lean', conEstados.has(p.id) && 'Estados', 'Figuras'])),
+  ].map((e) => [e.id, e]));
+  const entradas = ORDEN_POR_CAPITULO[i].paginas.map((p) => porId.get(p.id)!);
+  const clases = CLASES.filter((clase) => entradas.some((e) => e.clase === clase));
+  const clase = clases.length === 1 ? clases[0] : 'mixto';
   return { number: chapter.number, heading: chapter.heading, title: chapter.title, ancla: chapter.ancla, descripcion: DESCRIPCIONES[String(chapter.number)],
-    grupos, total: grupos.reduce((n, g) => n + g.entradas.length, 0) };
+    grupos: [{ clase, ...GRUPOS[clase], entradas }],
+    cuentas: clases.map((c) => `${entradas.filter((e) => e.clase === c).length} ${GRUPOS[c].titulo.toLowerCase()}`).join(' · '),
+    total: entradas.length };
 });
 
 export const ENTRADAS_DEL_CATALOGO: EntradaCatalogo[] = CATALOGO.flatMap((c) => c.grupos.flatMap((g) => g.entradas));

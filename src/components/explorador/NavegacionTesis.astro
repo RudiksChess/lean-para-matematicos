@@ -5,7 +5,7 @@
  * posición actual, que enlaza con el capítulo en el catálogo. Se muestra
  * arriba y abajo de cada página del explorador.
  */
-import { vecinosDeLectura } from '../../lib/explorador/menu';
+import { vecinosDeLectura } from '../../lib/explorador/orden';
 
 interface Props { actual: string; posicion?: 'arriba' | 'abajo' }
 const { actual, posicion = 'arriba' } = Astro.props;
