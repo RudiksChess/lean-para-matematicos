@@ -1,0 +1,288 @@
+---
+import katex from 'katex';
+import Base from '../layouts/Base.astro';
+import QuicksortPasoAPaso from '../components/widgets/QuicksortPasoAPaso.tsx';
+import CostoQuicksort from '../components/widgets/CostoQuicksort.tsx';
+import { trazar } from '../lib/listas/pasos';
+import '../styles/quicksort.css';
+
+const tex = (fuente: string, display = false) => katex.renderToString(fuente, { throwOnError: true, strict: false, displayMode: display });
+const formula = tex(
+  '\\mathsf{qsort}(p :: \\mathit{cola}) \\;=\\; \\mathsf{qsort}(L) \\mathbin{+\\!\\!+} [p] \\mathbin{+\\!\\!+} \\mathsf{qsort}(R), \\qquad L = [\\,x \\in \\mathit{cola} \\mid x \\leq p\\,],\\quad R = [\\,x \\in \\mathit{cola} \\mid x > p\\,]',
+  true,
+);
+
+const LECCIONES = '/modulos/08-quicksort';
+const GARANTIAS = [
+  {
+    resultado: 'Proposición 12.6',
+    titulo: 'Termina',
+    texto: 'Cada llamada recursiva recibe una lista estrictamente más corta. Como una longitud no puede bajar para siempre, la recursión se detiene y la función está definida para toda lista.',
+    enlace: `${LECCIONES}/02-algoritmo#prop-qs-term`,
+  },
+  {
+    resultado: 'Teorema 12.8',
+    titulo: 'No pierde ni inventa elementos',
+    texto: 'La salida es una permutación de la entrada: los mismos elementos, cada uno tantas veces como aparecía.',
+    enlace: `${LECCIONES}/03-permutacion#teo-qs-perm`,
+  },
+  {
+    resultado: 'Teorema 12.11',
+    titulo: 'Sale en orden',
+    texto: 'La salida está en orden no decreciente: cada elemento es menor o igual que todos los que vienen después.',
+    enlace: `${LECCIONES}/04-ordenamiento#teo-qs-sorted`,
+  },
+];
+
+// El orden en que salen dos valores iguales, calculado con la misma simulación del laboratorio.
+const EMPATE = [2, 2, 1];
+const letras = ['a', 'b'];
+const etiqueta = (x: { id: number; valor: number }) => (x.valor === 2 ? `2<sub>${letras[x.id]}</sub>` : String(x.valor));
+const empate = trazar(EMPATE);
+const empateEntrada = `[${empate.entrada.map(etiqueta).join(', ')}]`;
+const empateSalida = `[${empate.salida.map(etiqueta).join(', ')}]`;
+
+const DENTRO = [
+  'La recursión termina en toda lista (Proposición 12.6).',
+  'La salida es una permutación de la entrada (Teorema 12.8).',
+  'La salida está en orden no decreciente (Teorema 12.11).',
+  'Vale para cualquier tipo con un orden lineal, no solo para números.',
+  'Las pruebas dependen solo de propext y Quot.sound, sin sorry.',
+];
+const FUERA = [
+  'Cuántos pasos hace: ni el caso promedio ni el peor caso.',
+  'Cuánta memoria usa.',
+  'La variante in situ sobre arreglos.',
+  'Otras formas de elegir el pivote.',
+  'La estabilidad: el orden entre elementos iguales.',
+  'La corrección del núcleo de Lean y la elección de la especificación.',
+];
+---
+
+<Base
+  titulo="Quicksort, paso a paso"
+  descripcion="Laboratorio interactivo del quicksort funcional de la tesis: cada decisión del algoritmo junto a su línea de Lean, qué demostró Lean sobre él y qué quedó fuera."
+>
+  <div class="contenedor qs-pagina">
+    <header class="cabecera-pagina">
+      <ol class="migas" aria-label="Estás en">
+        <li><a href={LECCIONES}>Módulo 8: quicksort</a></li>
+        <li>Laboratorio</li>
+      </ol>
+      <p class="kicker">Laboratorio · Capítulo 12 de la tesis</p>
+      <h1>Quicksort, paso a paso</h1>
+      <p class="entradilla">
+        Cómo ordena una lista el quicksort de la tesis, una decisión cada vez. Después, qué demostró Lean sobre él y qué
+        quedó sin demostrar.
+      </p>
+      <nav class="qs-indice" aria-label="En esta página">
+        <a href="#idea">La idea</a>
+        <a href="#laboratorio">Míralo funcionar</a>
+        <a href="#garantias">Qué demostró Lean</a>
+        <a href="#limites">Límites</a>
+      </nav>
+    </header>
+
+    <section id="idea" aria-labelledby="t-idea">
+      <h2 class="titulo-seccion" id="t-idea">La idea, en tres movimientos</h2>
+      <p class="subtitulo-seccion">Quicksort ordena una lista repitiendo siempre lo mismo sobre listas cada vez más cortas.</p>
+      <ol class="qs-movimientos">
+        <li>
+          <h3>Elige un pivote</h3>
+          <p>Toma el primer elemento de la lista. Ese es el pivote, <code>p</code>. El resto de la lista es la cola.</p>
+        </li>
+        <li>
+          <h3>Reparte la cola</h3>
+          <p>
+            Cada elemento de la cola va a la izquierda si es menor o igual que <code>p</code>, y a la derecha si es mayor.
+          </p>
+        </li>
+        <li>
+          <h3>Repite y pega</h3>
+          <p>
+            Ordena cada lado con el mismo método y devuelve izquierda, pivote y derecha, en ese orden. Una lista vacía ya
+            está ordenada: ahí se detiene.
+          </p>
+        </li>
+      </ol>
+      <div class="qs-formula" set:html={formula} />
+    </section>
+
+    <section id="laboratorio" class="bloque" aria-labelledby="t-lab">
+      <h2 class="titulo-seccion" id="t-lab">Míralo funcionar</h2>
+      <p class="subtitulo-seccion">
+        Cada fila es un nivel de llamadas. Cada llamada ocupa las columnas donde quedarán sus elementos en el resultado, así
+        que el pivote cae siempre en su lugar definitivo. También puedes avanzar con las flechas ← y → del teclado.
+      </p>
+      <QuicksortPasoAPaso client:load />
+      <p class="qs-nota">
+        <strong>Qué es esto y qué no.</strong> El laboratorio es una simulación en JavaScript sobre números pequeños. No
+        ejecuta Lean ni demuestra nada: deja ver <em>una</em> ejecución. Los teoremas están en
+        <a href="https://github.com/RudiksChess/lean_execution/blob/main/Thesis/Sort/Quicksort.lean"><code>Thesis/Sort/Quicksort.lean</code></a>
+        y valen para todas.
+      </p>
+    </section>
+
+    <section id="garantias" class="bloque" aria-labelledby="t-garantias">
+      <h2 class="titulo-seccion" id="t-garantias">Qué demostró Lean</h2>
+      <p class="qs-texto">
+        La animación muestra una lista. Los teoremas de la tesis hablan de todas: cualquier lista, de cualquier longitud,
+        con elementos de cualquier tipo que tenga un orden lineal.
+      </p>
+      <div class="qs-rejilla">
+        {GARANTIAS.map((g) => (
+          <article class="qs-tarjeta">
+            <small>{g.resultado}</small>
+            <h3>{g.titulo}</h3>
+            <p>{g.texto}</p>
+            <p><a href={g.enlace}>Leer la demostración →</a></p>
+          </article>
+        ))}
+      </div>
+      <div class="qs-teorema">
+        <h3>Teorema 12.12: corrección de quicksort</h3>
+        <pre>theorem quicksort_correcto (l : List α) :
+    quicksort l ~ l ∧ Ordenada (quicksort l)</pre>
+        <p>
+          Se lee: para toda lista <code>l</code>, <code>quicksort l</code> es una permutación de <code>l</code> (eso es
+          <code>~</code>) y además está ordenada. La auditoría <code>#print axioms quicksort_correcto</code> responde
+          <code>[propext, Quot.sound]</code>: dos axiomas estándar de Lean y ningún <code>sorry</code>.
+          <a href="/explorador/correccion-quicksort">Ver la prueba en el explorador →</a>
+        </p>
+      </div>
+      <h3 class="titulo-seccion" style="margin-top: 2rem; font-size: 1.25rem;">¿Por qué hacen falta las dos mitades?</h3>
+      <p class="qs-texto">Porque cada una, sola, la cumple una función que no ordena nada.</p>
+      <ul class="qs-contra">
+        <li>
+          <b>Devolver siempre la lista vacía</b>
+          La salida está ordenada, pero no es una permutación de la entrada: se perdieron los elementos.
+        </li>
+        <li>
+          <b>Devolver la lista tal como llegó</b>
+          La salida es una permutación de la entrada, pero no está ordenada.
+        </li>
+      </ul>
+    </section>
+
+    <section id="limites" class="bloque" aria-labelledby="t-limites">
+      <h2 class="titulo-seccion" id="t-limites">Límites: lo que no se demostró</h2>
+      <p class="qs-texto">
+        «Verificado» significa exactamente lo de la sección anterior. La tesis lo resume así: se verificó la corrección
+        del algoritmo, no su costo. Estos son los límites, uno por uno.
+      </p>
+
+      <div class="qs-limites">
+        <article class="qs-limite qs-limite-ancho">
+          <h3>El tiempo que tarda</h3>
+          <p>
+            No hay ningún teorema sobre cuántos pasos hace el algoritmo. En los libros de texto, quicksort tarda del orden
+            de <em>n</em>·log <em>n</em> pasos en promedio y del orden de <em>n</em>² en el peor caso. La tesis cita esas cotas
+            y no las demuestra. Aquí puedes contarlas en la simulación:
+          </p>
+          <CostoQuicksort client:visible />
+        </article>
+
+        <article class="qs-limite">
+          <h3>La elección del pivote</h3>
+          <p>
+            El pivote es siempre el primer elemento. Por eso una lista que ya viene ordenada es el peor caso: en cada
+            llamada un lado queda vacío y el árbol tiene un nivel por elemento. No se estudian otras elecciones, como un
+            pivote al azar.
+          </p>
+          <div class="qs-limite-acciones">
+            <button type="button" class="qs-cargar" data-qs-lista="1,2,3,4,5,6,7,8">Ver una lista ya ordenada</button>
+            <button type="button" class="qs-cargar" data-qs-lista="8,7,6,5,4,3,2,1">Ver una lista al revés</button>
+          </div>
+        </article>
+
+        <article class="qs-limite">
+          <h3>La memoria</h3>
+          <p>
+            Es la versión funcional: cada filtro construye una lista nueva, y la cola se recorre dos veces, una por lado.
+            No es la variante <em>in situ</em> sobre arreglos, que reordena los elementos dentro del mismo arreglo con
+            memoria auxiliar constante. Tampoco se demuestra nada sobre el uso de memoria.
+          </p>
+        </article>
+
+        <article class="qs-limite">
+          <h3>La estabilidad</h3>
+          <p>
+            No se enuncia ni se demuestra nada sobre el orden entre elementos iguales. Con un orden lineal dos elementos
+            iguales son indistinguibles, así que el teorema no lo nota. Importaría al ordenar registros por una clave, un
+            caso que la tesis no cubre. Si se marcan los dos doses de una lista, la simulación los devuelve en el orden
+            contrario:
+          </p>
+          <p class="qs-empate" set:html={`${empateEntrada} ↦ ${empateSalida}`} />
+        </article>
+
+        <article class="qs-limite">
+          <h3>El tipo de los datos</h3>
+          <p>
+            El teorema pide un orden lineal, <code>LinearOrder α</code>: reflexivo, transitivo, antisimétrico y total. Si la
+            comparación no cumple esas leyes, el teorema no dice nada. Los números de punto flotante con <code>NaN</code>,
+            por ejemplo, no forman un orden lineal.
+          </p>
+        </article>
+
+        <article class="qs-limite">
+          <h3>Lo que «verificado» no cubre</h3>
+          <p>
+            Significa aceptado por el núcleo de Lean bajo los axiomas <code>propext</code> y <code>Quot.sound</code>. Eso no
+            comprueba el propio núcleo ni que la especificación elegida sea la que uno quería. Además, los teoremas hablan
+            de la función definida en Lean; el programa ejecutable lo produce el compilador, que el núcleo no revisa.
+          </p>
+        </article>
+
+        <article class="qs-limite">
+          <h3>Qué sigue</h3>
+          <p>
+            La tesis propone verificar el ordenamiento por inserción y el ordenamiento por mezcla con la misma
+            especificación, permutación y orden, y comparar sus pruebas de terminación con la de quicksort.
+          </p>
+        </article>
+      </div>
+
+      <table class="qs-balance">
+        <thead>
+          <tr><th scope="col">Demostrado en Lean</th><th scope="col">Fuera del alcance</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><ul>{DENTRO.map((d) => <li>{d}</li>)}</ul></td>
+            <td><ul>{FUERA.map((f) => <li>{f}</li>)}</ul></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-sigue">
+      <h2 class="titulo-seccion" id="t-sigue">Sigue leyendo</h2>
+      <p class="subtitulo-seccion">Las demostraciones completas, en las lecciones y en el explorador.</p>
+      <div class="rejilla">
+        <a href={`${LECCIONES}/01-especificacion`} class="tarjeta">
+          <span class="tarjeta-titulo">Qué significa «correcto»</span>
+          <span class="tarjeta-texto">La especificación: permutación y orden, con las definiciones 12.1 a 12.3.</span>
+        </a>
+        <a href={`${LECCIONES}/02-algoritmo`} class="tarjeta">
+          <span class="tarjeta-titulo">El algoritmo y su terminación</span>
+          <span class="tarjeta-texto">La definición en Lean y por qué la recursión se detiene.</span>
+        </a>
+        <a href="/explorador/correccion-quicksort" class="tarjeta">
+          <span class="tarjeta-titulo">Teorema 12.12 en el explorador</span>
+          <span class="tarjeta-texto">La prueba escrita, el código Lean y los estados de prueba, enlazados paso a paso.</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Los botones de «Límites» cargan una lista en el laboratorio y llevan hasta él.
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-qs-lista]')) {
+    boton.addEventListener('click', () => {
+      const lista = (boton.dataset.qsLista ?? '').split(',').filter(Boolean).map(Number);
+      window.dispatchEvent(new CustomEvent('qs:cargar', { detail: lista }));
+      document.getElementById('laboratorio')?.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
