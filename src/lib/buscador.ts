@@ -409,6 +409,7 @@ export const PAGINAS: Entrada[] = [
   { t: 'Ruta', s: 'Todos los módulos y lecciones, en orden', u: '/ruta', k: 'p', x: 'modulos lecciones niveles temario indice', d: 1 },
   { t: 'Explorador de pruebas', s: 'Las demostraciones de la tesis, paso a paso junto a Lean', u: '/explorador', k: 'p', x: 'demostraciones teoremas pruebas', d: 1 },
   { t: 'Guía de Lean', s: 'El lenguaje, de consulta rápida', u: '/guia-lean', k: 'p', x: 'tacticas sintaxis referencia', d: 1 },
+  { t: 'Quicksort, paso a paso', s: 'Laboratorio: el algoritmo decisión por decisión, y sus límites', u: '/quicksort', k: 'p', x: 'laboratorio animacion pivote particion ordenar limites limitaciones complejidad estabilidad', d: 1 },
   { t: 'Reglas (R1)–(R17)', s: 'Las reglas con que se escriben las demostraciones', u: '/reglas', k: 'p', x: 'inferencia deduccion', d: 1 },
   { t: 'Glosario', s: 'Los términos técnicos, en una línea', u: '/glosario', k: 'p', x: 'terminos definiciones vocabulario', d: 1 },
   { t: 'Símbolos y notación', s: 'Los torniquetes y demás símbolos, con ejemplos', u: '/simbolos', k: 'p', x: 'notacion simbolos torniquete unicode', d: 1 },

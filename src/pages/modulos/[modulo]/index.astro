@@ -37,6 +37,7 @@ const nombre = (m: typeof modulo) => `${m.etiqueta ?? `Nivel ${m.nivel}`} · ${m
       <p class="entradilla">{modulo.descripcion}</p>
       <p class="modulo-origen">Adaptado de: {modulo.capituloTesis}.</p>
       <a href={`/modulos/${modulo.slug}/${modulo.paginas[0].slug}`} class="boton boton-primario">Empezar el módulo →</a>
+      {modulo.slug === '08-quicksort' && <a href="/quicksort" class="boton">Laboratorio: quicksort paso a paso</a>}
     </header>
 
     <h2 class="titulo-seccion">Lecciones</h2>

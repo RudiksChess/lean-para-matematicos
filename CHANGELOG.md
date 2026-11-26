@@ -4,6 +4,14 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añade
+
+- Página `/quicksort`: laboratorio que reproduce una ejecución del quicksort de la tesis
+  decisión por decisión (pivote, comparaciones, partición, llamadas y concatenación), con la
+  línea de la definición de Lean que realiza cada paso y las tres garantías comprobadas en el
+  ejemplo. Incluye una sección de límites: costo, pivote, memoria, estabilidad, tipo de los
+  datos y alcance de «verificado», con un contador de comparaciones.
+
 ### Cambia
 
 - Rediseño de la interfaz: sistema de diseño con fichas de color y tipografía en
